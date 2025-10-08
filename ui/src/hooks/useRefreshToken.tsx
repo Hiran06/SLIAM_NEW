@@ -30,7 +30,7 @@ const useRefreshToken = () => {
       }
 
       const response = await instance.acquireTokenSilent({
-        ...loginRequest,
+        ...loginRequest.internal,
         account: accounts[0],
       });
 

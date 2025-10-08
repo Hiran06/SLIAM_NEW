@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 
-import { useMsal } from '@azure/msal-react';
+import { InteractionStatus } from '@azure/msal-browser';
+import { useIsAuthenticated, useMsal } from '@azure/msal-react';
 import { useQuery } from '@tanstack/react-query';
 import { notification, Spin } from 'antd';
 import { useNavigate } from 'react-router-dom';
@@ -19,7 +20,8 @@ import { NotificationType } from '../../utils/types';
 
 const MyNCRInternalAuth = () => {
   const navigate = useNavigate();
-  const { instance } = useMsal();
+  const { instance, inProgress } = useMsal();
+  const isAuthenticated = useIsAuthenticated();
   const authData = useAuth();
   const { setAuth } = authData || {}; // Handle null authData
 
@@ -28,6 +30,7 @@ const MyNCRInternalAuth = () => {
   const [authFetching, setAuthFetching] = React.useState(true);
   const [userInfoFetching, setUserInfoFetching] = React.useState(false);
   const [appRedirect, setAppRedirect] = React.useState(false);
+  const authType = localStorage.getItem('authType') || '';
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -53,15 +56,15 @@ const MyNCRInternalAuth = () => {
 
   const fetchAuth = async () => {
     try {
-      setAuthFetching(true);
       await instance.initialize();
+      setAuthFetching(true);
       const accounts = instance.getAllAccounts();
       if (accounts.length === 0) {
         throw new Error('No accounts found');
       }
 
       const response = await instance.acquireTokenSilent({
-        ...loginRequest,
+        ...loginRequest.internal,
         account: accounts[0],
       });
 
@@ -81,15 +84,13 @@ const MyNCRInternalAuth = () => {
       setUserInfoFetching(true);
     } catch (error) {
       setAuthFetching(false);
-      openNotificationWithIcon(
-        'warning',
-        'Session Expired',
-        'Your session has expired. Please login again.'
-      );
+      localStorage.setItem('authType', 'internal');
+      window.location.reload();
     }
   };
 
   useEffect(() => {
+    if (authType === 'internal') return;
     fetchAuth();
   }, []);
 
@@ -117,14 +118,38 @@ const MyNCRInternalAuth = () => {
           'Login Successful',
           'You have been logged in successfully.'
         );
+        setAuthFetching(false);
         setUserInfoFetching(false);
         setAppRedirect(true);
         setTimeout(() => {
           setAppRedirect(false);
-          if (roles.includes('ncr-admin') || roles.includes('ncr-user')) {
-            navigate('/ncr');
-          } else {
-            navigate('/asset-list');
+          try {
+            // for ncr customer roles
+            if (roles.includes('ncr-client')) {
+              navigate('/asset-list');
+              return;
+            }
+
+            // for ncr user roles
+            if (roles.includes('ncr-user')) {
+              navigate('/ncr-user/customers');
+              return;
+            }
+
+            // for ncr admin roles
+            if (roles.includes('ncr-admin')) {
+              navigate('/ncr');
+              return;
+            }
+
+            // if no roles matched, redirect to unauthorized page
+            navigate('/unauthorized');
+          } catch (error) {
+            openNotificationWithIcon(
+              'error',
+              'Something went wrong',
+              'Not able to redirect to dashboard.'
+            );
           }
         }, 3000);
       } else {
@@ -137,6 +162,42 @@ const MyNCRInternalAuth = () => {
       }
     }
   }, [userInfo]);
+
+  // show popup
+  const handleLogin = async () => {
+    try {
+      await instance.initialize();
+      await instance.clearCache();
+      const response: {
+        accessToken: string;
+        idTokenClaims: CustomIdTokenClaims;
+      } = await instance.acquireTokenPopup(loginRequest.internal);
+      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${response.accessToken}`;
+      localStorage.setItem('accessToken', response.accessToken || '');
+      setAuth((prevState: any) => {
+        return {
+          ...prevState,
+          accessToken: response.accessToken,
+        };
+      });
+    } catch (e) {
+      setAuthFetching(false);
+      openNotificationWithIcon(
+        'error',
+        'Something went wrong',
+        'Error Accessing Microsoft Azure AD.'
+      );
+    }
+  };
+
+  // if user session has expired
+  useEffect(() => {
+    if (authType === '') return;
+    if (authType !== 'internal') return;
+    if (authType === 'internal' && !isAuthenticated) {
+      handleLogin();
+    }
+  }, [authType]);
 
   return (
     <>
