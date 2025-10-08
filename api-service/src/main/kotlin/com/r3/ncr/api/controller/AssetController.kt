@@ -420,17 +420,11 @@ class AssetController(
     @GetMapping("/servicetag/validate")
     fun validateServiceTag(
         @RequestParam assetId: String,
-        @RequestParam updatedServiceTag: String,
-        httpSession: HttpSession
+        @RequestParam updatedServiceTag: String
     ): ResponseEntity<Any?> {
         logger.info("Validating service tag update request")
         return try {
-            val loggedInUserDetails = getLoggedInUserDetails(httpSession)
-            var customerNbr: String? = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
-            val roles = loggedInUserDetails["roles"] as List<String>
-            if(customerNbr == "" && roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId) {
-                customerNbr = assetService.findCustomerNumberForAsset(assetId)
-            }
+            val customerNbr = assetService.findCustomerNumberForAsset(assetId)
             val response = assetService.validateServiceTagUpdateRequest(assetId, customerNbr, updatedServiceTag)
             ResponseEntity(response, HttpStatus.OK)
         } catch (re: RecordValidationFailedException){
@@ -458,11 +452,7 @@ class AssetController(
         logger.info("Updating service tag for assetId: ${serviceTagUpdateRequest.assetId}")
         return try {
             val loggedInUserDetails = getLoggedInUserDetails(httpSession)
-            var customerNbr: String? = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
-            val roles = loggedInUserDetails["roles"] as List<String>
-            if(customerNbr == "" && roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId) {
-                customerNbr = assetService.findCustomerNumberForAsset(serviceTagUpdateRequest.assetId)
-            }
+            val customerNbr = assetService.findCustomerNumberForAsset(serviceTagUpdateRequest.assetId)
             val updated = assetService.updateServiceTag(
                 serviceTagUpdateRequest.assetId,
                 serviceTagUpdateRequest.newServiceTagValue,
