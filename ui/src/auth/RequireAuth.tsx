@@ -15,14 +15,14 @@ const RequireAuth = ({ allowedRoles, children }: any) => {
     hash: location.hash,
   };
 
-  // eslint-disable-next-line no-nested-ternary
-  return auth?.roles?.find((role: string) => allowedRoles?.includes(role)) ? (
-    <>{children}</>
-  ) : auth?.accessToken ? (
-    <Navigate to="/unauthorized" state={{ from: locationState }} replace />
-  ) : (
-    <Navigate to="/" state={{ from: locationState }} replace />
-  );
+  if (auth?.roles?.find((role: string) => allowedRoles?.includes(role))) {
+    return <>{children}</>;
+  }
+  if (auth?.accessToken) {
+    return (
+      <Navigate to="/unauthorized" state={{ from: locationState }} replace />
+    );
+  }
 };
 
 export default RequireAuth;

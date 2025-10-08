@@ -22,7 +22,7 @@ interface LoginResponse {
 }
 
 const InternalAuth = () => {
-  const [api, _] = notification.useNotification();
+  const [api, contextHolder] = notification.useNotification();
   const navigate = useNavigate();
   const authData = useAuth();
   const { auth, setAuth } = authData || {};
@@ -151,6 +151,7 @@ const InternalAuth = () => {
       } = await instance.acquireTokenPopup(loginRequest.internal);
       setLoginResponse(response);
     } catch (e) {
+      console.log(e);
       openNotificationWithIcon(
         'error',
         'Something went wrong',
@@ -169,6 +170,7 @@ const InternalAuth = () => {
 
   return (
     <>
+      {contextHolder}
       <Button
         type="primary"
         htmlType="submit"

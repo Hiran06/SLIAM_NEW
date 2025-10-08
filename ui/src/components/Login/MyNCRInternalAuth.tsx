@@ -31,6 +31,8 @@ const MyNCRInternalAuth = () => {
   const [userInfoFetching, setUserInfoFetching] = React.useState(false);
   const [appRedirect, setAppRedirect] = React.useState(false);
   const authType = localStorage.getItem('authType') || '';
+  const urlParams = new URLSearchParams(window.location.search);
+  const action = urlParams.get('action') || '';
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -84,6 +86,7 @@ const MyNCRInternalAuth = () => {
       setUserInfoFetching(true);
     } catch (error) {
       setAuthFetching(false);
+      if (action === 'logout') return;
       localStorage.setItem('authType', 'internal');
       window.location.reload();
     }
@@ -101,6 +104,7 @@ const MyNCRInternalAuth = () => {
   }, [userInfoFetching]);
 
   useEffect(() => {
+    if (!isAuthenticated) return;
     if (!isFetchingUserInfo && userInfo) {
       localStorage.setItem('user', JSON.stringify(userInfo));
       const roles = userInfo?.roles || [];
@@ -151,7 +155,7 @@ const MyNCRInternalAuth = () => {
               'Not able to redirect to dashboard.'
             );
           }
-        }, 3000);
+        }, 2000);
       } else {
         openNotificationWithIcon(
           'error',
@@ -182,6 +186,7 @@ const MyNCRInternalAuth = () => {
       });
     } catch (e) {
       setAuthFetching(false);
+      localStorage.removeItem('authType');
       openNotificationWithIcon(
         'error',
         'Something went wrong',
@@ -222,6 +227,15 @@ const MyNCRInternalAuth = () => {
               <div className="flex items-center gap-4">
                 <Spin wrapperClassName="splash-screen" />
                 <p>Redirecting...</p>
+              </div>
+            )}
+            {action === 'logout' && (
+              <div className="flex flex-col items-center gap-4">
+                <p>You have successfully logged out.</p>
+                <p>
+                  To access the application again click the link from MyNCR
+                  portal
+                </p>
               </div>
             )}
           </div>
