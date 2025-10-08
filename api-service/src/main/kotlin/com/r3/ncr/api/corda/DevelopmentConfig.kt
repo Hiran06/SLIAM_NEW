@@ -18,14 +18,14 @@ import org.springframework.web.client.RestClient
 @Profile("!corda")
 open class DevelopmentConfig {
 
-    @Value("\${keycloak.auth-server-url}")
-    val authServerUrl: String = ""
+    @Value("\${mcn-source-base-url}")
+    val baseUrl: String = "https://ao.portal.ncratleos.com/api/"
 
-    @Value("\${keycloak.realm}")
-    val realm: String = "ncr"
+    @Value("\${mcn-source-api-key}")
+    val apiKey: String = ""
 
-    @Value("\${keycloak.resource}")
-    val clientId: String = "ncr-client"
+    @Value("\${mcn-source-api-key-service}")
+    val service: String = "SLIAM"
 
     @Bean
     open fun assetService(
@@ -101,5 +101,16 @@ open class DevelopmentConfig {
         return CDMAddEditBulkExporterImpl(siteNameUpdatesRepository
         )
     }
+
+    @Bean
+    open fun restClient(): RestClient {
+        return RestClient.builder()
+            .baseUrl(baseUrl)
+            .defaultHeader("Accept", "application/json")
+            .defaultHeader("ao-api-key", apiKey)
+            .defaultHeader("ao-api-key-service", service)
+            .build()
+    }
+
 }
 

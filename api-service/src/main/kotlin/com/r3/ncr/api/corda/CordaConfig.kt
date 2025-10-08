@@ -12,10 +12,20 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
+import org.springframework.web.client.RestClient
 
 @Configuration
 @Profile("corda")
 open class CordaConfig {
+
+    @Value("\${mcn-source-base-url}")
+    val baseUrl: String = "https://ao.portal.ncratleos.com/api/"
+
+    @Value("\${mcn-source-api-key}")
+    val apiKey: String = ""
+
+    @Value("\${mcn-source-api-key-service}")
+    val service: String = "SLIAM"
 
     @Bean
     open fun assetService(
@@ -150,5 +160,15 @@ open class CordaConfig {
             assetAuditService = assetAuditService,
             onLedgerTruncateTableNames=onLedgerTruncateTableNames,
         )
+    }
+
+    @Bean
+    open fun restClient(): RestClient {
+        return RestClient.builder()
+            .baseUrl(baseUrl)
+            .defaultHeader("Accept", "application/json")
+            .defaultHeader("ao-api-key", apiKey)
+            .defaultHeader("ao-api-key-service", service)
+            .build()
     }
 }

@@ -7,7 +7,7 @@ spring:
     max-request-size: 2GB
 
   profiles:
-    active: ##r3Infra, local, corda
+    active: local, corda
 
   liquibase:
     contexts: h2
@@ -67,7 +67,9 @@ corda-rpc:
     username: ${CORDA_RPC_USERNAME}
     password: ${CORDA_RPC_PASSWORD}
 
-
+mcn-source-base-url: https://ao.portal.ncratleos.com/api/
+mcn-source-api-key: ${MCN_SOURCE_API_KEY}
+mcn-source-api-key-service: SLIAM
 uploads-dir: ./csv-files/
 validate-address-apikey: ${GOOGLE_MAPS_API_KEY}
 valid-address-radius: 0.3
@@ -199,9 +201,6 @@ corda-rpc:
     username: ${NODE_NOTARY_USERNAME}
     password: ${NODE_NOTARY_PASSWORD}
 uploads-dir: ${CSV_FILES_PATH}
-mcn-source-base-url: https://ao.portal.ncratleos.com/api/
-mcn-source-api-key: q9kViruwGdFr7cGFgUuPEC3ucA6F3ufxJnUb
-mcn-source-api-key-service: SLIAM
 validate-address-apikey: ${GOOGLE_MAPS_API_KEY}
 onledger-truncate-tablenames: asset_states,contract_states,contract_states_asset,node_transactions,vault_linear_states_parts,vault_linear_states,vault_states,state_party
 cors:
