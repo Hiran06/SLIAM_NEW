@@ -95,13 +95,6 @@ open class DevelopmentConfig {
     }
 
     @Bean
-    open fun userInfoService(
-        @Autowired restClient: RestClient
-    ): UserInfoService {
-        return UserInfoServiceImpl(restClient)
-    }
-
-    @Bean
     open fun cdmAddEditFileCDMAddEditBulkExporter(
         @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
     ): CDMAddEditBulkExporterImpl {

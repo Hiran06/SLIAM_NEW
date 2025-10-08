@@ -7,19 +7,19 @@ import org.springframework.web.client.RestClient
 
 
 @Configuration
-class RestClientConfig {
+open class RestClientConfig {
 
-    @Value("\${mcn-source-base-url}")
-    private val baseUrl = ""
+    //@Value("\${mcn-source-base-url}")
+    val baseUrl: String = "https://ao.portal.ncratleos.com/api/"
 
-    @Value("\${mcn-source-api-key}")
-    private val apiKey = ""
+    //@Value("\${mcn-source-api-key}")
+    val apiKey: String = "q9kViruwGdFr7cGFgUuPEC3ucA6F3ufxJnUb"
 
-    @Value("\${mcn-source-api-key-service}")
-    private val service = "SLIAM"
+    //@Value("\${mcn-source-api-key-service}")
+    val service: String = "SLIAM"
 
     @Bean
-    fun restClient(): RestClient {
+    open fun restClient(): RestClient {
         return RestClient.builder()
             .baseUrl(baseUrl)
             .defaultHeader("Accept", "application/json")

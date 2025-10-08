@@ -657,7 +657,8 @@ open class AssetServiceImpl(
             "address" to Pair("s.address_line1", "LIKE"),
             "ncrSiteId" to Pair("s.ncr_site_id", "LIKE"),
             "customerId" to Pair("c.id", "LIKE"),
-            "customerNbr" to Pair("c.customer_nbr", "LIKE")
+            "customerNbr" to Pair("c.customer_nbr", "LIKE"),
+            "mcns" to Pair("c.customer_nbr", "IN")
         )
     }
 
@@ -703,6 +704,10 @@ open class AssetServiceImpl(
             if(filterColumns.containsKey(key)) {
                 val (column, operation) = filterColumns[key]!!
                 when(operation) {
+                    "IN" -> {
+                        val values = value.split(",").joinToString(",") { "'$it'" }
+                        whereParts += "$column in ($values)"
+                    }
                     "=" -> {
                         whereParts += "$column = :$key"
                         paramBindings[key] = value
