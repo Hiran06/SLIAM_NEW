@@ -1,89 +1,90 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
-import { notification, Spin } from 'antd';
+import { Spin } from 'antd';
+import { useNavigate } from 'react-router-dom';
 
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
 import useAuth from '../../hooks/useAuth';
-import { CustomIdTokenClaims } from '../../utils/authConfig';
-import { NotificationType } from '../../utils/types';
-
-interface LoginResponse {
-  accessToken: string;
-  idTokenClaims: CustomIdTokenClaims;
-}
+import useAzureB2C from '../../hooks/useAzureB2C';
+import { removeSession } from '../../utils/helpers';
 
 const MyNCRExternalAuth = () => {
-  const authData = useAuth();
+  const authFetching = useRef(false);
+  const userInfoFetching = useRef(false);
+  const appRedirect = useRef(false);
+  const { auth, setAuth } = useAuth() || {};
+  const navigate = useNavigate();
 
-  const [api, contextHolder] = notification.useNotification();
+  const urlParams = new URLSearchParams(window.location.search);
+  const action = urlParams.get('action') || '';
+  const { isFetchingUserInfo, contextHolder, handleLogin } = useAzureB2C();
 
-  const [authFetching, setAuthFetching] = React.useState(true);
-  const [userInfoFetching, setUserInfoFetching] = React.useState(false);
-  const [mcnFetching, setMcnFetching] = React.useState(false);
+  useEffect(() => {
+    if (action === 'logout') return;
+    authFetching.current = true;
+    handleLogin();
+  }, []);
 
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
-
-  const changeLoadingState = () => {
-    if (authFetching === true) {
-      setAuthFetching(false);
-      return;
+  useEffect(() => {
+    if (action === 'logout') return;
+    if (isFetchingUserInfo) {
+      authFetching.current = false;
+      userInfoFetching.current = true;
     }
-    if (userInfoFetching === true) {
-      setUserInfoFetching(false);
-      return;
+  }, [action, isFetchingUserInfo]);
+
+  useEffect(() => {
+    if (action === 'logout') return;
+    if (auth && auth.user) {
+      userInfoFetching.current = false;
+      appRedirect.current = true;
+      setTimeout(() => {
+        if (auth.roles.includes('ncr-client')) {
+          navigate('/asset-list');
+        }
+      }, 2000);
     }
-    if (mcnFetching === true) {
-      setMcnFetching(false);
+  }, [auth]);
+
+  useEffect(() => {
+    if (action === 'logout') {
+      removeSession();
     }
-  };
-
-  setTimeout(() => {
-    changeLoadingState();
-  }, 3000);
-
-  setTimeout(() => {
-    changeLoadingState();
-  }, 6000);
-
-  setTimeout(() => {
-    changeLoadingState();
-  }, 9000);
+  }, [action]);
 
   return (
     <>
       {contextHolder}
       <div className="bg-cover bg-darkgreen bg-ncr-brand-light-teal flex flex-col w-full h-screen overflow-hidden overscroll-none relative">
-        <div className="absolute top-2 left-4 w-full">
+        <div className="flex-grow flex flex-col items-center justify-center login-page text-white">
           <img src={Logo} alt="NCR Logo" className="w-auto h-16" />
-        </div>
-        <div className="flex-grow flex items-center justify-center login-page text-white">
           <div className="p-4 rounded-md">
-            {authFetching && (
+            {authFetching.current && (
               <div className="flex items-center gap-4">
                 <Spin wrapperClassName="splash-screen" />
                 <p>Authenticating...</p>
               </div>
             )}
-            {userInfoFetching && (
+            {userInfoFetching.current && (
               <div className="flex items-center gap-4">
                 <Spin wrapperClassName="splash-screen" />
                 <p>Fetching User Info...</p>
               </div>
             )}
-            {mcnFetching && (
+            {appRedirect.current && (
               <div className="flex items-center gap-4">
                 <Spin wrapperClassName="splash-screen" />
-                <p>Fetching MCN Info...</p>
+                <p>Redirecting...</p>
+              </div>
+            )}
+            {action === 'logout' && (
+              <div className="flex flex-col items-center gap-4">
+                <p>You have successfully logged out.</p>
+                <p>
+                  To access the application again click the link from MyNCR
+                  portal
+                </p>
               </div>
             )}
           </div>

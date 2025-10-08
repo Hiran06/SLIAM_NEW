@@ -147,3 +147,38 @@ export const encodeStringBase64Url = (input: ArrayBuffer): string => {
   const base64 = btoa(String.fromCharCode(...new Uint8Array(input)));
   return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 };
+
+export const generatePkceCodes = async () => {
+  const codeVerifier = generateRandomString(64);
+  const hash = await encodeStringSha256(codeVerifier);
+  const codeChallenge = encodeStringBase64Url(hash);
+  localStorage.setItem('pkce_code_verifier', codeVerifier);
+  return codeChallenge;
+};
+
+export const generateLoginURL = async () => {
+  const codeChallenge = await generatePkceCodes();
+  const urlQueryParams = new URLSearchParams({
+    response_type: 'code',
+    client_id: import.meta.env.VITE_APP_AZUREAD_B2C_CLIENTID,
+    redirect_uri: import.meta.env.VITE_APP_AZUREAD_REDIRECT_URL,
+    scope: 'openid offline_access profile',
+    code_challenge: codeChallenge,
+    code_challenge_method: 'S256',
+  });
+  return `${
+    import.meta.env.VITE_APP_AZUREAD_B2C_AUTHORITY
+  }/oauth2/v2.0/authorize?${urlQueryParams.toString()}`;
+};
+
+export const removeSession = () => {
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('customer');
+  localStorage.removeItem('user');
+  localStorage.removeItem('userPreferences_pageSize');
+  localStorage.removeItem('customerAssetExportLogId');
+  localStorage.removeItem('pkce_code_verifier');
+  localStorage.removeItem('auth');
+  localStorage.removeItem('authType');
+};

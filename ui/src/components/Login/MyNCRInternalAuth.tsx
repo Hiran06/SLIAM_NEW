@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 
-import { InteractionStatus } from '@azure/msal-browser';
 import { useIsAuthenticated, useMsal } from '@azure/msal-react';
 import { useQuery } from '@tanstack/react-query';
 import { notification, Spin } from 'antd';
@@ -16,20 +15,22 @@ import {
   loginRequest,
   REQUIRED_ROLES,
 } from '../../utils/authConfig';
+import { removeSession } from '../../utils/helpers';
 import { NotificationType } from '../../utils/types';
 
 const MyNCRInternalAuth = () => {
   const navigate = useNavigate();
-  const { instance, inProgress } = useMsal();
+  const { instance } = useMsal();
   const isAuthenticated = useIsAuthenticated();
   const authData = useAuth();
   const { setAuth } = authData || {}; // Handle null authData
 
   const [api, contextHolder] = notification.useNotification();
 
-  const [authFetching, setAuthFetching] = React.useState(true);
-  const [userInfoFetching, setUserInfoFetching] = React.useState(false);
-  const [appRedirect, setAppRedirect] = React.useState(false);
+  const authFetching = useRef(false);
+  const userInfoFetching = useRef(false);
+  const appRedirect = useRef(false);
+
   const authType = localStorage.getItem('authType') || '';
   const urlParams = new URLSearchParams(window.location.search);
   const action = urlParams.get('action') || '';
@@ -59,7 +60,7 @@ const MyNCRInternalAuth = () => {
   const fetchAuth = async () => {
     try {
       await instance.initialize();
-      setAuthFetching(true);
+      authFetching.current = true;
       const accounts = instance.getAllAccounts();
       if (accounts.length === 0) {
         throw new Error('No accounts found');
@@ -82,10 +83,10 @@ const MyNCRInternalAuth = () => {
           accessToken,
         };
       });
-      setAuthFetching(false);
-      setUserInfoFetching(true);
+      authFetching.current = false;
+      userInfoFetching.current = true;
     } catch (error) {
-      setAuthFetching(false);
+      authFetching.current = false;
       if (action === 'logout') return;
       localStorage.setItem('authType', 'internal');
       window.location.reload();
@@ -98,15 +99,22 @@ const MyNCRInternalAuth = () => {
   }, []);
 
   useEffect(() => {
-    if (authFetching === false) {
+    if (authFetching.current === false && action !== 'logout') {
       refetchUserInfo();
     }
-  }, [userInfoFetching]);
+  }, [action, authFetching]);
+
+  useEffect(() => {
+    if (action === 'logout') {
+      removeSession();
+    }
+  }, [action]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
     if (!isFetchingUserInfo && userInfo) {
       localStorage.setItem('user', JSON.stringify(userInfo));
+      localStorage.setItem('authType', 'internal');
       const roles = userInfo?.roles || [];
       const isAuthorized = roles.some((role: string) =>
         REQUIRED_ROLES.includes(role)
@@ -122,18 +130,14 @@ const MyNCRInternalAuth = () => {
           'Login Successful',
           'You have been logged in successfully.'
         );
-        setAuthFetching(false);
-        setUserInfoFetching(false);
-        setAppRedirect(true);
-        setTimeout(() => {
-          setAppRedirect(false);
-          try {
-            // for ncr customer roles
-            if (roles.includes('ncr-client')) {
-              navigate('/asset-list');
-              return;
-            }
 
+        authFetching.current = false;
+        userInfoFetching.current = false;
+        appRedirect.current = true;
+
+        setTimeout(() => {
+          appRedirect.current = false;
+          try {
             // for ncr user roles
             if (roles.includes('ncr-user')) {
               navigate('/ncr-user/customers');
@@ -162,7 +166,7 @@ const MyNCRInternalAuth = () => {
           'Unauthorized',
           'You do not have the required permissions to access this application.'
         );
-        setUserInfoFetching(false);
+        userInfoFetching.current = false;
       }
     }
   }, [userInfo]);
@@ -170,6 +174,7 @@ const MyNCRInternalAuth = () => {
   // show popup
   const handleLogin = async () => {
     try {
+      authFetching.current = true;
       await instance.initialize();
       await instance.clearCache();
       const response: {
@@ -185,7 +190,7 @@ const MyNCRInternalAuth = () => {
         };
       });
     } catch (e) {
-      setAuthFetching(false);
+      authFetching.current = false;
       localStorage.removeItem('authType');
       openNotificationWithIcon(
         'error',
@@ -199,7 +204,7 @@ const MyNCRInternalAuth = () => {
   useEffect(() => {
     if (authType === '') return;
     if (authType !== 'internal') return;
-    if (authType === 'internal' && !isAuthenticated) {
+    if (authType === 'internal' && !isAuthenticated && action !== 'logout') {
       handleLogin();
     }
   }, [authType]);
@@ -211,19 +216,19 @@ const MyNCRInternalAuth = () => {
         <div className="flex-grow flex flex-col items-center justify-center login-page text-white">
           <img src={Logo} alt="NCR Logo" className="w-auto h-16" />
           <div className="p-4 rounded-md">
-            {authFetching && (
+            {authFetching.current && (
               <div className="flex items-center gap-4">
                 <Spin wrapperClassName="splash-screen" />
                 <p>Authenticating...</p>
               </div>
             )}
-            {userInfoFetching && (
+            {userInfoFetching.current && (
               <div className="flex items-center gap-4">
                 <Spin wrapperClassName="splash-screen" />
                 <p>Fetching User Info...</p>
               </div>
             )}
-            {appRedirect && (
+            {appRedirect.current && (
               <div className="flex items-center gap-4">
                 <Spin wrapperClassName="splash-screen" />
                 <p>Redirecting...</p>

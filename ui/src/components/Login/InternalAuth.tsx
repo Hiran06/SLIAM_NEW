@@ -151,7 +151,6 @@ const InternalAuth = () => {
       } = await instance.acquireTokenPopup(loginRequest.internal);
       setLoginResponse(response);
     } catch (e) {
-      console.log(e);
       openNotificationWithIcon(
         'error',
         'Something went wrong',

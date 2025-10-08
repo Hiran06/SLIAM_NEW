@@ -34,7 +34,10 @@ import * as ROUTES from './Routes/Routes';
 import { msalConfig } from './utils/authConfig';
 
 const msalInstance = new PublicClientApplication(msalConfig.internal);
-const authType = localStorage.getItem('authType') || '';
+const authType =
+  window.location.pathname.split('/').pop() ||
+  localStorage.getItem('authType') ||
+  '';
 
 const router = createBrowserRouter(
   createRoutesFromElements(
