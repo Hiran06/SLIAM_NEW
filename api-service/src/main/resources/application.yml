@@ -7,7 +7,7 @@ spring:
     max-request-size: 2GB
 
   profiles:
-    active: ## ncrInfra, local, corda
+    active: #ncrInfra, local, corda
 
   liquibase:
     contexts: h2

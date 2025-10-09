@@ -1,42 +1,17 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.dto.McnSourceResponse
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import com.r3.ncr.api.enums.CustomerIDToMCNMap
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
-import org.springframework.web.client.RestClient
 
 interface UserInfoService {
     fun userInfo(authentication: JwtAuthenticationToken): Map<String, Any?>
 }
 
 open class UserInfoServiceImpl(
-    private val restClient: RestClient?,
-    private val isNCRInfra: Boolean
-): UserInfoService {
+    private val mcnService: MCNService
+) : UserInfoService {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
-
-    private fun fetchMCNForUser(emailId: String): List<String>{
-        if(isNCRInfra) {
-            val response = restClient!!.get()
-                .uri("users/me")
-                .header("ao-api-key-user", emailId)
-                .retrieve()
-                .body(McnSourceResponse::class.java)
-            return response?.mcns ?: emptyList()
-        }else{
-            return getMockMCN(emailId)
-        }
-    }
-
-    private fun getMockMCN(emailId: String): List<String> {
-        val mcn = CustomerIDToMCNMap.entries.firstOrNull { (it.emailId == emailId) }?.mcn
-        if(mcn == null)
-            return emptyList()
-        else
-            return listOf(mcn)
-    }
 
     override fun userInfo(authentication: JwtAuthenticationToken): Map<String, Any?> {
         val jwt = authentication.token
@@ -64,7 +39,7 @@ open class UserInfoServiceImpl(
             ?: jwt.getClaimAsString("emails") // Some B2C policies return array under "emails"
             ?: jwt.getClaimAsString("email")
 
-        val mcns = fetchMCNForUser(emailId.toString())
+        val mcns = mcnService.fetchMCNForUser(emailId.toString())
 
         return mapOf(
             "name" to name,

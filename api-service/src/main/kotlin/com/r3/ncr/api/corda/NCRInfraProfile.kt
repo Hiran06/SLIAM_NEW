@@ -1,7 +1,7 @@
 package com.r3.ncr.api.corda
 
-import com.r3.ncr.api.service.UserInfoService
-import com.r3.ncr.api.service.UserInfoServiceImpl
+import com.r3.ncr.api.service.MCNService
+import com.r3.ncr.api.service.MCNServiceImpl
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -13,9 +13,9 @@ import org.springframework.web.client.RestClient
 open class NCRInfraProfile {
 
     @Bean
-    open fun userInfoService(
+    open fun mcnService(
         @Autowired restClient: RestClient
-    ): UserInfoService {
-        return UserInfoServiceImpl(restClient, true)
+    ): MCNService {
+        return MCNServiceImpl(restClient ,true)
     }
 }

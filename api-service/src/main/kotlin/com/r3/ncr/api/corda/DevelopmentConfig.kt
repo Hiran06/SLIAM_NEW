@@ -3,15 +3,15 @@ package com.r3.ncr.api.corda
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
+import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.api.service.support.DataResetService
+import com.r3.ncr.api.service.support.StubDataResetService
+import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
-import jakarta.persistence.EntityManager
-import com.r3.ncr.api.service.support.CachingService
-import com.r3.ncr.api.service.support.DataResetService
-import com.r3.ncr.api.service.support.StubDataResetService
 import org.springframework.web.client.RestClient
 
 @Configuration
@@ -110,6 +110,13 @@ open class DevelopmentConfig {
             .defaultHeader("ao-api-key", apiKey)
             .defaultHeader("ao-api-key-service", service)
             .build()
+    }
+
+    @Bean
+    open fun userInfoService(
+        @Autowired mcnService: MCNService
+    ): UserInfoService {
+        return UserInfoServiceImpl(mcnService)
     }
 
 }

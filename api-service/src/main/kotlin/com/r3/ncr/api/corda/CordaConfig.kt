@@ -171,4 +171,11 @@ open class CordaConfig {
             .defaultHeader("ao-api-key-service", service)
             .build()
     }
+
+    @Bean
+    open fun userInfoService(
+        @Autowired mcnService: MCNService
+    ): UserInfoService {
+        return UserInfoServiceImpl(mcnService)
+    }
 }
