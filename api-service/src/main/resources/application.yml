@@ -67,7 +67,7 @@ corda-rpc:
     username: ${CORDA_RPC_USERNAME}
     password: ${CORDA_RPC_PASSWORD}
 
-mcn-source-base-url: https://ao.portal.ncratleos.com/api/
+mcn-source-base-url: ${MCN_SOURCE_BASE_URL}
 mcn-source-api-key: ${MCN_SOURCE_API_KEY}
 mcn-source-api-key-service: SLIAM
 uploads-dir: ./csv-files/

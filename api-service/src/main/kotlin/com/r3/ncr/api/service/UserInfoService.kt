@@ -24,7 +24,6 @@ open class UserInfoServiceImpl(
                 .header("ao-api-key-user", emailId)
                 .retrieve()
                 .body(McnSourceResponse::class.java)
-
             return response?.mcns ?: emptyList()
         }else{
             return getMockMCN(emailId)
