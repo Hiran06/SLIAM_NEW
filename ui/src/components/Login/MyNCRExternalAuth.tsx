@@ -20,13 +20,15 @@ const MyNCRExternalAuth = () => {
 
   const urlParams = new URLSearchParams(window.location.search);
   const action = urlParams.get('action') || '';
-  const { isFetchingUserInfo, contextHolder, handleLogin } = useAzureB2C();
+  const { isFetchingUserInfo, contextHolder, handleLogin, code } =
+    useAzureB2C();
 
   useEffect(() => {
     if (action === 'logout') return;
     authFetching.current = true;
+    if (code) return;
     handleLogin();
-  }, []);
+  }, [code]);
 
   useEffect(() => {
     if (action === 'logout') return;

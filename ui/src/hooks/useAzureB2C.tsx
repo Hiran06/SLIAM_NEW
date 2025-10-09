@@ -167,6 +167,7 @@ const useAzureB2C = () => {
     isProcessingToken: isProcessingTokenRef.current,
     contextHolder,
     handleLogin,
+    code,
   };
 };
 
