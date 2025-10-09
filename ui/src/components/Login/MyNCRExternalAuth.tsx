@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
-import { Spin } from 'antd';
+import { QuestionCircleFilled } from '@ant-design/icons';
+import { FloatButton, Popover, Spin } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
@@ -8,6 +9,7 @@ import './Login.scss';
 import useAuth from '../../hooks/useAuth';
 import useAzureB2C from '../../hooks/useAzureB2C';
 import { removeSession } from '../../utils/helpers';
+import { RequiredHelp } from '../comman/RequiredHelp';
 
 const MyNCRExternalAuth = () => {
   const authFetching = useRef(false);
@@ -90,6 +92,14 @@ const MyNCRExternalAuth = () => {
           </div>
         </div>
       </div>
+      <Popover content={<RequiredHelp page="login" />} placement="topLeft">
+        <FloatButton
+          icon={<QuestionCircleFilled className="text-ncr-brand-dark-teal" />}
+          type="default"
+          style={{ insetInlineEnd: 24 }}
+          shape="circle"
+        />
+      </Popover>
     </>
   );
 };

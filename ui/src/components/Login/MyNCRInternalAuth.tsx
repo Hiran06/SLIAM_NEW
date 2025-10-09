@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
+import { QuestionCircleFilled } from '@ant-design/icons';
 import { useIsAuthenticated, useMsal } from '@azure/msal-react';
 import { useQuery } from '@tanstack/react-query';
-import { notification, Spin } from 'antd';
+import { FloatButton, notification, Popover, Spin } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { axiosPrivate } from '../../api/axios';
@@ -17,6 +18,7 @@ import {
 } from '../../utils/authConfig';
 import { removeSession } from '../../utils/helpers';
 import { NotificationType } from '../../utils/types';
+import { RequiredHelp } from '../comman/RequiredHelp';
 
 const MyNCRInternalAuth = () => {
   const navigate = useNavigate();
@@ -246,6 +248,14 @@ const MyNCRInternalAuth = () => {
           </div>
         </div>
       </div>
+      <Popover content={<RequiredHelp page="login" />} placement="topLeft">
+        <FloatButton
+          icon={<QuestionCircleFilled className="text-ncr-brand-dark-teal" />}
+          type="default"
+          style={{ insetInlineEnd: 24 }}
+          shape="circle"
+        />
+      </Popover>
     </>
   );
 };
