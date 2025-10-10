@@ -11,13 +11,31 @@ parameters:
     type: string
   - name: VITE_APP_API_URL
     type: string
-  - name: VITE_APP_AZUREAD_CLIENTID
-    type: string
-  - name: VITE_APP_AZUREAD_AUTHORITY
-    type: string
+  # - name: VITE_APP_AZUREAD_CLIENTID
+  #   type: string
+  # - name: VITE_APP_AZUREAD_AUTHORITY
+  #   type: string
   - name: VITE_APP_AZUREAD_REDIRECT_URL
+  #   type: string
+  # - name: VITE_APP_AZUREAD_SCOPES
+  #   type: string
+  - name: VITE_APP_AZUREAD_INTERNAL_AUTHORITY
     type: string
-  - name: VITE_APP_AZUREAD_SCOPES
+  - name: VITE_APP_AZUREAD_INTERNAL_CLIENTID
+    type: string
+  - name: VITE_APP_AZUREAD_INTERNAL_SCOPES
+    type: string
+  - name: VITE_APP_AZUREAD_INTERNAL_REDIRECT_URL
+    type: string
+  - name: VITE_APP_AZUREAD_B2C_AUTHORITY
+    type: string
+  - name: VITE_APP_AZUREAD_B2C_CLIENTID
+    type: string
+  - name: VITE_APP_AZUREAD_B2C_SCOPES
+    type: string
+  - name: VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES
+    type: string
+  - name: VITE_APP_AZUREAD_B2C_REDIRECT_URL
     type: string
 
 steps:
