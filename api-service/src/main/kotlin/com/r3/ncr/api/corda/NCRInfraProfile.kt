@@ -1,7 +1,7 @@
 package com.r3.ncr.api.corda
 
 import com.r3.ncr.api.service.MCNService
-import com.r3.ncr.api.service.MCNServiceImpl
+import com.r3.ncr.api.service.MCNServiceNCR
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -16,6 +16,6 @@ open class NCRInfraProfile {
     open fun mcnService(
         @Autowired restClient: RestClient
     ): MCNService {
-        return MCNServiceImpl(restClient ,true)
+        return MCNServiceNCR(restClient)
     }
 }
