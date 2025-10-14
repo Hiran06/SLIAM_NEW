@@ -12,6 +12,7 @@ import {
 import { Col, Button, Table, Card, notification, Space } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 import { useUserPreferences } from '../../../../Context/UserPreferencesProvider';
 import { useGetAllAssets } from '../../../../hooks/queries/asset-list/useGetAllAssets';
@@ -37,6 +38,7 @@ const AssetListCardTitle = () => {
 };
 
 const NCRUserAssets = () => {
+  const navigate = useNavigate();
   const { auth, _ } = useAuth();
 
   const [api, contextHolder] = notification.useNotification();
@@ -433,7 +435,11 @@ const NCRUserAssets = () => {
       key: 'action',
       render: (text, record) => (
         <Space size="middle">
-          <Button type="primary" size="small">
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => navigate(`/ncr-user/assets/${record.assetId}`)}
+          >
             View
           </Button>
         </Space>

@@ -28,7 +28,9 @@ import { useNavigate } from 'react-router-dom';
 
 import './SingleAsset.scss';
 import AssetService from '../../../APIServices/AssetService';
+import { UserRole } from '../../../auth/AuthProvider';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { useTagsWithColors } from '../../../hooks/useFlags';
 import { ContractType } from '../../../models/ContractType';
@@ -53,6 +55,7 @@ interface TableParams {
 }
 
 const SingleAsset = () => {
+  const { auth } = useAuth();
   const [current, setCurrent] = useState('asset-services');
 
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
@@ -127,6 +130,19 @@ const SingleAsset = () => {
     setValue('site.id', id, { shouldValidate: true });
   };
 
+  const ncrUserItems: TabsProps['items'] = [
+    {
+      label: 'Entitlements',
+      key: 'asset-services',
+      children: <AssetEntitlements singleAsset={singleAsset} />,
+    },
+    {
+      label: 'Location History',
+      key: 'location-history',
+      children: <AssetLocationHistory singleAsset={singleAsset} />,
+    },
+  ];
+
   const items: TabsProps['items'] = [
     {
       label: 'Entitlements',
@@ -138,13 +154,6 @@ const SingleAsset = () => {
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },
-    // Commenting out Pending Tasks in Master
-    // {
-    //   label: 'Pending Tasks',
-    //   key: 'pending-tasks',
-    //   children: <AssetPendingTasks assetId={singleAsset?.id} />,
-    // },
-
     {
       label: 'Asset History',
       key: 'asset-history',
@@ -363,14 +372,16 @@ const SingleAsset = () => {
         </Card>
       </Col>
       <Col xs={24} xl={18}>
-        {isLoading ? (
+        {isLoading && auth ? (
           <Skeleton loading={isLoading} />
         ) : (
           <Tabs
             defaultActiveKey="action-required"
             className="custom-tabs"
             onTabClick={(key) => onChange(key)}
-            items={items}
+            items={
+              auth?.roles.includes(UserRole.ncrUser) ? ncrUserItems : items
+            }
             activeKey={current}
           />
         )}

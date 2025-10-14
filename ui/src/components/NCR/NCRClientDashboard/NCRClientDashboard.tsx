@@ -8,14 +8,16 @@ import { UserRole } from '../../../auth/AuthProvider';
 import PersistLogin from '../../../auth/PersistLogin';
 import RequireAuth from '../../../auth/RequireAuth';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAuth from '../../../hooks/useAuth';
 import * as ROUTES from '../../../Routes/Routes';
 import Loader from '../../Loader/Loader';
 
 const NCRClientDashboard: React.FC = () => {
   const location = useLocation();
   const { singleClient, refetch, id: customerID } = useClient();
+  const { auth, setAuth } = useAuth();
 
-  const menuItems = [
+  const ncrAdminMenuItems = [
     {
       key: '1',
       label: (
@@ -78,6 +80,17 @@ const NCRClientDashboard: React.FC = () => {
     },
   ];
 
+  const ncrUserMenuItems = [
+    {
+      key: '1',
+      label: (
+        <Link className="active" to={ROUTES.CLIENT_PROFILE_ASSETS} replace>
+          Client Assets
+        </Link>
+      ),
+    },
+  ];
+
   useEffect(() => {
     if (customerID) {
       refetch();
@@ -91,7 +104,7 @@ const NCRClientDashboard: React.FC = () => {
   return (
     <div className="client-dashboard">
       <PersistLogin>
-        <RequireAuth allowedRoles={[UserRole.client, UserRole.admin]}>
+        <RequireAuth allowedRoles={[UserRole.admin, UserRole.ncrUser]}>
           <Row>
             <Col span={24} className="client-header" id="clientNav">
               <span className="mb-8">
@@ -106,9 +119,14 @@ const NCRClientDashboard: React.FC = () => {
                 selectable={false}
               /> */}
               <div className="flex items-center justify-start gap-10 client-home-menu pl-5 py-3 text-ncr-brand-dark-teal">
-                {menuItems.map((item) => (
-                  <div key={item.key}>{item.label}</div>
-                ))}
+                {auth?.roles.includes(UserRole.admin) &&
+                  ncrAdminMenuItems.map((item) => (
+                    <div key={item.key}>{item.label}</div>
+                  ))}
+                {auth?.roles.includes(UserRole.ncrUser) &&
+                  ncrUserMenuItems.map((item) => (
+                    <div key={item.key}>{item.label}</div>
+                  ))}
               </div>
             </Col>
           </Row>

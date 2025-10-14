@@ -188,4 +188,19 @@ export const NCRUserRoutes: Routes[] = [
     element: <NCRUserAssets />,
     routeType: [routeType.ncrUser],
   },
+  {
+    path: ROUTES.ASSETS_SINGLE,
+    element: <SingleAssetNCR />,
+    routeType: [routeType.ncrUser],
+  },
+  /* {
+    path: ROUTES.CLIENT_PROFILE_ASSETS,
+    element: <ClientAssets />,
+    routeType: [routeType.ncrUser],
+  },
+  {
+    path: ROUTES.CLIENT_PROFILE_ASSETS_SINGLE,
+    element: <SingleAssetNCR />,
+    routeType: [routeType.ncrUser],
+  }, */
 ];

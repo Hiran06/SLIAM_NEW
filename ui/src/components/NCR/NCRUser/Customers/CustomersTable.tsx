@@ -37,7 +37,7 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const navigate = useNavigate();
   const getSingleCustomerView = (customerID: string) => {
     setId(customerID);
-    navigate(`/ncr/customers/${customerID}/overview`, {
+    navigate(`/ncr-user/customers/${customerID}/overview`, {
       replace: true,
       state: { customerID },
     });
