@@ -29,6 +29,8 @@ const InternalAuth = () => {
   const [loginResponse, setLoginResponse] = React.useState<LoginResponse>();
   const authType = localStorage.getItem('authType') || '';
   const [userInfoLoader, setUserInfoLoader] = React.useState(false);
+  const urlParams = new URLSearchParams(window.location.search);
+  const action = urlParams.get('action') || '';
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -99,6 +101,7 @@ const InternalAuth = () => {
   };
 
   const handleRedirectAlreadyLoggedIn = async () => {
+    if (action === 'logout') return;
     try {
       const { accessToken, roles } = auth;
       // for ncr customer roles

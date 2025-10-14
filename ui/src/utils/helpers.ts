@@ -173,7 +173,7 @@ export const generateLoginURL = async (path: string) => {
   }/oauth2/v2.0/authorize?${urlQueryParams.toString()}`;
 };
 
-export const removeSession = () => {
+export const removeSession = async () => {
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('accessToken');
   localStorage.removeItem('customer');
@@ -183,4 +183,5 @@ export const removeSession = () => {
   localStorage.removeItem('pkce_code_verifier');
   localStorage.removeItem('auth');
   localStorage.removeItem('authType');
+  localStorage.removeItem('authEntry');
 };

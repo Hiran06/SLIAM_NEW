@@ -20,8 +20,8 @@ const MainHeader = () => {
     null
   );
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    logout();
   };
 
   useEffect(() => {

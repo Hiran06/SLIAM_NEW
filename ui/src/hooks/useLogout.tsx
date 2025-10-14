@@ -1,23 +1,24 @@
-import { useMsal } from '@azure/msal-react';
 import { useNavigate } from 'react-router-dom';
+
+import { removeSession } from '../utils/helpers';
 
 const useLogout = () => {
   const navigate = useNavigate();
   // const { instance } = useMsal();
 
   const logout = async () => {
-    if (localStorage.getItem('authType') === 'internal') {
-      /* await instance.initialize();
-      const accounts = instance.getAllAccounts();
-      if (accounts.length > 0) {
-        await instance.logoutRedirect({
-          postLogoutRedirectUri: '/auth/internal?action=logout',
-        });
-      } */
+    // await instance.logoutPopup();
+    if (localStorage.getItem('authEntry') === 'myncr-internal') {
       navigate('/auth/internal?action=logout', { replace: true });
-    } else {
-      navigate('/auth/external?action=logout', { replace: true });
+      return;
     }
+    if (localStorage.getItem('authEntry') === 'myncr-external') {
+      navigate('/auth/external?action=logout', { replace: true });
+      return;
+    }
+
+    removeSession();
+    navigate('/?action=logout', { replace: true });
   };
 
   return logout;

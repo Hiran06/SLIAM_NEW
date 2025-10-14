@@ -57,9 +57,13 @@ const useAzureB2C = () => {
 
   const handleLogin = async () => {
     try {
+      if (path) {
+        localStorage.setItem('authEntry', 'myncr-external');
+      }
       const url = await generateLoginURL(path || '');
       window.location.href = url;
     } catch (e) {
+      localStorage.removeItem('authEntry');
       openNotificationWithIcon(
         'error',
         'Something went wrong',

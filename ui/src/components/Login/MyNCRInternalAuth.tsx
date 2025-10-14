@@ -115,6 +115,7 @@ const MyNCRInternalAuth = () => {
   useEffect(() => {
     if (!isAuthenticated) return;
     if (!isFetchingUserInfo && userInfo) {
+      localStorage.setItem('authEntry', 'myncr-internal');
       localStorage.setItem('user', JSON.stringify(userInfo));
       localStorage.setItem('authType', 'internal');
       const roles = userInfo?.roles || [];
