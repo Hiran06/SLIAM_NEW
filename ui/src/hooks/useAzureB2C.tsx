@@ -31,6 +31,8 @@ const useAzureB2C = () => {
   const urlParams = new URLSearchParams(window.location.search);
   const code = urlParams.get('code');
 
+  const path = window.location.pathname.split('/').pop();
+
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -55,7 +57,7 @@ const useAzureB2C = () => {
 
   const handleLogin = async () => {
     try {
-      const url = await generateLoginURL();
+      const url = await generateLoginURL(path || '');
       window.location.href = url;
     } catch (e) {
       openNotificationWithIcon(
