@@ -1,12 +1,22 @@
 package com.r3.ncr.api.utils
 
 object CsvUtils {
-    fun escapeCsvField(field: String?): String {
-        if (field == null) return ""
-        return if (field.contains(",") || field.contains("\"") || field.contains("\n")) {
-            "\"" + field.replace("\"", "\"\"") + "\""
-        } else {
-            field
+    fun escapeAndSanitizeCsvField(field: String?): String {
+        if (field.isNullOrEmpty()) {
+            return ""
         }
+        var sanitizedField = field
+        if (sanitizedField.startsWith("=") ||
+            sanitizedField.startsWith("+") ||
+            sanitizedField.startsWith("-") ||
+            sanitizedField.startsWith("@")) {
+            sanitizedField = "'$sanitizedField"
+        }
+        if (sanitizedField.contains(",") || sanitizedField.contains("\"") || sanitizedField.contains("\n")) {
+            // Escape double quotes by doubling them
+            sanitizedField = "\"" + sanitizedField.replace("\"", "\"\"") + "\""
+
+        }
+        return sanitizedField
     }
 }

@@ -14,6 +14,7 @@ import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toAssetServicesRawModel
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.asset.IBStatus
@@ -235,9 +236,9 @@ open class McnExtractBulkImporter(
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
-                                executionStatus.value,
-                                executionSummary
+                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+                                CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary.toString())
                             )
                         }
                     }

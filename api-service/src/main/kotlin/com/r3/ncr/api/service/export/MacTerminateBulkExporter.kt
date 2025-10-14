@@ -1,11 +1,10 @@
 package com.r3.ncr.api.service.export
 
-import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.repository.AssetServicesRawRepository
+import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.IBStatus
-import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.node.services.vault.QueryCriteria
@@ -101,21 +100,21 @@ open class MacTerminateBulkExporterImpl(
                                     *arrayOf(
                                         recordCounter, //Record Number
                                         "T", //Transaction Type
-                                        assetServicesRawData?.country ?: "",// Country Code
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.country ?: ""),// Country Code
                                         "S",// Terminate Level
-                                        assetServicesRawData?.customerNbr ?: "", // Customer Number
-                                        assetServicesRawData?.contractNbr ?: "", // Contract Number
-                                        assetServicesRawData?.contractModifier ?: "", // Modifier Number
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.customerNbr ?: ""), // Customer Number
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.contractNbr ?: ""), // Contract Number
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.contractModifier ?: ""), // Modifier Number
                                         "", // Suspend Credits
-                                        assetServicesRawData?.serviceLineNbr ?: "", // Service Line Number
-                                        assetServicesRawData?.serviceNbr ?: "", // Service Name
-                                        if(assetState.autoMoved) assetState.previousSiteNbr else assetState.siteId ?: "", // Site Number
-                                        assetServicesRawData?.sublineNbr ?: "", // Subline Number
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serviceLineNbr ?: ""), // Service Line Number
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serviceNbr ?: ""), // Service Name
+                                        if(assetState.autoMoved) CsvUtils.escapeAndSanitizeCsvField(assetState.previousSiteNbr) else CsvUtils.escapeAndSanitizeCsvField(assetState.siteId ?: ""), // Site Number
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.sublineNbr ?: ""), // Subline Number
                                         "N", // Covered Site
-                                        assetServicesRawData?.productId ?: "", // Product ID
-                                        assetServicesRawData?.serialNbr ?: "", // Serial Number
-                                        assetState.itemInstanceNbr, // Item Instance Number
-                                        startDate, // Termination Date
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.productId ?: ""), // Product ID
+                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serialNbr ?: ""), // Serial Number
+                                        CsvUtils.escapeAndSanitizeCsvField(assetState.itemInstanceNbr), // Item Instance Number
+                                        CsvUtils.escapeAndSanitizeCsvField(startDate), // Termination Date
                                         "109", // Termination Reason
                                         "" // Termination Authorization
                                     )

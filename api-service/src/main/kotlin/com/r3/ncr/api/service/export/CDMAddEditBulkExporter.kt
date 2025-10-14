@@ -2,6 +2,7 @@ package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.model.SiteNameUpdates
 import com.r3.ncr.api.repository.SiteNameUpdatesRepository
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
@@ -47,10 +48,10 @@ open class CDMAddEditBulkExporterImpl(
                             ++recordCounter
                             csvPrinter.printRecord(
                                 *arrayOf(
-                                    it.get("operating_unit"), //Operating Unit
-                                    it.get("customer_nbr"), //Customer Number
-                                    it.get("ncr_site_id"), //NCR Site Id
-                                    it.get("new_site_name") // Site Name
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("operating_unit") as String?), //Operating Unit
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("customer_nbr") as String?), //Customer Number
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("ncr_site_id") as String?), //NCR Site Id
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("new_site_name") as String?) // Site Name
                                 )
                             )
                             if (recordCounter % 50 == 0) {

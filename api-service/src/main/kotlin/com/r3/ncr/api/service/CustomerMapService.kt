@@ -77,15 +77,15 @@ class CustomerMapServiceImpl(
 
         for (item in mapList) {
             val row = arrayOf(
-                item.assetClass,
-                item.productId?:"",
-                item.serviceId.serviceNbr,
-                CsvUtils.escapeCsvField(item.serviceId.serviceDescription),
-                item.annualRate,
-                item.coverage?:"",
-                item.customerNbr,
-                item.quoteNbr?:"",
-                item.serviceId.serviceType?:""
+                CsvUtils.escapeAndSanitizeCsvField(item.assetClass),
+                CsvUtils.escapeAndSanitizeCsvField(item.productId?:""),
+                CsvUtils.escapeAndSanitizeCsvField(item.serviceId.serviceNbr),
+                CsvUtils.escapeAndSanitizeCsvField(item.serviceId.serviceDescription),
+                CsvUtils.escapeAndSanitizeCsvField(item.annualRate),
+                CsvUtils.escapeAndSanitizeCsvField(item.coverage?:""),
+                CsvUtils.escapeAndSanitizeCsvField(item.customerNbr),
+                CsvUtils.escapeAndSanitizeCsvField(item.quoteNbr?:""),
+                CsvUtils.escapeAndSanitizeCsvField(item.serviceId.serviceType?:"")
             )
             csvBuilder.append(row.joinToString(",")).append("\n")
         }

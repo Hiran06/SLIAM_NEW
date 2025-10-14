@@ -16,6 +16,7 @@ import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
+import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -177,9 +178,9 @@ class AssetInstallBaseExtractBulkImporter(
                                 logger.warn("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
-                                executionStatus.value,
-                                executionSummary
+                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+                                CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
                         if (assetMap.isNotEmpty()) {

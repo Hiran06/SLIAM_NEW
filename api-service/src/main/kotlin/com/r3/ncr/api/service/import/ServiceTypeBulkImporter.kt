@@ -9,6 +9,7 @@ import com.r3.ncr.api.model.ServiceType
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.ServiceTypeRepository
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -134,9 +135,9 @@ class ServiceTypeBulkImporter(
                             }
 
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
-                                executionStatus.value,
-                                executionSummary
+                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+                                CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
                     }
@@ -273,9 +274,9 @@ class ServiceTypeBulkImporter(
                                 }
 
                                 csvPrinter.printRecord(
-                                    *csvRecord.toList().toTypedArray(),
-                                    executionStatus.value,
-                                    executionSummary
+                                    *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+                                    CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+                                    CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                                 )
                             }
                         }
