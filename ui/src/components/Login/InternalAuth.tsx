@@ -154,6 +154,7 @@ const InternalAuth = () => {
       } = await instance.acquireTokenPopup(loginRequest.internal);
       setLoginResponse(response);
     } catch (e) {
+      localStorage.removeItem('authType');
       openNotificationWithIcon(
         'error',
         'Something went wrong',
