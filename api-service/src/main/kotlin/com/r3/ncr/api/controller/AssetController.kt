@@ -228,8 +228,11 @@ class AssetController(
                     val mcnsList = loggedInUserDetails["mcns"] as List<String>
                     mcnsList.joinToString(",")
                 } else ""
-                if(isNCRUser(loggedInUserDetails) && mcns != ""){
-                    paramMap["mcns"] = mcns
+
+                if(isNCRUser(loggedInUserDetails)){
+                    if(mcns != "") {
+                        paramMap["mcns"] = mcns
+                    }
                 }else{
                     paramMap["mcns"] = mcns
                 }
@@ -283,8 +286,10 @@ class AssetController(
                     val mcnsList = loggedInUserDetails["mcns"] as List<String>
                     mcnsList.joinToString(",")
                 } else ""
-                if(isNCRUser(loggedInUserDetails) && mcns != ""){
-                    paramMap["mcns"] = mcns
+                if(isNCRUser(loggedInUserDetails)){
+                    if(mcns != "") {
+                        paramMap["mcns"] = mcns
+                    }
                 }else{
                     paramMap["mcns"] = mcns
                 }
