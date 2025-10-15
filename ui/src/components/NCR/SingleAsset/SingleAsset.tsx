@@ -20,6 +20,7 @@ import {
   Tooltip,
   Spin,
   Skeleton,
+  Typography,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -252,7 +253,7 @@ const SingleAsset = () => {
                   </p>
                 </li>
               )}
-              <li>
+              {/* <li>
                 <p>
                   <span>Contracts: </span>
                   {singleAsset?.requireContract === true ? (
@@ -263,7 +264,7 @@ const SingleAsset = () => {
                     contractsAction(singleAsset?.contracts)
                   )}
                 </p>
-              </li>
+              </li> */}
               {singleAsset?.serviceTag !== '' && (
                 <li>
                   <p>
@@ -277,7 +278,7 @@ const SingleAsset = () => {
                   <span>Customer Number: </span>
                   {singleAsset?.customer !== undefined ? (
                     <Tooltip title={singleAsset?.customer?.customerName}>
-                      <Button
+                      {/* <Button
                         type="link"
                         size="small"
                         onClick={() =>
@@ -286,9 +287,13 @@ const SingleAsset = () => {
                             singleAsset?.id!
                           )
                         }
-                      >
+                      > */}
+
+                      <span className="font-bold text-ncr-brand-dark-teal">
                         {singleAsset?.customer?.customerNbr}
-                      </Button>
+                      </span>
+
+                      {/* </Button> */}
                     </Tooltip>
                   ) : (
                     <Tag color="volcano" key={1}>

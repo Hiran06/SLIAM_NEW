@@ -35,10 +35,10 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const { Search } = Input;
   const { Option } = Select;
   const navigate = useNavigate();
-  const getSingleCustomerView = (customerID: string) => {
+  const getSingleCustomerView = (customerID: string, customerNbr: string) => {
     setId(customerID);
-    navigate(`/ncr-user/customers/${customerID}/overview`, {
-      replace: true,
+    localStorage.setItem('customerNbr', customerNbr);
+    navigate(`/ncr-user/customers/${customerID}/assets`, {
       state: { customerID },
     });
   };
@@ -90,7 +90,9 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
         <Space size="middle">
           <Button
             type="primary"
-            onClick={() => getSingleCustomerView(record.id!)}
+            onClick={() =>
+              getSingleCustomerView(record.id!, record.customerNbr!)
+            }
             size="small"
           >
             View
@@ -146,6 +148,10 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     setSearchValue('');
     setFilters('');
   };
+
+  useEffect(() => {
+    localStorage.removeItem('customerNbr');
+  }, []);
 
   return (
     <Row className="h-full">

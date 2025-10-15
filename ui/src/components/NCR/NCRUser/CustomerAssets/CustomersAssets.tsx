@@ -462,6 +462,27 @@ const NCRUserAssets = () => {
     }
   }, [customerAssetsStatus]);
 
+  useEffect(() => {
+    const customerNbr = localStorage.getItem('customerNbr') || '';
+    setMultipleFilters((prevState) => {
+      if (customerNbr !== '') {
+        return prevState
+          ? [
+              ...prevState,
+              { searchKey: 'customerNbr', searchValue: customerNbr },
+            ]
+          : [{ searchKey: 'customerNbr', searchValue: customerNbr }];
+      }
+      if (customerNbr === '' && prevState) {
+        const updatedFilters = prevState?.filter(
+          (record) => record.searchKey !== 'customerNbr'
+        );
+        return updatedFilters.length > 0 ? updatedFilters : null;
+      }
+      return prevState;
+    });
+  }, [localStorage.getItem('customerNbr')]);
+
   return (
     <>
       {contextHolder}

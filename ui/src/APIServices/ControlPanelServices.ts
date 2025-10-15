@@ -18,7 +18,7 @@ export const getAllServiceTagRows = async (
 ): Promise<AxiosResponse<ControlPanelServiceTagType[]>> => {
   let filters = '';
   if (multipleFilters && multipleFilters.length > 0) {
-    filters = generateSearchQuery(multipleFilters); // Remove the trailing '&'
+    filters = generateSearchQuery(multipleFilters);
   }
 
   if (statusFilter === 'RecentlyUpdated') {
@@ -60,7 +60,7 @@ export const getAllSiteNameRows = async (
 ): Promise<AxiosResponse<ControlPanelSiteName[]>> => {
   let filters = '';
   if (multipleFilters && multipleFilters.length > 0) {
-    filters = generateSearchQuery(multipleFilters).slice(0, -1); // Remove the trailing '&'
+    filters = generateSearchQuery(multipleFilters);
   }
 
   if (statusFilter === 'RecentlyUpdated') {
