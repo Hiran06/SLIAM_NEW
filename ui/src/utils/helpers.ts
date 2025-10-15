@@ -161,9 +161,10 @@ export const generateLoginURL = async (path: string) => {
   const urlQueryParams = new URLSearchParams({
     response_type: 'code',
     client_id: import.meta.env.VITE_APP_AZUREAD_B2C_CLIENTID,
-    redirect_uri: path
+    /* redirect_uri: path
       ? import.meta.env.VITE_APP_AZUREAD_B2C_REDIRECT_URL
-      : import.meta.env.VITE_APP_AZUREAD_REDIRECT_URL,
+      : import.meta.env.VITE_APP_AZUREAD_REDIRECT_URL, */
+    redirect_uri: import.meta.env.VITE_APP_AZUREAD_REDIRECT_URL,
     scope: 'openid offline_access profile',
     code_challenge: codeChallenge,
     code_challenge_method: 'S256',
