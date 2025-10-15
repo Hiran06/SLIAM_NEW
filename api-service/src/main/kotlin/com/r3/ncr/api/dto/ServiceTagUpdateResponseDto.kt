@@ -47,7 +47,7 @@ val serviceTagUpdateCSVColumns = listOf(
     CSVColumn("Customer Name") { "${it?.customerName}" },
     CSVColumn("Product ID") { "${it?.productId}" },
     CSVColumn("Serial Number") { "${it?.serialNbr}" },
-    CSVColumn("Current Service Tag") { "${it?.oldServiceTag}" },
+    CSVColumn("Initial Service Tag") { "${it?.oldServiceTag}" },
     CSVColumn("Requested Service Tag") { "${it?.newServiceTag}" },
     CSVColumn("Requested Date") { "${it?.updateRequestTimestamp}" },
     CSVColumn("Requester") { "${it?.updateRequestedBy}" },
