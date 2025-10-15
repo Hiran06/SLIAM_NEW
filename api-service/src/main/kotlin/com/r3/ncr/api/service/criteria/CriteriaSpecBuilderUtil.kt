@@ -938,7 +938,7 @@ object CriteriaSpecBuilderUtil {
                                 "TO_CHAR",
                                 String::class.java,
                                 root.get<Any>(param),
-                                criteriaBuilder.literal("MM/DD/YYYY")
+                                criteriaBuilder.literal("DD/MM/YYYY")
                             ),
                             "%${paramVal}%"
                         )
