@@ -1,27 +1,21 @@
 package com.r3.ncr.api.service.import
 
-
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.SiteNameUpdates
+import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.SiteStatus
-import com.r3.ncr.api.repository.CustomerRepository
-import com.r3.ncr.api.repository.FileUploadLogRepository
-import com.r3.ncr.api.repository.SiteNameUpdatesRepository
-import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.import.CustomerSiteDataBulkImporter.CustomerSiteDataHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
-import com.r3.ncr.api.service.import.data.CustomerRecord
-import com.r3.ncr.api.service.import.data.SiteRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdatedModel
+import com.r3.ncr.api.service.import.data.*
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
+import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -36,12 +30,13 @@ open class CustomerSiteDataBulkImporter(
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val siteRepository: SiteRepository,
     private val customerRepository: CustomerRepository,
-    private val siteNameUpdatesRepository: SiteNameUpdatesRepository
+    private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
+    private val customerSiteRawRepository: CustomerSiteRawRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private enum class CustomerSiteDataHeader {
-        CustomerID, CustomerName, MCN, OperatingUnit, AccountName, NCRIndustry, NCRSiteID, SiteName, SiteBranchNumber, AddressLine1, AddressLine2, City, State, PostalCode, Country, Latitude, Longitude
+        CustomerID, CustomerName, MCN, OperatingUnit, AccountName, NCRIndustry, NCRSiteID, SiteName, SiteBranchNumber, AddressLine1, AddressLine2, City, State, PostalCode, Country, Latitude, Longitude, AccountSiteStatusCode
     }
 
     @Value("\${uploads-dir}")
@@ -58,7 +53,7 @@ open class CustomerSiteDataBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
-        val customerMap = hashMapOf<CustomerRecord, Customer>()
+        val customerMap = hashMapOf<String, Customer>()
 
         validateImportFileLocation(uploadDir, importFile)
 
@@ -74,105 +69,39 @@ open class CustomerSiteDataBulkImporter(
                         for (csvRecord in csvParser) {
                             if(isResetRequested) return null
 
-                            var executionStatus = false
+                            var executionStatus = ExecutionStatus.FAILED
                             var executionSummary = "N/A"
                             try {
-                                val customerName = csvRecord.get(CustomerName)
-                                val customerNbr = csvRecord.get(MCN)
-                                val operatingUnit = csvRecord.get(OperatingUnit)
-                                val accountName = csvRecord.get(AccountName)
-                                val ncrIndustry = csvRecord.get(NCRIndustry)
-
-                                val siteNbr = csvRecord.get(NCRSiteID)
-                                val siteName = csvRecord.get(SiteName)
-                                val branchNo = csvRecord.get(SiteBranchNumber)
-                                val addressLine1 = csvRecord.get(AddressLine1)
-                                val addressLine2 = csvRecord.get(AddressLine2)
-                                val city = csvRecord.get(City)
-                                val state = csvRecord.get(State)
-                                val postalCode = csvRecord.get(PostalCode)
-                                val country = csvRecord.get(Country)
-                                val latitude = csvRecord.get(Latitude)
-                                val longitude = csvRecord.get(Longitude)
-                                val siteStatus = SiteStatus.Verified
-
-                                val customerRecord = CustomerRecord(
-                                    customerNbr = customerNbr,
-                                    customerName = customerName,
-                                    operatingUnit = operatingUnit,
-                                    accountName = accountName,
-                                    ncrIndustry = ncrIndustry
-                                )
-
-                                val siteRecord = SiteRecord(
-                                    siteNbr = siteNbr,
-                                    customerNbr = customerNbr,
-                                    siteName = siteName,
-                                    branchNo = branchNo,
-                                    siteStatus = siteStatus,
-                                    addressLine1 = addressLine1,
-                                    addressLine2 = addressLine2,
-                                    city = city,
-                                    state = state,
-                                    postalCode = postalCode,
-                                    country = country,
-                                    latitude = latitude,
-                                    longitude = longitude
-                                )
-
-                                // Avoid DB Calls for duplicate customers
-                                if(!customerMap.containsKey(customerRecord)){
-                                    if (validateRecord(customerRecord)) {
-                                        val customer = customerRepository.findByCustomerNbr(customerNbr)
-
-                                        if (customer != null) {
-                                            val savedCustomer = customerRepository.save(
-                                                customer.toUpdatedModel(modifiedBy, customerRecord)
-                                            )
-                                            customerMap[customerRecord] = savedCustomer
-                                        } else {
-                                            val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
-                                            customerMap[customerRecord] = savedCustomer
-                                            /*     savedCustomer.id?.let {
-                                                     try {
-                                                         userService.createCustomerSubGroup(
-                                                             savedCustomer.customerNbr!!,
-                                                             savedCustomer.customerName!!,
-                                                             UserGroup.NCR_CLIENT_GROUP.groupName
-                                                         )
-                                                     }catch (e: Exception){
-                                                         logger.error("Error in creation of Keycloak Customer User Group. CustomerNbr ${savedCustomer.customerNbr} "+ e.formatMessage())
-                                                     }
-                                                 }*/
-                                        }
-                                    }
-                                }
-
+                                val customerRecord = getCustomerRecordFromCSV(csvRecord)
+                                val siteRecord = getSiteRecordFromCSV(csvRecord)
                                 if (validateRecord(siteRecord)) {
-                                    val site = siteRepository.findByNcrSiteId(siteNbr)
-                                    val customer = customerMap[customerRecord]
-                                        ?: throw DataIntegrityViolationException("No such Customer exist $customerNbr")
+                                    processCustomerRecord(customerRecord, customerMap, modifiedBy)
+                                    val customer = customerMap[customerRecord.customerNbr]
+                                        ?: throw DataIntegrityViolationException("No such Customer exist ${customerRecord.customerNbr}")
 
-                                    site?.let { siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord)) }
-                                        ?: run {
-                                            siteRepository.save(siteRecord.toModel(modifiedBy, customer))
+                                    var updatedSite: Site? = null
+                                    val site = siteRepository.findByNcrSiteId(siteRecord.siteNbr!!)
+                                    if(site == null){
+                                        siteRepository.save(siteRecord.toModel(modifiedBy, customer))
+                                        executionStatus = ExecutionStatus.SUCCESS
+                                        executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
+                                    }else{
+                                        //val oldCustomer = site.customer
+                                        val changes = getChanges(site, siteRecord, customerRecord)
+                                        if(changes.first) {
+                                            updatedSite = siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord, customer))
+                                            executionStatus = ExecutionStatus.SUCCESS
+                                            executionSummary = "Record Updated, ${changes.second} Timestamp: ${LocalDateTime.now()}"
+                                        }else{
+                                            executionStatus = ExecutionStatus.SKIPPED
+                                            executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
                                         }
-                                    executionStatus = true
-                                    successCount++
 
-                                    // update site_name_updates status to COMPLETED if siteName updated via CDM file
-                                    if(site != null && site.id != null) {
-                                        val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
-                                            site.id,
-                                            SiteNameUpdates.SiteNameUpdateStatus.PendingSync
-                                        )
-                                        if(existingSiteNameUpdates != null) {
-                                            existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.Completed
-                                            existingSiteNameUpdates.updateCompletedBy = modifiedBy
-                                            existingSiteNameUpdates.updateCompleteTimestamp = LocalDateTime.now()
-                                            siteNameUpdatesRepository.save(existingSiteNameUpdates)
-                                        }
+                                        // update site_name_updates status to COMPLETED if siteName updated via CDM file
+                                        completeSiteNameUpdatePendingRequest(updatedSite, siteRecord.siteName, modifiedBy)
                                     }
+                                    saveRawData(customerRecord, siteRecord.siteNbr)
+                                    successCount++
                                 }
                                 val totalCount = successCount + failedCount
                                 if (totalCount % 200 == 0) {
@@ -194,7 +123,7 @@ open class CustomerSiteDataBulkImporter(
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),
-                                (if (executionStatus) "Success" else "Fail"),
+                                executionStatus.value,
                                 executionSummary
                             )
                         }
@@ -202,6 +131,7 @@ open class CustomerSiteDataBulkImporter(
                 }
             }
         }
+        customerMap.clear()
 
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
@@ -210,6 +140,165 @@ open class CustomerSiteDataBulkImporter(
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
+        )
+    }
+
+    private fun saveRawData(customerRecord: CustomerRecord, siteNbr: String){
+        val rawRecord = customerSiteRawRepository.findBySiteNbr(siteNbr)
+        if(rawRecord == null){
+            customerSiteRawRepository.save(customerRecord.toRawModel(siteNbr))
+        }else{
+            customerSiteRawRepository.save(rawRecord.toUpdateRawModel(customerRecord))
+        }
+    }
+
+    private fun completeSiteNameUpdatePendingRequest(site: Site?, siteName: String?, modifiedBy: String){
+        if (site?.id == null) return
+
+        val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
+            site.id,
+            SiteNameUpdates.SiteNameUpdateStatus.PendingSync
+        )?: return
+
+        // update site_name_updates status to DELETED if the site is inactive
+        if(site.accountSiteStatusCode == AccountSiteStatus.I){
+            existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.SiteDeleted
+            existingSiteNameUpdates.updateCompletedBy = modifiedBy
+            existingSiteNameUpdates.updateCompleteTimestamp = LocalDateTime.now()
+            siteNameUpdatesRepository.save(existingSiteNameUpdates)
+            return
+        }
+
+        if (existingSiteNameUpdates.newSiteName != siteName) return
+
+        existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.Completed
+        existingSiteNameUpdates.updateCompletedBy = modifiedBy
+        existingSiteNameUpdates.updateCompleteTimestamp = LocalDateTime.now()
+        siteNameUpdatesRepository.save(existingSiteNameUpdates)
+    }
+
+    private fun getChanges(
+        site: Site, siteRecord: SiteRecord,
+        customerRecord: CustomerRecord
+    ): Pair<Boolean, String>{
+        var isUpdate = false
+        val changes = StringBuilder("Line has been updated. ")
+        // Customer
+        val oldCustomerRecord = customerSiteRawRepository.findBySiteNbr(siteRecord.siteNbr!!)!!
+        if(customerRecord.customerNbr != oldCustomerRecord.customerNbr){
+            isUpdate = true
+            changes.append("[MCN]: ${oldCustomerRecord.customerNbr} -> ${customerRecord.customerNbr} ")
+        }
+
+        if(customerRecord.customerName != oldCustomerRecord.customerName){
+            isUpdate = true
+            changes.append("[Customer Name]: ${oldCustomerRecord.customerNbr} -> ${customerRecord.customerNbr} ")
+        }
+
+        if(customerRecord.operatingUnit != oldCustomerRecord.operatingUnit){
+            isUpdate = true
+            changes.append("[Operating Unit]: ${oldCustomerRecord.operatingUnit} -> ${customerRecord.operatingUnit} ")
+        }
+
+        if(customerRecord.accountName != oldCustomerRecord.accountName){
+            isUpdate = true
+            changes.append("[Account Name]: ${oldCustomerRecord.accountName} -> ${customerRecord.accountName} ")
+        }
+
+        // Site
+        if(siteRecord.addressLine1 != site.addressLine1){
+            isUpdate = true
+            changes.append("[Address Line 1]: ${site.addressLine1} -> ${siteRecord.addressLine1} ")
+        }
+
+        if(siteRecord.addressLine2 != site.addressLine2){
+            isUpdate = true
+            changes.append("[Address Line 2]: ${site.addressLine2} -> ${siteRecord.addressLine2} ")
+        }
+
+        if(siteRecord.city != site.city){
+            isUpdate = true
+            changes.append("[City]: ${site.city} -> ${siteRecord.city} ")
+        }
+
+        if(siteRecord.postalCode != site.postalCode){
+            isUpdate = true
+            changes.append("[Postal Code]: ${site.postalCode} -> ${siteRecord.postalCode} ")
+        }
+
+        if(siteRecord.siteName != site.name){
+            isUpdate = true
+            changes.append("[Site Name]: ${site.name} -> ${siteRecord.siteName} ")
+        }
+
+        if(siteRecord.latitude != site.latitude){
+            isUpdate = true
+            changes.append("[Site Latitude]: ${site.latitude} -> ${siteRecord.latitude} ")
+        }
+
+        if(siteRecord.longitude != site.longitude){
+            isUpdate = true
+            changes.append("[Site Longitude]: ${site.longitude} -> ${siteRecord.longitude} ")
+        }
+
+        if(siteRecord.accountSiteStatusCode != site.accountSiteStatusCode.toString()){
+            isUpdate = true
+            changes.append("[Account Site Status Code]: ${site.accountSiteStatusCode} -> ${siteRecord.accountSiteStatusCode} ")
+        }
+
+        return Pair(isUpdate, changes.toString())
+    }
+
+    private fun processCustomerRecord(
+        customerRecord: CustomerRecord,
+        customerMap: MutableMap<String, Customer>,
+        modifiedBy: String
+    ){
+        // Avoid DB Calls for duplicate customers
+        if(customerMap.containsKey(customerRecord.customerNbr)
+            && customerMap[customerRecord.customerNbr]!!.equals(customerRecord)) return
+
+        if (validateRecord(customerRecord)) {
+            val customer = customerRepository.findByCustomerNbr(customerRecord.customerNbr!!)
+
+            if (customer != null) {
+                val savedCustomer = customerRepository.save(
+                    customer.toUpdatedModel(modifiedBy, customerRecord)
+                )
+                customerMap[customerRecord.customerNbr] = savedCustomer
+            } else {
+                val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
+                customerMap[customerRecord.customerNbr] = savedCustomer
+            }
+        }
+    }
+
+    private fun getCustomerRecordFromCSV(csvRecord: CSVRecord): CustomerRecord {
+        return CustomerRecord(
+            customerNbr = csvRecord.get(MCN),
+            customerName = csvRecord.get(CustomerName),
+            operatingUnit = csvRecord.get(OperatingUnit),
+            accountName = csvRecord.get(AccountName),
+            ncrIndustry = csvRecord.get(NCRIndustry)
+        )
+    }
+
+    private fun getSiteRecordFromCSV(csvRecord: CSVRecord): SiteRecord {
+        return SiteRecord(
+            siteNbr = csvRecord.get(NCRSiteID),
+            customerNbr = csvRecord.get(MCN),
+            siteName = csvRecord.get(SiteName),
+            branchNo = csvRecord.get(SiteBranchNumber),
+            siteStatus = SiteStatus.Verified,
+            accountSiteStatusCode = csvRecord.get(AccountSiteStatusCode),
+            addressLine1 = csvRecord.get(AddressLine1),
+            addressLine2 = csvRecord.get(AddressLine2),
+            city = csvRecord.get(City),
+            state = csvRecord.get(State),
+            postalCode = csvRecord.get(PostalCode),
+            country = csvRecord.get(Country),
+            latitude = csvRecord.get(Latitude),
+            longitude = csvRecord.get(Longitude)
         )
     }
 
@@ -299,6 +388,10 @@ open class CustomerSiteDataBulkImporter(
                         fieldName = "Site Longitude",
                         maxLen = LongitudeValidation.maxLength,
                         rules = LongitudeValidation.rules
+                    ), siteRecord.accountSiteStatusCode.validate(
+                        fieldName = "Account Site Status Code",
+                        mandatory = true,
+                        rules = AccountSiteStatusCodeValidation.rules
                     )
                 ).filter { it.message.isNotEmpty() }.joinToString { it.message }
             )
@@ -311,6 +404,12 @@ open class CustomerSiteDataBulkImporter(
             throw RecordValidationFailedException(errorMessage.toString())
         }
         return true
+    }
+
+    private enum class ExecutionStatus(val value: String) {
+        SUCCESS("Success"),
+        FAILED("Fail"),
+        SKIPPED("Skipped")
     }
 
 

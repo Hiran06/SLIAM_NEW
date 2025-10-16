@@ -5,6 +5,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
@@ -15,6 +16,7 @@ import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat
@@ -42,7 +44,8 @@ open class McnExtractBulkImporter(
     private val assetRepository: AssetRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
     private val cachingService: CachingService,
-    private val coverageRepository: ServiceCoverageRepository
+    private val coverageRepository: ServiceCoverageRepository,
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -78,6 +81,7 @@ open class McnExtractBulkImporter(
         val coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
 
         validateImportFileLocation(uploadDir, importFile)
+        val isIncrementalLoad = assetServicesRawRepository.count() > 0
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -102,7 +106,7 @@ open class McnExtractBulkImporter(
                                 if (validateRecord(contractRecord)) {
                                     if (previousContractIdentifier == null || previousContractIdentifier != currentContractIdentifier) {
                                         persistContractAndCleanupContractSpace(
-                                            contractAssets, contractEntitlements, contract, assetEntitlementsMap, assetItemInstances
+                                            contractAssets, contractEntitlements, contract, assetEntitlementsMap, assetItemInstances, isIncrementalLoad
                                         )
                                         previousContractIdentifier = currentContractIdentifier
                                         contract = getContract(contractRecord, fileId, modifiedBy)
@@ -130,7 +134,7 @@ open class McnExtractBulkImporter(
                                     if(!isSkipped) {
                                         //Individual Record Processing Starts Here
                                         val asset =
-                                            findAsset(contractRecord, contract!!.customer!!, modifiedBy, fileId).copy(
+                                            findAsset(contractRecord, !isUpdate, assetItemInstances).copy(
                                                 autoUpdated = false
                                             )
                                         assetRepository.resetAutoUpdated(asset.id!!)
@@ -243,7 +247,7 @@ open class McnExtractBulkImporter(
 
         //To Process Last remaining Contract from the imported file
         persistContractAndCleanupContractSpace(
-            contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances
+            contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances, isIncrementalLoad
         )
         assetsProcessed.clear()
 
@@ -465,10 +469,14 @@ open class McnExtractBulkImporter(
     }
 
     private fun findAsset(
-        contractRecord: ContractRecord, customer: Customer, modifiedBy: String, fileId: String
+        contractRecord: ContractRecord, isNewLine: Boolean, assetItemInstances: MutableSet<String>
     ): Asset {
-        return assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
-            ?: throw DataIntegrityViolationException("Could not find Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}].")
+        val asset = assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
+        if(asset == null || (asset.ibStatus == IBStatus.D && isNewLine)){
+            assetItemInstances.remove(contractRecord.subLineItemInstanceNbr)
+            throw DataIntegrityViolationException("Could not find Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}].")
+        }
+        return asset
     }
 
     private fun persistContractAndCleanupContractSpace(
@@ -477,6 +485,7 @@ open class McnExtractBulkImporter(
         contract: Contract?,
         assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>,
         assetItemInstances: MutableSet<String>,
+        isIncrementalLoad : Boolean
     ) {
         if(contract == null) return
         logger.info("Start Persisting Contract")
@@ -546,6 +555,11 @@ open class McnExtractBulkImporter(
         val itemInstanceToProcess = assetItemInstances.intersect(activeItemInstances)
 
         if(assetItemInstances.isNotEmpty()) {
+            if(isIncrementalLoad){
+                val serviceNumbers = contractEntitlements.mapNotNull { it.serviceNbr }.toSet()
+                val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
+                assetRepository.markScanProcessRequire(assetIds)
+            }
             assetRepository.markScanProcessRequireByItemInstance(itemInstanceToProcess.toList())
         }
 
@@ -616,10 +630,14 @@ open class McnExtractBulkImporter(
                 errorMessage.append(" # CustomerNbr doesn't exist. Try creating Customer first.")
             }
 
-            if (contractRecord.customerNbr.isNotBlank() && cachingService.getCustomerSiteCache(contractRecord.customerNbr)
-                    ?.find { it.siteNbr == contractRecord.subLineInstalledSiteNbr } == null
-            ) {
-                errorMessage.append(" # SubLine Installed SiteNbr (${contractRecord.subLineInstalledSiteNbr}) doesn't exist. Try creating Site first.")
+            if (contractRecord.customerNbr.isNotBlank()){
+                val dbSite = cachingService.getCustomerSiteCache(contractRecord.customerNbr)
+                    ?.find { it.siteNbr == contractRecord.subLineInstalledSiteNbr }
+                if(dbSite == null){
+                    errorMessage.append(" # SubLine Installed SiteNbr (${contractRecord.subLineInstalledSiteNbr}) doesn't exist. Try creating Site first.")
+                }else if(dbSite.siteStatusCode == AccountSiteStatus.I && !isExistingCFSLine(contractRecord)){
+                    errorMessage.append(" # SubLine Installed SiteNbr (${contractRecord.subLineInstalledSiteNbr}) is Inactive.")
+                }
             }
         } catch (e: Exception) {
             throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())

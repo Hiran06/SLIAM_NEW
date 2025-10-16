@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.CustomerSiteRaw
 import java.time.LocalDateTime
 
 data class CustomerRecord(
@@ -33,7 +34,6 @@ data class CustomerRecord(
         if (customerName != other.customerName) return false
         if (customerNbr != other.customerNbr) return false
         if (accountName != other.accountName) return false
-        if (ncrIndustry != other.ncrIndustry) return false
         return operatingUnit == other.operatingUnit
     }
 
@@ -42,7 +42,6 @@ data class CustomerRecord(
         result = 31 * result + (customerNbr?.hashCode() ?: 0)
         result = 31 * result + (operatingUnit?.hashCode() ?: 0)
         result = 31 * result + (accountName?.hashCode() ?: 0)
-        result = 31 * result + (ncrIndustry?.hashCode() ?: 0)
         return result
     }
 }
@@ -97,4 +96,20 @@ fun Customer.toUpdatedModel(modifiedBy: String, customerRecord: CustomerRecord) 
     operatingUnit = operatingUnit,
     accountName = accountName,
     ncrIndustry = ncrIndustry
+)
+
+fun CustomerRecord.toRawModel(siteNbr: String) = CustomerSiteRaw(
+    id = null,
+    siteNbr = siteNbr,
+    customerNbr = customerNbr,
+    customerName = customerName,
+    operatingUnit = operatingUnit,
+    accountName = accountName,
+)
+
+fun CustomerSiteRaw.toUpdateRawModel(customerRecord: CustomerRecord) = this.copy(
+    customerNbr = customerRecord.customerNbr,
+    customerName = customerRecord.customerName,
+    operatingUnit = customerRecord.operatingUnit,
+    accountName = customerRecord.accountName,
 )

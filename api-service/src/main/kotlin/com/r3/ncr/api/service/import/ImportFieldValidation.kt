@@ -15,6 +15,6 @@ enum class ImportFieldValidation(val mandatory: Boolean = false, val minLength: 
     LatitudeValidation(maxLength = 15, rules = listOf(ValidationRule.Latitude)),
     LongitudeValidation(maxLength = 15, rules = listOf(ValidationRule.Longitude)),
     ServiceCategoryValidation(maxLength = 10),
-    ServiceDescriptionValidation(maxLength = 132)
-
+    ServiceDescriptionValidation(maxLength = 132),
+    AccountSiteStatusCodeValidation(rules = listOf(ValidationRule.AccountSiteStatusCodeValidation))
 }

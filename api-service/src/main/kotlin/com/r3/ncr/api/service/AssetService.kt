@@ -6,6 +6,7 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.api.utils.CSVBuilder
@@ -287,8 +288,8 @@ open class AssetServiceImpl(
                 .firstOrNull()
                 ?.let { contractRepository.findByContractId(it) }
             //Check NAC services already available in addedServices(aka suggestedEntitlements to add)
-            val contractUniqueId= if (isNacEntitlement(assetId,serviceNbr)) { invalidContract }
-                                 else { contracts.first() }
+            val contractUniqueId = if (isNacEntitlement(assetId,serviceNbr)) { invalidContract }
+                                 else { getContractForSuggestedEntitlement(assetId, serviceNbr, contracts.first()) }
             original.copy(
                 //contractIdentifier = "${fallbackContract?.contractNbr}-${fallbackContract?.contractModifier}"
                 contractIdentifier = "${contractUniqueId.contractNbr}-${contractUniqueId.contractModifier}".trimEnd('-'),
@@ -313,8 +314,20 @@ open class AssetServiceImpl(
             .any { it.isactive && it.nacFlag && it.serviceNbr == serviceNbr }
     }
 
+    private fun getContractForSuggestedEntitlement(assetId: String, serviceNbr: String, contractId: ContractUniqueId): ContractUniqueId {
+        val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetIdAndServiceNbr(assetId, serviceNbr)
+        if(suggestedEntitlements.isEmpty()) return  contractId
+        var suggestedEntitlement = suggestedEntitlements.first()
+        if(suggestedEntitlement.contractId == null) return  contractId
+
+        val contract = contractRepository.findByContractId(suggestedEntitlement.contractId!!) ?: return  contractId
+        return ContractUniqueId(contract.contractNbr!!, contract.contractModifier!!)
+    }
+
     override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(paramMap), pageable)
+        val m_paramMap = paramMap.toMutableMap()
+        m_paramMap["isactive"] = "true"
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(m_paramMap), pageable)
     }
 
     /*    override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
@@ -464,7 +477,9 @@ open class AssetServiceImpl(
             ledgerId = assetResponse.ledgerId!!.toString(),
             requireContract = offLedgerAsset.contractAssets.isEmpty(),
             updatedAt = LocalDateTime.now(),
-            scanProcessed = !isScanned
+            scanProcessed = !isScanned,
+            isactive = offLedgerAsset.ibStatus != IBStatus.D,
+            isdeleted = offLedgerAsset.ibStatus == IBStatus.D,
         )
         val tAsset = if (offLedgerAsset.locationVerificationStatus == AssetLocationVerificationStatus.Verified) {
             asset.copy(scanLatitude = null, scanLongitude = null)
@@ -616,8 +631,8 @@ open class AssetServiceImpl(
 
         return when(sortBy) {
             "installedTs" -> {
-                val caseExpr = "CASE WHEN a.installed_ts IS NULL THEN 0 else 1 END"
-                "$caseExpr $safeSortOrder, a.installed_ts $safeSortOrder"
+                val caseExpr = "CASE WHEN sub.installed_ts IS NULL THEN 0 else 1 END"
+                "$caseExpr $safeSortOrder, sub.installed_ts $safeSortOrder"
             }
             else -> {
                 val col = sortByColumns[sortBy] ?: "sub.updated_at"
@@ -662,6 +677,8 @@ open class AssetServiceImpl(
     }
 
     private fun buildWhereClauseForCustomerAssetList(paramMap: MutableMap<String, String>, whereParts: MutableList<String>,filterColumns: Map<String, Pair<String, String>>, paramBindings: MutableMap<String, Any?> ): String {
+        whereParts += "a.ib_status <> 'D'"
+
         paramMap["siteName"]?.let {
             whereParts += "(coalesce(:siteName, '') = '' OR \n" +
                     "                     LOWER(snu.new_site_name) LIKE :siteName1 OR \n" +
@@ -994,6 +1011,11 @@ open class AssetServiceImpl(
                 DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
             }
 
+            if(asset.site?.accountSiteStatusCode == AccountSiteStatus.I) {
+                logger.debug("AccountSiteStatus Inactive for siteId: ${asset.site.id}")
+                throw RecordValidationFailedException("Unable to update this value as this site is inactive")
+            }
+
             val alreadyExistingUpdateRequest = siteNameUpdatesRepository.findBySiteIdAndStatus(
                 asset.site?.id,
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
@@ -1022,12 +1044,11 @@ open class AssetServiceImpl(
         val asset = assetRepository.findById(siteNameUpdateRequestDto.assetId).orElseThrow {
             DataIntegrityViolationException("Asset doesn't exist for Asset Id: ${siteNameUpdateRequestDto.assetId}")
         }
-        val site = siteRepository.findById(asset.site?.id).get()
         val newSiteNameUpdate = SiteNameUpdates(
             id = UUID.randomUUID().toString(),
             asset = asset,
-            site = site,
-            oldSiteName = site.name ?: "NULL",
+            site = asset.site,
+            oldSiteName = asset.site?.name ?: "NULL",
             newSiteName = if (siteNameUpdateRequestDto.newSiteNameValue == "") "NULL" else siteNameUpdateRequestDto.newSiteNameValue,
             updateRequestTimestamp = LocalDateTime.now(),
             updateCompleteTimestamp = null,
@@ -1038,7 +1059,7 @@ open class AssetServiceImpl(
             overwrittenBy = null
         )
         val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
-            site.id,
+            asset.site?.id,
             SiteNameUpdates.SiteNameUpdateStatus.PendingSync
         )
         if (existingSiteNameUpdates != null) {
@@ -1105,8 +1126,6 @@ open class AssetServiceImpl(
             else -> throw IllegalArgumentException("Invalid status type: $updateType")
         }
         return counts
-
-
     }
 
     override fun findCustomerNumberForAsset(assetId: String): String? {
@@ -1832,17 +1851,25 @@ open class StubAssetService(
                 DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
             }
 
+            if(asset.site?.accountSiteStatusCode == AccountSiteStatus.I) {
+                logger.debug("AccountSiteStatus Inactive for siteId: ${asset.site.id}")
+                throw RecordValidationFailedException("Unable to update this value as this site is inactive")
+            }
+
             val alreadyExistingUpdateRequest = siteNameUpdatesRepository.findBySiteIdAndStatus(
                 asset.site?.id,
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
             )
+
             if (alreadyExistingUpdateRequest != null) {
                 responseMessageList.add("${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?")
             }
+
             if(responseMessageList.isEmpty()){
                 logger.debug("No existing update request found for siteId: ${asset.site?.id}")
                 responseMessageList.add("Site Name value validated successfully")
             }
+
             return SiteNameValidateResponseDto(responseMessageList)
         }
     }
@@ -1854,12 +1881,11 @@ open class StubAssetService(
         val asset = assetRepository.findById(siteNameUpdateRequestDto.assetId).orElseThrow {
             DataIntegrityViolationException("Asset doesn't exist for Asset Id: ${siteNameUpdateRequestDto.assetId}")
         }
-        val site = siteRepository.findById(asset.site?.id).get()
         val newSiteNameUpdate = SiteNameUpdates(
             id = UUID.randomUUID().toString(),
             asset = asset,
-            site = site,
-            oldSiteName = site.name ?: "NULL",
+            site = asset.site,
+            oldSiteName = asset.site?.name ?: "NULL",
             newSiteName = if (siteNameUpdateRequestDto.newSiteNameValue == "") "NULL" else siteNameUpdateRequestDto.newSiteNameValue,
             updateRequestTimestamp = LocalDateTime.now(),
             updateCompleteTimestamp = null,
@@ -1870,7 +1896,7 @@ open class StubAssetService(
             overwrittenBy = null
         )
         val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
-            site.id,
+            asset.site?.id,
             SiteNameUpdates.SiteNameUpdateStatus.PendingSync
         )
         if (existingSiteNameUpdates != null) {

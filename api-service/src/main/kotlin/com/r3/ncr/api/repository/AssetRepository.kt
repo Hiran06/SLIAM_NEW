@@ -28,6 +28,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Cacheable(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
     fun findByItemInstance(itemInstance: String): Asset?
 
+    @Query("from Asset u where u.itemInstance in (:itemInstances)")
+    fun findByItemInstances(itemInstances: List<String>): List<Asset>
+
     @Query("from Asset u where u.itemInstance = :itemInstance")
     fun findByItemInstanceNoCache(itemInstance: String): Asset?
 
@@ -61,7 +64,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     fun updateStatus(assetId: String, status: AssetStatus)
 
     @Query(
-        value = "select u.id from Assets u where u.scan_processed = false and u.update_frozen = false order by id",
+        value = "select u.id from Assets u where u.scan_processed = false and u.update_frozen = false and u.ib_status != 'D' order by id",
         nativeQuery = true
     )
     fun listAssetsPendingScanProcess(): List<String>

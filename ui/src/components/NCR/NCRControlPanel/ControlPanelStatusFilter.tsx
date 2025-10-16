@@ -10,10 +10,18 @@ interface ControlPanelStatusFilterProps {
     | 'Completed'
     | 'PendingSync'
     | 'RecentlyUpdated'
-    | 'Overwritten';
+    | 'Overwritten'
+    | 'AssetDeleted'
+    | 'SiteDeleted';
   setStatusFilter: React.Dispatch<
     React.SetStateAction<
-      '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
+      | ''
+      | 'Completed'
+      | 'PendingSync'
+      | 'RecentlyUpdated'
+      | 'Overwritten'
+      | 'AssetDeleted'
+      | 'SiteDeleted'
     >
   >;
   statusCount: StatusCountsType;
@@ -24,6 +32,10 @@ const ControlPanelStatusFilter = ({
   setStatusFilter,
   statusCount,
 }: ControlPanelStatusFilterProps) => {
+  const currentUrl = window.location.href;
+  const isServiceTagTab = currentUrl.includes('service-tag');
+  const isSiteNameTab = currentUrl.includes('site-name');
+
   return (
     <div className="mt-4 mb-2 customer-overview flex justify-end">
       <Space.Compact>
@@ -95,6 +107,38 @@ const ControlPanelStatusFilter = ({
             ({statusCount?.Overwritten || 0})
           </span>
         </Button>
+        {isServiceTagTab && (
+          <Button
+            onClick={() => setStatusFilter('AssetDeleted')}
+            size="middle"
+            className={`flex justify-start align-middle !ml-0 ${
+              statusFilter === 'AssetDeleted'
+                ? '!border !border-solid !border-red-500'
+                : ''
+            }`}
+          >
+            <span className="self-center">Asset Deleted</span>
+            <span className="self-center text-red-500 text-md text-center">
+              ({statusCount?.AssetDeleted || 0})
+            </span>
+          </Button>
+        )}
+        {isSiteNameTab && (
+          <Button
+            onClick={() => setStatusFilter('SiteDeleted')}
+            size="middle"
+            className={`flex justify-start align-middle !ml-0 ${
+              statusFilter === 'SiteDeleted'
+                ? '!border !border-solid !border-red-500'
+                : ''
+            }`}
+          >
+            <span className="self-center">Site Deleted</span>
+            <span className="self-center text-red-500 text-md text-center">
+              ({statusCount?.SiteDeleted || 0})
+            </span>
+          </Button>
+        )}
       </Space.Compact>
     </div>
   );

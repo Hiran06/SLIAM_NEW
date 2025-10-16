@@ -7,17 +7,18 @@ import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.model.enum.SortOrder
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import jakarta.persistence.criteria.*
 import org.springframework.data.jpa.domain.Specification
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import jakarta.persistence.criteria.*
 
 object CriteriaSpecBuilderUtil {
     private const val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
@@ -35,9 +36,9 @@ object CriteriaSpecBuilderUtil {
                 "updateFrozen",
                 "requireContract",
                 "missingAttributes",
-                "locationMismatched"
+                "locationMismatched",
+                "isactive"
             )
-
             val stringFields = arrayOf("status", "itemInstance", "productId", "serialNbr")
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {
@@ -371,6 +372,14 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
+            // Only Active Sites
+            prepareNotEqualCriteria(
+                paramMap = mapOf(Pair("accountSiteStatusCode", AccountSiteStatus.I)),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
             prepareEqualCriteria(
                 paramMap = normalizedMap,
                 root = root,
@@ -466,6 +475,26 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
+    private fun prepareNotEqualCriteria(
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (param, paramVal) ->
+            if ((paramVal !is String && paramVal != null) || (paramVal is String && !paramVal.isNullOrBlank())) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.notEqual(
+                            root.get<Any>(param),
+                            paramVal
+                        )
+                    )
+                )
+            }
+        }
+    }
+
     private fun prepareLikeCriteria(
         paramMap: Map<String, Any?>,
         root: Root<*>,
@@ -549,133 +578,6 @@ object CriteriaSpecBuilderUtil {
         )
     }
 
-    fun buildCustomerAssetSpecification(
-        paramMap: MutableMap<String, String>,
-        assetIdList: List<String?>
-    ): Specification<Asset?> {
-        return Specification { root, criteriaQuery, criteriaBuilder ->
-            val predicates = mutableListOf<Predicate>()
-            //filter by assetId handled separately
-            if (assetIdList.isNotEmpty()) {
-                predicates.add(root.get<String>("id").`in`(assetIdList))
-
-                /// Create CASE WHEN ordering expression if sortBy=serviceTag or siteName to preserve ordering of asset ids
-                if (paramMap["sortBy"] == "serviceTag" || paramMap["sortBy"] == "siteName") {
-                    val caseExpr: CriteriaBuilder.Case<Int> = criteriaBuilder.selectCase()
-                    assetIdList.forEachIndexed { index, id ->
-                        caseExpr.`when`(criteriaBuilder.equal(root.get<String>("id"), id), index)
-                    }
-                    // Apply order by the CASE expression
-                    criteriaQuery.orderBy(criteriaBuilder.asc(caseExpr))
-                }
-            }
-
-            val stringFieldsAssetTable = arrayOf("serialNbr", "productId")
-            val normalizedMap = paramMap.entries.associate {
-                if (it.value.isNotBlank()) {
-                    it.key to when (it.key) {
-                        in stringFieldsAssetTable -> it.value
-                        else -> null
-                    }
-                } else "" to null
-            }
-
-            addSortingForCustomerAssetList(paramMap, criteriaQuery, criteriaBuilder, root)
-            prepareLikeCriteria(
-                paramMap = normalizedMap,
-                root = root,
-                predicates = predicates,
-                criteriaBuilder = criteriaBuilder
-            )
-
-            //filter by installedTs handled separately
-            if (paramMap["installedTs"] != null) {
-                prepareEqualCriteria(
-                    paramMap = mapOf<String, Any?>(
-                        "installedTs" to LocalDate.parse(
-                            paramMap["installedTs"],
-                            DateTimeFormatter.ofPattern("MM/dd/yyyy")
-                        ).atStartOfDay()
-                    ),
-                    root = root,
-                    predicates = predicates,
-                    criteriaBuilder = criteriaBuilder
-                )
-            }
-
-            prepareLikeCriteriaForSiteTable<Asset, Site>(
-                primaryAttribute = "site",
-                paramMap = mapOf<String, Any?>(
-                    "id" to paramMap["siteId"],
-                    "address" to paramMap["address"],
-                    "city" to paramMap["city"],
-                    "state" to paramMap["state"],
-                    "ncrSiteId" to paramMap["ncrSiteId"]
-                ),
-                addressColumns = listOf("addressLine1", "addressLine2"),
-                root = root,
-                predicates = predicates,
-                criteriaBuilder = criteriaBuilder,
-            )
-
-            prepareLikeCriteriaGenerics<Asset, Customer>(
-                primaryAttribute = "customer",
-                paramMap = mapOf<String, Any?>(
-                    "id" to paramMap["customerId"],
-                    "customerNbr" to paramMap["customerNbr"]
-                ),
-                root = root,
-                predicates = predicates,
-                criteriaBuilder = criteriaBuilder
-            )
-
-            criteriaBuilder.and(*predicates.toTypedArray())
-        }
-    }
-
-    private fun addSortingForCustomerAssetList(
-        paramMap: Map<String, String>,
-        criteriaQuery: CriteriaQuery<*>,
-        criteriaBuilder: CriteriaBuilder,
-        root: Root<Asset?>
-    ) {
-        val assetTableColumns = arrayOf("serialNbr", "productId", "installedTs")
-        val siteTableColumns = arrayOf("address", "city", "state", "ncrSiteId")
-        val customerTableColumns = arrayOf("customerNbr")
-
-        var sortBy = paramMap["sortBy"]
-        val sortOrder = paramMap["sortOrder"]
-        if (assetTableColumns.contains(sortBy)) {
-            if (sortBy == "installedTs") {
-                prepareOrderByForDateWithNullsFirstInAscOrder(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
-            } else {
-                prepareOrderBy(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
-            }
-        } else {
-            if (siteTableColumns.contains(sortBy)) {
-                if(sortBy == "siteName") sortBy = "name"
-                if (sortBy == "address") sortBy = "addressLine1"
-                prepareOrderByClauseForJoinTable<Asset, Site>(
-                    criteriaQuery = criteriaQuery,
-                    root = root,
-                    criteriaBuilder = criteriaBuilder,
-                    sortByCol = sortBy,
-                    sortOrder = sortOrder,
-                    primaryAttribute = "site"
-                )
-            } else if (customerTableColumns.contains(sortBy)) {
-                prepareOrderByClauseForJoinTable<Asset, Customer>(
-                    criteriaQuery = criteriaQuery,
-                    root = root,
-                    criteriaBuilder = criteriaBuilder,
-                    sortByCol = sortBy,
-                    sortOrder = sortOrder,
-                    primaryAttribute = "customer"
-                )
-            }
-        }
-    }
-
     private fun prepareOrderByForDateWithNullsFirstInAscOrder(
         sortBy: String,
         sortOrder: String?,
@@ -749,7 +651,7 @@ object CriteriaSpecBuilderUtil {
         paramMap.forEach { (paramKey, paramVal) ->
             if (paramVal is String && paramVal.isNotBlank()) {
                 if (paramKey.equals("address")) {
-                    var orPredicates = emptyList<Predicate>().toMutableList()
+                    val orPredicates = emptyList<Predicate>().toMutableList()
                     addressColumns.forEach {
                         orPredicates.add(criteriaBuilder.like(
                                 criteriaBuilder.lower(
@@ -938,7 +840,7 @@ object CriteriaSpecBuilderUtil {
                                 "TO_CHAR",
                                 String::class.java,
                                 root.get<Any>(param),
-                                criteriaBuilder.literal("MM/DD/YYYY")
+                                criteriaBuilder.literal("DD/MM/YYYY")
                             ),
                             "%${paramVal}%"
                         )

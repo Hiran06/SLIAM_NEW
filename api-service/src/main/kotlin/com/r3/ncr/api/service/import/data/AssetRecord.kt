@@ -8,10 +8,10 @@ import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import java.time.LocalDateTime
 
 data class AssetRecord(
-
     val assetType: AssetType? = AssetType.ATM,
     val itemInstanceNbr: String? = null,
     val manufacturer: String? = null,
@@ -27,6 +27,7 @@ data class AssetRecord(
     val serviceProviderNbr: String? = null,
     val siteNbr: String? = null,
     val serviceTag: String? = null,
+    val ibStatus: IBStatus = IBStatus.OTHER,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
     val installedAtAddress: String? = null,
@@ -36,7 +37,6 @@ data class AssetRecord(
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
     val scanTimeStamp: String? = null
-
 )
 
 fun AssetRecord.toModel(
@@ -59,6 +59,7 @@ fun AssetRecord.toModel(
     softwareKeyId = softwareKeyId,
     isretired = retired,
     status = status,
+    ibStatus = ibStatus,
     atDestination = atDestination,
     createdBy = modifiedBy,
     updatedBy = modifiedBy,
@@ -85,67 +86,23 @@ fun Asset.toUpdatedModel(
     assetRecord: AssetRecord,
     updatedCustomer: Customer?,
     updatedSite: Site?,
-    entitlements: MutableSet<Entitlement>? = null,
-    fileId: String
-) = Asset(
-    id = id,
-    assetType = assetRecord.assetType,
-    itemInstance = assetRecord.itemInstanceNbr!!,
-    manufacturer = assetRecord.manufacturer,
-    productId = assetRecord.productId,
-    serialNbr = assetRecord.serialNbr,
-    country = assetRecord.country,
-    assetClass = productId!!.split("-")[0],
-    externalRefNbr = externalRefNbr,
-    assetDescription = assetDescription,
-    softwareKeyId = assetRecord.softwareKeyId,
-    isretired = assetRecord.retired,
-    status = status,
-    atDestination = assetRecord.atDestination,
-    createdBy = createdBy,
-    updatedBy = modifiedBy,
-    createdAt = createdAt,
-    updatedAt = LocalDateTime.now(),
-    isactive = true,
-    isdeleted = false,
-    customer = updatedCustomer,
-    site = updatedSite,
-    serviceTag = assetRecord.serviceTag,
-    installedAddress = assetRecord.installedAtAddress,
-    installedTs = if(!assetRecord.installedTs.isNullOrBlank()) assetRecord.installedTs.toLocalDateTime() else null,
-    previousCustomerNbr = previousCustomerNbr,
-    previousSiteNbr = previousSiteNbr,
-    entitlements = entitlements ?: mutableSetOf(),
-    fileId = fileId,
-    scanLatitude = assetRecord.scanLatitude,
-    scanLongitude = assetRecord.scanLongitude
-)
-
-fun Asset.toUpdatedLocationModel(modifiedBy: String, scanLatitude: String, scanLongitude: String) = Asset(
-    id = id,
-    assetType = assetType,
-    itemInstance = itemInstance!!,
-    manufacturer = manufacturer,
-    productId = productId,
-    serialNbr = serialNbr,
-    externalRefNbr = externalRefNbr,
-    assetDescription = assetDescription,
-    softwareKeyId = softwareKeyId,
-    isretired = isretired,
-    status = status,
-    atDestination = atDestination,
-    createdBy = createdBy,
-    updatedBy = modifiedBy,
-    createdAt = createdAt,
-    updatedAt = LocalDateTime.now(),
-    isactive = true,
-    isdeleted = false,
-    customer = customer,
-    site = site,
-    serviceTag = serviceTag,
-    previousCustomerNbr = previousCustomerNbr,
-    previousSiteNbr = previousSiteNbr,
-    fileId = fileId,
-    scanLatitude = scanLatitude,
-    scanLongitude = scanLongitude
-)
+    fileId: String,
+    autoMoved: Boolean
+): Asset {
+    return this.copy(
+        country = assetRecord.country,
+        customer = updatedCustomer,
+        site = updatedSite,
+        installedTs = if(!assetRecord.installedTs.isNullOrBlank()) assetRecord.installedTs.toLocalDateTime() else null,
+        externalRefNbr = assetRecord.externalRefNbr,
+        serviceTag = assetRecord.serviceTag,
+        previousCustomerNbr = assetRecord.previousCustomerNbr,
+        previousSiteNbr = assetRecord.previousSiteNbr,
+        updatedAt = LocalDateTime.now(),
+        updatedBy = modifiedBy,
+        status = status,
+        ibStatus = assetRecord.ibStatus,
+        fileId = fileId,
+        autoMoved = autoMoved
+    )
+}

@@ -2,6 +2,7 @@ package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import java.time.LocalDateTime
 
@@ -12,6 +13,7 @@ data class SiteRecord(
     val siteName: String? = null,
     val branchNo: String? = null,
     val siteStatus: SiteStatus? = null,
+    val accountSiteStatusCode: String? = null,
     val addressLine1: String? = null,
     val addressLine2: String? = null,
     val city: String? = null,
@@ -38,6 +40,7 @@ fun SiteRecord.toModel(modifiedBy: String, customer: Customer?) = Site(
     originalCorp = originalCorp,
     branchNo = branchNo,
     siteStatus = siteStatus,
+    accountSiteStatusCode = AccountSiteStatus.valueOf(accountSiteStatusCode!!),
     sitePulse = sitePulse,
     siteDuns = siteDuns,
     addressLine1 = addressLine1,
@@ -62,30 +65,31 @@ fun SiteRecord.toModel(modifiedBy: String, customer: Customer?) = Site(
     isdeleted = false
 )
 
-fun Site.toUpdatedModel(modifiedBy: String, siteRecord: SiteRecord) = Site(
+fun Site.toUpdatedModel(modifiedBy: String, siteRecord: SiteRecord, customer: Customer?) = Site(
     id = id,
     ncrSiteId = siteRecord.siteNbr!!,
     customer = customer,
     name = siteRecord.siteName,
-    originalCorp = siteRecord.originalCorp,
-    branchNo = siteRecord.branchNo,
+    originalCorp = originalCorp,
+    branchNo = branchNo,
     siteStatus = siteRecord.siteStatus,
-    sitePulse = siteRecord.sitePulse,
-    siteDuns = siteRecord.siteDuns,
+    accountSiteStatusCode = AccountSiteStatus.valueOf(siteRecord.accountSiteStatusCode!!),
+    sitePulse = sitePulse,
+    siteDuns = siteDuns,
     addressLine1 = siteRecord.addressLine1,
     addressLine2 = siteRecord.addressLine2,
     city = siteRecord.city,
-    state = siteRecord.state,
-    province = siteRecord.province,
+    state = state,
+    province = province,
     postalCode = siteRecord.postalCode,
-    county = siteRecord.county,
-    country = siteRecord.country,
+    county = county,
+    country = country,
     latitude = siteRecord.latitude,
     longitude = siteRecord.longitude,
-    serviceLocationCode = siteRecord.serviceLocationCode,
-    siteUsage = siteRecord.siteUsage,
-    channelOrgCode = siteRecord.channelOrgCode,
-    sitePrefLang = siteRecord.sitePrefLang,
+    serviceLocationCode = serviceLocationCode,
+    siteUsage = siteUsage,
+    channelOrgCode = channelOrgCode,
+    sitePrefLang = sitePrefLang,
     createdBy = modifiedBy,
     updatedBy = modifiedBy,
     createdAt = createdAt,

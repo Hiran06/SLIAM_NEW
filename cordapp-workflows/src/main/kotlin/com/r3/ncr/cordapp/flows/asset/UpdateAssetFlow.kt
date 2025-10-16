@@ -163,13 +163,12 @@ object UpdateAssetFlow {
                 assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus
                         || assetData.assetClass != inputAssetState.assetClass || assetData.productId != inputAssetState.productId
                         || assetData.serialNbr != inputAssetState.serialNbr || assetData.noAvailableContract != inputAssetState.noAvailableContract
+                        || assetData.ibStatus != inputAssetState.ibStatus
 
             val suggestedServicesUpdated = assetData.isServiceUpdate &&
                     (!inputAssetState.addedServices.distinct().equalsIgnoreOrder(assetData.suggestedServicesToAdd?.distinct()?:emptyList() ) ||
                             !inputAssetState.removedServices?.distinct()
                                 !!.equalsIgnoreOrder(assetData.suggestedServicesToRemove?.distinct()?:emptyList()))
-
-           // val suggestedNACServicesUpdated = assetData.isServiceUpdate && (!inputAssetState.suggestedNACServicesToAdd.distinct().equalsIgnoreOrder(assetData.suggestedNACServicesToAdd?.distinct()))
 
             logger.info("serviceUpdated flag :$serviceUpdated ,suggestedServicesUpdated flag: $suggestedServicesUpdated")
             if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated || suggestedServicesUpdated)) {
@@ -180,6 +179,7 @@ object UpdateAssetFlow {
 
             var outputAssetState = inputAssetState.copy(
                 status = AssetStatus.Updated,
+                ibStatus = assetData.ibStatus,
                 assetClass = inputAssetState.assetClass ?: assetData.assetClass,
                 atDestination = assetData.atDestination,
                 retired = assetData.retired,
@@ -250,35 +250,9 @@ object UpdateAssetFlow {
                     logger.info("asset CFS services => ${assetData.services}")
                     outputAssetState = outputAssetState.copy(
                         contracts = assetData.contracts.distinct(),
-                        services = assetData.services.distinct(),
-                        //addedServices = if(assetData.autoUpdated) assetData.services.distinct() else emptyList(),
-                        removedServices = emptyList()
-                    )
-                }
-
-              /*  if (serviceUpdated) {
-                    logger.info("Inside serviceUpdated true .. ")
-                    logger.info("autoUpdated flag  .. ${assetData.autoUpdated}")
-                    outputAssetState = outputAssetState.copy(
                         services = assetData.services.distinct()
                     )
-
-                    outputAssetState = if (assetData.autoUpdated) {
-                       *//* outputAssetState.copy(
-                            addedServices = assetData.services.distinct() - inputAssetState.services.toSet(),
-                            removedServices = inputAssetState.services.distinct() - assetData.services.toSet()
-                        )*//*
-                        outputAssetState.copy(
-                            addedServices = assetData.suggestedServicesToAdd.distinct(),
-                            removedServices = assetData.suggestedServicesToRemove.distinct()
-                        )
-                    } else {
-                        outputAssetState.copy(
-                            addedServices = emptyList(), removedServices = emptyList()
-                        )
-                    }
-
-                }*/
+                }
 
                 if (serviceUpdated || suggestedServicesUpdated) {
                     logger.info("Inside serviceUpdated true .. ")
@@ -286,20 +260,14 @@ object UpdateAssetFlow {
 
                     val updatedOutputState = outputAssetState.copy(
                         services = assetData.services.distinct(),
-                        addedServices = if (assetData.autoUpdated) assetData.suggestedServicesToAdd?.distinct()?: emptyList() else emptyList(),
-                        removedServices = if (assetData.autoUpdated) assetData.suggestedServicesToRemove?.distinct()?: emptyList() else emptyList()
+                        addedServices = if (assetData.autoUpdated) assetData.suggestedServicesToAdd?.distinct()
+                            ?: emptyList() else emptyList(),
+                        removedServices = if (assetData.autoUpdated) assetData.suggestedServicesToRemove?.distinct()
+                            ?: emptyList() else emptyList()
                     )
 
                     outputAssetState = updatedOutputState
                 }
-                //Add suggested NAC services
-            /*    if(suggestedNACServicesUpdated){
-                    logger.info("Inside suggestedNACServicesUpdated true .. ")
-                    val updatedOutputState = outputAssetState.copy(
-                        suggestedNACServicesToAdd = assetData.suggestedNACServicesToAdd?.distinct()
-                    )
-                    outputAssetState = updatedOutputState
-                }*/
             }
             return outputAssetState
         }

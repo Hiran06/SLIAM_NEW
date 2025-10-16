@@ -19,6 +19,7 @@ import java.util.UUID
 data class AssetState(
 
     val status: AssetStatus,
+    val ibStatus: IBStatus,
     val assetId: UUID,
     val itemInstanceNbr: String,
     val productId: String,
@@ -106,6 +107,7 @@ data class AssetState(
 @CordaSerializable
 data class AssetData(
     val assetId: UUID? = null,
+    val ibStatus: IBStatus,
     val itemInstanceNbr: String,
     val productId: String,
     val serialNbr: String,
@@ -143,10 +145,13 @@ data class AssetData(
 
 @CordaSerializable
 enum class AssetStatus {
-    PendingApproval,
     Initialized,
-    Updated,
-    Rejected
+    Updated
+}
+
+@CordaSerializable
+enum class IBStatus {
+    I, U, D, OTHER
 }
 
 @CordaSerializable

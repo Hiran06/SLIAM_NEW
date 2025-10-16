@@ -74,10 +74,12 @@ open class CordaConfig {
 
     @Bean
     open fun macMoveBulkExporter(
-        @Autowired nodeRPCConnection: NodeRPCConnection
+        @Autowired nodeRPCConnection: NodeRPCConnection,
+        @Autowired cachingService: CachingService
     ): MacMoveBulkExporter {
         return MacMoveBulkExporterImpl(
-            nodeRPCConnection.ncrRpcConnection
+            nodeRPCConnection.ncrRpcConnection,
+            cachingService
         )
     }
 

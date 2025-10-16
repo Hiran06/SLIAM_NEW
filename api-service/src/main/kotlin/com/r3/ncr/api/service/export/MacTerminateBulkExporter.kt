@@ -4,6 +4,7 @@ import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.repository.AssetServicesRawRepository
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.node.services.vault.PageSpecification
@@ -85,7 +86,8 @@ open class MacTerminateBulkExporterImpl(
                             )
                         )
                     )
-                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) }.forEach { stateRef ->
+                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
+                        .forEach { stateRef ->
                         val removedServices = stateRef.state.data.removedServices.toMutableSet();
                         if (removedServices.isNotEmpty()) {
                             val assetState = stateRef.state.data

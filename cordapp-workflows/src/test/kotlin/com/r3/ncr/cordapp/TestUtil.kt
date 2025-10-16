@@ -56,7 +56,8 @@ data class AssetDataBuilder(
             contracts = contracts,
             atDestination = atDestination,
             evolvedBy = evolvedBy,
-            country = country
+            country = country,
+            ibStatus = IBStatus.I
         )
     }
 }
@@ -111,7 +112,7 @@ data class AssetStateBuilder(
 
     val ncr: Party,
     val client: Party,
-    var status: AssetStatus = AssetStatus.PendingApproval,
+    var status: AssetStatus = AssetStatus.Initialized,
     var assetId: UUID = UUID.randomUUID(),
     val productId: String = "231-4158851",
     val serialNbr: String = "353-7431-63472-57",
@@ -199,7 +200,8 @@ data class AssetStateBuilder(
             updatedAt = updatedAt,
             ncr = ncr,
             client = client,
-            evolvedBy = evolvedBy
+            evolvedBy = evolvedBy,
+            ibStatus = IBStatus.I
         )
     }
 }

@@ -10,6 +10,7 @@ import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.ContractUniqueId
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.node.services.vault.PageSpecification
@@ -313,7 +314,8 @@ open class MacAddBulkExporterImpl(
                         )
                     )
 
-                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) }.forEach { stateRef ->
+                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
+                        .forEach { stateRef ->
                         val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
                         val warrantyServicesNbrs = warrantyServices.map { it.serviceNbr }
                         val addedServices = stateRef.state.data.addedServices.distinct()
@@ -545,12 +547,13 @@ open class MacAddBulkExporterImpl(
     }
 
     private fun getContractForService (assetId: String, service: String): ContractUniqueId? {
-        val result = entitlementRepository.findContractForAssetAndService(assetId, service)
-        return if (result.isNotEmpty()) {
-            ContractUniqueId(result.first()[0].toString(), result.first()[1].toString())
-        } else {
-            null
-        }
+        val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetIdAndServiceNbr(assetId, service)
+        if(suggestedEntitlements.isEmpty()) return null
+
+        val suggestedEntitlement = suggestedEntitlements.first()
+        if(suggestedEntitlement.contractId == null) return null
+        val contract = contractRepository.findByContractId(suggestedEntitlement.contractId) ?: return null
+        return ContractUniqueId(contract.contractNbr!!, contract.contractModifier!!)
     }
 
     /**
@@ -618,11 +621,11 @@ open class StubMacAddBulkExporterImpl(
                         val itemInstance = row[3] as String?
                         val assetClass = row[4] as String?
                         val serialNbr = row[5] as String?
-                        val productId = row[6] as String?  // You missed this in your snippet
+                        val productId = row[6] as String?
                         val serviceNbr = row[7] as String?
                         val ncrSiteId = row[8] as String?
                         val country = row[9] as String?
-                        val endDateSql = row[10] as java.sql.Date?  // Nullable safe cast
+                        val endDateSql = row[10] as java.sql.Date?
 
                         val endDate: LocalDate? = endDateSql?.toLocalDate()
 

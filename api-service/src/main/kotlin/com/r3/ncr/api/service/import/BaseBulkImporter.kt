@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.File
-import java.util.concurrent.locks.Condition
 import java.util.concurrent.locks.ReentrantLock
 
 abstract class BaseBulkImporter {

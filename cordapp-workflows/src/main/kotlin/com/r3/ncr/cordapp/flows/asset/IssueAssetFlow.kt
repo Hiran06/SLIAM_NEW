@@ -32,7 +32,9 @@ object IssueAssetFlow {
                 var singleAssetResponse = SingleAssetFlowResponse(itemInstanceNbr = assetData.itemInstanceNbr)
                 val assetId = UUID.randomUUID()
                 //Building the output Asset state based on AssetData
-                outputAssets.add(AssetState(status = AssetStatus.Initialized,
+                outputAssets.add(AssetState(
+                    status = AssetStatus.Initialized,
+                    ibStatus = assetData.ibStatus,
                     assetId = assetId,
                     itemInstanceNbr = assetData.itemInstanceNbr,
                     productId = assetData.productId,
@@ -57,7 +59,8 @@ object IssueAssetFlow {
                     contracts = assetData.contracts,
                     ncr = ncr,
                     client = client,
-                    evolvedBy = assetData.evolvedBy))
+                    evolvedBy = assetData.evolvedBy)
+                )
                 // }
                 outAssetsResponseMap[assetData.itemInstanceNbr] = singleAssetResponse
             }

@@ -25,6 +25,7 @@ import Dragger from 'antd/lib/upload/Dragger';
 
 import './SliamUploader.scss';
 
+import incrementalFileType from './incrementalFileTypes';
 import SearchFilterDropDown from './SearchFilterDropDown';
 import StatusColum from './StatusColumn';
 import Uploader from './Uploader';
@@ -205,9 +206,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           tableRefresh();
           let additionalMessage = '';
           if (
-            uploadFileType === 'mcn-data-extract' &&
+            incrementalFileType.has(uploadFileType) &&
             latestUploads?.data.find(
-              (ll: LogType) => ll.fileType === 'service_contract'
+              (ll: LogType) =>
+                ll.fileType === incrementalFileType.get(uploadFileType)
             )
           ) {
             additionalMessage = 'It will be considered as incremental load.';

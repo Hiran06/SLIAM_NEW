@@ -54,7 +54,13 @@ const TabServiceTag = () => {
   }, [defaultPageSize]);
 
   const [statusFilter, setStatusFilter] = useState<
-    '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
+    | ''
+    | 'Completed'
+    | 'PendingSync'
+    | 'RecentlyUpdated'
+    | 'Overwritten'
+    | 'AssetDeleted'
+    | 'SiteDeleted'
   >('');
 
   const [sortBy, setSortBy] = useState<string>('updateRequestTimestamp');
@@ -252,7 +258,7 @@ const TabServiceTag = () => {
           onClick={() => handleSort('oldServiceTag')}
         >
           <TableCustomSorter
-            title="Current Service Tag"
+            title="Initial Service Tag"
             sortOrder={sortOrder}
             column="oldServiceTag"
             sortBy={sortBy}
@@ -265,7 +271,7 @@ const TabServiceTag = () => {
         TableServiceTagColFilter(
           props,
           'oldServiceTag',
-          'Current Service Tag',
+          'Initial Service Tag',
           setMultipleFilters,
           multipleFilters
         ),
@@ -396,6 +402,8 @@ const TabServiceTag = () => {
                 ? 'green'
                 : record.status === 'PendingSync'
                 ? 'yellow'
+                : record.status === 'AssetDeleted'
+                ? 'red'
                 : ''
             }`}
             style={{ fontSize: '.65rem' }}

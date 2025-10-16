@@ -53,7 +53,13 @@ const TabSiteName = () => {
     setPageSize(defaultPageSize);
   }, [defaultPageSize]);
   const [statusFilter, setStatusFilter] = useState<
-    '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
+    | ''
+    | 'Completed'
+    | 'PendingSync'
+    | 'RecentlyUpdated'
+    | 'Overwritten'
+    | 'AssetDeleted'
+    | 'SiteDeleted'
   >('');
 
   const [sortBy, setSortBy] = useState<string>('updateRequestTimestamp');
@@ -401,6 +407,8 @@ const TabSiteName = () => {
                 ? 'green'
                 : record.status === 'PendingSync'
                 ? 'yellow'
+                : record.status === 'SiteDeleted'
+                ? 'red'
                 : ''
             }`}
             style={{ fontSize: '.65rem' }}

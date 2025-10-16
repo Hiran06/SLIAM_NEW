@@ -16,7 +16,7 @@ data class AssetBuilder(
 
     val ncr: Party,
     val client: Party,
-    var status: AssetStatus = AssetStatus.PendingApproval,
+    var status: AssetStatus = AssetStatus.Initialized,
     var assetId: UUID = UUID.randomUUID(),
     var itemInstanceNbr: String = "R"+Random().nextInt(),
     val productId: String = "231-4158851",
@@ -113,7 +113,8 @@ data class AssetBuilder(
             updatedAt = updatedAt,
             ncr = ncr,
             client = client,
-            evolvedBy = evolvedBy
+            evolvedBy = evolvedBy,
+            ibStatus = IBStatus.I
         )
     }
 }
@@ -179,7 +180,8 @@ data class AssetDataBuilder(
             contracts = contracts,
             atDestination = atDestination,
             evolvedBy = evolvedBy,
-            country = country
+            country = country,
+            ibStatus = IBStatus.I
         )
     }
 }

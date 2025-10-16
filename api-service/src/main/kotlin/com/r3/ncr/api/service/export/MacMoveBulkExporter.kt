@@ -1,10 +1,13 @@
 package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.enum.AccountSiteStatus
+import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.Vault
@@ -38,13 +41,15 @@ abstract class MacMoveBulkExporter : BaseBulkExporter() {
         "Move Effective Date",
         "Cancel Future Move? *",
         "Results",
-        "Transaction Status"
+        "Transaction Status",
+        "Inactive Site"
     )
 
 }
 
 open class MacMoveBulkExporterImpl(
-    private val ncrRpcConnection: CordaRPCConnection
+    private val ncrRpcConnection: CordaRPCConnection,
+    private val cachingService: CachingService
 ) : MacMoveBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -71,7 +76,7 @@ open class MacMoveBulkExporterImpl(
                     )
                     val flowResult = flow.returnValue.getOrThrow()
                     if (flowResult.code == StatusCode.SUCCESS.code) {
-                        flowResult.result?.states?.forEach { stateRef ->
+                        flowResult.result?.states?.filter { it.state.data.ibStatus != IBStatus.D }?.forEach { stateRef ->
                             val assetState = stateRef.state.data
                             ++recordCounter
                             csvPrinter.printRecord(
@@ -91,7 +96,8 @@ open class MacMoveBulkExporterImpl(
                                     "", // Move Effective Date,
                                     "", // Cancel Future Move? *
                                     "", // Results
-                                    ""  // Transaction Status
+                                    "",  // Transaction Status
+                                    if(isInactiveSite(assetState)) "Y" else "N"
                                 )
                             )
                             if (recordCounter % 50 == 0) {
@@ -111,6 +117,15 @@ open class MacMoveBulkExporterImpl(
         }
         logger.info("MAC Move file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
         return macMoveBulkFile
+    }
+
+    private fun isInactiveSite(assetState: AssetState): Boolean {
+        if(assetState.customerId.isNullOrBlank()) return  false
+
+        val site = cachingService.getCustomerSiteCache(assetState.customerId!!)?.find {
+            it.siteNbr == assetState.siteId
+        }
+        return  site == null || site.siteStatusCode == AccountSiteStatus.I
     }
 
 }

@@ -78,7 +78,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
                     "/audit-log/customer-map"
                 ).hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
 
-                .requestMatchers("/data/reset", "/impex/**", "/users/**/reset-credential**", "/**/impex/**")
+                .requestMatchers("/data/reset", "/impex/**")
                 .hasAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 // Everything else

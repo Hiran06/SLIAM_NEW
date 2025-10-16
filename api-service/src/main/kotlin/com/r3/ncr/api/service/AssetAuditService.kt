@@ -9,6 +9,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.GeoTagMissingException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.MandatoryAssetAttribute
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.repository.*
@@ -970,7 +971,8 @@ class AssetAuditServiceImpl(
         customer: Customer, scannedLatitude: String, scannedLongitude: String
     ): Site? {
         val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr!!)
-        return customerSiteList?.filter { !it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank() }
+        val filteredSites = customerSiteList?.filter { (!it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank()) && it.siteStatusCode != AccountSiteStatus.I }
+        return filteredSites
             ?.firstOrNull { siteRecord ->
                 isScanGeotagWithinPrescribedGeotag(
                     siteRecord.latitude!!, siteRecord.longitude!!, scannedLatitude, scannedLongitude
@@ -979,7 +981,6 @@ class AssetAuditServiceImpl(
                 siteRepository.findByNcrSiteId(siteRecord.siteNbr)
             }
     }
-
 
     /**
      * Haversine formula used to get distances between two points on a sphere from their longitudes and latitudes.

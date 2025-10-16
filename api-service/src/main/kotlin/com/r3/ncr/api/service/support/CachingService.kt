@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.support
 
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
@@ -112,7 +113,8 @@ class CachingServiceImpl(
                         name = it.name,
                         siteNbr = it.ncrSiteId!!,
                         latitude = it.latitude,
-                        longitude = it.longitude
+                        longitude = it.longitude,
+                        siteStatusCode = it.accountSiteStatusCode
                     )
                 }
             }
@@ -239,7 +241,8 @@ data class CustomerSiteCacheRecord(
     val name: String?,
     val siteNbr: String,
     val latitude: String?,
-    val longitude: String?
+    val longitude: String?,
+    val siteStatusCode: AccountSiteStatus?
 )
 
 data class AssetClassServiceCacheRecord(

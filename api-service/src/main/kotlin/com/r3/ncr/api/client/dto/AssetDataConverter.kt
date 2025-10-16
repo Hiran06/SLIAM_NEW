@@ -10,6 +10,7 @@ import com.r3.ncr.cordapp.states.asset.AssetState
 fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true): AssetData =
     AssetData(
         itemInstanceNbr = itemInstance!!,
+        ibStatus = ibStatus,
         productId = productId!!,
         serialNbr = serialNbr!!,
         assetClass = assetClass,
