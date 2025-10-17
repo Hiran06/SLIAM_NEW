@@ -39,7 +39,10 @@ open class UserInfoServiceImpl(
             ?: jwt.getClaimAsString("emails") // Some B2C policies return array under "emails"
             ?: jwt.getClaimAsString("email")
 
-        val mcns = mcnService.fetchMCNForUser(emailId.toString())
+        var mcns = emptyList<String>()
+        if(!roles.contains("ncr-admin")) {
+            mcns = mcnService.fetchMCNForUser(emailId.toString())
+        }
 
         return mapOf(
             "name" to name,
