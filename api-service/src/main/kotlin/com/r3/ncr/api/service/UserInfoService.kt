@@ -40,7 +40,7 @@ open class UserInfoServiceImpl(
             ?: jwt.getClaimAsString("email")
 
         var mcns = emptyList<String>()
-        if(!roles.contains("ncr-admin")) {
+        if(!(roles.contains("ncr-admin") || roles.contains("ncr-user"))) {
             mcns = mcnService.fetchMCNForUser(emailId.toString())
         }
 
