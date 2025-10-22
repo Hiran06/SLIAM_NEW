@@ -11,6 +11,8 @@ import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.loginId
 import com.r3.ncr.api.service.CustomerService
+import com.r3.ncr.api.service.UserInfoService
+import jakarta.servlet.http.HttpSession
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -26,7 +28,8 @@ import java.security.Principal
 @RestController
 @RequestMapping("/customers")
 class CustomerController(
-    private val customerService: CustomerService
+    private val customerService: CustomerService,
+    private val userInfoService: UserInfoService
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(CustomerController::class.java)
@@ -54,14 +57,26 @@ class CustomerController(
         @RequestParam customerName: String?,
         @RequestParam active: Boolean?,
         @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "50") size: Int
+        @RequestParam(defaultValue = "50") size: Int,
+        httpSession: HttpSession
     ): ResponseEntity<Any?> {
         logger.info("getting active customer list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
+            val userInfo = userInfoService.getLoggedInUserDetails(httpSession)
+
+            var mcns : List<String>? = null
+            if(!userInfo.isAdmin()) {
+                mcns = userInfo.mcns?: emptyList()
+                if(userInfo.isNCRUser()){
+                    if(mcns.isEmpty()) mcns = null
+                }
+            }
+
             val customerPage = customerService.listActiveCustomer(
                 CustomerRequestFilter(
                     customerNbr = customerNbr,
+                    mcns = mcns,
                     customerName = customerName,
                     searchKeyword = searchKeyword,
                     active = active

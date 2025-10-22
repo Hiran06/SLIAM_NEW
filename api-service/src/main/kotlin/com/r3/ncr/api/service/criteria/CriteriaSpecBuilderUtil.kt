@@ -225,6 +225,10 @@ object CriteriaSpecBuilderUtil {
                 )
             }
 
+            if (customerRequestFilter.mcns != null) {
+                predicates.add(root.get<Any>("customerNbr").`in`(customerRequestFilter.mcns))
+            }
+
             if (!customerRequestFilter.customerName.isNullOrEmpty()) {
                 val regexReplace = criteriaBuilder.function(
                     "regexp_replace",
