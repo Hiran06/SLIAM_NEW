@@ -30,8 +30,6 @@ open class UserInfoServiceImpl(
                 ?: emptyList()
         }
 
-        roles = listOf("ncr-user")
-
         val name = jwt.getClaimAsString("name")
             ?: listOfNotNull(
                 jwt.getClaimAsString("given_name"),
