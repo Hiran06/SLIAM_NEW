@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 import { QuestionCircleFilled } from '@ant-design/icons';
+import { BrowserAuthError } from '@azure/msal-browser';
 import { useIsAuthenticated, useMsal } from '@azure/msal-react';
 import { useQuery } from '@tanstack/react-query';
 import { FloatButton, notification, Popover, Spin } from 'antd';
@@ -90,6 +91,7 @@ const MyNCRInternalAuth = () => {
     } catch (error) {
       authFetching.current = false;
       if (action === 'logout') return;
+      if (localStorage.getItem('authType') === 'internal') return;
       localStorage.setItem('authType', 'internal');
       window.location.reload();
     }
@@ -177,9 +179,14 @@ const MyNCRInternalAuth = () => {
   // show popup
   const handleLogin = async () => {
     try {
+      if (authFetching.current) return;
       authFetching.current = true;
       await instance.initialize();
       await instance.clearCache();
+      const itemKey = 'msal.interaction.status';
+      if (sessionStorage.getItem(itemKey)) {
+        sessionStorage.removeItem(itemKey);
+      }
       const response: {
         accessToken: string;
         idTokenClaims: CustomIdTokenClaims;
@@ -192,13 +199,13 @@ const MyNCRInternalAuth = () => {
           accessToken: response.accessToken,
         };
       });
-    } catch (e) {
+    } catch (e: BrowserAuthError | any) {
       authFetching.current = false;
-      localStorage.removeItem('authType');
       openNotificationWithIcon(
         'error',
-        'Something went wrong',
-        'Error Accessing Microsoft Azure AD.'
+        e?.errorCode.split('_').join(' ').toUpperCase() ||
+          'Something went wrong',
+        e?.errorMessage || 'Error during login. Please try again.'
       );
     }
   };

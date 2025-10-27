@@ -5,6 +5,9 @@ import { UserType } from '../models/UserType';
 const UserServices = {
   getUser: async (accessToken: string): Promise<UserType> => {
     try {
+      if (!accessToken) {
+        throw new Error('Access token empty');
+      }
       const response = await axiosPrivate.get<UserType>(`/userinfo`, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -12,7 +15,7 @@ const UserServices = {
       });
       return response.data;
     } catch (error) {
-      throw error; // Re-throw the error for handling in the calling function
+      throw error;
     }
   },
 };
