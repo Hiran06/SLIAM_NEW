@@ -253,18 +253,20 @@ const SingleAsset = () => {
                   </p>
                 </li>
               )}
-              {/* <li>
-                <p>
-                  <span>Contracts: </span>
-                  {singleAsset?.requireContract === true ? (
-                    <Tag color="volcano" key={1}>
-                      Require New Contract
-                    </Tag>
-                  ) : (
-                    contractsAction(singleAsset?.contracts)
-                  )}
-                </p>
-              </li> */}
+              {!auth.roles.includes('ncr-user') && (
+                <li>
+                  <p>
+                    <span>Contracts: </span>
+                    {singleAsset?.requireContract === true ? (
+                      <Tag color="volcano" key={1}>
+                        Require New Contract
+                      </Tag>
+                    ) : (
+                      contractsAction(singleAsset?.contracts)
+                    )}
+                  </p>
+                </li>
+              )}
               {singleAsset?.serviceTag !== '' && (
                 <li>
                   <p>

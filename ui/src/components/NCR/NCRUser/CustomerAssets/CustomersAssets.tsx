@@ -12,11 +12,10 @@ import {
 import { Col, Button, Table, Card, notification, Space } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { useUserPreferences } from '../../../../Context/UserPreferencesProvider';
 import { useGetAllAssets } from '../../../../hooks/queries/asset-list/useGetAllAssets';
-import useAuth from '../../../../hooks/useAuth';
 import { useMultipleFilters } from '../../../../hooks/useMultipleFilters';
 import { AssetType } from '../../../../models/AssetType';
 import { NotificationType } from '../../../../utils/types';
@@ -39,9 +38,12 @@ const AssetListCardTitle = () => {
 
 const NCRUserAssets = () => {
   const navigate = useNavigate();
-  const { auth, _ } = useAuth();
+  const params = useParams();
+  const customerId = params?.id || '';
+  // const { auth, _ } = useAuth();
 
   const [api, contextHolder] = notification.useNotification();
+  const customerNbr = localStorage.getItem('customerNbr') || '';
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -62,6 +64,23 @@ const NCRUserAssets = () => {
     handleClearSingleFilter,
   } = useMultipleFilters();
 
+  // Initialize multipleFilters with customerNbr if it exists
+
+  const initialFilters = customerNbr
+    ? [{ searchKey: 'customerNbr', searchValue: customerNbr }]
+    : [];
+
+  // Set initial filters when the hook is first called
+  React.useMemo(() => {
+    if (
+      customerId &&
+      customerNbr &&
+      (!multipleFilters || multipleFilters.length === 0)
+    ) {
+      setMultipleFilters(initialFilters);
+    }
+  }, [customerId, customerNbr, multipleFilters, setMultipleFilters]);
+
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
   const [page, setPage] = useState(0);
@@ -72,8 +91,6 @@ const NCRUserAssets = () => {
 
   const [sortBy, setSortBy] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('');
-
-  const user = JSON.parse(localStorage.getItem('user') as string);
 
   const {
     data: customerAssets,
@@ -462,27 +479,6 @@ const NCRUserAssets = () => {
     }
   }, [customerAssetsStatus]);
 
-  useEffect(() => {
-    const customerNbr = localStorage.getItem('customerNbr') || '';
-    setMultipleFilters((prevState) => {
-      if (customerNbr !== '') {
-        return prevState
-          ? [
-              ...prevState,
-              { searchKey: 'customerNbr', searchValue: customerNbr },
-            ]
-          : [{ searchKey: 'customerNbr', searchValue: customerNbr }];
-      }
-      if (customerNbr === '' && prevState) {
-        const updatedFilters = prevState?.filter(
-          (record) => record.searchKey !== 'customerNbr'
-        );
-        return updatedFilters.length > 0 ? updatedFilters : null;
-      }
-      return prevState;
-    });
-  }, [localStorage.getItem('customerNbr')]);
-
   return (
     <>
       {contextHolder}
@@ -504,11 +500,13 @@ const NCRUserAssets = () => {
                       <span className="pl-2 capitalize font-semibold">
                         {filterValue(filter.searchKey, filter.searchValue)}
                       </span>
-                      <CloseCircleOutlined
-                        onClick={() =>
-                          handleClearSingleFilter(filter.searchKey)
-                        }
-                      />
+                      {customerId !== '' ? null : (
+                        <CloseCircleOutlined
+                          onClick={() =>
+                            handleClearSingleFilter(filter.searchKey)
+                          }
+                        />
+                      )}
                     </Button>
                   );
                 })}
