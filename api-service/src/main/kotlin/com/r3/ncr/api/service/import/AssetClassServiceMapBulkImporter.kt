@@ -5,11 +5,7 @@ import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.dto.toDto
 import com.r3.ncr.api.dto.truncate
 import com.r3.ncr.api.enums.FileUploadStatus
-import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.extensions.StringValidity
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.splitToArray
-import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.CustomerMapAuditLog
 import com.r3.ncr.api.model.PIDMaster
@@ -17,7 +13,7 @@ import com.r3.ncr.api.model.ServiceType
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.CustomerMapValidator
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter.AssetClassServiceMapHeader.*
-import com.r3.ncr.api.service.import.ImportFieldValidation.*
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -164,9 +160,10 @@ class AssetClassServiceMapBulkImporter(
                             csvPrinter.printRecord(
                                 *csvRecord.toList().map {
                                     if (it == csvRecord.get(AnnualRate)) CustomerMapValidator.formatAnnualRate(it) else it
+                                    CsvUtils.escapeAndSanitizeCsvField(it)
                                 }.toTypedArray(),
                                 (if (executionStatus) "Success" else "Fail"),
-                                executionSummary
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
                     }
@@ -415,6 +412,7 @@ class AssetClassServiceMapBulkImporter(
                             csvPrinter.printRecord(
                                 *csvRecord.toList().map {
                                     if (it == csvRecord.get(AnnualRate)) CustomerMapValidator.formatAnnualRate(it) else it
+                                    CsvUtils.escapeAndSanitizeCsvField(it)
                                 }.toTypedArray(),
                                 (when(executionStatus){
                                     0 -> "Fail"
@@ -422,7 +420,7 @@ class AssetClassServiceMapBulkImporter(
                                     2 -> "Skipped"
                                     else -> ""
                                 }),
-                                executionSummary
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
                     }

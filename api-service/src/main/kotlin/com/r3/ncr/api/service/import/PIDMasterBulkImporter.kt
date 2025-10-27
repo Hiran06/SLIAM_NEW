@@ -5,11 +5,11 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
-import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.PIDMaster
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.PIDMasterRepository
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -19,7 +19,6 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.io.File
-import java.math.BigDecimal
 import java.time.Duration
 import java.time.LocalDateTime
 
@@ -135,9 +134,9 @@ class PIDMasterBulkImporter(
                             }
 
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
-                                executionStatus.value,
-                                executionSummary
+                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+                                CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
                     }
@@ -273,9 +272,9 @@ class PIDMasterBulkImporter(
                                 }
 
                                 csvPrinter.printRecord(
-                                    *csvRecord.toList().toTypedArray(),
-                                    executionStatus.value,
-                                    executionSummary
+                                    *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+                                    CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+                                    CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                                 )
                             }
                         }

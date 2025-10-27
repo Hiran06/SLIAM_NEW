@@ -3,28 +3,29 @@ package com.r3.ncr.api.corda
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
+import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.api.service.support.DataResetService
+import com.r3.ncr.api.service.support.StubDataResetService
+import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
-import jakarta.persistence.EntityManager
-import com.r3.ncr.api.service.support.CachingService
-import com.r3.ncr.api.service.support.DataResetService
-import com.r3.ncr.api.service.support.StubDataResetService
+import org.springframework.web.client.RestClient
 
 @Configuration
 @Profile("!corda")
 open class DevelopmentConfig {
 
-    @Value("\${keycloak.auth-server-url}")
-    val authServerUrl: String = ""
+    @Value("\${mcn-source-base-url}")
+    val baseUrl: String = "https://ao.portal.ncratleos.com/api/"
 
-    @Value("\${keycloak.realm}")
-    val realm: String = "ncr"
+    @Value("\${mcn-source-api-key}")
+    val apiKey: String = ""
 
-    @Value("\${keycloak.resource}")
-    val clientId: String = "ncr-client"
+    @Value("\${mcn-source-api-key-service}")
+    val service: String = "SLIAM"
 
     @Bean
     open fun assetService(
@@ -94,16 +95,29 @@ open class DevelopmentConfig {
     }
 
     @Bean
-    open fun userInfoService(): UserInfoService {
-        return UserInfoServiceImpl()
-    }
-
-    @Bean
     open fun cdmAddEditFileCDMAddEditBulkExporter(
         @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
     ): CDMAddEditBulkExporterImpl {
         return CDMAddEditBulkExporterImpl(siteNameUpdatesRepository
         )
     }
+
+    @Bean
+    open fun restClient(): RestClient {
+        return RestClient.builder()
+            .baseUrl(baseUrl)
+            .defaultHeader("Accept", "application/json")
+            .defaultHeader("ao-api-key", apiKey)
+            .defaultHeader("ao-api-key-service", service)
+            .build()
+    }
+
+    @Bean
+    open fun userInfoService(
+        @Autowired mcnService: MCNService
+    ): UserInfoService {
+        return UserInfoServiceImpl(mcnService)
+    }
+
 }
 

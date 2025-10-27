@@ -12,6 +12,7 @@ import com.r3.ncr.api.model.enum.CoverageWeekDay
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.import.ServiceCoverageBulkImporter.ServiceCoverageHeader.*
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -204,14 +205,14 @@ class ServiceCoverageBulkImporter(
                             }
 
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
+                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
                                 (when(executionStatus){
                                     0 -> "Fail"
                                     1 -> "Success"
                                     2 -> "Skipped"
                                     else -> ""
                                 }),
-                                executionSummary
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                             // Used to identify the header record and run one-time validations
                             recordCount++

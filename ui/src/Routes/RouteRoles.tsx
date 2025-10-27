@@ -11,6 +11,8 @@ import NCRContracts from '../components/NCR/NCRContracts/NCRContracts';
 import NCRControlPanel from '../components/NCR/NCRControlPanel/NCRControlPanel';
 import NCRCustomers from '../components/NCR/NCRCustomers/NCRCustomers';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
+import NCRUserAssets from '../components/NCR/NCRUser/CustomerAssets/CustomersAssets';
+import NCRUserCustomers from '../components/NCR/NCRUser/Customers/Customers';
 import SingleAssetNCR from '../components/NCR/SingleAsset/SingleAsset';
 import SingleContract from '../components/NCR/SingleContract/SingleContract';
 import ClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
@@ -173,4 +175,37 @@ export const NCRClientRoutes: Routes[] = [
     element: <NCRAssetList />,
     routeType: routeType.ncrClient,
   },
+];
+
+export const NCRUserRoutes: Routes[] = [
+  {
+    path: ROUTES.CUSTOMERS,
+    element: <NCRUserCustomers />,
+    routeType: [routeType.ncrUser],
+  },
+  {
+    path: ROUTES.ASSETS,
+    element: <NCRUserAssets />,
+    routeType: [routeType.ncrUser],
+  },
+  {
+    path: ROUTES.ASSETS_SINGLE,
+    element: <SingleAssetNCR />,
+    routeType: [routeType.ncrUser],
+  },
+  {
+    path: ROUTES.NCR_USER_CUSTOMERS_ASSETS,
+    element: <NCRUserAssets />,
+    routeType: [routeType.ncrUser],
+  },
+  /* {
+    path: ROUTES.CLIENT_PROFILE_ASSETS,
+    element: <ClientAssets />,
+    routeType: [routeType.ncrUser],
+  },
+  {
+    path: ROUTES.CLIENT_PROFILE_ASSETS_SINGLE,
+    element: <SingleAssetNCR />,
+    routeType: [routeType.ncrUser],
+  }, */
 ];

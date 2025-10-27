@@ -7,6 +7,7 @@ import com.r3.ncr.api.model.ServiceCoverageWeekDay
 import com.r3.ncr.api.model.enum.CoverageWeekDay
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.ContractUniqueId
@@ -395,25 +396,25 @@ open class MacAddBulkExporterImpl(
                                     val recordExportedArray = arrayOf(
                                         (++recordCounter).toString(),  //Record counter
                                         "A", //Transaction Type - Add
-                                        assetState.country, //Country
+                                        CsvUtils.escapeAndSanitizeCsvField(assetState.country), //Country
                                         "L", //Add Level
-                                        assetState.customerId, //Customer nbr
-                                        contractUniqueId.contractNbr, //Contract Nbr
-                                        contractUniqueId.contractModifier, //Contract Modifier
+                                        CsvUtils.escapeAndSanitizeCsvField(assetState.customerId), //Customer nbr
+                                        CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractNbr), //Contract Nbr
+                                        CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractModifier), //Contract Modifier
                                         "", //Service Line Number
-                                        service, //Service Name *,
+                                        CsvUtils.escapeAndSanitizeCsvField(service), //Service Name *,
                                         "", // PO Number
                                         "", // Bill To Number
-                                        assetState.siteId.toString() //Ship To
+                                        CsvUtils.escapeAndSanitizeCsvField(assetState.siteId.toString()) //Ship To
                                     )
                                         .plus(Array(30) { "" })
                                         .plus(
                                             arrayOf(
                                                 "N", //Default Coverage
-                                                coverageName, //Coverage Name
+                                                CsvUtils.escapeAndSanitizeCsvField(coverageName), //Coverage Name
                                                 "", //Standardized Coverage Code
-                                                serviceCoverage?.description ?: "", //Coverage description
-                                                serviceCoverage?.ceMeet ?: "",
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.description ?: ""), //Coverage description
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.ceMeet ?: ""),
                                                 "", //Coverage Type
                                                 "",
                                                 ""
@@ -428,21 +429,21 @@ open class MacAddBulkExporterImpl(
                                         .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Saturday)))
                                         .plus(
                                             arrayOf(
-                                                serviceCoverage?.serviceSeverity ?: "",
-                                                serviceCoverage?.serviceNbdFlag ?: "",
-                                                serviceCoverage?.serviceNbdResponseCritical ?: "",
-                                                serviceCoverage?.serviceNbdResponseUrgent ?: "",
-                                                serviceCoverage?.serviceNbdResponseNonUrgent ?: "",
-                                                serviceCoverage?.serviceNbdResponseAppointment ?: "",
-                                                serviceCoverage?.serviceNbdResponseExceptionA ?: "",
-                                                serviceCoverage?.serviceNbdResponseExceptionB ?: "",
-                                                serviceCoverage?.serviceNbdResolveCritical ?: "",
-                                                serviceCoverage?.serviceNbdResolveUrgent ?: "",
-                                                serviceCoverage?.serviceNbdResolveNonUrgent ?: "",
-                                                serviceCoverage?.serviceNbdResolveAppointment ?: "",
-                                                serviceCoverage?.serviceNbdResolveExceptionA ?: "",
-                                                serviceCoverage?.serviceNbdResolveExceptionB ?: "",
-                                                serviceCoverage?.holidayCoverage ?: "",
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceSeverity ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdFlag ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseCritical ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseUrgent ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseNonUrgent ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseAppointment ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseExceptionA ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseExceptionB ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveCritical ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveUrgent ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveNonUrgent ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveAppointment ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveExceptionA ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveExceptionB ?: ""),
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.holidayCoverage ?: ""),
                                                 "",
                                                 "",
                                                 ""
@@ -451,12 +452,12 @@ open class MacAddBulkExporterImpl(
                                         .plus(
                                             arrayOf(
                                                 "Product", //Covered Level *
-                                                assetState.productId, //Covered Name *
-                                                assetState.serialNbr ?: "", //Serial Number
-                                                assetState.itemInstanceNbr, //Item Instance Number,
+                                                CsvUtils.escapeAndSanitizeCsvField(assetState.productId), //Covered Name *
+                                                CsvUtils.escapeAndSanitizeCsvField(assetState.serialNbr ?: ""), //Serial Number
+                                                CsvUtils.escapeAndSanitizeCsvField(assetState.itemInstanceNbr), //Item Instance Number,
                                                 "", //PO Number
-                                                serviceStartDate, // Updated Date
-                                                contractEndDate,
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceStartDate), // Updated Date
+                                                CsvUtils.escapeAndSanitizeCsvField(contractEndDate),
                                                 "Y", // Put Contract on QA Hold?
                                                 "Y", // Perform QA Check?
                                                 "N", // Put Contract on Hold?
@@ -468,12 +469,12 @@ open class MacAddBulkExporterImpl(
                                         .plus(Array(13) { "" })
                                         .plus(
                                             arrayOf(
-                                                assetServicesRawData?.quoteNbr
-                                                    ?: assetClassServiceData?.quoteNbr, //Service Order ID *
+                                                if(!assetServicesRawData?.quoteNbr.isNullOrEmpty()) CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.quoteNbr)
+                                                    else CsvUtils.escapeAndSanitizeCsvField(assetClassServiceData?.quoteNbr), //Service Order ID *
                                                 "", //Services OM Order/Line
                                                 "", //Invoice Text7
-                                                if(assetClassServiceData ==null) assetServicesRawData?.annualRate?:"0"
-                                                else assetClassServiceData.annualRate?.toString()?:"",
+                                                if(assetClassServiceData ==null) CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.annualRate?:"0")
+                                                else CsvUtils.escapeAndSanitizeCsvField(assetClassServiceData.annualRate?.toString()?:""),
                                                 "", //Results
                                                 "" //Transaction Status
                                             )
@@ -509,24 +510,24 @@ open class MacAddBulkExporterImpl(
 
     private fun prepareWeekDayServiceCoverageArray(coverageWeekDay: ServiceCoverageWeekDay?): Array<String> {
         return arrayOf(
-            coverageWeekDay?.coverageStart ?: "",
-            coverageWeekDay?.coverageBreakStart ?: "",
-            coverageWeekDay?.coverageBreakEnd ?: "",
-            coverageWeekDay?.coverageEnd ?: "",
-            coverageWeekDay?.reactionTime ?: "",
-            coverageWeekDay?.resolutionTime ?: "",
-            coverageWeekDay?.reactionTimeCritical ?: "",
-            coverageWeekDay?.resolutionTimeCritical ?: "",
-            coverageWeekDay?.reactionTimeUrgent ?: "",
-            coverageWeekDay?.resolutionTimeUrgent ?: "",
-            coverageWeekDay?.reactionTimeNotUrgent ?: "",
-            coverageWeekDay?.resolutionTimeNotUrgent ?: "",
-            coverageWeekDay?.reactionTimeAppointment ?: "",
-            coverageWeekDay?.resolutionTimeAppointment ?: "",
-            coverageWeekDay?.reactionTimeExceptionA ?: "",
-            coverageWeekDay?.resolutionTimeExceptionA ?: "",
-            coverageWeekDay?.reactionTimeExceptionB ?: "",
-            coverageWeekDay?.resolutionTimeExceptionB ?: ""
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.coverageStart ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.coverageBreakStart ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.coverageBreakEnd ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.coverageEnd ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.reactionTime ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.resolutionTime ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.reactionTimeCritical ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.resolutionTimeCritical ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.reactionTimeUrgent ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.resolutionTimeUrgent ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.reactionTimeNotUrgent ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.resolutionTimeNotUrgent ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.reactionTimeAppointment ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.resolutionTimeAppointment ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.reactionTimeExceptionA ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.resolutionTimeExceptionA ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.reactionTimeExceptionB ?: ""),
+            CsvUtils.escapeAndSanitizeCsvField(coverageWeekDay?.resolutionTimeExceptionB ?: "")
         )
     }
 

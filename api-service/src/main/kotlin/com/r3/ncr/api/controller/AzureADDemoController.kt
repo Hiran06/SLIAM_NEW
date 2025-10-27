@@ -7,6 +7,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.GrantedAuthority
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 
 @RestController
 @RequestMapping("/api")
@@ -17,13 +18,13 @@ open class AzureADDemoController {
 
     @PreAuthorize("hasAuthority('ncr-admin')")
     @GetMapping("/welcomeAdmin")
-    fun welcomeAdmin(): String {
+    fun welcomeAdmin(authentication: JwtAuthenticationToken): String {
         return "NCR Admin! Welcome to the Azure Active Directory Protected SLiAM API"
     }
 
     @PreAuthorize("hasAuthority('ncr-client')")
     @GetMapping("/welcomeUser")
-    fun welcomeUser(): String {
+    fun welcomeUser(authentication: JwtAuthenticationToken): String {
         return "NCR Client! Welcome to the Azure Active Directory Protected SLiAM API"
     }
 

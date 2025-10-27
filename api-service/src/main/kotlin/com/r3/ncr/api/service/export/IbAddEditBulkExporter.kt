@@ -2,6 +2,7 @@ package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.repository.ServiceTagUpdatesRepository
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
@@ -75,23 +76,27 @@ open class IbAddEditBulkExporterImpl(
                             ++recordCounter
                             csvPrinter.printRecord(
                                 *arrayOf(
-                                    it.get("product_id"), //Sub-Line Name
-                                    it.get("serial_nbr"), //Sub-Line Serial Number
-                                    it.get("item_instance"), //Item Instance Number (000000)
-                                    if(it.get("prev_customer_nbr") != "") it.get("prev_customer_nbr") else if(it.get("customer_nbr") != "") it.get("customer_nbr") else "", //Current Customer Number (00000XX)
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("product_id") as String?), //Sub-Line Name
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("serial_nbr") as String?), //Sub-Line Serial Number
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("item_instance") as String?), //Item Instance Number (000000)
+                                    if(it.get("prev_customer_nbr") != "") CsvUtils.escapeAndSanitizeCsvField(it.get("prev_customer_nbr") as String?) else if(it.get("customer_nbr") != "") CsvUtils.escapeAndSanitizeCsvField(
+                                        it.get("customer_nbr") as String?
+                                    ) else "", //Current Customer Number (00000XX)
                                     "", //New Customer Nbr
-                                    if(it.get("prev_site_nbr") != "") it.get("prev_site_nbr") else if(it.get("ncr_site_id") != "") it.get("ncr_site_id")  else "", //Current Site Number(00000000XX)
+                                    if(it.get("prev_site_nbr") != "") CsvUtils.escapeAndSanitizeCsvField(it.get("prev_site_nbr") as String?) else if(it.get("ncr_site_id") != "") CsvUtils.escapeAndSanitizeCsvField(
+                                        it.get("ncr_site_id") as String?
+                                    )  else "", //Current Site Number(00000000XX)
                                     "", //New Site Nbr
                                     "", //Installed Date(dd-mmm-yyyy)
                                     "",  //External Reference
-                                    it.get("new_service_tag"), //Service Tag
-                                    it.get("country"),  //Country Code
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("new_service_tag") as String?), //Service Tag
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("country") as String?),  //Country Code
                                     "", //WOT Quote Number
                                     "", //Project Site ID
                                     "", //SPOT ID
                                     "", //Security Risk
                                     "", //Service Tier
-                                    it.get("software_key_id"), //Software Key
+                                    CsvUtils.escapeAndSanitizeCsvField(it.get("software_key_id") as String?), //Software Key
                                     "", //Software Key Effective Date (dd-mmm-yyyy)
                                     "", //Software Key Expiration Date (dd-mmm-yyyy)
                                     "", //Entitlement Expiration Date (dd-mmm-yyyy)

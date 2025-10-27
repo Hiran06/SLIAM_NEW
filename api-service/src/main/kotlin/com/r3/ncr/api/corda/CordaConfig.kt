@@ -4,18 +4,28 @@ import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
 import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.api.service.support.DataResetService
+import com.r3.ncr.api.service.support.DataResetServiceImpl
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
-import com.r3.ncr.api.service.support.DataResetService
-import com.r3.ncr.api.service.support.DataResetServiceImpl
+import org.springframework.web.client.RestClient
 
 @Configuration
 @Profile("corda")
 open class CordaConfig {
+
+    @Value("\${mcn-source-base-url}")
+    val baseUrl: String = "https://ao.portal.ncratleos.com/api/"
+
+    @Value("\${mcn-source-api-key}")
+    val apiKey: String = ""
+
+    @Value("\${mcn-source-api-key-service}")
+    val service: String = "SLIAM"
 
     @Bean
     open fun assetService(
@@ -153,8 +163,19 @@ open class CordaConfig {
     }
 
     @Bean
-    open fun userInfoService(): UserInfoService {
-        return UserInfoServiceImpl()
+    open fun restClient(): RestClient {
+        return RestClient.builder()
+            .baseUrl(baseUrl)
+            .defaultHeader("Accept", "application/json")
+            .defaultHeader("ao-api-key", apiKey)
+            .defaultHeader("ao-api-key-service", service)
+            .build()
     }
 
+    @Bean
+    open fun userInfoService(
+        @Autowired mcnService: MCNService
+    ): UserInfoService {
+        return UserInfoServiceImpl(mcnService)
+    }
 }

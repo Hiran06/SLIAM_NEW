@@ -1,36 +1,24 @@
-import { useMsal } from '@azure/msal-react';
 import { useNavigate } from 'react-router-dom';
 
-import useAuth from './useAuth';
+import { removeSession } from '../utils/helpers';
 
 const useLogout = () => {
-  const authData = useAuth();
-  const { setAuth } = authData || {};
   const navigate = useNavigate();
-  const { instance: msalInstance } = useMsal();
+  // const { instance } = useMsal();
 
   const logout = async () => {
-    // Clear all local state first
-    if (setAuth) setAuth({});
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('customer');
-    localStorage.removeItem('user');
-    localStorage.removeItem('auth');
-    localStorage.removeItem('userPreferences_pageSize');
-    localStorage.removeItem('customerAssetExportLogId');
-
-    // Use navigate to redirect to login page
-    navigate('/', { replace: true });
-
-    // Then handle MSAL logout
-    await msalInstance.initialize();
-    const accounts = msalInstance.getAllAccounts();
-    if (accounts.length > 0) {
-      msalInstance.logoutRedirect({
-        account: accounts[0],
-      });
+    // await instance.logoutPopup();
+    if (localStorage.getItem('authEntry') === 'myncr-internal') {
+      navigate('/auth/internal?action=logout', { replace: true });
+      return;
     }
+    if (localStorage.getItem('authEntry') === 'myncr-external') {
+      navigate('/auth/external?action=logout', { replace: true });
+      return;
+    }
+
+    removeSession();
+    navigate('/?action=logout', { replace: true });
   };
 
   return logout;

@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.repository.AssetServicesRawRepository
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
@@ -44,12 +45,12 @@ open class SkippedAssetsExporterImpl(
                 skippedAssets.forEach {
                     recordCounter++
                     csvPrinter.printRecord(
-                        it.get("item_instance"),
-                        it.get("serial_nbr"),
-                        it.get("product_id"),
-                        it.get("customer_nbr"),
-                        it.get("ncr_site_id"),
-                        it.get("service_nbr"),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("item_instance") as String?),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("serial_nbr") as String?),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("product_id") as String?),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("customer_nbr") as String?),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("ncr_site_id") as String?),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("service_nbr") as String?),
                         it.get("count"),
                     )
                     if (recordCounter % 50 == 0) {

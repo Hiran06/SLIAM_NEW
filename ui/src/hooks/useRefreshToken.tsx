@@ -1,21 +1,9 @@
-import { useEffect, useState } from 'react';
-
 import { useMsal } from '@azure/msal-react';
 import { notification } from 'antd';
-import jwt from 'jwt-decode';
 
 import useAuth from './useAuth';
 import { axiosPrivate } from '../api/axios';
-// import useLogout from './useLogout';
-// import UserServices from '../APIServices/UserServices';
-import {
-  CustomIdTokenClaims,
-  DecodedToken,
-  loginRequest,
-  REQUIRED_ROLES,
-} from '../utils/authConfig';
-
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+import { CustomIdTokenClaims, loginRequest } from '../utils/authConfig';
 
 const useRefreshToken = () => {
   const { instance } = useMsal();
@@ -30,7 +18,7 @@ const useRefreshToken = () => {
       }
 
       const response = await instance.acquireTokenSilent({
-        ...loginRequest,
+        ...loginRequest.internal,
         account: accounts[0],
       });
 
@@ -48,8 +36,6 @@ const useRefreshToken = () => {
       });
       return accessToken;
     } catch (error) {
-      // sessionStorage.setItem('lastLocation', location.pathname);
-      // logout();
       if (authData?.accessToken) {
         notification.open({
           message: 'Session Expired',

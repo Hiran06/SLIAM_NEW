@@ -49,3 +49,8 @@ open class CustomerMapNotFoundException(
     message: String = "Customer map not found for id: $id",
     cause: Throwable? = null
 ): Exception(message, cause)
+
+open class McnAPIException(
+    message: String = "",
+    cause: Throwable? = null
+): Exception(message, cause)

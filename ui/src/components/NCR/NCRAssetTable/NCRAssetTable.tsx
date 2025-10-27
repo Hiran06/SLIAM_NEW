@@ -28,6 +28,7 @@ import NCRAssetsContractsTable from './NCRAssetContractsTable';
 import AssetService from '../../../APIServices/AssetService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -60,6 +61,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableFilter,
   tableData,
 }) => {
+  const { auth } = useAuth();
   const { setId } = useClient();
   const [loadingTable, setLoadingTable] = useState(false);
   const [data, setData] = useState<AssetType[]>();

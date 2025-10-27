@@ -69,14 +69,15 @@ const AssetMapExport = ({
 
     try {
       setLoading(true);
+
       let filters = '';
       if (multipleFilters && multipleFilters.length > 0) {
         filters = generateSearchQuery(multipleFilters);
       }
       const response: RequestExportResponse = await axiosPrivate.get(
         `/assets/export?${filters ? `${filters}` : ''}${
-          sortBy ? `&sortBy=${sortBy}` : ''
-        }${sortOrder ? `&sortOrder=${sortOrder}` : ''}`
+          sortBy ? `&sortBy=${sortBy}` : '&sortBy=updatedAt'
+        }${sortOrder ? `&sortOrder=${sortOrder}` : '&sortOrder=desc'}`
       );
       if (response.data.status === 'InProgress') {
         setLoading(true);

@@ -22,7 +22,7 @@ export const getAllCustomerAssets = async (
   let filters = '';
 
   if (multipleFilters && multipleFilters.length > 0) {
-    filters = generateSearchQuery(multipleFilters); // Remove the trailing '&'
+    filters = generateSearchQuery(multipleFilters);
   }
 
   return axiosPrivate({

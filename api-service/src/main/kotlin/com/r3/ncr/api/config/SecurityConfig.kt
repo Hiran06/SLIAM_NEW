@@ -1,5 +1,6 @@
 package com.r3.ncr.api.config
 
+import com.nimbusds.jwt.JWTParser
 import com.r3.ncr.api.corda.CorsConfig
 import com.r3.ncr.api.dto.CustomAccessDeniedHandler
 import org.slf4j.Logger
@@ -12,6 +13,14 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator
+import org.springframework.security.oauth2.core.OAuth2Error
+import org.springframework.security.oauth2.core.OAuth2TokenValidator
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult
+import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.security.oauth2.jwt.JwtDecoder
+import org.springframework.security.oauth2.jwt.JwtDecoders
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.cors.CorsConfiguration
@@ -19,7 +28,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
-    NCR_CLIENT("ncr-client")
+    NCR_CLIENT("ncr-client"),
+    NCR_USER("ncr-user")
 }
 
 enum class UserGroup(val groupName: String) {
@@ -34,7 +44,7 @@ const val SYSTEM_USER = "system"
 @EnableMethodSecurity
 @Configuration
 open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHandler,
-                          private val corsConfig: CorsConfig) {
+                          private val corsConfig: CorsConfig,private val aadConfig: AzureADConfig) {
 
     private val logger: Logger = LoggerFactory.getLogger(SecurityConfig::class.java)
 
@@ -61,40 +71,43 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
             .headers { it.frameOptions { frame -> frame.sameOrigin() } }
             .authorizeHttpRequests { authorize -> authorize
                 // Public endpoints
-                .requestMatchers("/login", "/refreshAccessToken", "/logout", "/h2-console/**", "/actuator/**", "/userinfo").permitAll()
+                .requestMatchers("/login", "/refreshAccessToken", "/logout", "/h2-console/**", "/actuator/**", "/userinfo","/token-exchange","/api/authorities").permitAll()
 
                 // Protected endpoints
-                .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+                .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName,
+                    SecurityRole.NCR_USER.roleName)
 
                 .requestMatchers(HttpMethod.GET, "/users/profile/**", "/users/reset-credential/**")
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
                 .requestMatchers("/assets/servicetag/control-panel/**","/assets/siteName/control-panel/**","/assets/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 .requestMatchers(
-                    "/assets/**",
+                    "/assets/**"
+                ).hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName, SecurityRole.NCR_USER.roleName)
+
+                .requestMatchers(
                     "/contracts/**",
                     "/sites/**",
                     "/customer-map/**",
                     "/audit-log/customer-map"
                 ).hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
 
-                .requestMatchers("/data/reset", "/impex/**")
+                .requestMatchers("/data/reset", "/impex/**","/api/welcomeAdmin")
                 .hasAuthority(SecurityRole.NCR_ADMIN.roleName)
+
+                .requestMatchers("/api/welcomeUser")
+                .hasAuthority(SecurityRole.NCR_CLIENT.roleName)
 
                 // Everything else
                 .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
             }
-            .oauth2ResourceServer { oauth2 ->
-                oauth2.jwt { jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()) }
-            }.exceptionHandling { it.accessDeniedHandler(accessDeniedHandler) } // Set the custom handler
+            .oauth2ResourceServer { it.jwt { jwt -> jwt.decoder(jwtDecoder()) } }
 
         return http.build()
     }
 
     private fun corsConfigurationSource(): UrlBasedCorsConfigurationSource {
         val configuration = CorsConfiguration()
-        logger.info("CORSAllowedOrigins -->${corsConfig.allowedOrigins}")
-        //configuration.allowedOrigins = listOf("http://localhost:3000", "https://ui.ncr-staging.r3-ps.com","https://ui.ncr-uat.r3-ps.com","https://ui.ncr-preprod.r3-ps.co.uk")
         configuration.allowedOrigins = corsConfig.allowedOrigins
         configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE","OPTIONS")
         configuration.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization","x-xsrf-token")
@@ -105,5 +118,66 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
         return source
     }
 
+    @Bean
+    open fun jwtDecoder(): JwtDecoder {
+        val audienceValidator = audienceValidator()
+        return JwtDecoder { tokenValue ->
+            try {
+                // Parse token to extract issuer (from claims)
+                val jwtParser = JWTParser.parse(tokenValue)
+                val claims = jwtParser.jwtClaimsSet
+                val issuerFromToken = claims.issuer
+                    ?: throw IllegalArgumentException("Missing issuer in token")
+
+                logger.debug("Issuer from JWT token ==> $issuerFromToken")
+                val isB2C = issuerFromToken.contains(aadConfig.b2cDomain, ignoreCase = true)
+
+                val decoder: NimbusJwtDecoder = if (isB2C) {
+                    // Use JWKS for B2C (policy-specific)
+                    val jwkSetUri =
+                        "https://${aadConfig.b2cTenantName}.b2clogin.com/${aadConfig.b2cTenantName}.onmicrosoft.com/discovery/v2.0/keys?p=${aadConfig.b2cPolicy}"
+                    NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build().apply {
+                        // Custom validator: check iss == claim from token
+                        val issuerValidator = OAuth2TokenValidator<Jwt> { jwt ->
+                            if (jwt.claims["iss"] == issuerFromToken) {
+                                OAuth2TokenValidatorResult.success()
+                            } else {
+                                OAuth2TokenValidatorResult.failure(
+                                    OAuth2Error("invalid_token", "The iss claim is not valid", null)
+                                )
+                            }
+                        }
+
+                        this.setJwtValidator(
+                            DelegatingOAuth2TokenValidator(
+                                listOf(audienceValidator, issuerValidator)
+                            )
+                        )
+                    }
+                } else {
+                    // For Azure AD, we can use issuer-based discovery
+                    JwtDecoders.fromOidcIssuerLocation(issuerFromToken) as NimbusJwtDecoder
+                }
+
+                // Decode
+                decoder.decode(tokenValue)
+            } catch (e: Exception) {
+                throw IllegalStateException("JWT decoding failed: ${e.message}", e)
+            }
+        }
+    }
+
+    // Custom validator to check if the 'aud'(clientId) claim is in our allowed list
+    private fun audienceValidator(): OAuth2TokenValidator<Jwt> {
+        return OAuth2TokenValidator<Jwt> { jwt ->
+            val audiences: List<String> = jwt.audience.toList()
+            if (audiences.any { it in aadConfig.clientIdList }) {
+                OAuth2TokenValidatorResult.success()
+            } else {
+                val error = OAuth2Error("invalid_token", "The required audience is missing or invalid.", null)
+                OAuth2TokenValidatorResult.failure(error)
+            }
+        }
+    }
 
 }

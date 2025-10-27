@@ -24,21 +24,22 @@ class ApplicationStartupEventListener(
 
     @Async
     override fun onApplicationEvent(event: ContextRefreshedEvent) {
-
         val env = event.applicationContext.environment
+        val sensitiveKeywords = listOf("password", "secret", "token", "apikey", "api_key")
         logger.info("====== Environment and configuration ======")
         logger.info(">>>> Active profiles: {}", Arrays.toString(env.activeProfiles))
         val sources = (env as AbstractEnvironment).propertySources
         StreamSupport.stream<PropertySource<*>>(sources.spliterator(), false)
             .filter { ps: PropertySource<*>? -> ps is EnumerablePropertySource<*> }
             .map<Array<String>> { ps: PropertySource<*> -> (ps as EnumerablePropertySource<*>).propertyNames }
-            .flatMap<Any>(Arrays::stream)
+            .flatMap(Arrays::stream)
             .distinct()
-            .forEach { prop: Any? ->
+            .forEach { prop ->
+                val propValue = if(sensitiveKeywords.any {it in prop.lowercase()}) "********" else env.getProperty(prop)
                 logger.info(
                     "{}: {}",
                     prop,
-                    env.getProperty(prop.toString())
+                    propValue
                 )
             }
         logger.info("===========================================")

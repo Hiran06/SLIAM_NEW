@@ -47,4 +47,13 @@
       margin-top: 1rem;
     }
   }
+  .ant-spin-spinning {
+    .ant-spin-dot-holder {
+      .ant-spin-dot-spin {
+        .ant-spin-dot-item {
+          background-color: #fff;
+        }
+      }
+    }
+  }
 }

@@ -14,7 +14,7 @@ export default class CustomerMapService {
   ) {
     let filters = '';
     if (multipleFilters && multipleFilters.length > 0) {
-      filters = generateSearchQuery(multipleFilters).slice(0, -1); // Remove the trailing '&';
+      filters = generateSearchQuery(multipleFilters);
     }
     return axiosPrivate({
       url: `/customer-map${filters ? `?${filters}` : ''}`,

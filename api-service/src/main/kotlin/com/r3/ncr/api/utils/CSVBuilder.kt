@@ -8,7 +8,7 @@ object CSVBuilder {
     ) {
         // write each row
         for (item in data) {
-            val row = columns.joinToString(",") { CsvUtils.escapeCsvField(it.extractor(item)) }
+            val row = columns.joinToString(",") { CsvUtils.escapeAndSanitizeCsvField(it.extractor(item)) }
             writer.write(row)
             writer.newLine()
         }
@@ -18,7 +18,7 @@ object CSVBuilder {
 
     fun <T> writeHeaders(columns: List<CSVColumn<T>>, writer: BufferedWriter) {
         // write headers
-        writer.write(columns.joinToString(",") { CsvUtils.escapeCsvField(it.header) })
+        writer.write(columns.joinToString(",") { CsvUtils.escapeAndSanitizeCsvField(it.header) })
         writer.newLine()
     }
 

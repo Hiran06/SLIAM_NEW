@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.extensions.ZipManager
+import com.r3.ncr.api.utils.CsvUtils
 import jakarta.persistence.EntityManager
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
@@ -69,16 +70,16 @@ open class UnknownSiteReportExporter(
                         csvPrinter.printRecord(
                             *arrayOf(
                                 ++recordCounter,
-                                itemInstance, //ItemInstance Number
-                                productId, //Product Id
-                                serialNbr ?: "", //Serial Nbr
-                                scanLatitude, //Scan Latitude
-                                scanLongitude, //Scan Longitude
-                                customerName, //Customer Name
-                                customerNbr, //Customer Nbr
-                                assetDescription, //Asset Description
+                                CsvUtils.escapeAndSanitizeCsvField(itemInstance as String?), //ItemInstance Number
+                                CsvUtils.escapeAndSanitizeCsvField(productId), //Product Id
+                                CsvUtils.escapeAndSanitizeCsvField(serialNbr ?: ""), //Serial Nbr
+                                CsvUtils.escapeAndSanitizeCsvField(scanLatitude), //Scan Latitude
+                                CsvUtils.escapeAndSanitizeCsvField(scanLongitude), //Scan Longitude
+                                CsvUtils.escapeAndSanitizeCsvField(customerName), //Customer Name
+                                CsvUtils.escapeAndSanitizeCsvField(customerNbr), //Customer Nbr
+                                CsvUtils.escapeAndSanitizeCsvField(assetDescription), //Asset Description
                                 lastScannedTimeStamp, //LastScanned TimeStamp
-                                ncrSiteId //Current Ncr Site Id
+                                CsvUtils.escapeAndSanitizeCsvField(ncrSiteId) //Current Ncr Site Id
                             )
                         )
                         if (results.rowNumber % 50 == 0) {

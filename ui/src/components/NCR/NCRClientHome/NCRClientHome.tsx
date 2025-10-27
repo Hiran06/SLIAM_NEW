@@ -10,11 +10,14 @@ import { useNavigate } from 'react-router-dom';
 
 import './NCRClientHome.scss';
 
+import { UserRole } from '../../../auth/AuthProvider';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAuth from '../../../hooks/useAuth';
 import Loader from '../../Loader/Loader';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 
 const NCRClientHome = () => {
+  const { auth } = useAuth();
   const { singleClient, id } = useClient();
   const [activeTitle, setActiveTitle] = useState('Auto Updates');
   const [tableFilter, setTableFilter] = useState('autoUpdated=true');
@@ -44,6 +47,10 @@ const NCRClientHome = () => {
   // }, []);
 
   const getSingleAssetView = (assetID: string) => {
+    if (auth?.roles.includes(UserRole.ncrUser) && lastSegment === 'overview') {
+      navigate(`/ncr-user/customers/${id}/assets/${assetID}`);
+      return;
+    }
     if (lastSegment === 'overview') {
       navigate(`/ncr/customers/${id}/assets/${assetID}`);
     } else {

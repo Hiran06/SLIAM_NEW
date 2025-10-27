@@ -81,7 +81,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
       (auth.roles.includes('ncr-admin') || auth.roles.includes('ncr-user'))
     ) {
       localStorage.setItem('customer', customerId!);
-      navigate(`/ncr/customers/${customerId}/contracts/${contractID}`);
+      navigate(`/ncr-user/customers/${customerId}/contracts/${contractID}`);
     } else if (
       auth.roles.includes('ncr-admin') ||
       auth.roles.includes('ncr-user')

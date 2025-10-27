@@ -3,6 +3,7 @@ package com.r3.ncr.api.service.export
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
@@ -84,14 +85,14 @@ open class MacMoveBulkExporterImpl(
                                     recordCounter, //Record Number
                                     "M", //Transaction Type
                                     "",// Country Code
-                                    assetState.previousCustomerNbr, //Old/Previous Customer Nbr
-                                    assetState.previousSiteNbr, //Old Site Nbr
-                                    assetState.customerId ?: "", //New Customer Nbr
-                                    assetState.siteId ?: "", //New Site Nbr
+                                    CsvUtils.escapeAndSanitizeCsvField(assetState.previousCustomerNbr), //Old/Previous Customer Nbr
+                                    CsvUtils.escapeAndSanitizeCsvField(assetState.previousSiteNbr), //Old Site Nbr
+                                    CsvUtils.escapeAndSanitizeCsvField(assetState.customerId ?: ""), //New Customer Nbr
+                                    CsvUtils.escapeAndSanitizeCsvField(assetState.siteId ?: ""), //New Site Nbr
                                     "N",  //Move All Products at Site? * Default N
-                                    assetState.productId, //Product Id
-                                    assetState.serialNbr, //Serial Nbr
-                                    assetState.itemInstanceNbr, //Item Instance Number (000000)
+                                    CsvUtils.escapeAndSanitizeCsvField(assetState.productId), //Product Id
+                                    CsvUtils.escapeAndSanitizeCsvField(assetState.serialNbr), //Serial Nbr
+                                    CsvUtils.escapeAndSanitizeCsvField(assetState.itemInstanceNbr), //Item Instance Number (000000)
                                     "", //Service Tag
                                     "", // Move Effective Date,
                                     "", // Cancel Future Move? *
@@ -159,15 +160,15 @@ open class StubMacMoveBulkExporterImpl(
                                 recordCounter, //Record Number
                                 "M", //Transaction Type
                                 "",// Country Code
-                                asset.previousCustomerNbr, //Old/Previous Customer Nbr
-                                asset.previousSiteNbr, //Old Site Nbr
-                                asset.customer?.customerNbr ?: "", //New Customer Nbr
-                                asset.site?.ncrSiteId ?: "", //New Site Nbr
+                                CsvUtils.escapeAndSanitizeCsvField(asset.previousCustomerNbr), //Old/Previous Customer Nbr
+                                CsvUtils.escapeAndSanitizeCsvField(asset.previousSiteNbr), //Old Site Nbr
+                                CsvUtils.escapeAndSanitizeCsvField(asset.customer?.customerNbr ?: ""), //New Customer Nbr
+                                CsvUtils.escapeAndSanitizeCsvField(asset.site?.ncrSiteId ?: ""), //New Site Nbr
                                 "N",  //Move All Products at Site? * Default N
-                                asset.productId, //Product Id
-                                asset.serialNbr, //Serial Nbr
-                                asset.itemInstance, //Item Instance Number (000000)
-                                asset.serviceTag, //Service Tag
+                                CsvUtils.escapeAndSanitizeCsvField(asset.productId), //Product Id
+                                CsvUtils.escapeAndSanitizeCsvField(asset.serialNbr), //Serial Nbr
+                                CsvUtils.escapeAndSanitizeCsvField(asset.itemInstance), //Item Instance Number (000000)
+                                CsvUtils.escapeAndSanitizeCsvField(asset.serviceTag), //Service Tag
                                 "", // Move Effective Date,
                                 "", // Cancel Future Move? *
                                 "", // Results

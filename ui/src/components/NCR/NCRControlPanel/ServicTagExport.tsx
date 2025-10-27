@@ -3,9 +3,9 @@ import React from 'react';
 import { Button } from 'antd';
 
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { formatDateToDdMmYyyyHhMmSs } from '../../../utils/ConvertDate';
 import { generateSearchQuery } from '../../../utils/helpers';
 import { MultiFilters } from '../../../utils/types';
-import { formatDateToDdMmYyyyHhMmSs } from '../../../utils/ConvertDate';
 
 interface ServiceTagExportProps {
   multipleFilters: MultiFilters[] | null; // Adjust type as needed
@@ -48,7 +48,9 @@ const ServiceTagExport = ({
       );
       const link = document.createElement('a');
       link.href = csvURL;
-      link.download = `Service Tag Updates ${formatDateToDdMmYyyyHhMmSs(new Date())}.csv`;
+      link.download = `Service Tag Updates ${formatDateToDdMmYyyyHhMmSs(
+        new Date()
+      )}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

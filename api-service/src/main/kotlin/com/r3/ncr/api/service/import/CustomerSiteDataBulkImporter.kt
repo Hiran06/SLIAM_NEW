@@ -12,6 +12,7 @@ import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.import.CustomerSiteDataBulkImporter.CustomerSiteDataHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.*
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -122,9 +123,9 @@ open class CustomerSiteDataBulkImporter(
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
-                                executionStatus.value,
-                                executionSummary
+                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+                                CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
                     }

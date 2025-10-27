@@ -16,6 +16,7 @@ import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.import.AssetGeotagScanBulkImporter.AssetGeoTagScanHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -28,7 +29,6 @@ import java.io.File
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.HashMap
 
 
 @Component
@@ -171,9 +171,9 @@ class AssetGeotagScanBulkImporter(
                             }
 
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
+                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
                                 (if (executionStatus) "Success" else "Fail"),
-                                executionSummary
+                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
                     }
