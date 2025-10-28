@@ -646,7 +646,11 @@ open class AssetServiceImpl(
             SELECT * FROM (
             SELECT DISTINCT a.id, a.site_id, s.address_line1, s.address_line2, s.city, s.state, s.ncr_site_id , s.name, 
             snu.new_site_name , a.serial_nbr , a.product_id , a.installed_ts , a.service_tag , stu.new_service_tag , c.customer_nbr ,
-            CASE WHEN EXISTS(SELECT 1 FROM services serv where serv.asset_id=a.id) THEN true ELSE false end as entitlements, a.updated_at,
+            CASE
+                WHEN entitlements_summary.has_proposed = 1 THEN 'Review Entitlements'
+                WHEN entitlements_summary.has_active = 1 THEN 'Entitled'
+                ELSE 'Not Entitled'
+            END AS entitlement_status, a.updated_at,
             LOWER(COALESCE(snu.new_site_name, s.name)) AS effective_name,
             LOWER(COALESCE(stu.new_service_tag, a.service_tag)) AS effective_tag
             FROM assets a
@@ -656,6 +660,15 @@ open class AssetServiceImpl(
                 ON snu.site_id = s.id AND snu.status IN ('PendingSync', 'Completed')
             LEFT JOIN service_tag_updates stu 
                 ON stu.asset_id = a.id AND stu.status IN ('PendingSync', 'Completed')
+            LEFT JOIN (
+                SELECT 
+                    asset_id,
+                    MAX(CASE WHEN service_status = 'ACTIVE' THEN 1 ELSE 0 END) AS has_active,
+                    MAX(CASE WHEN service_status = 'PROPOSED' THEN 1 ELSE 0 END) AS has_proposed
+                FROM services
+                GROUP BY asset_id
+            ) entitlements_summary 
+            ON entitlements_summary.asset_id = a.id             
             $whereClause
             ) AS sub
         """.trimIndent()
