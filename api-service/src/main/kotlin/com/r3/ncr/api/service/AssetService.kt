@@ -605,10 +605,21 @@ open class AssetServiceImpl(
 
         val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, filterColumns, paramBindings)
         val baseSql = getBaseSqlForCustomerAssetList(whereClause)
+        val outerWhereClause = addFilterForEntitlementStatus(paramMap, paramBindings)
+
         val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
-        val result = createNativeQueryForListAndCount(paramBindings, baseSql, orderByClause, pageable.pageNumber, pageable.pageSize)
+        val result = createNativeQueryForListAndCount(paramBindings, baseSql, outerWhereClause, orderByClause, pageable.pageNumber, pageable.pageSize)
         @Suppress("UNCHECKED_CAST")
         return convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Long, pageable.pageNumber, pageable.pageSize)
+    }
+
+    private fun addFilterForEntitlementStatus(paramMap: MutableMap<String, String>, paramBindings: MutableMap<String, Any?>): String {
+        var whereClause = ""
+        paramMap["entitlement"]?.let {
+            whereClause = "where sub.entitlement_status=:entitlement_status"
+            paramBindings["entitlement_status"] = paramMap["entitlement"]
+        }
+        return whereClause
     }
 
     private fun buildOrderByForCustomerAssetList(sortBy: String?, sortOrder: String?): String {
@@ -711,14 +722,6 @@ open class AssetServiceImpl(
             paramBindings["serviceTag2"] = "%${paramMap["serviceTag"]?.lowercase() ?: ""}%"
         }
 
-        paramMap["entitlement"]?.toBooleanVal().let {
-            if(it == true) {
-                whereParts += "EXISTS (SELECT 1 FROM services serv WHERE serv.asset_id = a.id)"
-            } else if(it == false) {
-                whereParts += "NOT EXISTS (SELECT 1 FROM services serv WHERE serv.asset_id = a.id)"
-            }
-        }
-
         paramMap["hasServiceTag"]?.toBooleanVal().let {
             if (it == false) {
                 whereParts += "(LOWER(stu.new_service_tag) = LOWER('NULL') or ((a.service_tag IS NULL OR a.service_tag = '' OR a.service_tag = 'NULL') AND stu.id IS NULL))"
@@ -779,16 +782,17 @@ open class AssetServiceImpl(
     fun createNativeQueryForListAndCount(
         paramBindings: MutableMap<String, Any?>,
         baseSql: String,
+        outerWhereClause: String,
         orderByClause: String,
         pageNumber: Int,
         pageSize: Int
     ): Map<String, Any> {
-        val countQuerySql = "SELECT COUNT(*) FROM ($baseSql) AS count_subQuery"
+        val countQuerySql = "SELECT COUNT(*) FROM ($baseSql $outerWhereClause) AS count_subQuery"
         val countQuery = entityManager.createNativeQuery(countQuerySql)
         paramBindings.forEach { (key, value) -> countQuery.setParameter(key, value) }
         val totalCount = countQuery.singleResult as Long
 
-        val fullSql = "$baseSql ORDER BY $orderByClause LIMIT :limit OFFSET :offset"
+        val fullSql = "$baseSql $outerWhereClause ORDER BY $orderByClause LIMIT :limit OFFSET :offset"
 
         paramBindings["limit"] = pageSize
         paramBindings["offset"] = pageNumber * pageSize
@@ -823,8 +827,9 @@ open class AssetServiceImpl(
 
                 val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, filterColumns, paramBindings)
                 val baseSql = getBaseSqlForCustomerAssetList(whereClause)
+                val outerWhereClause = addFilterForEntitlementStatus(paramMap, paramBindings)
                 val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
-                val result = createNativeQueryForListAndCount(paramBindings, baseSql, orderByClause, offset, batchSize)
+                val result = createNativeQueryForListAndCount(paramBindings, baseSql, outerWhereClause, orderByClause, offset, batchSize)
                 @Suppress("UNCHECKED_CAST")
                 val assets = convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Long, offset, batchSize)
                 CSVBuilder.writeData(assets.content.toList(), customerAssetCSVColumns, writer)
