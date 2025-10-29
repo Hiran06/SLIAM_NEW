@@ -7,7 +7,7 @@ import { Button, Checkbox, CheckboxChangeEvent, Input, Radio } from 'antd';
 import { FilterDropdownProps } from 'antd/es/table/interface';
 
 import { checkSearchKeyExists } from '../../../utils/helpers';
-import { type MultiFilters } from '../../../utils/types';
+import { EntitlementType, type MultiFilters } from '../../../utils/types';
 
 const TableAssetMapColFilters = (
   props: FilterDropdownProps,
@@ -127,8 +127,18 @@ const TableAssetMapColFilters = (
             close(); */
           }}
           options={[
-            { value: 'true', label: 'Entitled' },
-            { value: 'false', label: 'Not Entitled' },
+            {
+              value: EntitlementType.ENTITLED,
+              label: EntitlementType.ENTITLED,
+            },
+            {
+              value: EntitlementType.NOT_ENTITLED,
+              label: EntitlementType.NOT_ENTITLED,
+            },
+            {
+              value: EntitlementType.REVIEW_ENTITLEMENTS,
+              label: EntitlementType.REVIEW_ENTITLEMENTS,
+            },
           ]}
         />
       )}
