@@ -526,13 +526,28 @@ const NCRUserAssets = () => {
         return (
           <>
             {record.entitlement === EntitlementType.ENTITLED && (
-              <CheckCircleFilled className="text-green-700 text-xl" />
+              <div className="flex justify-start items-center gap-1">
+                <CheckCircleFilled className="text-green-700 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
             )}
             {record.entitlement === EntitlementType.NOT_ENTITLED && (
-              <CloseCircleFilled className="text-red-500 text-xl" />
+              <div className="flex justify-start items-center gap-1">
+                <CloseCircleFilled className="text-red-500 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
             )}
             {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
-              <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+              <div className="flex justify-start items-center gap-1">
+                <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
             )}
           </>
         );
