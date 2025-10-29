@@ -676,9 +676,21 @@ open class AssetServiceImpl(
                     asset_id,
                     MAX(CASE WHEN service_status = 'ACTIVE' THEN 1 ELSE 0 END) AS has_active,
                     MAX(CASE WHEN service_status = 'PROPOSED' THEN 1 ELSE 0 END) AS has_proposed
-                FROM services
+                FROM (
+                    SELECT asset_id, service_status
+                    FROM services
+                    WHERE service_nbr NOT IN ('9999-SERV-0001', 'IB-ONLY')
+                    union ALL
+                    SELECT asset_id, service_status
+                    FROM suggested_entitlements
+                    WHERE service_status = 'PROPOSED'
+                      AND recommended_action = 'ADD'
+                      AND is_active = true
+                      AND active_in_view = true
+                      AND service_nbr NOT IN ('9999-SERV-0001', 'IB-ONLY')
+                      )all_entitlements
                 GROUP BY asset_id
-            ) entitlements_summary 
+            ) entitlements_summary  
             ON entitlements_summary.asset_id = a.id             
             $whereClause
             ) AS sub

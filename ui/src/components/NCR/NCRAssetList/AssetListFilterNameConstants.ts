@@ -18,8 +18,5 @@ export const filterValue = (searchKey: string, searchValue: string) => {
   if (searchKey === 'hasServiceTag') {
     return searchValue === 'true' ? 'Service Tag' : 'Blank, NULL';
   }
-  if (searchKey === 'entitlement') {
-    return searchValue === 'true' ? 'Entitled' : 'Not Entitled';
-  }
   return searchValue;
 };
