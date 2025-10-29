@@ -131,7 +131,7 @@ const App = () => {
     },
   });
 
-  if (authType === 'internal') {
+  if (authType === 'internal' || authType === '') {
     return (
       <>
         <main>

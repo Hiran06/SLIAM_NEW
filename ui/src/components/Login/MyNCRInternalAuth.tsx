@@ -93,7 +93,6 @@ const MyNCRInternalAuth = () => {
       if (action === 'logout') return;
       if (localStorage.getItem('authType') === 'internal') return;
       localStorage.setItem('authType', 'internal');
-      window.location.reload();
     }
   };
 
@@ -201,12 +200,14 @@ const MyNCRInternalAuth = () => {
       });
     } catch (e: BrowserAuthError | any) {
       authFetching.current = false;
-      openNotificationWithIcon(
-        'error',
-        e?.errorCode.split('_').join(' ').toUpperCase() ||
-          'Something went wrong',
-        e?.errorMessage || 'Error during login. Please try again.'
-      );
+      if (e instanceof BrowserAuthError && e.errorCode === 'user_cancelled') {
+        openNotificationWithIcon(
+          'error',
+          e?.errorCode.split('_').join(' ').toUpperCase() ||
+            'Something went wrong',
+          e?.errorMessage || 'Error during login. Please try again.'
+        );
+      }
     }
   };
 

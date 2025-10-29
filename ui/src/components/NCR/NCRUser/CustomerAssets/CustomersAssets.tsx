@@ -8,6 +8,7 @@ import {
   CheckCircleFilled,
   CloseCircleFilled,
   CloseCircleOutlined,
+  ExclamationCircleFilled,
   FormOutlined,
 } from '@ant-design/icons';
 import {
@@ -34,7 +35,7 @@ import { useMultipleFilters } from '../../../../hooks/useMultipleFilters';
 import useServiceTagUpdate from '../../../../hooks/useServiceTagUpdate';
 import useSiteNameUpdate from '../../../../hooks/useSiteNameUpdate';
 import { AssetType } from '../../../../models/AssetType';
-import { NotificationType } from '../../../../utils/types';
+import { EntitlementType, NotificationType } from '../../../../utils/types';
 import TableCustomSorter from '../../../comman/TableCustomSorter';
 import Loader from '../../../Loader/Loader';
 import {
@@ -524,10 +525,14 @@ const NCRUserAssets = () => {
       render: (text, record) => {
         return (
           <>
-            {record.entitlement ? (
+            {record.entitlement === EntitlementType.ENTITLED && (
               <CheckCircleFilled className="text-green-700 text-xl" />
-            ) : (
+            )}
+            {record.entitlement === EntitlementType.NOT_ENTITLED && (
               <CloseCircleFilled className="text-red-500 text-xl" />
+            )}
+            {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
+              <ExclamationCircleFilled className="text-yellow-500 text-xl" />
             )}
           </>
         );

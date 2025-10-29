@@ -1,3 +1,4 @@
+import { EntitlementType } from '../utils/types';
 import { ContractType } from './ContractType';
 import { CustomerType } from './CustomerType';
 import { ServiceType } from './ServiceType';
@@ -45,7 +46,7 @@ export type AssetType = {
   scanLatitude: string;
   scanLongitude: string;
   lastScannedTimeStamp: string;
-  entitlement: boolean;
+  entitlement: EntitlementType;
   serviceTag?: string;
   siteName?: string;
   addressLine2?: string;

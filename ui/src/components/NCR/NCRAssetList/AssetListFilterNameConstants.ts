@@ -11,6 +11,7 @@ export const filterMap = new Map([
   ['address', 'Address'],
   ['state', 'State'],
   ['customerNbr', 'Customer Nbr'],
+  ['ncrSiteId', 'Site Number'],
 ]);
 
 export const filterValue = (searchKey: string, searchValue: string) => {

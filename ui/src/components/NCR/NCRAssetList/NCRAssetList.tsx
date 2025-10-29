@@ -8,6 +8,7 @@ import {
   CheckCircleFilled,
   CloseCircleFilled,
   CloseCircleOutlined,
+  ExclamationCircleFilled,
   FormOutlined,
 } from '@ant-design/icons';
 import {
@@ -37,7 +38,7 @@ import useServiceTagUpdate from '../../../hooks/useServiceTagUpdate';
 import useSiteNameUpdate from '../../../hooks/useSiteNameUpdate';
 import { AssetType } from '../../../models/AssetType';
 import './NCRAssetList.scss';
-import { NotificationType } from '../../../utils/types';
+import { EntitlementType, NotificationType } from '../../../utils/types';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 import Loader from '../../Loader/Loader';
 
@@ -425,10 +426,29 @@ const NCRAssetList = () => {
       render: (text, record) => {
         return (
           <>
-            {record.entitlement ? (
-              <CheckCircleFilled className="text-green-700 text-xl" />
-            ) : (
-              <CloseCircleFilled className="text-red-500 text-xl" />
+            {record.entitlement === EntitlementType.ENTITLED && (
+              <div className="flex justify-start items-center gap-1">
+                <CheckCircleFilled className="text-green-700 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
+            )}
+            {record.entitlement === EntitlementType.NOT_ENTITLED && (
+              <div className="flex justify-start items-center gap-1">
+                <CloseCircleFilled className="text-red-500 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
+            )}
+            {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
+              <div className="flex justify-start items-center gap-1">
+                <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
             )}
           </>
         );
