@@ -18,6 +18,10 @@ export const axiosMultipart = axios.create({
 });
 
 export const axiosPrivate = axios.create({
+  baseURL:
+    localStorage.getItem('authType') === 'internal'
+      ? `${import.meta.env.VITE_APP_INTERNAL_API_URL}`
+      : `${import.meta.env.VITE_APP_EXTERNAL_API_URL}`,
   headers: {
     'Content-Type': 'application/json',
   },
