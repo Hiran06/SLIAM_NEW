@@ -8,6 +8,10 @@ const UserServices = {
       if (!accessToken) {
         throw new Error('Access token empty');
       }
+      axiosPrivate.defaults.baseURL =
+        localStorage.getItem('authType') === 'internal'
+          ? `${import.meta.env.VITE_APP_INTERNAL_API_URL}`
+          : `${import.meta.env.VITE_APP_EXTERNAL_API_URL}`;
       const response = await axiosPrivate.get<UserType>(`/userinfo`, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
