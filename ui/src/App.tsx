@@ -13,7 +13,7 @@ import {
   RouterProvider,
 } from 'react-router-dom';
 
-import Login from './components/Login/Login';
+// import Login from './components/Login/Login';
 import MyNCRExternalAuth from './components/Login/MyNCRExternalAuth';
 import MyNCRInternalAuth from './components/Login/MyNCRInternalAuth';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
@@ -42,7 +42,7 @@ const authType =
 const router = createBrowserRouter(
   createRoutesFromElements(
     <>
-      <Route path="/" element={<Login />} />
+      <Route path="/" element={<MyNCRInternalAuth />} />
       <Route path="/auth/internal" element={<MyNCRInternalAuth />} />
       <Route path="/auth/external" element={<MyNCRExternalAuth />} />
       <Route path="*" element={<NotFoundPage />} />
@@ -131,7 +131,7 @@ const App = () => {
     },
   });
 
-  if (authType === 'internal') {
+  if (authType === 'internal' || authType === '') {
     return (
       <>
         <main>

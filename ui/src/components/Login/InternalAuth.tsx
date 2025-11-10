@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
-import { useQuery } from '@tanstack/react-query';
 import { Button, notification } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
@@ -103,7 +102,7 @@ const InternalAuth = () => {
   const handleRedirectAlreadyLoggedIn = async () => {
     if (action === 'logout') return;
     try {
-      const { accessToken, roles } = auth;
+      const { roles } = auth;
       // for ncr customer roles
       if (roles.includes('ncr-client')) {
         navigate('/asset-list');

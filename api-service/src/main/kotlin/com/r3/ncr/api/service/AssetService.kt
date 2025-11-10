@@ -605,10 +605,21 @@ open class AssetServiceImpl(
 
         val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, filterColumns, paramBindings)
         val baseSql = getBaseSqlForCustomerAssetList(whereClause)
+        val outerWhereClause = addFilterForEntitlementStatus(paramMap, paramBindings)
+
         val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
-        val result = createNativeQueryForListAndCount(paramBindings, baseSql, orderByClause, pageable.pageNumber, pageable.pageSize)
+        val result = createNativeQueryForListAndCount(paramBindings, baseSql, outerWhereClause, orderByClause, pageable.pageNumber, pageable.pageSize)
         @Suppress("UNCHECKED_CAST")
         return convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Long, pageable.pageNumber, pageable.pageSize)
+    }
+
+    private fun addFilterForEntitlementStatus(paramMap: MutableMap<String, String>, paramBindings: MutableMap<String, Any?>): String {
+        var whereClause = ""
+        paramMap["entitlement"]?.let {
+            whereClause = "where sub.entitlement_status=:entitlement_status"
+            paramBindings["entitlement_status"] = paramMap["entitlement"]
+        }
+        return whereClause
     }
 
     private fun buildOrderByForCustomerAssetList(sortBy: String?, sortOrder: String?): String {
@@ -646,7 +657,11 @@ open class AssetServiceImpl(
             SELECT * FROM (
             SELECT DISTINCT a.id, a.site_id, s.address_line1, s.address_line2, s.city, s.state, s.ncr_site_id , s.name, 
             snu.new_site_name , a.serial_nbr , a.product_id , a.installed_ts , a.service_tag , stu.new_service_tag , c.customer_nbr ,
-            CASE WHEN EXISTS(SELECT 1 FROM services serv where serv.asset_id=a.id) THEN true ELSE false end as entitlements, a.updated_at,
+            CASE
+                WHEN entitlements_summary.has_proposed = 1 THEN 'Review Entitlements'
+                WHEN entitlements_summary.has_active = 1 THEN 'Entitled'
+                ELSE 'Not Entitled'
+            END AS entitlement_status, a.updated_at,
             LOWER(COALESCE(snu.new_site_name, s.name)) AS effective_name,
             LOWER(COALESCE(stu.new_service_tag, a.service_tag)) AS effective_tag
             FROM assets a
@@ -656,6 +671,27 @@ open class AssetServiceImpl(
                 ON snu.site_id = s.id AND snu.status IN ('PendingSync', 'Completed')
             LEFT JOIN service_tag_updates stu 
                 ON stu.asset_id = a.id AND stu.status IN ('PendingSync', 'Completed')
+            LEFT JOIN (
+                SELECT 
+                    asset_id,
+                    MAX(CASE WHEN service_status = 'ACTIVE' THEN 1 ELSE 0 END) AS has_active,
+                    MAX(CASE WHEN service_status = 'PROPOSED' THEN 1 ELSE 0 END) AS has_proposed
+                FROM (
+                    SELECT asset_id, service_status
+                    FROM services
+                    WHERE service_nbr NOT IN ('9999-SERV-0001', 'IB-ONLY')
+                    union ALL
+                    SELECT asset_id, service_status
+                    FROM suggested_entitlements
+                    WHERE service_status = 'PROPOSED'
+                      AND recommended_action = 'ADD'
+                      AND is_active = true
+                      AND active_in_view = true
+                      AND service_nbr NOT IN ('9999-SERV-0001', 'IB-ONLY')
+                      )all_entitlements
+                GROUP BY asset_id
+            ) entitlements_summary  
+            ON entitlements_summary.asset_id = a.id             
             $whereClause
             ) AS sub
         """.trimIndent()
@@ -696,14 +732,6 @@ open class AssetServiceImpl(
             paramBindings["serviceTag"] = paramMap["serviceTag"]?.lowercase() ?: ""
             paramBindings["serviceTag1"] = "%${paramMap["serviceTag"]?.lowercase() ?: ""}%"
             paramBindings["serviceTag2"] = "%${paramMap["serviceTag"]?.lowercase() ?: ""}%"
-        }
-
-        paramMap["entitlement"]?.toBooleanVal().let {
-            if(it == true) {
-                whereParts += "EXISTS (SELECT 1 FROM services serv WHERE serv.asset_id = a.id)"
-            } else if(it == false) {
-                whereParts += "NOT EXISTS (SELECT 1 FROM services serv WHERE serv.asset_id = a.id)"
-            }
         }
 
         paramMap["hasServiceTag"]?.toBooleanVal().let {
@@ -766,16 +794,17 @@ open class AssetServiceImpl(
     fun createNativeQueryForListAndCount(
         paramBindings: MutableMap<String, Any?>,
         baseSql: String,
+        outerWhereClause: String,
         orderByClause: String,
         pageNumber: Int,
         pageSize: Int
     ): Map<String, Any> {
-        val countQuerySql = "SELECT COUNT(*) FROM ($baseSql) AS count_subQuery"
+        val countQuerySql = "SELECT COUNT(*) FROM ($baseSql $outerWhereClause) AS count_subQuery"
         val countQuery = entityManager.createNativeQuery(countQuerySql)
         paramBindings.forEach { (key, value) -> countQuery.setParameter(key, value) }
         val totalCount = countQuery.singleResult as Long
 
-        val fullSql = "$baseSql ORDER BY $orderByClause LIMIT :limit OFFSET :offset"
+        val fullSql = "$baseSql $outerWhereClause ORDER BY $orderByClause LIMIT :limit OFFSET :offset"
 
         paramBindings["limit"] = pageSize
         paramBindings["offset"] = pageNumber * pageSize
@@ -810,8 +839,9 @@ open class AssetServiceImpl(
 
                 val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, filterColumns, paramBindings)
                 val baseSql = getBaseSqlForCustomerAssetList(whereClause)
+                val outerWhereClause = addFilterForEntitlementStatus(paramMap, paramBindings)
                 val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
-                val result = createNativeQueryForListAndCount(paramBindings, baseSql, orderByClause, offset, batchSize)
+                val result = createNativeQueryForListAndCount(paramBindings, baseSql, outerWhereClause, orderByClause, offset, batchSize)
                 @Suppress("UNCHECKED_CAST")
                 val assets = convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Long, offset, batchSize)
                 CSVBuilder.writeData(assets.content.toList(), customerAssetCSVColumns, writer)

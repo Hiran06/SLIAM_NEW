@@ -50,7 +50,9 @@ open class MCNServiceR3: MCNService {
         if(mcn == null)
             return emptyList()
         else
-            return listOf(mcn)
+            return mcn.split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
     }
 
 }

@@ -162,7 +162,7 @@ const AssetMapExport = ({
   };
 
   React.useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: number;
     if (logId) {
       interval = setInterval(() => {
         pollExportStatus();

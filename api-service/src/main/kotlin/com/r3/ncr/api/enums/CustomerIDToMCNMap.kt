@@ -15,6 +15,7 @@ enum class CustomerIDToMCNMap (val emailId: String, val mcn: String){
     EMPEOPLE_USER("empeople-user@r3ncrorg.onmicrosoft.com", "155985"),
     SOUTHCAROLINA_USER("southcarolina-user@r3ncrorg.onmicrosoft.com", "1935985"),
     DEMO_USER("demo_user1@r3ncrorg.onmicrosoft.com", "9999"),
-    SRIJATI("srijati.chakrabarty@r3.com", "14413")
+    SRIJATI("srijati.chakrabarty@r3.com", "14413"),
+    NCR_USER11("ncr-user11@r3ncrorg.onmicrosoft.com", "6466970,14413,165673")
     //MYSELF("ashutosh.meher@r3.com", "14413,1935985,168866")
 }

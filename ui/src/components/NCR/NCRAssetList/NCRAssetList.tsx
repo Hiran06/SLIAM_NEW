@@ -8,9 +8,9 @@ import {
   CheckCircleFilled,
   CloseCircleFilled,
   CloseCircleOutlined,
+  ExclamationCircleFilled,
   FormOutlined,
 } from '@ant-design/icons';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   Col,
   Button,
@@ -30,23 +30,15 @@ import { AxiosError } from 'axios';
 import { filterMap, filterValue } from './AssetListFilterNameConstants';
 import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
-import { ServiceTagZodValidation } from './validations/ServiceTagZodValidation';
-import { SiteNameZodValidation } from './validations/SiteNameZodValidation';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
-import { useUpdateServiceTag } from '../../../hooks/mutations/asset-list/useUpdateServiceTag';
-import { useUpdateSiteName } from '../../../hooks/mutations/asset-list/useUpdateSiteName';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
-import { useValidateServiceTag } from '../../../hooks/queries/asset-list/useValidateServiceTag';
-import { useValidateSiteName } from '../../../hooks/queries/asset-list/useValidateSiteName';
 import useAuth from '../../../hooks/useAuth';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
+import useServiceTagUpdate from '../../../hooks/useServiceTagUpdate';
+import useSiteNameUpdate from '../../../hooks/useSiteNameUpdate';
 import { AssetType } from '../../../models/AssetType';
 import './NCRAssetList.scss';
-import {
-  NotificationType,
-  updateServiceTagType,
-  updateSiteNameType,
-} from '../../../utils/types';
+import { EntitlementType, NotificationType } from '../../../utils/types';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 import Loader from '../../Loader/Loader';
 
@@ -63,7 +55,7 @@ const NCRAssetList = () => {
   const { auth, setAuth } = useAuth();
 
   const [api, contextHolder] = notification.useNotification();
-  const queryClient = useQueryClient();
+
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -96,28 +88,6 @@ const NCRAssetList = () => {
 
   const user = JSON.parse(localStorage.getItem('user') as string);
 
-  const [serviceTagUpdate, setServiceTagUpdate] = useState<{
-    assetId: string;
-    serviceTag: string;
-    validateMessage: string[];
-  } | null>(null);
-
-  const [siteNameUpdate, setSiteNameUpdate] = useState<{
-    assetId: string;
-    siteName: string;
-    validateMessage: string[];
-  } | null>(null);
-
-  const [updateServiceTagPayload, setUpdateServiceTagPayload] =
-    useState<updateServiceTagType | null>(null);
-
-  const [updateSiteNamePayload, setUpdateSiteNamePayload] =
-    useState<updateSiteNameType | null>(null);
-
-  const [serviceTagError, setServiceTagError] = useState('');
-
-  const [siteNameError, setSiteNameError] = useState('');
-
   const {
     data: customerAssets,
     isPending,
@@ -126,61 +96,52 @@ const NCRAssetList = () => {
     error: customerAssetsError,
   } = useGetAllAssets(page, pageSize, multipleFilters, sortBy, sortOrder);
 
-  const {
-    data: serviceTagValidation,
-    refetch: serviceTagValidationRefetch,
-    isFetching: serviceTagValidateFetch,
-  } = useValidateServiceTag(
-    serviceTagUpdate?.assetId || '',
-    serviceTagUpdate?.serviceTag || ''
-  );
-
-  const {
-    data: siteNameValidation,
-    refetch: siteNameValidationRefetch,
-    isFetching: siteNameValidateFetch,
-  } = useValidateSiteName(
-    siteNameUpdate?.assetId || '',
-    siteNameUpdate?.siteName || ''
-  );
-
-  const updateServiceTagMutation = useUpdateServiceTag();
-
-  const updateSiteNameMutation = useUpdateSiteName();
-
   const tableRefresh = () => {
     setPage(0);
     setPageSize(defaultPageSize);
   };
 
-  const resetServiceTag = () => {
-    tableRefresh();
-    setServiceTagUpdate(null);
-    setUpdateServiceTagPayload(null);
-    setServiceTagError('');
-    queryClient.invalidateQueries({
-      queryKey: [
-        'customer-asset-list',
-        'customer-asset-validate-service-tag',
-        'service-tag-status-count',
-        'service-tag-rows',
-      ],
-    });
-  };
-  const resetSiteName = () => {
-    tableRefresh();
-    setSiteNameUpdate(null);
-    setUpdateSiteNamePayload(null);
-    setSiteNameError('');
-    queryClient.invalidateQueries({
-      queryKey: [
-        'customer-asset-list',
-        'customer-asset-validate-site-name',
-        'site-name-rows',
-        'site-name-status-count',
-      ],
-    });
-  };
+  const {
+    handleServiceTageEdit,
+    handleOkServiceTag,
+    handleCancelServiceTag,
+    handleServiceTagValueChange,
+    handleServiceTagValueNoteChange,
+    handleUpdateServiceTag,
+    resetServiceTag,
+    canUpdateServiceTag,
+    serviceTagUpdate,
+    serviceTagValidateFetch,
+    updateServiceTagMutation,
+    serviceTagError,
+    serviceTagNoteError,
+  } = useServiceTagUpdate(
+    customerAssets?.data,
+    tableRefresh,
+    refetch,
+    openNotificationWithIcon
+  );
+
+  const {
+    handleSiteNameEdit,
+    handleOkSiteName,
+    handleCancelSiteName,
+    handleSiteNameValueChange,
+    handleSiteNameValueNoteChange,
+    handleUpdateSiteName,
+    resetSiteName,
+    canUpdateSiteName,
+    siteNameUpdate,
+    siteNameValidateFetch,
+    updateSiteNameMutation,
+    siteNameError,
+    siteNameNoteError,
+  } = useSiteNameUpdate(
+    customerAssets?.data,
+    tableRefresh,
+    refetch,
+    openNotificationWithIcon
+  );
 
   const handlePageChange = (pagination: any) => {
     resetServiceTag();
@@ -219,235 +180,6 @@ const NCRAssetList = () => {
     }
     if (multipleFilters === null) {
       tableRefresh();
-    }
-  };
-
-  const handleServiceTageEdit = (record: AssetType) => {
-    setServiceTagUpdate(null);
-    setServiceTagUpdate({
-      assetId: record.assetId,
-      serviceTag: record.serviceTag || '',
-      validateMessage: [],
-    });
-  };
-  const handleSiteNameEdit = (record: AssetType) => {
-    setSiteNameUpdate(null);
-    setSiteNameUpdate({
-      assetId: record.assetId,
-      siteName: record.siteName || '',
-      validateMessage: [],
-    });
-  };
-
-  const handleOkServiceTag = async () => {
-    const currentAsset: AssetType = customerAssets?.data.find(
-      (asset: AssetType) => asset.assetId === serviceTagUpdate?.assetId
-    );
-
-    if (
-      currentAsset?.serviceTag?.toLocaleLowerCase() ===
-      serviceTagUpdate?.serviceTag?.trim().toLocaleLowerCase()
-    ) {
-      setServiceTagError(
-        'No changes detected. Please update the Service Tag to proceed.'
-      );
-      return;
-    }
-
-    const zodValidationResponse = await ServiceTagZodValidation.safeParseAsync(
-      serviceTagUpdate
-    );
-
-    if (!zodValidationResponse.success) {
-      const errorMessage = JSON.parse(zodValidationResponse.error.message);
-      setServiceTagError(errorMessage[0].message);
-      return;
-    }
-
-    serviceTagValidationRefetch();
-  };
-
-  useEffect(() => {
-    if (!serviceTagValidateFetch) {
-      if (serviceTagValidation?.message) {
-        setUpdateServiceTagPayload({
-          assetId: serviceTagUpdate?.assetId || '',
-          newServiceTagValue: serviceTagUpdate?.serviceTag || '',
-          note: '',
-        });
-        setServiceTagUpdate((prev) => {
-          if (prev === null) return prev;
-          return {
-            ...prev,
-            validateMessage: serviceTagValidation.message,
-          };
-        });
-      }
-    }
-  }, [serviceTagValidateFetch]);
-
-  const handleCancelServiceTag = () => {
-    setServiceTagUpdate(null);
-    setServiceTagError('');
-  };
-
-  const handleServiceTagValueChange = (value: string) => {
-    if (serviceTagError) {
-      setServiceTagError('');
-    }
-    if (serviceTagUpdate) {
-      setServiceTagUpdate((prev) =>
-        prev ? { ...prev, serviceTag: value } : null
-      );
-    }
-  };
-
-  const handleServiceTagValueNoteChange = (value: string) => {
-    if (updateServiceTagPayload) {
-      setUpdateServiceTagPayload((prev) => {
-        if (prev === null) return prev;
-        return {
-          ...prev,
-          note: value,
-        };
-      });
-    }
-  };
-
-  const handleUpdateServiceTag = async () => {
-    if (!updateServiceTagPayload) {
-      return;
-    }
-    setUpdateServiceTagPayload((prev) => {
-      if (prev === null) return prev;
-      return {
-        ...prev,
-        note: '',
-      };
-    });
-
-    const updateResponse = await updateServiceTagMutation.mutateAsync(
-      updateServiceTagPayload
-    );
-    if (updateResponse.status === 200) {
-      openNotificationWithIcon(
-        'success',
-        'Service Tag Update',
-        'Service Tag updated successfully.'
-      );
-      resetServiceTag();
-      tableRefresh();
-      refetch(); // to reflect the updated site name in the table
-    } else {
-      openNotificationWithIcon(
-        'error',
-        'Service Tag Update',
-        'Failed to update Service Tag.'
-      );
-    }
-  };
-
-  const handleOkSiteName = async () => {
-    const currentAsset: AssetType = customerAssets?.data.find(
-      (asset: AssetType) => asset.assetId === siteNameUpdate?.assetId
-    );
-
-    if (
-      currentAsset?.siteName?.toLocaleLowerCase() ===
-      siteNameUpdate?.siteName?.trim().toLocaleLowerCase()
-    ) {
-      setSiteNameError(
-        'No changes detected. Please update the Site Name to proceed.'
-      );
-      return;
-    }
-    const zodValidationResponse = await SiteNameZodValidation.safeParseAsync(
-      siteNameUpdate
-    );
-
-    if (!zodValidationResponse.success) {
-      const errorMessage = JSON.parse(zodValidationResponse.error.message);
-      setSiteNameError(errorMessage[0].message);
-      return;
-    }
-
-    siteNameValidationRefetch();
-  };
-
-  useEffect(() => {
-    if (!siteNameValidateFetch) {
-      if (siteNameValidation?.message) {
-        setSiteNameUpdate((prev) => {
-          if (prev === null) return prev;
-          return {
-            ...prev,
-            validateMessage: siteNameValidation.message,
-          };
-        });
-        setUpdateSiteNamePayload({
-          assetId: siteNameUpdate?.assetId || '',
-          newSiteNameValue: siteNameUpdate?.siteName || '',
-          note: '',
-        });
-      }
-    }
-  }, [siteNameValidateFetch]);
-
-  const handleCancelSiteName = () => {
-    setSiteNameUpdate(null);
-    setSiteNameError('');
-  };
-
-  const handleSiteNameValueChange = (value: string) => {
-    if (siteNameError) {
-      setSiteNameError('');
-    }
-    if (siteNameUpdate) {
-      setSiteNameUpdate((prev) => (prev ? { ...prev, siteName: value } : null));
-    }
-  };
-  const handleSiteNameValueNoteChange = (value: string) => {
-    if (updateSiteNamePayload) {
-      setUpdateSiteNamePayload((prev) => {
-        if (prev === null) return prev;
-        return {
-          ...prev,
-          note: value,
-        };
-      });
-    }
-  };
-
-  const handleUpdateSiteName = async () => {
-    if (!updateSiteNamePayload) {
-      return;
-    }
-    setUpdateSiteNamePayload((prev) => {
-      if (prev === null) return prev;
-      return {
-        ...prev,
-        note: '',
-      };
-    });
-
-    const updateResponse = await updateSiteNameMutation.mutateAsync(
-      updateSiteNamePayload
-    );
-    if (updateResponse.status === 200) {
-      openNotificationWithIcon(
-        'success',
-        'Site Name Update',
-        'Site Name updated successfully.'
-      );
-      resetSiteName();
-      tableRefresh();
-      refetch(); // to reflect the updated site name in the table
-    } else {
-      openNotificationWithIcon(
-        'error',
-        'Site Name Update',
-        'Failed to update Site Name.'
-      );
     }
   };
 
@@ -694,10 +426,29 @@ const NCRAssetList = () => {
       render: (text, record) => {
         return (
           <>
-            {record.entitlement ? (
-              <CheckCircleFilled className="text-green-700 text-xl" />
-            ) : (
-              <CloseCircleFilled className="text-red-500 text-xl" />
+            {record.entitlement === EntitlementType.ENTITLED && (
+              <div className="flex justify-start items-center gap-1">
+                <CheckCircleFilled className="text-green-700 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
+            )}
+            {record.entitlement === EntitlementType.NOT_ENTITLED && (
+              <div className="flex justify-start items-center gap-1">
+                <CloseCircleFilled className="text-red-500 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
+            )}
+            {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
+              <div className="flex justify-start items-center gap-1">
+                <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
             )}
           </>
         );
@@ -738,28 +489,6 @@ const NCRAssetList = () => {
         ),
     });
   }
-
-  const canUpdateServiceTag = () => {
-    if (
-      serviceTagValidation?.status === 200 &&
-      Array.isArray(serviceTagUpdate?.validateMessage) &&
-      serviceTagUpdate.validateMessage.length > 0
-    ) {
-      return true;
-    }
-    return false;
-  };
-
-  const canUpdateSiteName = () => {
-    if (
-      siteNameValidation?.status === 200 &&
-      Array.isArray(siteNameUpdate?.validateMessage) &&
-      siteNameUpdate.validateMessage.length > 0
-    ) {
-      return true;
-    }
-    return false;
-  };
 
   useEffect(() => {
     if (
@@ -940,6 +669,11 @@ const NCRAssetList = () => {
                   handleServiceTagValueNoteChange(e.target.value)
                 }
               />
+              {serviceTagNoteError && (
+                <span className="text-red-500 text-sm">
+                  {serviceTagNoteError}
+                </span>
+              )}
             </Form.Item>
           )}
         </div>
@@ -1015,6 +749,11 @@ const NCRAssetList = () => {
                 className="mt-3 w-full"
                 onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
               />
+              {siteNameNoteError && (
+                <span className="text-red-500 text-sm">
+                  {siteNameNoteError}
+                </span>
+              )}
             </Form.Item>
           )}
         </div>

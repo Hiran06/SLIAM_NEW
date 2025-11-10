@@ -26,7 +26,7 @@ data class CustomerAssetDto(
     val serviceTag: String? = null,
     val customerNbr: String? = null,
     val serviceTagUpdateStatus: ServiceTagUpdates.ServiceTagUpdateStatus? = null,
-    val entitlement: Boolean = false
+    val entitlement: String? = null
 ) {
     companion object {
         fun mapCustomerAssetRowToDto(tuple: Tuple, serviceTagUpdates: List<ServiceTagUpdates>, siteNameUpdates: List<SiteNameUpdates>): CustomerAssetDto {
@@ -48,19 +48,9 @@ data class CustomerAssetDto(
                 installedTs = if(installedTs != null) installedTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) else "",
                 serviceTag = serviceTagUpdates.firstOrNull{it.asset?.id == assetId}?.newServiceTag ?: existingServiceTag,
                 customerNbr = tuple.get("customer_nbr", String::class.java) ?: "",
-                entitlement = tuple.getBooleanSafely("entitlements")
+                entitlement = tuple.get("entitlement_status", String::class.java) ?: ""
             )
         }
-    }
-}
-
-fun Tuple.getBooleanSafely(col: String): Boolean {
-    return when(val value = this.get(col)) {
-        is Boolean -> value
-        is Number -> value.toInt() != 0
-        is String -> value.toBooleanVal()
-        null -> false
-        else -> false
     }
 }
 
@@ -76,5 +66,5 @@ val customerAssetCSVColumns = listOf(
     CSVColumn("Customer Number") { "${it?.customerNbr}" },
     CSVColumn("PID/Model") { "${it?.productId}" },
     CSVColumn("Install Date") { "${it?.installedTs}" },
-    CSVColumn("Entitlement (T/F)") { if(it?.entitlement == true) "True" else "False" },
+    CSVColumn("Entitlement") { "${it?.entitlement}" },
 )

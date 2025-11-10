@@ -185,7 +185,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       axiosPrivate({
         method: 'POST',
         url: `${
-          import.meta.env.VITE_APP_API_URL
+          import.meta.env.VITE_APP_INTERNAL_API_URL
         }impex/import/${uploadFileType}${
           uploadFileType === 'asset-class-service-mapping' && cmapCheckbox
             ? '?isFullUpload=true'
@@ -212,7 +212,14 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                 ll.fileType === incrementalFileType.get(uploadFileType)
             )
           ) {
-            additionalMessage = 'It will be considered as incremental load.';
+            if (
+              cmapCheckbox &&
+              uploadFileType === 'asset-class-service-mapping'
+            ) {
+              additionalMessage = '';
+            } else {
+              additionalMessage = 'It will be considered as incremental load.';
+            }
           }
           openNotificationWithIcon(
             'success',

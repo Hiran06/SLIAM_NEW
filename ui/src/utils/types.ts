@@ -54,3 +54,9 @@ export interface TokenExchangeRequestType {
   codeVerifier: string;
   redirectUri: string;
 }
+
+export enum EntitlementType {
+  ENTITLED = 'Entitled',
+  NOT_ENTITLED = 'Not Entitled',
+  REVIEW_ENTITLEMENTS = 'Review Entitlements',
+}

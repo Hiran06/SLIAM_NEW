@@ -5,7 +5,7 @@ export const msalConfig = {
     auth: {
       clientId: import.meta.env.VITE_APP_AZUREAD_INTERNAL_CLIENTID,
       authority: import.meta.env.VITE_APP_AZUREAD_INTERNAL_AUTHORITY,
-      redirectUri: import.meta.env.VITE_APP_AZUREAD_REDIRECT_URL,
+      redirectUri: import.meta.env.VITE_APP_AZUREAD_INTERNAL_REDIRECT_URL,
     },
     cache: {
       cacheLocation: 'localStorage', // This configures where your cache will be stored
@@ -16,7 +16,7 @@ export const msalConfig = {
     auth: {
       clientId: import.meta.env.VITE_APP_AZUREAD_B2C_CLIENTID,
       authority: import.meta.env.VITE_APP_AZUREAD_B2C_AUTHORITY,
-      redirectUri: import.meta.env.VITE_APP_AZUREAD_REDIRECT_URL,
+      redirectUri: import.meta.env.VITE_APP_AZUREAD_B2C_REDIRECT_URL,
       knownAuthorities: [import.meta.env.VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES],
     },
     cache: {

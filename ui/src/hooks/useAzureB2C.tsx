@@ -96,7 +96,7 @@ const useAzureB2C = () => {
         {
           code: loginResponse.code,
           codeVerifier: loginResponse.pkceCodeVerifier,
-          redirectUri: import.meta.env.VITE_APP_AZUREAD_REDIRECT_URL,
+          redirectUri: import.meta.env.VITE_APP_AZUREAD_B2C_REDIRECT_URL,
         },
         {
           onSuccess: async (response: any) => {

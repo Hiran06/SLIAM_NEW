@@ -5,6 +5,7 @@ data class CustomerRequestFilter(
 
     val searchKeyword: String?,
     val customerNbr: String?,
+    val mcns: List<String>? = null,
     val customerName: String?,
     val active: Boolean? = null,
 

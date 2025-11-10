@@ -8,18 +8,34 @@ import {
   CheckCircleFilled,
   CloseCircleFilled,
   CloseCircleOutlined,
+  ExclamationCircleFilled,
+  FormOutlined,
 } from '@ant-design/icons';
-import { Col, Button, Table, Card, notification, Space } from 'antd';
+import {
+  Col,
+  Button,
+  Table,
+  Card,
+  notification,
+  Space,
+  Tooltip,
+  Modal,
+  Alert,
+  Form,
+  Input,
+  Spin,
+} from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { useUserPreferences } from '../../../../Context/UserPreferencesProvider';
 import { useGetAllAssets } from '../../../../hooks/queries/asset-list/useGetAllAssets';
-import useAuth from '../../../../hooks/useAuth';
 import { useMultipleFilters } from '../../../../hooks/useMultipleFilters';
+import useServiceTagUpdate from '../../../../hooks/useServiceTagUpdate';
+import useSiteNameUpdate from '../../../../hooks/useSiteNameUpdate';
 import { AssetType } from '../../../../models/AssetType';
-import { NotificationType } from '../../../../utils/types';
+import { EntitlementType, NotificationType } from '../../../../utils/types';
 import TableCustomSorter from '../../../comman/TableCustomSorter';
 import Loader from '../../../Loader/Loader';
 import {
@@ -39,9 +55,12 @@ const AssetListCardTitle = () => {
 
 const NCRUserAssets = () => {
   const navigate = useNavigate();
-  const { auth, _ } = useAuth();
+  const params = useParams();
+  const customerId = params?.id || '';
+  // const { auth, _ } = useAuth();
 
   const [api, contextHolder] = notification.useNotification();
+  const customerNbr = localStorage.getItem('customerNbr') || '';
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -62,6 +81,23 @@ const NCRUserAssets = () => {
     handleClearSingleFilter,
   } = useMultipleFilters();
 
+  // Initialize multipleFilters with customerNbr if it exists
+
+  const initialFilters = customerNbr
+    ? [{ searchKey: 'customerNbr', searchValue: customerNbr }]
+    : [];
+
+  // Set initial filters when the hook is first called
+  React.useMemo(() => {
+    if (
+      customerId &&
+      customerNbr &&
+      (!multipleFilters || multipleFilters.length === 0)
+    ) {
+      setMultipleFilters(initialFilters);
+    }
+  }, [customerId, customerNbr, multipleFilters, setMultipleFilters]);
+
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
   const [page, setPage] = useState(0);
@@ -72,8 +108,6 @@ const NCRUserAssets = () => {
 
   const [sortBy, setSortBy] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('');
-
-  const user = JSON.parse(localStorage.getItem('user') as string);
 
   const {
     data: customerAssets,
@@ -86,14 +120,6 @@ const NCRUserAssets = () => {
   const tableRefresh = () => {
     setPage(0);
     setPageSize(defaultPageSize);
-  };
-
-  const handlePageChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
   };
 
   useEffect(() => {
@@ -121,6 +147,58 @@ const NCRUserAssets = () => {
     }
     if (multipleFilters === null) {
       tableRefresh();
+    }
+  };
+
+  const {
+    handleServiceTageEdit,
+    handleOkServiceTag,
+    handleCancelServiceTag,
+    handleServiceTagValueChange,
+    handleServiceTagValueNoteChange,
+    handleUpdateServiceTag,
+    resetServiceTag,
+    canUpdateServiceTag,
+    serviceTagUpdate,
+    serviceTagValidateFetch,
+    updateServiceTagMutation,
+    serviceTagError,
+    serviceTagNoteError,
+  } = useServiceTagUpdate(
+    customerAssets?.data,
+    tableRefresh,
+    refetch,
+    openNotificationWithIcon
+  );
+
+  const {
+    handleSiteNameEdit,
+    handleOkSiteName,
+    handleCancelSiteName,
+    handleSiteNameValueChange,
+    handleSiteNameValueNoteChange,
+    handleUpdateSiteName,
+    resetSiteName,
+    canUpdateSiteName,
+    siteNameUpdate,
+    siteNameValidateFetch,
+    updateSiteNameMutation,
+    siteNameError,
+    siteNameNoteError,
+  } = useSiteNameUpdate(
+    customerAssets?.data,
+    tableRefresh,
+    refetch,
+    openNotificationWithIcon
+  );
+
+  const handlePageChange = (pagination: any) => {
+    resetServiceTag();
+    resetSiteName();
+    setPage(pagination.current - 1);
+    setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
     }
   };
 
@@ -298,8 +376,22 @@ const NCRUserAssets = () => {
           multipleFilters
         ),
       width: '20%',
-      render: (text, record: AssetType) => {
-        return (
+      render: (_, record: AssetType) => {
+        return record.assetId !== siteNameUpdate?.assetId ? (
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-sm self-center w-3/4">{record.siteName}</span>
+            <Tooltip
+              title="Click here to edit Site Name"
+              trigger="hover"
+              destroyOnHidden
+            >
+              <FormOutlined
+                onClick={() => handleSiteNameEdit(record)}
+                className="self-center text-ncr-brand-dark-teal text-base font-extrabold"
+              />
+            </Tooltip>
+          </div>
+        ) : (
           <span className="text-sm self-center w-3/4">{record.siteName}</span>
         );
       },
@@ -352,8 +444,20 @@ const NCRUserAssets = () => {
           multipleFilters
         ),
       width: '12%',
-      render: (text, record: AssetType) => {
-        return (
+      render: (_, record: AssetType) => {
+        return record.assetId !== serviceTagUpdate?.assetId ? (
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-sm self-center w-3/4">
+              {record.serviceTag}
+            </span>
+            <Tooltip title="Click here to edit Service Tag" trigger="hover">
+              <FormOutlined
+                onClick={() => handleServiceTageEdit(record)}
+                className="self-center text-ncr-brand-dark-teal text-base font-extrabold"
+              />
+            </Tooltip>
+          </div>
+        ) : (
           <span className="text-sm self-center w-3/4">{record.serviceTag}</span>
         );
       },
@@ -421,10 +525,29 @@ const NCRUserAssets = () => {
       render: (text, record) => {
         return (
           <>
-            {record.entitlement ? (
-              <CheckCircleFilled className="text-green-700 text-xl" />
-            ) : (
-              <CloseCircleFilled className="text-red-500 text-xl" />
+            {record.entitlement === EntitlementType.ENTITLED && (
+              <div className="flex justify-start items-center gap-1">
+                <CheckCircleFilled className="text-green-700 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
+            )}
+            {record.entitlement === EntitlementType.NOT_ENTITLED && (
+              <div className="flex justify-start items-center gap-1">
+                <CloseCircleFilled className="text-red-500 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
+            )}
+            {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
+              <div className="flex justify-start items-center gap-1">
+                <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                <span className="text-xs whitespace-nowrap">
+                  {record.entitlement}
+                </span>
+              </div>
             )}
           </>
         );
@@ -462,27 +585,6 @@ const NCRUserAssets = () => {
     }
   }, [customerAssetsStatus]);
 
-  useEffect(() => {
-    const customerNbr = localStorage.getItem('customerNbr') || '';
-    setMultipleFilters((prevState) => {
-      if (customerNbr !== '') {
-        return prevState
-          ? [
-              ...prevState,
-              { searchKey: 'customerNbr', searchValue: customerNbr },
-            ]
-          : [{ searchKey: 'customerNbr', searchValue: customerNbr }];
-      }
-      if (customerNbr === '' && prevState) {
-        const updatedFilters = prevState?.filter(
-          (record) => record.searchKey !== 'customerNbr'
-        );
-        return updatedFilters.length > 0 ? updatedFilters : null;
-      }
-      return prevState;
-    });
-  }, [localStorage.getItem('customerNbr')]);
-
   return (
     <>
       {contextHolder}
@@ -504,11 +606,13 @@ const NCRUserAssets = () => {
                       <span className="pl-2 capitalize font-semibold">
                         {filterValue(filter.searchKey, filter.searchValue)}
                       </span>
-                      <CloseCircleOutlined
-                        onClick={() =>
-                          handleClearSingleFilter(filter.searchKey)
-                        }
-                      />
+                      {customerId !== '' ? null : (
+                        <CloseCircleOutlined
+                          onClick={() =>
+                            handleClearSingleFilter(filter.searchKey)
+                          }
+                        />
+                      )}
                     </Button>
                   );
                 })}
@@ -568,6 +672,173 @@ const NCRUserAssets = () => {
           )}
         </Card>
       </Col>
+      <Modal
+        key={serviceTagUpdate?.assetId}
+        title={<span className="text-base">Service Tag Update</span>}
+        open={serviceTagUpdate !== null}
+        onOk={() =>
+          canUpdateServiceTag()
+            ? handleUpdateServiceTag()
+            : handleOkServiceTag()
+        }
+        confirmLoading={
+          serviceTagValidateFetch ||
+          updateServiceTagMutation.status === 'pending'
+        }
+        okText={canUpdateServiceTag() ? 'Confirm Update' : 'Proceed'}
+        onCancel={() => handleCancelServiceTag()}
+        closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+        destroyOnHidden
+      >
+        <div className="mt-4 ml-1 mb-20">
+          <Alert
+            message="Assigning a Service Tag to the selected asset will automatically remove it from any other assets its currently linked to."
+            type="info"
+            showIcon
+            banner
+            className="my-8 text-ncr-brand-dark-teal service-tag-alert"
+          />
+          <Form.Item style={{ margin: '-5px' }}>
+            <label htmlFor="service-tag">Service Tag</label>
+            <Input
+              id="service-tag"
+              defaultValue={serviceTagUpdate?.serviceTag}
+              autoFocus
+              className="mt-3 w-full"
+              onChange={(e) => handleServiceTagValueChange(e.target.value)}
+              status={serviceTagError ? 'error' : ''}
+            />
+            {serviceTagError && (
+              <span className="text-red-500 text-sm">{serviceTagError}</span>
+            )}
+            {serviceTagValidateFetch && (
+              <div className="flex gap-2 text-ncr-brand-dark-teal">
+                <Spin /> Validating Input...
+              </div>
+            )}
+            {canUpdateServiceTag() && (
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+                {serviceTagUpdate?.validateMessage?.map((element, index) => (
+                  <span key={index}>{element}</span>
+                ))}
+              </div>
+            )}
+            {!canUpdateServiceTag() && (
+              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold">
+                <span>{serviceTagUpdate?.validateMessage}</span>
+              </div>
+            )}
+          </Form.Item>
+          {/* {serviceTagValidation && (
+            <div className="mt-4">
+              <span className="text-ncr-brand-dark-teal">
+                <CheckCircleFilled className="text-lg" />{' '}
+                {serviceTagValidation.message}
+              </span>
+            </div>
+          )} */}
+          {canUpdateServiceTag() && (
+            <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
+              <label htmlFor="service-tag-note">Note:</label>
+              <Input.TextArea
+                rows={4}
+                id="service-tag-note"
+                className="mt-3 w-full"
+                required
+                onChange={(e) =>
+                  handleServiceTagValueNoteChange(e.target.value)
+                }
+              />
+              {serviceTagNoteError && (
+                <span className="text-red-500 text-sm">
+                  {serviceTagNoteError}
+                </span>
+              )}
+            </Form.Item>
+          )}
+        </div>
+      </Modal>
+      <Modal
+        key={siteNameUpdate?.assetId}
+        title={<span className="text-base">Site Name Update</span>}
+        open={siteNameUpdate !== null}
+        onOk={() =>
+          canUpdateSiteName() ? handleUpdateSiteName() : handleOkSiteName()
+        }
+        confirmLoading={
+          siteNameValidateFetch || updateSiteNameMutation.status === 'pending'
+        }
+        okText={canUpdateSiteName() ? 'Confirm Update' : 'Proceed'}
+        onCancel={() => handleCancelSiteName()}
+        closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+        destroyOnHidden
+      >
+        <div className="mt-4 ml-1 mb-20">
+          <Alert
+            message="Site Name for all assets with the same Site Id will be updated if you confirm this action"
+            type="info"
+            showIcon
+            banner
+            className="my-8 text-ncr-brand-dark-teal site-name-alert"
+          />
+          <Form.Item style={{ margin: '-5px' }}>
+            <label htmlFor="site-name">Site Name</label>
+            <Input
+              id="site-name"
+              defaultValue={siteNameUpdate?.siteName}
+              autoFocus
+              className="mt-3 w-full"
+              onChange={(e) => handleSiteNameValueChange(e.target.value)}
+              status={siteNameError ? 'error' : ''}
+            />
+            {siteNameError && (
+              <span className="text-red-500 text-sm">{siteNameError}</span>
+            )}
+            {siteNameValidateFetch && (
+              <div className="flex gap-2 text-ncr-brand-dark-teal">
+                <Spin /> Validating Input...
+              </div>
+            )}
+            {canUpdateSiteName() && (
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+                {siteNameUpdate?.validateMessage?.map((element, index) => (
+                  <span key={index}>{element}</span>
+                ))}
+              </div>
+            )}
+            {!canUpdateSiteName() && (
+              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold">
+                <span>{siteNameUpdate?.validateMessage}</span>
+              </div>
+            )}
+          </Form.Item>
+          {/* {serviceTagValidation && (
+            <div className="mt-4">
+              <span className="text-ncr-brand-dark-teal">
+                <CheckCircleFilled className="text-lg" />{' '}
+                {serviceTagValidation.message}
+              </span>
+            </div>
+          )} */}
+          {canUpdateSiteName() && (
+            <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
+              <label htmlFor="site-name-note">Note:</label>
+              <Input.TextArea
+                rows={4}
+                id="site-name-note"
+                className="mt-3 w-full"
+                required
+                onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
+              />
+              {siteNameNoteError && (
+                <span className="text-red-500 text-sm">
+                  {siteNameNoteError}
+                </span>
+              )}
+            </Form.Item>
+          )}
+        </div>
+      </Modal>
     </>
   );
 };
