@@ -88,6 +88,7 @@ const MyNCRInternalAuth = () => {
       });
       authFetching.current = false;
       userInfoFetching.current = true;
+      localStorage.setItem('authType', 'internal');
     } catch (error) {
       authFetching.current = false;
       if (action === 'logout') return;
