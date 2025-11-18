@@ -875,11 +875,14 @@ class AssetAuditServiceImpl(
             logger.debug("Site Geotag Missing. Site Id: " + asset.site!!.ncrSiteId)
             GeoTagScanProcessingStatus.SiteGeoTagMissing
         }
-
+        else if(scannedLatitude.isBlank() || scannedLongitude.isBlank()){
+            GeoTagScanProcessingStatus.TaskGeoTagMissing
+        }
         else if (asset.site != null && isScanGeotagWithinPrescribedGeotag(
                 asset.site!!.latitude!!, asset.site!!.longitude!!, scannedLatitude, scannedLongitude
             )
-        ) {
+        )
+        {
             logger.debug("Scan Within Range of the Asset's existing site")
             updateLocation(
                 assetId, LocationUpdateData(
@@ -921,9 +924,6 @@ class AssetAuditServiceImpl(
     private fun isScanGeotagWithinPrescribedGeotag(
         siteLatitude: String, siteLongitude: String, scannedLatitude: String, scannedLongitude: String
     ): Boolean {
-        if(scannedLatitude.isBlank() || scannedLongitude.isBlank()){
-            throw GeoTagMissingException(" ${GeoTagScanProcessingStatus.TaskGeoTagMissing} - Invalid latitude or longitude")
-        }
         try {
             val diffDistance = haversineDistance(
                 siteLatitude.toDouble(),
