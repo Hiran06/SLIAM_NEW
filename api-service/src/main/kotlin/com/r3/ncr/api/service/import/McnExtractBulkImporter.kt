@@ -631,7 +631,7 @@ open class McnExtractBulkImporter(
                 errorMessage.append(" # CustomerNbr doesn't exist. Try creating Customer first.")
             }
 
-            if (contractRecord.customerNbr.isNotBlank()){
+            if (contractRecord.customerNbr.isNotBlank() && !isExpiredOrTerminated(contractRecord.subLineStatus!!)){
                 val dbSite = cachingService.getCustomerSiteCache(contractRecord.customerNbr)
                     ?.find { it.siteNbr == contractRecord.subLineInstalledSiteNbr }
                 if(dbSite == null){
@@ -649,6 +649,10 @@ open class McnExtractBulkImporter(
         }
         return true
     }
+
+    private fun isExpiredOrTerminated(sublineStatus: String): Boolean =
+        (sublineStatus == com.r3.ncr.api.model.enum.ServiceStatus.TERMINATED.name
+                || sublineStatus == com.r3.ncr.api.model.enum.ServiceStatus.EXPIRED.name)
 
     private fun determineServiceStatus(
         serviceStatusString: String,
