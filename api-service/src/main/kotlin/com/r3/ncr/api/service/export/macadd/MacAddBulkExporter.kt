@@ -53,6 +53,7 @@ open class MacAddBulkExporterImpl(
         macAddBulkFile.createNewFile()
 
         /** Preload Data **/
+        logger.info("Preloading Data")
         val serviceCoverageMap = populateServiceCoverageMap()
         val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
         val allActiveServices = assetServicesRawRepository.findAllActive()?: emptyList()
@@ -62,6 +63,7 @@ open class MacAddBulkExporterImpl(
         val allContract = contractRepository.findAllContracts()?: emptyList()
         val contractsById = allContract.groupBy { it.id!! }
         val contractsByNbrModifier = allContract.associateBy { Pair(it.contractNbr!!, it.contractModifier!!) }
+        logger.info("Preloading Data Complete. Time Taken(ms): ${System.currentTimeMillis() - startTimeStamp}")
 
 
         var recordCounter = 0
@@ -71,14 +73,17 @@ open class MacAddBulkExporterImpl(
                 csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
                 csvPrinter.printRecord("Add", "Date", LocalDateTime.now())
                 csvPrinter.printRecord(*macAddHeaderArray)
+                val headers = macAddHeaderArray.toList()
+                val totalCols = headers.size
 
                 var pageNumber = 1
-                val pageSize = 5000
-                var totalAvailable = Long.MAX_VALUE
-                var count = 1  // TODO: Remove
+                val pageSize = 1000
+                var count = 1
 
                 do {
                     val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
+                    logger.info("Fetching Assets from Ledger")
+                    val fetchAssetTS = System.currentTimeMillis()
                     val pageResult = ncrRpcConnection.proxy.vaultQueryBy(
                         criteria = QueryCriteria.VaultQueryCriteria(),
                         paging = pageSpec,
@@ -94,181 +99,276 @@ open class MacAddBulkExporterImpl(
                             )
                         )
                     )
-                    if (totalAvailable == Long.MAX_VALUE) totalAvailable = pageResult.totalStatesAvailable
+                    logger.info("Fetching Assets Complete. Time Taken(ms): ${System.currentTimeMillis() - fetchAssetTS}")
+
 
                     pageResult.states
                         .filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
                         .forEach { stateRef ->
                             val state = stateRef.state.data
                             val addedServices = state.addedServices.distinct()
-                            val assetState = state.copy(
-                                addedServices = addedServices,
-                                contracts = if (state.contracts.isNotEmpty()) state.contracts else listOf(ContractUniqueId(contractNbr = "-1", contractModifier = "-"))
-                            )
+                            if(addedServices.isNotEmpty()) {
+                                val assetState = state.copy(
+                                    addedServices = addedServices,
+                                    contracts = if (state.contracts.isNotEmpty()) state.contracts else listOf(
+                                        ContractUniqueId(contractNbr = "-1", contractModifier = "-")
+                                    )
+                                )
 
-                            val assetClassServiceMap =
-                                assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
-
-                            val warrantyServices = warrantyServicesMap[assetState.itemInstanceNbr]?: emptyList()
-                            val warrantyServicesNbrs = warrantyServices.map { it.serviceNbr }
-
-                            if (assetState.contracts.isNotEmpty()) {
-                                assetState.addedServices.forEach { service ->
-                                    val suggestedEntitlements = suggestedEntitlementsMap[assetState.assetId.toString()]?: emptyList()
-                                    val contractUniqueId = if(isNacEntitlement(service, suggestedEntitlements)){
-                                        invalidContract
-                                    } else {
-                                        getContractForService(suggestedEntitlements, service, contractsById)
-                                            ?: assetState.contracts.first()
+                                val assetClassServiceMap =
+                                    assetState.customerId?.let {
+                                        cachingService.getCustomerAssetClassServiceCache(
+                                            assetState.customerId!!
+                                        )
                                     }
 
-                                    val contractEndDate = if (contractUniqueId.contractNbr == "-1") {
-                                        ""
-                                    } else {
-                                        contractsByNbrModifier[Pair(contractUniqueId.contractNbr, contractUniqueId.contractModifier)]?.endDate?.format(dateFormatter) ?: ""
-                                    }
+                                val warrantyServices = warrantyServicesMap[assetState.itemInstanceNbr] ?: emptyList()
+                                val warrantyServicesNbrs = warrantyServices.map { it.serviceNbr }
 
-                                    val assetClassServiceData =
-                                        if (assetState.productId != "" && assetClassServiceMap?.get(assetState.assetClass + "_" + assetState.productId + "_" + service) != null)
-                                            assetClassServiceMap.get(assetState.assetClass + "_" + assetState.productId + "_" + service)
-                                        else
-                                            assetClassServiceMap?.get(assetState.assetClass + "_" + service)
-
-                                    val isWarrantyServiceForAutoMoved = warrantyServicesNbrs.contains(service) && assetState.autoMoved
-                                    //proceeding with record insertion only in cases where assetClassServiceData is not null
-                                    if(assetClassServiceData!=null || isWarrantyServiceForAutoMoved){
-                                        val assetServicesRawData = rawServicesByItem[assetState.itemInstanceNbr]?.firstOrNull { it.serviceNbr == service }
-                                        val coverageName = if(isWarrantyServiceForAutoMoved){
-                                            if(assetServicesRawData == null ) { "TBD" }
-                                            else if(assetServicesRawData.coverageCode.isNullOrBlank()){ "TBD" }
-                                            else{ assetServicesRawData.coverageCode }
-                                        }else {
-                                            if (assetClassServiceData == null) "TBD" else assetClassServiceData.coverage
-                                                ?: ""
+                                if (assetState.contracts.isNotEmpty()) {
+                                    assetState.addedServices.forEach { service ->
+                                        val suggestedEntitlements =
+                                            suggestedEntitlementsMap[assetState.assetId.toString()] ?: emptyList()
+                                        val contractUniqueId = if (isNacEntitlement(service, suggestedEntitlements)) {
+                                            invalidContract
+                                        } else {
+                                            getContractForService(suggestedEntitlements, service, contractsById)
+                                                ?: assetState.contracts.first()
                                         }
 
-                                        val serviceStartDate = if(warrantyServices.isEmpty()){
-                                            assetServicesRawData?.updatedAt?.toLocalDate()?.format(dateFormatter)?:LocalDate.now().format(dateFormatter)
-                                        }else{
-                                            if(assetClassServiceData != null && assetServicesRawData == null){
-                                                // Service Exists only in customer map
-                                                val minStartDate = warrantyServices.mapNotNull { it.subLineStartDate }.min()?:LocalDate.now()
-                                                minStartDate.format(dateFormatter)
-                                            }else if(assetClassServiceData !=null){ // assetServicesRawData != null implicitly
-                                                // Service exist both in cfs and customer map
-                                                assetServicesRawData?.updatedAt?.toLocalDate()?.format(dateFormatter)?:LocalDate.now().format(dateFormatter)
-                                            }else {
-                                                // Service does not exist in customer map
-                                                val minStartDate = warrantyServices.mapNotNull { it.subLineStartDate }.min() ?: LocalDate.now()
-                                                if(assetServicesRawData?.contractCategory == ContractCategory.WARRANTY){
-                                                    assetServicesRawData.updatedAt.toLocalDate()?.format(dateFormatter)?:LocalDate.now().format(dateFormatter)
-                                                }else {
+                                        val contractEndDate = if (contractUniqueId.contractNbr == "-1") {
+                                            ""
+                                        } else {
+                                            contractsByNbrModifier[Pair(
+                                                contractUniqueId.contractNbr,
+                                                contractUniqueId.contractModifier
+                                            )]?.endDate?.format(dateFormatter) ?: ""
+                                        }
+
+                                        val assetClassServiceData =
+                                            if (assetState.productId != "" && assetClassServiceMap?.get(assetState.assetClass + "_" + assetState.productId + "_" + service) != null)
+                                                assetClassServiceMap.get(assetState.assetClass + "_" + assetState.productId + "_" + service)
+                                            else
+                                                assetClassServiceMap?.get(assetState.assetClass + "_" + service)
+
+                                        val isWarrantyServiceForAutoMoved =
+                                            warrantyServicesNbrs.contains(service) && assetState.autoMoved
+                                        //proceeding with record insertion only in cases where assetClassServiceData is not null
+                                        if (assetClassServiceData != null || isWarrantyServiceForAutoMoved) {
+                                            val assetServicesRawData =
+                                                rawServicesByItem[assetState.itemInstanceNbr]?.firstOrNull { it.serviceNbr == service }
+                                            val coverageName = if (isWarrantyServiceForAutoMoved) {
+                                                if (assetServicesRawData == null) {
+                                                    "TBD"
+                                                } else if (assetServicesRawData.coverageCode.isNullOrBlank()) {
+                                                    "TBD"
+                                                } else {
+                                                    assetServicesRawData.coverageCode
+                                                }
+                                            } else {
+                                                if (assetClassServiceData == null) "TBD" else assetClassServiceData.coverage
+                                                    ?: ""
+                                            }
+
+                                            val serviceStartDate = if (warrantyServices.isEmpty()) {
+                                                assetServicesRawData?.updatedAt?.toLocalDate()?.format(dateFormatter)
+                                                    ?: LocalDate.now().format(dateFormatter)
+                                            } else {
+                                                if (assetClassServiceData != null && assetServicesRawData == null) {
+                                                    // Service Exists only in customer map
+                                                    val minStartDate =
+                                                        warrantyServices.mapNotNull { it.subLineStartDate }.min()
+                                                            ?: LocalDate.now()
                                                     minStartDate.format(dateFormatter)
+                                                } else if (assetClassServiceData != null) { // assetServicesRawData != null implicitly
+                                                    // Service exist both in cfs and customer map
+                                                    assetServicesRawData?.updatedAt?.toLocalDate()
+                                                        ?.format(dateFormatter) ?: LocalDate.now().format(dateFormatter)
+                                                } else {
+                                                    // Service does not exist in customer map
+                                                    val minStartDate =
+                                                        warrantyServices.mapNotNull { it.subLineStartDate }.min()
+                                                            ?: LocalDate.now()
+                                                    if (assetServicesRawData?.contractCategory == ContractCategory.WARRANTY) {
+                                                        assetServicesRawData.updatedAt.toLocalDate()
+                                                            ?.format(dateFormatter) ?: LocalDate.now()
+                                                            .format(dateFormatter)
+                                                    } else {
+                                                        minStartDate.format(dateFormatter)
+                                                    }
                                                 }
                                             }
-                                        }
 
-                                        val serviceCoverage = serviceCoverageMap[coverageName]
-                                        val weekDayCoverageMap =
-                                            serviceCoverage?.serviceCoverageWeekDays?.associateBy({ it.weekDay }, { it })
-                                        val recordExportedArray = arrayOf(
-                                            (++recordCounter).toString(),  //Record counter
-                                            "A", //Transaction Type - Add
-                                            CsvUtils.escapeAndSanitizeCsvField(assetState.country), //Country
-                                            "L", //Add Level
-                                            CsvUtils.escapeAndSanitizeCsvField(assetState.customerId), //Customer nbr
-                                            CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractNbr), //Contract Nbr
-                                            CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractModifier), //Contract Modifier
-                                            "", //Service Line Number
-                                            CsvUtils.escapeAndSanitizeCsvField(service), //Service Name *,
-                                            "", // PO Number
-                                            "", // Bill To Number
-                                            CsvUtils.escapeAndSanitizeCsvField(assetState.siteId.toString()) //Ship To
-                                        )
-                                            .plus(Array(30) { "" })
-                                            .plus(
-                                                arrayOf(
-                                                    "N", //Default Coverage
-                                                    CsvUtils.escapeAndSanitizeCsvField(coverageName), //Coverage Name
-                                                    "", //Standardized Coverage Code
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.description ?: ""), //Coverage description
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.ceMeet ?: ""),
-                                                    "", //Coverage Type
-                                                    "",
-                                                    ""
-                                                )
-                                            )
-                                            .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Sunday)))
-                                            .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Monday)))
-                                            .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Tuesday)))
-                                            .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Wednesday)))
-                                            .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Thursday)))
-                                            .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Friday)))
-                                            .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Saturday)))
-                                            .plus(
-                                                arrayOf(
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceSeverity ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdFlag ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseCritical ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseUrgent ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseNonUrgent ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseAppointment ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseExceptionA ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResponseExceptionB ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveCritical ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveUrgent ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveNonUrgent ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveAppointment ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveExceptionA ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.serviceNbdResolveExceptionB ?: ""),
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.holidayCoverage ?: ""),
-                                                    "",
-                                                    "",
-                                                    ""
-                                                )
-                                            )
-                                            .plus(
-                                                arrayOf(
-                                                    "Product", //Covered Level *
-                                                    CsvUtils.escapeAndSanitizeCsvField(assetState.productId), //Covered Name *
-                                                    CsvUtils.escapeAndSanitizeCsvField(assetState.serialNbr ?: ""), //Serial Number
-                                                    CsvUtils.escapeAndSanitizeCsvField(assetState.itemInstanceNbr), //Item Instance Number,
-                                                    "", //PO Number
-                                                    CsvUtils.escapeAndSanitizeCsvField(serviceStartDate), // Updated Date
-                                                    CsvUtils.escapeAndSanitizeCsvField(contractEndDate),
-                                                    "Y", // Put Contract on QA Hold?
-                                                    "Y", // Perform QA Check?
-                                                    "N", // Put Contract on Hold?
-                                                    "",  //Hold Reason
-                                                    "", //Suspend Credits
-                                                    "Full Duration" //Renewal Type5
-                                                )
-                                            )
-                                            .plus(Array(13) { "" })
-                                            .plus(
-                                                arrayOf(
-                                                    if(!assetServicesRawData?.quoteNbr.isNullOrEmpty()) CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.quoteNbr)
-                                                        else CsvUtils.escapeAndSanitizeCsvField(assetClassServiceData?.quoteNbr), //Service Order ID *
-                                                    "", //Services OM Order/Line
-                                                    "", //Invoice Text7
-                                                    if(assetClassServiceData ==null) CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.annualRate?:"0")
-                                                    else CsvUtils.escapeAndSanitizeCsvField(assetClassServiceData.annualRate?.toString()?:""),
-                                                    "", //Results
-                                                    "" //Transaction Status
-                                                )
-                                            )
+                                            val serviceCoverage = serviceCoverageMap[coverageName]
+                                            val weekDayCoverageMap =
+                                                serviceCoverage?.serviceCoverageWeekDays?.associateBy(
+                                                    { it.weekDay },
+                                                    { it })
 
-                                        csvPrinter.printRecord(*recordExportedArray)
+                                            val row = MutableList(totalCols) { "" }
+                                            var idx = 0
+                                            row[idx++] = (++recordCounter).toString() // Row #
+                                            row[idx++] = "A" // Transaction Type
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(assetState.country) // Country Code
+                                            row[idx++] = "L" // Add Level
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(assetState.customerId) // Customer Number
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractNbr) // Contract Number
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractModifier) // Modifier Number
+                                            row[idx++] = "" // Service Line Number
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(service) // Service Name
+                                            row[idx++] = "" // PO Number
+                                            row[idx++] = "" // Bill To Number
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(assetState.siteId.toString()) // Ship To
+                                            repeat(30) { row[idx++] = "" }
 
-                                        if (recordCounter % 50 == 0) {
-                                            csvPrinter.flush()
+                                            row[idx++] = "N" // Default Coverage *
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(coverageName) // Coverage Name
+                                            row[idx++] = "" // Standardized Coverage Code
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.description ?: ""
+                                            ) // Coverage description
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.ceMeet ?: "")
+                                            row[idx++] = "" // Coverage Type
+                                            row[idx++] = "" // Business Process * (original had blank and two blanks)
+                                            row[idx++] = ""
+
+                                            val sundayArr = prepareWeekDayServiceCoverageArray(
+                                                weekDayCoverageMap?.get(CoverageWeekDay.Sunday)
+                                            )
+                                            sundayArr.forEach { row[idx++] = CsvUtils.escapeAndSanitizeCsvField(it) }
+                                            val mondayArr = prepareWeekDayServiceCoverageArray(
+                                                weekDayCoverageMap?.get(CoverageWeekDay.Monday)
+                                            )
+                                            mondayArr.forEach { row[idx++] = CsvUtils.escapeAndSanitizeCsvField(it) }
+                                            val tuesdayArr = prepareWeekDayServiceCoverageArray(
+                                                weekDayCoverageMap?.get(CoverageWeekDay.Tuesday)
+                                            )
+                                            tuesdayArr.forEach { row[idx++] = CsvUtils.escapeAndSanitizeCsvField(it) }
+                                            val wednesdayArr = prepareWeekDayServiceCoverageArray(
+                                                weekDayCoverageMap?.get(CoverageWeekDay.Wednesday)
+                                            )
+                                            wednesdayArr.forEach { row[idx++] = CsvUtils.escapeAndSanitizeCsvField(it) }
+                                            val thursdayArr = prepareWeekDayServiceCoverageArray(
+                                                weekDayCoverageMap?.get(CoverageWeekDay.Thursday)
+                                            )
+                                            thursdayArr.forEach { row[idx++] = CsvUtils.escapeAndSanitizeCsvField(it) }
+                                            val fridayArr = prepareWeekDayServiceCoverageArray(
+                                                weekDayCoverageMap?.get(CoverageWeekDay.Friday)
+                                            )
+                                            fridayArr.forEach { row[idx++] = CsvUtils.escapeAndSanitizeCsvField(it) }
+                                            val saturdayArr = prepareWeekDayServiceCoverageArray(
+                                                weekDayCoverageMap?.get(CoverageWeekDay.Saturday)
+                                            )
+                                            saturdayArr.forEach { row[idx++] = CsvUtils.escapeAndSanitizeCsvField(it) }
+
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceSeverity ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdFlag ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResponseCritical ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResponseUrgent ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResponseNonUrgent ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResponseAppointment ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResponseExceptionA ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResponseExceptionB ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResolveCritical ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResolveUrgent ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResolveNonUrgent ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResolveAppointment ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResolveExceptionA ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.serviceNbdResolveExceptionB ?: ""
+                                            )
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                serviceCoverage?.holidayCoverage ?: ""
+                                            )
+                                            row[idx++] = ""
+                                            row[idx++] = ""
+                                            row[idx++] = ""
+
+
+                                            row[idx++] = "Product" // Covered Level *
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(assetState.productId) // Covered Name *
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
+                                                assetState.serialNbr ?: ""
+                                            ) // Serial Number
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(assetState.itemInstanceNbr) // Item Instance Number
+                                            row[idx++] = "" // PO Number
+                                            row[idx++] =
+                                                CsvUtils.escapeAndSanitizeCsvField(serviceStartDate) // Start/Updated Date
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(contractEndDate) // End Date
+                                            row[idx++] = "Y" // Put Contract on QA Hold?
+                                            row[idx++] = "Y" // Perform QA Check?
+                                            row[idx++] = "N" // Put Contract on Hold?
+                                            row[idx++] = "" // Hold Reason
+                                            row[idx++] = "" // Suspend Credits
+                                            row[idx++] = "Full Duration" // Renewal Type5
+                                            repeat(13) { row[idx++] = "" }
+
+                                            val quoteNbr =
+                                                if (!assetServicesRawData?.quoteNbr.isNullOrEmpty()) assetServicesRawData?.quoteNbr else {
+                                                    assetClassServiceData?.quoteNbr
+                                                }
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(quoteNbr)
+                                            row[idx++] = "" // Services OM Order/Line
+                                            row[idx++] = "" // Invoice Text
+
+                                            val annualRate = if (assetClassServiceData == null) {
+                                                assetServicesRawData?.annualRate ?: "0"
+                                            } else {
+                                                assetClassServiceData.annualRate?.toString() ?: ""
+                                            }
+
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(annualRate)
+                                            row[idx++] = "" // Results
+                                            row[idx++] = "" // Transaction Status
+
+                                            csvPrinter.printRecord(row)
+
+                                            //logger.info("Progress: $recordCounter")
+                                            if (recordCounter % 100 == 0) {
+                                                csvPrinter.flush()
+                                                logger.info("Progress: $count / ${pageResult.totalStatesAvailable}")
+                                            }
                                         }
                                     }
                                 }
                             }
                             csvPrinter.flush()
                             count++
-                            logger.info("Progress: $count / ${pageResult.totalStatesAvailable}")
                         }
                         pageNumber++
                 } while ((pageSpec.pageSize * (pageNumber - 1)) <= (pageResult.totalStatesAvailable))
