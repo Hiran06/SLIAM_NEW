@@ -3,6 +3,7 @@ package com.r3.ncr.api.corda
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
+import com.r3.ncr.api.service.export.macadd.MacAddBulkExporterImpl
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.service.support.DataResetService
 import com.r3.ncr.api.service.support.DataResetServiceImpl
