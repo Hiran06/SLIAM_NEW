@@ -66,6 +66,9 @@ class PIDMasterBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val pidCache = mutableSetOf<String>()
+        val pidList = mutableListOf<PIDMaster>()
+        val batchSize = 500
 
         validateImportFileLocation(uploadDir, importFile)
 
@@ -91,9 +94,9 @@ class PIDMasterBulkImporter(
                                 val productBucket = csvRecord.get(PIDMasterHeader.PIDBucket)
 
                                 if (validateRecord(csvRecord)) {
-                                    val serviceType = pidMasterRepository.findByProductId(productId)
-                                    if (serviceType == null) {
-                                        pidMasterRepository.save(
+                                    if (!(pidCache.contains(productId))) {
+                                        pidCache.add(productId)
+                                        pidList.add(
                                             PIDMaster(
                                                 productId = productId,
                                                 productDescription = productDescription,
@@ -102,6 +105,11 @@ class PIDMasterBulkImporter(
                                                 updatedBy = modifiedBy
                                             )
                                         )
+                                        if(pidList.size == batchSize) {
+                                            pidMasterRepository.saveAll(pidList)
+                                            pidMasterRepository.flush()
+                                            pidList.clear()
+                                        }
 
                                         successCount++
                                         executionStatus = ExecutionStatus.SUCCESS
@@ -114,7 +122,7 @@ class PIDMasterBulkImporter(
                                 }
 
                                 val totalCount = successCount + failedCount
-                                if (totalCount % 200 == 0) {
+                                if (totalCount % 500 == 0) {
                                     fileUploadLogRepository.updateProgressStatus(
                                         fileId = fileId,
                                         progressStatus = FileUploadStatus.InProgress,
@@ -138,6 +146,11 @@ class PIDMasterBulkImporter(
                                 CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
                                 CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
+                        }
+                        if(pidList.size > 0) {
+                            pidMasterRepository.saveAll(pidList)
+                            pidMasterRepository.flush()
+                            pidList.clear()
                         }
                     }
                 }
