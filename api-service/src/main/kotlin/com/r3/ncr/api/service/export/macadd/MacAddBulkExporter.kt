@@ -36,7 +36,6 @@ open class MacAddBulkExporterImpl(
     private val ncrRpcConnection: CordaRPCConnection,
     private val cachingService: CachingService,
     private val serviceCoverageRepository: ServiceCoverageRepository,
-    private val entitlementRepository: EntitlementRepository,
     private val contractRepository: ContractRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository
@@ -57,7 +56,7 @@ open class MacAddBulkExporterImpl(
         val serviceCoverageMap = populateServiceCoverageMap()
         val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
         val allActiveServices = assetServicesRawRepository.findAllActive()?: emptyList()
-        val rawServicesByItem = allActiveServices.groupBy { it.itemInstance }
+        val rawServicesByItemInstance = allActiveServices.groupBy { it.itemInstance }
         val warrantyServicesMap = assetServicesRawRepository.findWarrantyContractForAllAsset().groupBy { it.itemInstance }
         val suggestedEntitlementsMap = suggestedEntitlementRepository.findAllSuggestedServices().groupBy { it.assetId }
         val allContract = contractRepository.findAllContracts()?: emptyList()
@@ -77,7 +76,7 @@ open class MacAddBulkExporterImpl(
                 val totalCols = headers.size
 
                 var pageNumber = 1
-                val pageSize = 1000
+                val pageSize = 500
                 var count = 1
 
                 do {
@@ -156,7 +155,7 @@ open class MacAddBulkExporterImpl(
                                         //proceeding with record insertion only in cases where assetClassServiceData is not null
                                         if (assetClassServiceData != null || isWarrantyServiceForAutoMoved) {
                                             val assetServicesRawData =
-                                                rawServicesByItem[assetState.itemInstanceNbr]?.firstOrNull { it.serviceNbr == service }
+                                                rawServicesByItemInstance[assetState.itemInstanceNbr]?.firstOrNull { it.serviceNbr == service }
                                             val coverageName = if (isWarrantyServiceForAutoMoved) {
                                                 if (assetServicesRawData == null) {
                                                     "TBD"
@@ -209,32 +208,23 @@ open class MacAddBulkExporterImpl(
                                             var idx = 0
                                             row[idx++] = (++recordCounter).toString() // Row #
                                             row[idx++] = "A" // Transaction Type
-                                            row[idx++] =
-                                                CsvUtils.escapeAndSanitizeCsvField(assetState.country) // Country Code
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetState.country) // Country Code
                                             row[idx++] = "L" // Add Level
-                                            row[idx++] =
-                                                CsvUtils.escapeAndSanitizeCsvField(assetState.customerId) // Customer Number
-                                            row[idx++] =
-                                                CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractNbr) // Contract Number
-                                            row[idx++] =
-                                                CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractModifier) // Modifier Number
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetState.customerId) // Customer Number
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractNbr) // Contract Number
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(contractUniqueId.contractModifier) // Modifier Number
                                             row[idx++] = "" // Service Line Number
                                             row[idx++] = CsvUtils.escapeAndSanitizeCsvField(service) // Service Name
                                             row[idx++] = "" // PO Number
                                             row[idx++] = "" // Bill To Number
-                                            row[idx++] =
-                                                CsvUtils.escapeAndSanitizeCsvField(assetState.siteId.toString()) // Ship To
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetState.siteId.toString()) // Ship To
                                             repeat(30) { row[idx++] = "" }
 
                                             row[idx++] = "N" // Default Coverage *
-                                            row[idx++] =
-                                                CsvUtils.escapeAndSanitizeCsvField(coverageName) // Coverage Name
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(coverageName) // Coverage Name
                                             row[idx++] = "" // Standardized Coverage Code
-                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(
-                                                serviceCoverage?.description ?: ""
-                                            ) // Coverage description
-                                            row[idx++] =
-                                                CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.ceMeet ?: "")
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.description ?: "") // Coverage description
+                                            row[idx++] = CsvUtils.escapeAndSanitizeCsvField(serviceCoverage?.ceMeet ?: "")
                                             row[idx++] = "" // Coverage Type
                                             row[idx++] = "" // Business Process * (original had blank and two blanks)
                                             row[idx++] = ""
@@ -358,7 +348,6 @@ open class MacAddBulkExporterImpl(
 
                                             csvPrinter.printRecord(row)
 
-                                            //logger.info("Progress: $recordCounter")
                                             if (recordCounter % 100 == 0) {
                                                 csvPrinter.flush()
                                                 logger.info("Progress: $count / ${pageResult.totalStatesAvailable}")
