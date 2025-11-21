@@ -77,7 +77,7 @@ open class MacTerminateBulkExporterImpl(
                 val headers = macTerminateHeaderArray.toList()
                 val totalCols = headers.size
                 var pageNumber = 1
-                val pageSize = 2000
+                val pageSize = 5000
                 do {
                     logger.info("Fetching Assets from Ledger")
                     val fetchAssetTS = System.currentTimeMillis()

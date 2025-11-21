@@ -76,7 +76,7 @@ open class MacAddBulkExporterImpl(
                 val totalCols = headers.size
 
                 var pageNumber = 1
-                val pageSize = 2000
+                val pageSize = 5000
                 var count = 1
 
                 do {
