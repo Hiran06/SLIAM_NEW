@@ -672,9 +672,9 @@ open class AssetServiceImpl(
             JOIN sites s ON a.site_id = s.id
             JOIN customers c ON a.customer_id = c.id
             LEFT JOIN site_name_updates snu 
-                ON snu.site_id = s.id AND snu.status IN ('PendingSync', 'Completed')
+                ON snu.site_id = s.id AND snu.status = 'PendingSync'
             LEFT JOIN service_tag_updates stu 
-                ON stu.asset_id = a.id AND stu.status IN ('PendingSync', 'Completed')
+                ON stu.asset_id = a.id AND stu.status = 'PendingSync'
             LEFT JOIN (
                 SELECT 
                     asset_id,
