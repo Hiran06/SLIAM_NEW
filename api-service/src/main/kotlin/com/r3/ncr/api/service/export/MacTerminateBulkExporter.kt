@@ -59,11 +59,9 @@ open class MacTerminateBulkExporterImpl(
         macTerminateBulkFile.createNewFile()
 
         /** Preload Data **/
-        logger.info("Preloading Data")
+        logger.info("Preloading Initial Data")
         val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
-        val allActiveServices = assetServicesRawRepository.findAllActive()?: emptyList()
-        val rawServicesByItemInstance = allActiveServices.groupBy { it.itemInstance }
-        logger.info("Preloading Data Complete. Time Taken(ms): ${System.currentTimeMillis() - startTimeStamp}")
+        logger.info("Preloading Initial Data Complete. Time Taken(ms): ${System.currentTimeMillis() - startTimeStamp}")
 
 
         var recordCounter = 0
@@ -74,6 +72,7 @@ open class MacTerminateBulkExporterImpl(
                 csvPrinter.printRecord("Terminate", "Date", LocalDateTime.now())
                 csvPrinter.printRecord(*macTerminateHeaderArray)
 
+                val itemInstances = mutableSetOf<String>()
                 val headers = macTerminateHeaderArray.toList()
                 val totalCols = headers.size
                 var pageNumber = 1
@@ -98,6 +97,20 @@ open class MacTerminateBulkExporterImpl(
                         )
                     )
                     logger.info("Fetching Assets Complete. Time Taken(ms): ${System.currentTimeMillis() - fetchAssetTS}")
+
+                    logger.info("Preloading Data")
+                    val preloadStartTimeStamp = System.currentTimeMillis()
+                    itemInstances.clear()
+                    pageResult.states
+                        .filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
+                        .forEach { stateRef ->
+                            val state = stateRef.state.data
+                            itemInstances.add(state.itemInstanceNbr)
+                        }
+
+                    val allActiveServices = assetServicesRawRepository.findByItemInstances(itemInstances)?: emptyList()
+                    val rawServicesByItemInstance = allActiveServices.groupBy { it.itemInstance }
+                    logger.info("Preloading Data Complete. Time Taken(ms): ${System.currentTimeMillis() - preloadStartTimeStamp}")
 
                     pageResult.states
                         .filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }

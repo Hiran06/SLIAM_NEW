@@ -51,18 +51,14 @@ open class MacAddBulkExporterImpl(
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
         macAddBulkFile.createNewFile()
 
-        /** Preload Data **/
-        logger.info("Preloading Data")
+        /** Preload Initial Data **/
+        logger.info("Preloading Initial Data")
         val serviceCoverageMap = populateServiceCoverageMap()
         val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
-        val allActiveServices = assetServicesRawRepository.findAllActive()?: emptyList()
-        val rawServicesByItemInstance = allActiveServices.groupBy { it.itemInstance }
-        val warrantyServicesMap = assetServicesRawRepository.findWarrantyContractForAllAsset().groupBy { it.itemInstance }
-        val suggestedEntitlementsMap = suggestedEntitlementRepository.findAllSuggestedServices().groupBy { it.assetId }
         val allContract = contractRepository.findAllContracts()?: emptyList()
         val contractsById = allContract.groupBy { it.id!! }
         val contractsByNbrModifier = allContract.associateBy { Pair(it.contractNbr!!, it.contractModifier!!) }
-        logger.info("Preloading Data Complete. Time Taken(ms): ${System.currentTimeMillis() - startTimeStamp}")
+        logger.info("Preloading Initial Data Complete. Time Taken(ms): ${System.currentTimeMillis() - startTimeStamp}")
 
 
         var recordCounter = 0
@@ -75,6 +71,8 @@ open class MacAddBulkExporterImpl(
                 val headers = macAddHeaderArray.toList()
                 val totalCols = headers.size
 
+                val itemInstances = mutableSetOf<String>()
+                val assetIds = mutableSetOf<String>()
                 var pageNumber = 1
                 val pageSize = 2000
                 var count = 1
@@ -100,6 +98,23 @@ open class MacAddBulkExporterImpl(
                     )
                     logger.info("Fetching Assets Complete. Time Taken(ms): ${System.currentTimeMillis() - fetchAssetTS}")
 
+                    logger.info("Preloading Data")
+                    val preloadStartTimeStamp = System.currentTimeMillis()
+                    itemInstances.clear()
+                    assetIds.clear()
+                    pageResult.states
+                        .filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
+                        .forEach { stateRef ->
+                            val state = stateRef.state.data
+                            itemInstances.add(state.itemInstanceNbr)
+                            assetIds.add(state.assetId.toString())
+                        }
+
+                    val allActiveServices = assetServicesRawRepository.findByItemInstances(itemInstances)?: emptyList()
+                    val rawServicesByItemInstance = allActiveServices.groupBy { it.itemInstance }
+                    val warrantyServicesMap = assetServicesRawRepository.findWarrantyContractForAsset(itemInstances).groupBy { it.itemInstance }
+                    val suggestedEntitlementsMap = suggestedEntitlementRepository.findSuggestedServicesByAssetIds(assetIds).groupBy { it.assetId }
+                    logger.info("Preloading Data Complete. Time Taken(ms): ${System.currentTimeMillis() - preloadStartTimeStamp}")
 
                     pageResult.states
                         .filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
