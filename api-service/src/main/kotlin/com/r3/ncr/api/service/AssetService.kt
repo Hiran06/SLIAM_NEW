@@ -284,16 +284,20 @@ open class AssetServiceImpl(
                 serviceCategory = category
             )
         } else {
+            var isSuggestedEntitlement = false
             val fallbackContract = contractIds
                 .firstOrNull()
                 ?.let { contractRepository.findByContractId(it) }
             //Check NAC services already available in addedServices(aka suggestedEntitlements to add)
             val contractUniqueId = if (isNacEntitlement(assetId,serviceNbr)) { invalidContract }
-                                 else { getContractForSuggestedEntitlement(assetId, serviceNbr, contracts.first()) }
+                                 else {
+                                     isSuggestedEntitlement = true
+                                     getContractForSuggestedEntitlement(assetId, serviceNbr, contracts.first())
+                                 }
             original.copy(
                 //contractIdentifier = "${fallbackContract?.contractNbr}-${fallbackContract?.contractModifier}"
                 contractIdentifier = "${contractUniqueId.contractNbr}-${contractUniqueId.contractModifier}".trimEnd('-'),
-                serviceCategory = if (fallbackContract?.category == ContractCategory.SERVICE || contractUniqueId.contractNbr == "TBD")
+                serviceCategory = if (fallbackContract?.category == ContractCategory.SERVICE || contractUniqueId.contractNbr == "TBD" || isSuggestedEntitlement)
                     ServiceCategory.SERVICE
                 else
                     ServiceCategory.WARRANTY
