@@ -12,6 +12,9 @@ interface PIDMasterRepository : JpaRepository<PIDMaster, String?> {
 
     fun findByProductId(productId: String): PIDMaster?
 
+    @Query("SELECT * FROM  pid_master pm WHERE pm.pid IN (:productIds)", nativeQuery = true)
+    fun findByProductIds(productIds: List<String>): List<PIDMaster>
+
     fun findByIsProcessed(isProcessed: Boolean): List<PIDMaster>
 
     @Modifying
