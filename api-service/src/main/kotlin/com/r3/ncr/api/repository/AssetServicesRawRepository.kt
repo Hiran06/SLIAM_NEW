@@ -14,11 +14,20 @@ interface AssetServicesRawRepository : JpaRepository<AssetServicesRaw, String?>,
     @Query("from AssetServicesRaw asr where serviceStatus = 'ACTIVE' and itemInstance = :itemInstance and serviceNbr= :serviceNbr")
     fun findByItemInstanceAndServiceNbr(itemInstance: String, serviceNbr: String): List<AssetServicesRaw>?
 
+    @Query("from AssetServicesRaw asr where serviceStatus = 'ACTIVE' ")
+    fun findAllActive(): List<AssetServicesRaw>?
+
+    @Query("from AssetServicesRaw asr where serviceStatus = 'ACTIVE' and itemInstance IN (:itemInstances)")
+    fun findByItemInstances(itemInstances: Set<String>): List<AssetServicesRaw>
+
     @Query("from AssetServicesRaw asr where serviceStatus = 'ACTIVE' and itemInstance = :itemInstance")
     fun findByItemInstance(itemInstance: String): List<AssetServicesRaw>
 
-    @Query("from AssetServicesRaw asr where asr.contractCategory = 'WARRANTY' and serviceStatus = 'ACTIVE' and itemInstance = :itemInstance")
-    fun findWarrantyContractForAsset(itemInstance: String): List<AssetServicesRaw>
+    @Query("from AssetServicesRaw asr where asr.contractCategory = 'WARRANTY' and serviceStatus = 'ACTIVE' and itemInstance IN (:itemInstances)")
+    fun findWarrantyContractForAsset(itemInstances: Set<String>): List<AssetServicesRaw>
+
+    @Query("from AssetServicesRaw asr where asr.contractCategory = 'WARRANTY' and serviceStatus = 'ACTIVE'")
+    fun findWarrantyContractForAllAsset(): List<AssetServicesRaw>
 
     @Modifying
     @Transactional
