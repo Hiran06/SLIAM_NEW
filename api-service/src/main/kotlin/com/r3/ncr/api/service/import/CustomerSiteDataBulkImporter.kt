@@ -49,7 +49,6 @@ open class CustomerSiteDataBulkImporter(
     private var sitesCache = mutableMapOf<String, Site>()
     private var rawCDMCache = mutableMapOf<String, CustomerSiteRaw>()
 
-    private val customerBatch = mutableSetOf<Customer>()
     private val siteBatch = mutableSetOf<Site>()
     private val rawCDMBatch = mutableSetOf<CustomerSiteRaw>()
 
@@ -189,10 +188,6 @@ open class CustomerSiteDataBulkImporter(
     }
 
     private fun flushAndCleanup(csvPrinter: CSVPrinter){
-        try {
-            customerRepository.saveAll(customerBatch)
-            customerRepository.flush()
-
             siteRepository.saveAll(siteBatch)
             customerSiteRawRepository.saveAll(rawCDMBatch)
             siteRepository.flush()
@@ -204,12 +199,8 @@ open class CustomerSiteDataBulkImporter(
             sitesCache.clear()
             rawCDMCache.clear()
 
-            customerBatch.clear()
             siteBatch.clear()
             rawCDMBatch.clear()
-        }catch(e: Exception){
-            
-        }
     }
 
     private fun updateProgress(successCount: Int, failedCount: Int, startTime: LocalDateTime, fileId: String){
@@ -358,11 +349,11 @@ open class CustomerSiteDataBulkImporter(
 
             if (customer != null) {
                 val savedCustomer = customer.toUpdatedModel(modifiedBy, customerRecord)
-                customerBatch.add(savedCustomer)
+                customerRepository.save(savedCustomer)
                 customersCache[customerRecord.customerNbr] = savedCustomer
             } else {
                 val savedCustomer = customerRecord.toModel(modifiedBy)
-                customerBatch.add(savedCustomer)
+                customerRepository.save(savedCustomer)
                 customersCache[customerRecord.customerNbr] = savedCustomer
             }
         }
