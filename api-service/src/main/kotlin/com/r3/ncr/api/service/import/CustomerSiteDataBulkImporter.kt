@@ -5,7 +5,10 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
-import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.CustomerSiteRaw
+import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.SiteNameUpdates
 import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
@@ -20,7 +23,6 @@ import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
@@ -43,6 +45,16 @@ open class CustomerSiteDataBulkImporter(
     @Value("\${uploads-dir}")
     private val uploadDir = "uploads"
 
+    private var customersCache = mutableMapOf<String, Customer>()
+    private var sitesCache = mutableMapOf<String, Site>()
+    private var rawCDMCache = mutableMapOf<String, CustomerSiteRaw>()
+
+    private val customerBatch = mutableSetOf<Customer>()
+    private val siteBatch = mutableSetOf<Site>()
+    private val rawCDMBatch = mutableSetOf<CustomerSiteRaw>()
+
+    private val BATCH_SIZE = 1000
+
     override fun processImportFile(
         modifiedBy: String,
         importFile: File,
@@ -55,6 +67,7 @@ open class CustomerSiteDataBulkImporter(
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         val customerMap = hashMapOf<String, Customer>()
+        val batch = mutableListOf<CSVRecord>()
 
         validateImportFileLocation(uploadDir, importFile)
 
@@ -68,65 +81,24 @@ open class CustomerSiteDataBulkImporter(
                 ).use { csvParser ->
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                         for (csvRecord in csvParser) {
-                            if(isResetRequested) return null
+                            // if(isResetRequested) return null
 
-                            var executionStatus = ExecutionStatus.FAILED
-                            var executionSummary = "N/A"
-                            try {
-                                val customerRecord = getCustomerRecordFromCSV(csvRecord)
-                                val siteRecord = getSiteRecordFromCSV(csvRecord)
-                                if (validateRecord(siteRecord)) {
-                                    processCustomerRecord(customerRecord, customerMap, modifiedBy)
-                                    val customer = customerMap[customerRecord.customerNbr]
-                                        ?: throw DataIntegrityViolationException("No such Customer exist ${customerRecord.customerNbr}")
-
-                                    var updatedSite: Site? = null
-                                    val site = siteRepository.findByNcrSiteId(siteRecord.siteNbr!!)
-                                    if(site == null){
-                                        siteRepository.save(siteRecord.toModel(modifiedBy, customer))
-                                        executionStatus = ExecutionStatus.SUCCESS
-                                        executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
-                                    }else{
-                                        //val oldCustomer = site.customer
-                                        val changes = getChanges(site, siteRecord, customerRecord)
-                                        if(changes.first) {
-                                            updatedSite = siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord, customer))
-                                            executionStatus = ExecutionStatus.SUCCESS
-                                            executionSummary = "Record Updated, ${changes.second} Timestamp: ${LocalDateTime.now()}"
-                                        }else{
-                                            executionStatus = ExecutionStatus.SKIPPED
-                                            executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
-                                        }
-
-                                        // update site_name_updates status to COMPLETED if siteName updated via CDM file
-                                        completeSiteNameUpdatePendingRequest(updatedSite, siteRecord.siteName, modifiedBy)
-                                    }
-                                    saveRawData(customerRecord, siteRecord.siteNbr)
-                                    successCount++
-                                }
-                                val totalCount = successCount + failedCount
-                                if (totalCount % 200 == 0) {
-                                    fileUploadLogRepository.updateProgressStatus(
-                                        fileId = fileId,
-                                        progressStatus = FileUploadStatus.InProgress,
-                                        successCount = successCount,
-                                        failedCount = failedCount,
-                                        executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-                                    )
-                                    logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
-                                }
-                            } catch (e: Exception) {
-                                failedCount++
-                                executionSummary =
-                                    "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
-                                        ?: "")
-                                logger.info("Record failed: Cause: " + e.formatMessage())
+                            batch.add(csvRecord)
+                            if(batch.size == BATCH_SIZE){
+                                val result = processBatch(batch, modifiedBy, csvPrinter)
+                                successCount += result.first
+                                failedCount += result.second
+                                updateProgress(successCount, failedCount, startTimeStamp, fileId)
+                                batch.clear()
                             }
-                            csvPrinter.printRecord(
-                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
-                                CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
-                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
-                            )
+                        }
+
+                        if(batch.size > 0){
+                            val result = processBatch(batch, modifiedBy, csvPrinter)
+                            successCount += result.first
+                            failedCount += result.second
+                            updateProgress(successCount, failedCount, startTimeStamp, fileId)
+                            batch.clear()
                         }
                     }
                 }
@@ -144,38 +116,161 @@ open class CustomerSiteDataBulkImporter(
         )
     }
 
-    private fun saveRawData(customerRecord: CustomerRecord, siteNbr: String){
-        val rawRecord = customerSiteRawRepository.findBySiteNbr(siteNbr)
-        if(rawRecord == null){
-            customerSiteRawRepository.save(customerRecord.toRawModel(siteNbr))
-        }else{
-            customerSiteRawRepository.save(rawRecord.toUpdateRawModel(customerRecord))
+    private fun preLoadBatchData(customerRecords: MutableList<CustomerRecord>, siteRecords: MutableList<SiteRecord>){
+        val customerNbrs = customerRecords.mapNotNull { it.customerNbr }
+        val siteIds = siteRecords.mapNotNull { it.siteNbr }
+
+        customersCache = customerRepository.findByCustomerNbrs(customerNbrs).associateBy { it.customerNbr!! }.toMutableMap()
+        sitesCache = siteRepository.findAllByNcrSiteIds(siteIds).associateBy { it.ncrSiteId!! }.toMutableMap()
+        rawCDMCache = customerSiteRawRepository.findAllBySiteNbrs(siteIds).associateBy { it.siteNbr!! }.toMutableMap()
+    }
+
+    private fun processBatch(batch : MutableList<CSVRecord>, modifiedBy: String, csvPrinter: CSVPrinter): Pair<Int, Int>{
+        var successCount = 0
+        var failedCount = 0;
+        val customerRecords = mutableListOf<CustomerRecord>()
+        val siteRecords = mutableListOf<SiteRecord>()
+        batch.forEach{ csvRecord ->
+            customerRecords.add(getCustomerRecordFromCSV(csvRecord))
+            siteRecords.add(getSiteRecordFromCSV(csvRecord))
+        }
+        preLoadBatchData(customerRecords, siteRecords)
+
+        batch.forEach{ csvRecord ->
+            try {
+                val customerRecord = getCustomerRecordFromCSV(csvRecord)
+                val siteRecord = getSiteRecordFromCSV(csvRecord)
+
+                validateRecord(siteRecord)
+                processCustomerRecord(customerRecord, modifiedBy)
+
+                val customer = customersCache[customerRecord.customerNbr]
+                var updatedSite: Site? = null
+                val site = sitesCache[siteRecord.siteNbr!!]
+                if (site == null) {
+                    updatedSite = siteRecord.toModel(modifiedBy, customer)
+                    siteBatch.add(updatedSite)
+                    sitesCache[updatedSite.ncrSiteId!!] = updatedSite
+                    updateExecutionSummary(
+                        csvPrinter, csvRecord, ExecutionStatus.SUCCESS,
+                        "New Record Added, Timestamp: ${LocalDateTime.now()}"
+                    )
+                } else {
+                    val changes = getChanges(site, siteRecord, customerRecord)
+                    if (changes.first) {
+                        updatedSite = site.toUpdatedModel(modifiedBy, siteRecord, customer)
+                        siteBatch.add(updatedSite)
+                        sitesCache[updatedSite.ncrSiteId!!] = updatedSite
+                        updateExecutionSummary(
+                            csvPrinter, csvRecord, ExecutionStatus.SUCCESS,
+                            "Record Updated, ${changes.second} Timestamp: ${LocalDateTime.now()}"
+                        )
+                    } else {
+                        updateExecutionSummary(
+                            csvPrinter, csvRecord, ExecutionStatus.SKIPPED,
+                            "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
+                        )
+                    }
+                }
+                saveRawData(customerRecord, siteRecord.siteNbr)
+                successCount++
+            }catch(e: Exception){
+                failedCount++
+                updateExecutionSummary(
+                    csvPrinter, csvRecord, ExecutionStatus.FAILED,
+                    "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") } ?: "")
+                )
+                logger.info("Record processing failed: Cause: " + e.formatMessage())
+            }
+        }
+        completeSiteNameUpdatePendingRequest(siteBatch, modifiedBy)
+        flushAndCleanup(csvPrinter)
+        return Pair(successCount, failedCount)
+    }
+
+    private fun flushAndCleanup(csvPrinter: CSVPrinter){
+        try {
+            customerRepository.saveAll(customerBatch)
+            customerRepository.flush()
+
+            siteRepository.saveAll(siteBatch)
+            customerSiteRawRepository.saveAll(rawCDMBatch)
+            siteRepository.flush()
+            customerSiteRawRepository.flush()
+
+            csvPrinter.flush()
+
+            customersCache.clear()
+            sitesCache.clear()
+            rawCDMCache.clear()
+
+            customerBatch.clear()
+            siteBatch.clear()
+            rawCDMBatch.clear()
+        }catch(e: Exception){
+            
         }
     }
 
-    private fun completeSiteNameUpdatePendingRequest(site: Site?, siteName: String?, modifiedBy: String){
-        if (site?.id == null) return
+    private fun updateProgress(successCount: Int, failedCount: Int, startTime: LocalDateTime, fileId: String){
+        val totalCount = successCount + failedCount
+        fileUploadLogRepository.updateProgressStatus(
+            fileId = fileId,
+            progressStatus = FileUploadStatus.InProgress,
+            successCount = successCount,
+            failedCount = failedCount,
+            executionTime = Duration.between(startTime, LocalDateTime.now()).toMillis()
+        )
+        logger.info("$totalCount Record processed, successCount: $successCount failedCount: $failedCount")
+    }
 
-        val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
-            site.id,
-            SiteNameUpdates.SiteNameUpdateStatus.PendingSync
-        )?: return
+    private fun updateExecutionSummary(
+        csvPrinter: CSVPrinter,
+        csvRecord: CSVRecord,
+        executionStatus: ExecutionStatus,
+        executionSummary: String
+    ){
+        csvPrinter.printRecord(
+            *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+            CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+            CsvUtils.escapeAndSanitizeCsvField(executionSummary)
+        )
+    }
 
-        // update site_name_updates status to DELETED if the site is inactive
-        if(site.accountSiteStatusCode == AccountSiteStatus.I){
-            existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.SiteDeleted
-            existingSiteNameUpdates.updateCompletedBy = modifiedBy
-            existingSiteNameUpdates.updateCompleteTimestamp = LocalDateTime.now()
-            siteNameUpdatesRepository.save(existingSiteNameUpdates)
-            return
+    private fun saveRawData(customerRecord: CustomerRecord, siteNbr: String){
+        val rawRecord = rawCDMCache[siteNbr]
+        val updatedRecord : CustomerSiteRaw = rawRecord?.toUpdateRawModel(customerRecord) ?: customerRecord.toRawModel(siteNbr)
+        rawCDMBatch.add(updatedRecord)
+        rawCDMCache[siteNbr] = updatedRecord
+    }
+
+    private fun completeSiteNameUpdatePendingRequest(sites: Set<Site>, modifiedBy: String){
+        val siteIds = sites.mapNotNull { it.id }
+        val siteMapById = sites.filter { it.id != null }.associateBy { it.id }
+        val pendingSiteUpdates = siteNameUpdatesRepository.findSiteNameUpdatesForSites(
+            siteIds, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
+
+        val siteUpdateBatch = mutableListOf<SiteNameUpdates>()
+
+        pendingSiteUpdates.forEach { pendingSiteUpdate ->
+            val site = siteMapById[pendingSiteUpdate.site?.id]
+            if(site?.accountSiteStatusCode == AccountSiteStatus.I){
+                pendingSiteUpdate.status = SiteNameUpdates.SiteNameUpdateStatus.SiteDeleted
+                pendingSiteUpdate.updateCompletedBy = modifiedBy
+                pendingSiteUpdate.updateCompleteTimestamp = LocalDateTime.now()
+                siteUpdateBatch.add(pendingSiteUpdate)
+            }else{
+                if (pendingSiteUpdate.newSiteName == site?.name) {
+                    pendingSiteUpdate.status = SiteNameUpdates.SiteNameUpdateStatus.Completed
+                    pendingSiteUpdate.updateCompletedBy = modifiedBy
+                    pendingSiteUpdate.updateCompleteTimestamp = LocalDateTime.now()
+                    siteUpdateBatch.add(pendingSiteUpdate)
+                }
+            }
         }
-
-        if (existingSiteNameUpdates.newSiteName != siteName) return
-
-        existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.Completed
-        existingSiteNameUpdates.updateCompletedBy = modifiedBy
-        existingSiteNameUpdates.updateCompleteTimestamp = LocalDateTime.now()
-        siteNameUpdatesRepository.save(existingSiteNameUpdates)
+        if(siteUpdateBatch.size > 0) {
+            siteNameUpdatesRepository.saveAll(siteUpdateBatch)
+        }
     }
 
     private fun getChanges(
@@ -185,7 +280,7 @@ open class CustomerSiteDataBulkImporter(
         var isUpdate = false
         val changes = StringBuilder("Line has been updated. ")
         // Customer
-        val oldCustomerRecord = customerSiteRawRepository.findBySiteNbr(siteRecord.siteNbr!!)!!
+        val oldCustomerRecord = rawCDMCache[siteRecord.siteNbr]!!
         if(customerRecord.customerNbr != oldCustomerRecord.customerNbr){
             isUpdate = true
             changes.append("[MCN]: ${oldCustomerRecord.customerNbr} -> ${customerRecord.customerNbr} ")
@@ -252,24 +347,23 @@ open class CustomerSiteDataBulkImporter(
 
     private fun processCustomerRecord(
         customerRecord: CustomerRecord,
-        customerMap: MutableMap<String, Customer>,
         modifiedBy: String
     ){
         // Avoid DB Calls for duplicate customers
-        if(customerMap.containsKey(customerRecord.customerNbr)
-            && customerMap[customerRecord.customerNbr]!!.equals(customerRecord)) return
+        if(customersCache.containsKey(customerRecord.customerNbr)
+            && customersCache[customerRecord.customerNbr]!!.equals(customerRecord)) return
 
         if (validateRecord(customerRecord)) {
-            val customer = customerRepository.findByCustomerNbr(customerRecord.customerNbr!!)
+            val customer = customersCache[customerRecord.customerNbr!!]
 
             if (customer != null) {
-                val savedCustomer = customerRepository.save(
-                    customer.toUpdatedModel(modifiedBy, customerRecord)
-                )
-                customerMap[customerRecord.customerNbr] = savedCustomer
+                val savedCustomer = customer.toUpdatedModel(modifiedBy, customerRecord)
+                customerBatch.add(savedCustomer)
+                customersCache[customerRecord.customerNbr] = savedCustomer
             } else {
-                val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
-                customerMap[customerRecord.customerNbr] = savedCustomer
+                val savedCustomer = customerRecord.toModel(modifiedBy)
+                customerBatch.add(savedCustomer)
+                customersCache[customerRecord.customerNbr] = savedCustomer
             }
         }
     }
