@@ -1,0 +1,238 @@
+name: "SLiAM: Build Corapp, API Artifacts & UI"
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      # - pipelines-setup
+
+jobs:
+  # ------------------------------------- 
+  # CORDAPPS : Gradle Build & Test (Jar) 
+  # -------------------------------------
+  build_cordapp:
+    name: "Cordapp JARs : Build & Publish"
+    runs-on: ubuntu-latest
+    # if: env.ENABLE_CORDA_NODES_BUILD == 'true'
+    env:
+      # VERSION: ${{ github.event.inputs.version != '' && github.event.inputs.version || format('0.1.{0}', github.run_number) }}
+      VERSION: ${{ github.event.inputs.version || format('0.28.{0}', github.run_number) }}
+    #   ENABLE_CORDA_NODES_BUILD: ture
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      
+      - name: Gradle Build & Tests Cordapp Jars
+        # if: env.ENABLE_CORDA_NPDES_BUILD == 'true'
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: wrapper
+          arguments: clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=2
+        env:
+          GRADLE_OPTS: -Xmx3072m
+      
+      - name: Publish JUnit test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cordapp-test-results
+          path: '**/TEST-*.xml'
+      
+      - name: Creating Cordapp Artifacts
+        run: |
+          mkdir -p cordapp-jars
+          cp cordapp-contracts/build/libs/ncr-cordapp-contracts-0.1.1.jar cordapp-jars/
+          cp cordapp-workflows/build/libs/ncr-cordapp-workflows-0.1.1.jar cordapp-jars/
+          tar -czf cordapp-jars.tar.gz cordapp-jars
+
+      - name: Upload Cordapp Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cordapp-jars
+          path: cordapp-jars.tar.gz
+            # cordapp-contracts/build/libs/*.jar
+            # cordapp-workflows/build/libs/*.jar
+      
+      - name: Log in to Azure Container Registry
+        run: |
+          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
+      
+      - name: Build & Push Docker Image
+        run: |
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${{ env.VERSION }}"
+          echo "Building Cordapp Image: $IMAGE_NAME"
+          docker build -t $IMAGE_NAME -f Dockerfile .
+          docker push $IMAGE_NAME
+      
+      - name: Create or Update Release for Cordapp
+        uses: softprops/action-gh-release@v2
+        with:
+          # tag_name: v${{ env.VERSION }}-${{ matrix.env_name }}
+          tag_name: v${{ env.VERSION }}
+          # name: "UI Build ${{ matrix.env_name }} v${{ env.VERSION }}"
+          name: "Cordapp Build v${{ env.VERSION }}"
+          body: "Automated release for **Cordapp**."
+          draft: false
+          # prerelease: ${{ matrix.env_name != 'prod' }}
+          files: |
+            cordapp-jars.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # --------------------------------------- 
+  # API Service : Gradle Build & Test
+  # ---------------------------------------
+  build_api_service:
+    name: "API Service : JAR/Docker Build & Publish"
+    runs-on: ubuntu-latest
+    # if: env.ENABLE_API_SERVICE_BUILD == 'true'
+    env:
+      VERSION: ${{ github.event.inputs.version || format('0.28.{0}', github.run_number) }}
+      # VERSION: "0.1.3"
+      # ENABLE_API_SERVICE_BUILD: ture
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+        
+      - name: Gradle Build & Test API Service
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: wrapper
+          arguments: clean api-service:build -x test --parallel --max-workers=2
+        env:
+          GRADLE_OPTS: -Xmx3072m
+
+      - name: Upload API Service Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-service-jars
+          path: api-service/build/libs/*.jar
+      
+      - name: Log in to Azure Container Registry
+        run: |
+          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
+      
+      - name: Build & Push Docker Image
+        run: |
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
+          echo "Building API Service Image: $IMAGE_NAME"
+          cd api-service
+          docker build -t $IMAGE_NAME -f Dockerfile .
+          docker push $IMAGE_NAME
+
+  # ---------------------------------------
+  # UI : Node.js Build job
+  # ---------------------------------------
+  build_ui:
+    name: "Frontend UI : Build & Publish"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env_name: [dev, uat, staging, prod]
+    environment: ${{ matrix.env_name }}
+    env:
+      VERSION: ${{ github.event.inputs.version || format('0.28.{0}', github.run_number) }}
+      UI_BUILD_PREFIX: "build"
+      WORKSPACE: ${{ vars.WORKSPACE }}
+      CORDA_ENV: ${{ vars.CORDA_ENV }}
+      VITE_APP_API_URL: ${{ vars.VITE_APP_API_URL }}
+      VITE_APP_AZUREAD_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_REDIRECT_URL }}
+      VITE_APP_AZUREAD_INTERNAL_CLIENTID: ${{ vars.VITE_APP_AZUREAD_INTERNAL_CLIENTID }}
+      VITE_APP_AZUREAD_INTERNAL_AUTHORITY: ${{ vars.VITE_APP_AZUREAD_INTERNAL_AUTHORITY }}
+      VITE_APP_AZUREAD_INTERNAL_SCOPES: ${{ vars.VITE_APP_AZUREAD_INTERNAL_SCOPES }}
+      VITE_APP_AZUREAD_INTERNAL_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_INTERNAL_REDIRECT_URL }}
+      VITE_APP_INTERNAL_API_URL: ${{ vars.VITE_APP_INTERNAL_API_URL }}
+      VITE_APP_AZUREAD_B2C_CLIENTID: ${{ vars.VITE_APP_AZUREAD_B2C_CLIENTID }}
+      VITE_APP_AZUREAD_B2C_AUTHORITY: ${{ vars.VITE_APP_AZUREAD_B2C_AUTHORITY }}
+      VITE_APP_AZUREAD_B2C_SCOPES: ${{ vars.VITE_APP_AZUREAD_B2C_SCOPES }}
+      VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES: ${{ vars.VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES }}
+      VITE_APP_AZUREAD_B2C_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_B2C_REDIRECT_URL }}
+      VITE_APP_EXTERNAL_API_URL: ${{ vars.VITE_APP_EXTERNAL_API_URL }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # Install Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      
+      # Cache node_modules
+      - name: Cache npm dependencies
+        id: npm-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ui/node_modules
+          key: ${{ runner.os }}-npm-${{ hashfiles('ui/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+      
+      # npm install --legacy-peer-deps
+      - name: Install dependencies
+        run: |
+          cd ui/
+          npm install --legacy-peer-deps
+      
+      - name: Build Ui
+        run: |
+          cd ui/
+          npm run ${{ env.UI_BUILD_PREFIX }}-${{ vars.CORDA_ENV }}
+          # npm run build-staging
+
+      - name: Creating Artifacts
+        run: |
+          cd ui
+          tar -czf ../ui-${{ matrix.env_name }}.tar.gz dist
+      
+      - name: Log in to Azure Container Registry
+        run: |
+          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
+      
+      - name: "Sliam UI: Build & Push Docker Image"
+        run: |
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.VERSION }}-${{ matrix.env_name }}"
+          echo "Building API Service Image: $IMAGE_NAME"
+          cd ui
+          docker build -t $IMAGE_NAME -f Dockerfile .
+          docker push $IMAGE_NAME
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-${{ matrix.env_name }}
+          path: ui-${{ matrix.env_name }}.tar.gz
+      
+      - name: Create or Update Release for UI
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}-${{ matrix.env_name }}
+          name: "UI Build ${{ matrix.env_name }} v${{ env.VERSION }}"
+          body: "Automated release for **${{ matrix.env_name }}** environment."
+          draft: false
+          # prerelease: ${{ matrix.env_name != 'prod' }}
+          files: |
+            ui-${{ matrix.env_name }}.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          
+ 
