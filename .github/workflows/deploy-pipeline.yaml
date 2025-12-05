@@ -1,238 +1,247 @@
-name: "SLiAM: Build Corapp, API Artifacts & UI"
+name: "SLiAM: Deploy Cordapp, API Service, UI"
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      # - pipelines-setup
+    inputs:
+      environment:
+        description: "Select Environment to deploy"
+        required: true
+        type: choice
+        options: [dev, uat, staging, prod]
+
+      deploy_cordapp:
+        description: "Deploy Cordapp?"
+        type: boolean
+        default: true
+      cordapp_version:
+        description: "Cordapp build/release version"
+        required: false
+      
+      deploy_api:
+        description: "Deploy API Service?"
+        type: boolean
+        default: false
+      api_version:
+        description: "API Service build/release version"
+        required: false
+      
+      deploy_ui:
+        description: "Deploy Frontend UI?"
+        type: boolean
+        default: false
+      ui_version:
+        description: "UI build/release version"
+        required: false
+      
 
 jobs:
-  # ------------------------------------- 
-  # CORDAPPS : Gradle Build & Test (Jar) 
-  # -------------------------------------
-  build_cordapp:
-    name: "Cordapp JARs : Build & Publish"
-    runs-on: ubuntu-latest
-    # if: env.ENABLE_CORDA_NODES_BUILD == 'true'
+  deploy_sliam:
+    # runs-on: ubuntu-latest
+    runs-on: cpet-defined-gh-runner2-ubuntu-20.04-16core
+    environment: ${{ github.event.inputs.environment }}
+    permissions:
+      contents: read
     env:
-      # VERSION: ${{ github.event.inputs.version != '' && github.event.inputs.version || format('0.1.{0}', github.run_number) }}
-      VERSION: ${{ github.event.inputs.version || format('0.28.{0}', github.run_number) }}
-    #   ENABLE_CORDA_NODES_BUILD: ture
+      ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TENANT_ID: ${{ vars.AZ_TENANT_ID}}
+      SUBSCRIPTION_ID: ${{ vars.AZ_SUBSCRIPTION_ID }}
+      RG_NAME: ${{ vars.AZ_RG_NAME }}
+      CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+      APP_ID: ${{ vars.AZ_APP_ID }}
+      CLIENT_SECRET: ${{ secrets.AZ_CLIENT_SECRET }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
       
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      
-      - name: Gradle Build & Tests Cordapp Jars
-        # if: env.ENABLE_CORDA_NPDES_BUILD == 'true'
-        uses: gradle/gradle-build-action@v3
-        with:
-          gradle-version: wrapper
-          arguments: clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=2
-        env:
-          GRADLE_OPTS: -Xmx3072m
-      
-      - name: Publish JUnit test Results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cordapp-test-results
-          path: '**/TEST-*.xml'
-      
-      - name: Creating Cordapp Artifacts
+      - name: Azure CLI Login (SP)
         run: |
-          mkdir -p cordapp-jars
-          cp cordapp-contracts/build/libs/ncr-cordapp-contracts-0.1.1.jar cordapp-jars/
-          cp cordapp-workflows/build/libs/ncr-cordapp-workflows-0.1.1.jar cordapp-jars/
-          tar -czf cordapp-jars.tar.gz cordapp-jars
+          az login --service-principal \
+            --username $APP_ID \
+            --password $CLIENT_SECRET \
+            --tenant $TENANT_ID
+          az account set --subscription $SUBSCRIPTION_ID
+      
+      - name: Installing Dependencies...
+        run: |
+          az aks install-cli
+      
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group $RG_NAME \
+            --name $CLUSTER_NAME \
+            --overwrite-existing
+          # Convert for AAD auth if enabled
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl config current-context
 
-      - name: Upload Cordapp Artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cordapp-jars
-          path: cordapp-jars.tar.gz
-            # cordapp-contracts/build/libs/*.jar
-            # cordapp-workflows/build/libs/*.jar
+      - name: Verify AKS connection
+        run: | 
+          echo "Checking Kubernetes Contexts"
+          kubectl config get-contexts
+          echo " "
+          kubectl get nodes
+          echo " "
       
-      - name: Log in to Azure Container Registry
+      - name: Configure Github CLI
         run: |
-          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
-      
-      - name: Build & Push Docker Image
-        run: |
-          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${{ env.VERSION }}"
-          echo "Building Cordapp Image: $IMAGE_NAME"
-          docker build -t $IMAGE_NAME -f Dockerfile .
-          docker push $IMAGE_NAME
-      
-      - name: Create or Update Release for Cordapp
-        uses: softprops/action-gh-release@v2
-        with:
-          # tag_name: v${{ env.VERSION }}-${{ matrix.env_name }}
-          tag_name: v${{ env.VERSION }}
-          # name: "UI Build ${{ matrix.env_name }} v${{ env.VERSION }}"
-          name: "Cordapp Build v${{ env.VERSION }}"
-          body: "Automated release for **Cordapp**."
-          draft: false
-          # prerelease: ${{ matrix.env_name != 'prod' }}
-          files: |
-            cordapp-jars.tar.gz
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+          echo "${{ github.token }}" | gh auth login --with-token
+          gh auth status
+          echo "Verify available releases..."
+          gh release list --limit 5
 
-  # --------------------------------------- 
-  # API Service : Gradle Build & Test
-  # ---------------------------------------
-  build_api_service:
-    name: "API Service : JAR/Docker Build & Publish"
-    runs-on: ubuntu-latest
-    # if: env.ENABLE_API_SERVICE_BUILD == 'true'
-    env:
-      VERSION: ${{ github.event.inputs.version || format('0.28.{0}', github.run_number) }}
-      # VERSION: "0.1.3"
-      # ENABLE_API_SERVICE_BUILD: ture
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-        
-      - name: Gradle Build & Test API Service
-        uses: gradle/gradle-build-action@v3
-        with:
-          gradle-version: wrapper
-          arguments: clean api-service:build -x test --parallel --max-workers=2
+      # -------------------------------
+      # CORDAPPS : Deploy (Jar) 
+      # -------------------------------
+      - name: Download Cordapp release Assets (JAR)
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
         env:
-          GRADLE_OPTS: -Xmx3072m
-
-      - name: Upload API Service Artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
+          ENVIRONMENT: ${{ github.event.inputs.environment }}
+          CORDAPPS_VERSION_INPUT: ${{ github.event.inputs.cordapp_version }}
+        uses: dsaltares/fetch-gh-release-asset@1.1.2
         with:
-          name: api-service-jars
-          path: api-service/build/libs/*.jar
-      
-      - name: Log in to Azure Container Registry
+          repo: ${{ github.repository }}
+          version: 'tags/v${{ env.CORDAPPS_VERSION_INPUT }}'
+          file: "cordapp-jars.tar.gz"
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Downloaded Cordapp Artifacts
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
         run: |
-          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
-      
-      - name: Build & Push Docker Image
+          ls -Rlth ./cordapp-jars.tar.gz
+          echo "🗜️ extracting Cordapp archive..."
+          tar -xvzf cordapp-jars.tar.gz
+          echo "📁 Extracted successfully!"
+          echo "-------------------------"
+          ls -ltrh cordapp-jars/
+          echo "-------------------------"
+
+      - name: Deploy Cordapp JAR
+        env:
+          ENVIRONMENT: ${{ github.event.inputs.environment }}
+          VERSION: ${{ github.event.inputs.api_version }}
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        run: |
+          VERSION=${{ github.event.inputs.cordapp_version }}
+          # SRC_DIR="$GITHUB_WORKSPACE/cordapp-jars"
+          # NODE_POD_NAME=$(kubectl get pod -n dev-ncr -l app.kubernetes.io/name=dev-ncr -o jsonpath="{.items[0].metadata.name}")
+          # echo "🧭 Current Corda Node POD Name: ${NODE_POD_NAME}"
+          echo "🧭 Environment Name: ${ENVIRONMENT}"
+          echo "🧭 Corda environment ${{ vars.CORDA_ENV }}"
+          echo "🔖 Deploy Cordapp version: ${VERSION:-latest}"
+          echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
+          # echo "🧭 Storage Account Name: ${{ vars.AZ_STORAGE_ACCOUNT_NAME }}"
+          # echo "🧭 Storage Account Key Secret: ${{ secrets.AZ_STORAGE_ACCOUNT_KEY_SECRET }}"
+          # echo "🧭 Storage Account Cordapp Share: ${{ vars.AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE }}"
+          # echo "🧭 Storage Account Cordapp Folder: ${{ vars.AZ_STORAGE_ACCOUNT_CORDAPPS_FOLDER }}"
+
+          ls -ltrh cordapp-jars
+
+          # kubectl cp -c main -n ${ENVIRONMENT}-client cordapp-jars/ncr-cordapp-*.jar ${NODE_POD_NAME}:cordapps/
+          # kubectl cp -c main -n ${ENVIRONMENT}-client cordapp-jars/ncr-cordapp-contracts-0.1.1.jar ${NODE_POD_NAME}:cordapps/
+          # kubectl cp -c main -n ${ENVIRONMENT}-client "$SRC_DIR/ncr-cordapp-contracts-0.1.1.jar" ${NODE_POD_NAME}:/opt/corda/cordapps/
+          # az storage file upload-batch \
+          # --account-name ${{ vars.AZ_STORAGE_ACCOUNT_NAME }} \
+          # --account-key ${{ secrets.AZ_STORAGE_ACCOUNT_KEY_SECRET }} \
+          # --destination ${{ vars.AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE }}/${{ vars.AZ_STORAGE_ACCOUNT_CORDAPPS_FOLDER }} \
+          # --source cordapp-jars
+
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${VERSION}"
+          DEPLOYMENT="${{ vars.CORDA_ENV }}"
+          echo "🧭 Sliam Cordapp Image Name: ${IMAGE_NAME}"
+
+          kubectl set image deployment/${DEPLOYMENT}-ncr *=${IMAGE_NAME} -n ${DEPLOYMENT}-ncr
+          kubectl set image deployment/${DEPLOYMENT}-client *=${IMAGE_NAME} -n ${DEPLOYMENT}-client
+          echo "✅ Cordapp deployment successful!"
+
+      # -------------------------------------
+      # API Service : Deploy Container Image 
+      # -------------------------------------
+      - name: Deploy API Service (Image)
+        env:
+          ENVIRONMENT: ${{ github.event.inputs.environment }}
+          VERSION: ${{ github.event.inputs.api_version }}
+        if: ${{ github.event.inputs.deploy_api == 'true' }}
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
-          echo "Building API Service Image: $IMAGE_NAME"
-          cd api-service
-          docker build -t $IMAGE_NAME -f Dockerfile .
-          docker push $IMAGE_NAME
+          DEPLOYMENT="${{ vars.CORDA_ENV }}-api-service"
+          echo "🧭 Environment Name: ${ENVIRONMENT}"
+          echo "🔖 API Service Image Tag: ${VERSION}"
+          echo "🧭 API Service Image Name: ${IMAGE_NAME}"
 
-  # ---------------------------------------
-  # UI : Node.js Build job
-  # ---------------------------------------
-  build_ui:
-    name: "Frontend UI : Build & Publish"
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        env_name: [dev, uat, staging, prod]
-    environment: ${{ matrix.env_name }}
-    env:
-      VERSION: ${{ github.event.inputs.version || format('0.28.{0}', github.run_number) }}
-      UI_BUILD_PREFIX: "build"
-      WORKSPACE: ${{ vars.WORKSPACE }}
-      CORDA_ENV: ${{ vars.CORDA_ENV }}
-      VITE_APP_API_URL: ${{ vars.VITE_APP_API_URL }}
-      VITE_APP_AZUREAD_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_REDIRECT_URL }}
-      VITE_APP_AZUREAD_INTERNAL_CLIENTID: ${{ vars.VITE_APP_AZUREAD_INTERNAL_CLIENTID }}
-      VITE_APP_AZUREAD_INTERNAL_AUTHORITY: ${{ vars.VITE_APP_AZUREAD_INTERNAL_AUTHORITY }}
-      VITE_APP_AZUREAD_INTERNAL_SCOPES: ${{ vars.VITE_APP_AZUREAD_INTERNAL_SCOPES }}
-      VITE_APP_AZUREAD_INTERNAL_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_INTERNAL_REDIRECT_URL }}
-      VITE_APP_INTERNAL_API_URL: ${{ vars.VITE_APP_INTERNAL_API_URL }}
-      VITE_APP_AZUREAD_B2C_CLIENTID: ${{ vars.VITE_APP_AZUREAD_B2C_CLIENTID }}
-      VITE_APP_AZUREAD_B2C_AUTHORITY: ${{ vars.VITE_APP_AZUREAD_B2C_AUTHORITY }}
-      VITE_APP_AZUREAD_B2C_SCOPES: ${{ vars.VITE_APP_AZUREAD_B2C_SCOPES }}
-      VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES: ${{ vars.VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES }}
-      VITE_APP_AZUREAD_B2C_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_B2C_REDIRECT_URL }}
-      VITE_APP_EXTERNAL_API_URL: ${{ vars.VITE_APP_EXTERNAL_API_URL }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      
-      # Install Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22.x'
-          cache: 'npm'
-      
-      # Cache node_modules
-      - name: Cache npm dependencies
-        id: npm-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ui/node_modules
-          key: ${{ runner.os }}-npm-${{ hashfiles('ui/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
-      
-      # npm install --legacy-peer-deps
-      - name: Install dependencies
-        run: |
-          cd ui/
-          npm install --legacy-peer-deps
-      
-      - name: Build Ui
-        run: |
-          cd ui/
-          npm run ${{ env.UI_BUILD_PREFIX }}-${{ vars.CORDA_ENV }}
-          # npm run build-staging
+          kubectl set image deployment/${DEPLOYMENT} api-service=${IMAGE_NAME} -n ${DEPLOYMENT}
+          # kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
+          echo "✅ API Service deployment completed."
 
-      - name: Creating Artifacts
-        run: |
-          cd ui
-          tar -czf ../ui-${{ matrix.env_name }}.tar.gz dist
-      
-      - name: Log in to Azure Container Registry
-        run: |
-          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
-      
-      - name: "Sliam UI: Build & Push Docker Image"
-        run: |
-          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.VERSION }}-${{ matrix.env_name }}"
-          echo "Building API Service Image: $IMAGE_NAME"
-          cd ui
-          docker build -t $IMAGE_NAME -f Dockerfile .
-          docker push $IMAGE_NAME
-
-      - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ui-${{ matrix.env_name }}
-          path: ui-${{ matrix.env_name }}.tar.gz
-      
-      - name: Create or Update Release for UI
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ env.VERSION }}-${{ matrix.env_name }}
-          name: "UI Build ${{ matrix.env_name }} v${{ env.VERSION }}"
-          body: "Automated release for **${{ matrix.env_name }}** environment."
-          draft: false
-          # prerelease: ${{ matrix.env_name != 'prod' }}
-          files: |
-            ui-${{ matrix.env_name }}.tar.gz
+      # -------------------------------------
+      # UI : Deploy Frontend UI 
+      # -------------------------------------
+      - name: Download Frontend UI release Assets (Artifacts)
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          
- 
+          ENVIRONMENT: ${{ github.event.inputs.environment }}
+          UI_VERSION_INPUT: ${{ github.event.inputs.ui_version }}
+        uses: dsaltares/fetch-gh-release-asset@1.1.2
+        with:
+          repo: ${{ github.repository }}
+          version: 'tags/v${{ env.UI_VERSION_INPUT }}-${{ env.ENVIRONMENT }}'
+          file: "ui-${{ env.ENVIRONMENT }}.tar.gz"
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Downloaded UI Artifacts
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        run: |
+          ls -Rlth ./ui-${{ github.event.inputs.environment }}.tar.gz
+          tar xvzf ./ui-${{ github.event.inputs.environment }}.tar.gz
+          ls -l ./ui-*
+
+      - name: Deploy Frontend UI
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        env:
+          ENVIRONMENT: ${{ github.event.inputs.environment }}
+          UI_VERSION_INPUT: ${{ github.event.inputs.ui_version }}
+        run: |
+          set -e
+          echo "🧭 Environment: ${ENVIRONMENT}"
+          echo "🔖 Input version: ${UI_VERSION_INPUT}"
+          echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
+          # echo "🧭 Storage Account Name: ${{ vars.AZ_STORAGE_ACCOUNT_NAME }}"
+          # echo "🧭 Storage Account Key Secret: ${{ secrets.AZ_STORAGE_ACCOUNT_KEY_SECRET }}"
+          # echo "🧭 Storage Account Cordapp Share: ${{ vars.AZ_STORAGE_ACCOUNT_UI_SHARE }}"
+          # echo "🧭 Storage Account Cordapp Folder: ${{ vars.AZ_STORAGE_ACCOUNT_UI_FOLDER }}"
+
+          # az storage remove \
+          # --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+          # --account-key $(AZ_STORAGE_ACCOUNT_KEY_SECRET) \
+          # --share-name ${{ vars.AZ_STORAGE_ACCOUNT_UI_SHARE }}/${{ vars.AZ_STORAGE_ACCOUNT_UI_FOLDER }} \
+          # --recursive
+
+          # az storage directory create --name ${{ vars.AZ_STORAGE_ACCOUNT_UI_FOLDER }} \
+          #   --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+          #   --account-key $(AZ_STORAGE_ACCOUNT_KEY_SECRET) \
+          #   --share-name ${{ vars.AZ_STORAGE_ACCOUNT_UI_SHARE }}
+
+          # az storage file upload-batch \
+          #   --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+          #   --account-key $(AZ_STORAGE_ACCOUNT_KEY_SECRET) \
+          #   --destination ${{ vars.AZ_STORAGE_ACCOUNT_UI_SHARE }}/${{ vars.AZ_STORAGE_ACCOUNT_UI_FOLDER }} \
+          #   --source dist
+
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.UI_VERSION_INPUT }}-${ENVIRONMENT}"
+          DEPLOYMENT="${{ vars.CORDA_ENV }}-ui-nginx"
+          # echo "🧭 Environment Name: ${ENVIRONMENT}"
+          # echo "🔖 Frontend UI Image Tag: ${UI_VERSION_INPUT}"
+          echo "🧭 Frontend UI Image Name: ${IMAGE_NAME}"
+
+          kubectl set image deployment/${DEPLOYMENT} *=${IMAGE_NAME} -n ${DEPLOYMENT}
+          # kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
+          echo "✅ Frontend UI deployment completed"
+
+      - name: Cleanup
+        if: always()
+        run: |
+          echo "🧹 Cleaning up Azure and Kubernetes credentials..."
+          az logout || true
+          rm -rf ~/.azure
+          rm -rf ~/.kube
