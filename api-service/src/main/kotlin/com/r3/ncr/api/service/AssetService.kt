@@ -81,7 +81,7 @@ interface AssetService {
     fun validateServiceTagUpdateRequest(assetId: String, customerNbr: String?, updatedServiceTag: String): ServiceTagValidateResponseDto
 
     fun updateServiceTag(
-        assetId: String, newServiceTagValue: String, note: String?, loggedInUser: String, customerNbr: String?
+        assetId: String, newServiceTagValue: String, note: String?, loggedInUser: String, roles: List<String>?, customerNbr: String?
     )
 
     fun findServiceTagUpdatesForAssets(assetIds: List<String>, status: ServiceTagUpdates.ServiceTagUpdateStatus): List<ServiceTagUpdates>
@@ -136,7 +136,8 @@ open class AssetServiceImpl(
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
-    private val siteNameUpdatesRepository: SiteNameUpdatesRepository
+    private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
+    private val userInfoService: UserInfoService
 ) : AssetService {
     @PersistenceContext
     private lateinit var entityManager: EntityManager
@@ -920,8 +921,14 @@ open class AssetServiceImpl(
         newServiceTagValue: String,
         note: String?,
         loggedInUser: String,
+        roles: List<String>?,
         customerNbr: String?
     ) {
+        if(roles != null && (roles.contains("ncr-admin") || roles.contains("ncr-user"))){
+            if(note.isNullOrBlank()){
+                throw DataIntegrityViolationException("Note is Mandatory")
+            }
+        }
         val asset = assetRepository.findById(assetId).get()
         val newServiceTagUpdate = ServiceTagUpdates(
             id = UUID.randomUUID().toString(),
@@ -1796,6 +1803,7 @@ open class StubAssetService(
         newServiceTagValue: String,
         note: String?,
         loggedInUser: String,
+        roles: List<String>?,
         customerNbr: String?
     ) {
         val asset = assetRepository.findById(assetId).get()
