@@ -123,28 +123,10 @@ jobs:
         if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
         run: |
           VERSION=${{ github.event.inputs.cordapp_version }}
-          # SRC_DIR="$GITHUB_WORKSPACE/cordapp-jars"
-          # NODE_POD_NAME=$(kubectl get pod -n dev-ncr -l app.kubernetes.io/name=dev-ncr -o jsonpath="{.items[0].metadata.name}")
-          # echo "🧭 Current Corda Node POD Name: ${NODE_POD_NAME}"
           echo "🧭 Environment Name: ${ENVIRONMENT}"
           echo "🧭 Corda environment ${{ vars.CORDA_ENV }}"
           echo "🔖 Deploy Cordapp version: ${VERSION:-latest}"
           echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
-          # echo "🧭 Storage Account Name: ${{ vars.AZ_STORAGE_ACCOUNT_NAME }}"
-          # echo "🧭 Storage Account Key Secret: ${{ secrets.AZ_STORAGE_ACCOUNT_KEY_SECRET }}"
-          # echo "🧭 Storage Account Cordapp Share: ${{ vars.AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE }}"
-          # echo "🧭 Storage Account Cordapp Folder: ${{ vars.AZ_STORAGE_ACCOUNT_CORDAPPS_FOLDER }}"
-
-          ls -ltrh cordapp-jars
-
-          # kubectl cp -c main -n ${ENVIRONMENT}-client cordapp-jars/ncr-cordapp-*.jar ${NODE_POD_NAME}:cordapps/
-          # kubectl cp -c main -n ${ENVIRONMENT}-client cordapp-jars/ncr-cordapp-contracts-0.1.1.jar ${NODE_POD_NAME}:cordapps/
-          # kubectl cp -c main -n ${ENVIRONMENT}-client "$SRC_DIR/ncr-cordapp-contracts-0.1.1.jar" ${NODE_POD_NAME}:/opt/corda/cordapps/
-          # az storage file upload-batch \
-          # --account-name ${{ vars.AZ_STORAGE_ACCOUNT_NAME }} \
-          # --account-key ${{ secrets.AZ_STORAGE_ACCOUNT_KEY_SECRET }} \
-          # --destination ${{ vars.AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE }}/${{ vars.AZ_STORAGE_ACCOUNT_CORDAPPS_FOLDER }} \
-          # --source cordapp-jars
 
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${VERSION}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}"
@@ -205,32 +187,9 @@ jobs:
           echo "🧭 Environment: ${ENVIRONMENT}"
           echo "🔖 Input version: ${UI_VERSION_INPUT}"
           echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
-          # echo "🧭 Storage Account Name: ${{ vars.AZ_STORAGE_ACCOUNT_NAME }}"
-          # echo "🧭 Storage Account Key Secret: ${{ secrets.AZ_STORAGE_ACCOUNT_KEY_SECRET }}"
-          # echo "🧭 Storage Account Cordapp Share: ${{ vars.AZ_STORAGE_ACCOUNT_UI_SHARE }}"
-          # echo "🧭 Storage Account Cordapp Folder: ${{ vars.AZ_STORAGE_ACCOUNT_UI_FOLDER }}"
-
-          # az storage remove \
-          # --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-          # --account-key $(AZ_STORAGE_ACCOUNT_KEY_SECRET) \
-          # --share-name ${{ vars.AZ_STORAGE_ACCOUNT_UI_SHARE }}/${{ vars.AZ_STORAGE_ACCOUNT_UI_FOLDER }} \
-          # --recursive
-
-          # az storage directory create --name ${{ vars.AZ_STORAGE_ACCOUNT_UI_FOLDER }} \
-          #   --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-          #   --account-key $(AZ_STORAGE_ACCOUNT_KEY_SECRET) \
-          #   --share-name ${{ vars.AZ_STORAGE_ACCOUNT_UI_SHARE }}
-
-          # az storage file upload-batch \
-          #   --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-          #   --account-key $(AZ_STORAGE_ACCOUNT_KEY_SECRET) \
-          #   --destination ${{ vars.AZ_STORAGE_ACCOUNT_UI_SHARE }}/${{ vars.AZ_STORAGE_ACCOUNT_UI_FOLDER }} \
-          #   --source dist
 
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.UI_VERSION_INPUT }}-${ENVIRONMENT}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}-ui-nginx"
-          # echo "🧭 Environment Name: ${ENVIRONMENT}"
-          # echo "🔖 Frontend UI Image Tag: ${UI_VERSION_INPUT}"
           echo "🧭 Frontend UI Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT} *=${IMAGE_NAME} -n ${DEPLOYMENT}
