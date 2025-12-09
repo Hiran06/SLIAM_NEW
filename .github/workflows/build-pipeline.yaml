@@ -1,4 +1,4 @@
-name: "SLiAM: Build Corapp, API Artifacts & UI"
+name: "SLiAM: Build Corapp, API Service, UI"
 
 on:
   workflow_dispatch:
@@ -234,5 +234,4 @@ jobs:
             ui-${{ matrix.env_name }}.tar.gz
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          
- 
+
