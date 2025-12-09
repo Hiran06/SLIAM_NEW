@@ -13,6 +13,4 @@ COPY --chown=corda:corda ${CON_JAR_FILE} /opt/corda/cordapps/ncr-cordapp-contrac
 COPY --chown=corda:corda ${WRKFLOW_JAR_FILE} /opt/corda/cordapps/ncr-cordapp-workflows-0.1.1.jar
 
 WORKDIR /opt/corda
-
- 
  
