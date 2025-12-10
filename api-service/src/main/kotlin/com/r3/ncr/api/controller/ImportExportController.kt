@@ -10,9 +10,12 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.enums.ImportEngineProcessingStatus
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.exception.DataIntegrityException
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.EXTRACT_IN_PROGRESS
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE_LOCATION_NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE__NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.UPLOAD_IN_PROGRESS
+import com.r3.ncr.api.exception.SystemBusyException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
@@ -227,6 +230,12 @@ open class ImportExportController(
     ): ResponseEntity<Any> {
         logger.info("Processing for all the imported & persisted files started")
         return try {
+
+            val inProgressCount =  fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.InProgress, FileImpexAction.DOWNLOAD)
+            if(inProgressCount > 0){
+                throw SystemBusyException()
+            }
+
             publisher.publishProcessPersistedImportEvent()
             Thread.sleep(1000)
             val persistedCount = fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.FilePersisted, FileImpexAction.UPLOAD)
@@ -237,7 +246,17 @@ open class ImportExportController(
                 } else ImportEngineProcessingStatus.BatchJobInProcess
             } else ImportEngineProcessingStatus.BatchJobInPipeline
             ResponseEntity(engineProcessingStatus, HttpStatus.OK)
-        } catch (e: Exception) {
+        } catch (se: SystemBusyException){
+            logger.error(se.formatMessage())
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.SYSTEM_BUSY,
+                    EXTRACT_IN_PROGRESS
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+        catch (e: Exception) {
             logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
@@ -345,6 +364,15 @@ open class ImportExportController(
         logger.info("Downloading Complete Extract ")
         return try {
             executeExport(principal, FileType.complete_extract)
+        } catch (se: SystemBusyException){
+            logger.error(se.formatMessage())
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.SYSTEM_BUSY,
+                    UPLOAD_IN_PROGRESS
+                ),
+                HttpStatus.TOO_MANY_REQUESTS
+            )
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             return ResponseEntity(
@@ -511,6 +539,11 @@ open class ImportExportController(
     }
 
     private fun executeExport(principal: Principal, importType: FileType): ResponseEntity<Any> {
+        val inProgressCount =  fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.InProgress, FileImpexAction.UPLOAD)
+        if(inProgressCount > 0){
+            throw SystemBusyException(UPLOAD_IN_PROGRESS)
+        }
+
         val pathSep = File.separator
         val fileStorageLocation = Paths.get(
             "$downloadDir$pathSep$importType$pathSep"
