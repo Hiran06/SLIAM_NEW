@@ -7,7 +7,7 @@ export const filterMap = new Map([
   ['hasServiceTag', 'Service Tag'],
   ['productId', 'Product ID'],
   ['city', 'City'],
-  ['entitlement', 'Entitlement'],
+  ['entitlement', 'Service Contracts'],
   ['address', 'Address'],
   ['state', 'State'],
   ['customerNbr', 'Customer Nbr'],

@@ -511,14 +511,14 @@ const NCRUserAssets = () => {
         ),
     },
     {
-      title: 'Entitlement',
+      title: 'Service Contracts',
       key: `entitlement`,
       dataIndex: `entitlement`,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
           'entitlement',
-          'Entitlement',
+          'Service Contracts',
           setMultipleFilters,
           multipleFilters
         ),

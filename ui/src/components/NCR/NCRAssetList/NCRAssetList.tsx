@@ -413,46 +413,14 @@ const NCRAssetList = () => {
         ),
     },
     {
-      title: (
-        <div className="flex gap-2 justify-start align-middle items-center">
-          Entitlement{' '}
-          <Tooltip
-            color="#ffffff"
-            title={
-              <div className="flex flex-col gap-2 text-xs">
-                <div className="flex justify-start items-center gap-1">
-                  <CheckCircleFilled className="text-green-700 text-xl" />
-                  <span className="text-xs whitespace-nowrap self-center">
-                    {EntitlementType.ENTITLED}
-                  </span>
-                </div>
-                <div className="flex justify-start items-center gap-1">
-                  <CloseCircleFilled className="text-red-500 text-xl" />
-                  <span className="text-xs whitespace-nowrap">
-                    {EntitlementType.NOT_ENTITLED}
-                  </span>
-                </div>
-                <div className="flex justify-start items-center gap-1">
-                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
-                  <span className="text-xs whitespace-nowrap">
-                    {EntitlementType.REVIEW_ENTITLEMENTS}
-                  </span>
-                </div>
-              </div>
-            }
-          >
-            <InfoCircleFilled style={{ color: '#004E42' }} />
-          </Tooltip>
-        </div>
-      ),
-      // title: 'Entitlement',
+      title: 'Service Contracts',
       key: `entitlement`,
       dataIndex: `entitlement`,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
           'entitlement',
-          'Entitlement',
+          'Service Contracts',
           setMultipleFilters,
           multipleFilters
         ),

@@ -335,14 +335,17 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
             )}
             <Button
               onClick={() => requestExtract()}
-              className="download-item"
+              className="download-item flex gap-1"
               type="link"
             >
               <div className="icon-box">
                 <FileTextOutlined />
               </div>
               <div className="icon-data">
-                <h3>SLiAM Data Extract</h3>
+                <div className="flex flex-col gap-1 text-sm justify-start items-start w-48">
+                  <span>NCR Atleos</span>
+                  <span>IAM Data Extract</span>
+                </div>
               </div>
               <div className="icon-download">
                 <SwapOutlined />

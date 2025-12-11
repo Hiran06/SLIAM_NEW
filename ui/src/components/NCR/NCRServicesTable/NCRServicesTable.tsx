@@ -29,17 +29,17 @@ interface tableDataProps {
 const ServicesTable: React.FC<tableDataProps> = ({ tableData }) => {
   const columns: ColumnsType<ServiceType> = [
     {
-      title: 'Entitlements Number',
+      title: 'Service Contracts Number',
       dataIndex: 'serviceNbr',
       key: 'serviceNbr',
     },
     {
-      title: 'Entitlements Description',
+      title: 'Service Contracts Description',
       dataIndex: 'serviceDesc',
       key: 'serviceDesc',
     },
     {
-      title: 'Entitlements Status',
+      title: 'Service Contracts Status',
       dataIndex: 'active',
       key: 'active',
       render: (text) => (
@@ -51,14 +51,14 @@ const ServicesTable: React.FC<tableDataProps> = ({ tableData }) => {
   return (
     <Row>
       <Col span={24}>
-        <Card title="Entitlements" className="h-full">
+        <Card title="Service Contracts" className="h-full">
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}
             pagination={false}
             locale={{
-              emptyText: <Empty description="No entitlements" />,
+              emptyText: <Empty description="No Service Contracts" />,
             }}
           />
         </Card>

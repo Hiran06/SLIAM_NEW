@@ -65,7 +65,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
 
   const columns: ColumnsType<ServiceType> = [
     {
-      title: 'Entitlements Number',
+      title: 'Service Contracts Number',
       dataIndex: 'serviceNbr',
       key: 'serviceNbr',
     },
@@ -153,7 +153,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
   return (
     <Row>
       <Col span={24}>
-        <Card title="Current Entitlements" className=" snaps">
+        <Card title="Current Service Contracts" className=" snaps">
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
@@ -169,7 +169,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
           <br />
         </Card>
         <br />
-        <Card title="Entitlements History" className="snaps">
+        <Card title="Service Contracts History" className="snaps">
           {entitlementsHistory?.data.length >= 1 ? (
             <>
               <Divider />
@@ -220,7 +220,9 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                             <li>
                               <strong>Entitlement Updated:</strong>{' '}
                               {entitlements.serviceUpdated ? (
-                                <Tag color="green">Entitlement Updated</Tag>
+                                <Tag color="green">
+                                  Service Contracts Updated
+                                </Tag>
                               ) : (
                                 <Tag color="default">-</Tag>
                               )}
@@ -283,7 +285,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
               </List>
             </>
           ) : (
-            <Empty description="No entitlements history associated with this contract" />
+            <Empty description="No Service Contracts history associated with this contract" />
           )}
         </Card>
       </Col>

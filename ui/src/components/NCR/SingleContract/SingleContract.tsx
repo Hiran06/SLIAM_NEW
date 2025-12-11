@@ -77,7 +77,7 @@ const SingleContract = () => {
 
   const items: TabsProps['items'] = [
     {
-      label: 'Entitlements',
+      label: 'Service Contracts',
       key: 'services',
       children: (
         <ContractEntitlements contractServices={singleContract?.services} />

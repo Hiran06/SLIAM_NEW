@@ -386,7 +386,7 @@ const CustomerMapTable = ({
       onSuccess: () => {
         refetch();
         setEntryCount(0);
-        // to update values in asset entitlement service mapping modal
+        // to update values in asset Service Contracts service mapping modal
         queryClient.invalidateQueries({
           queryKey: ['recentUploads', 'serviceMapping', 'singleAsset'],
         });
