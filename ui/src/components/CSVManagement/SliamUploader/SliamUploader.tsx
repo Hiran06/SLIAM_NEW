@@ -44,6 +44,7 @@ import {
   sliamUploaderFileType,
 } from '../../../utils/helpers';
 import type { NotificationType } from '../../../utils/types';
+import { AxiosError } from 'axios';
 
 interface Props {
   sliam?: boolean;
@@ -518,7 +519,17 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       }
       queryClient.clear();
     },
-    onError: () => {
+    onError: (err) => {
+      if (err instanceof AxiosError) {
+        if (err.response && err.response.status === 429) {
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            err.response.data.message ||
+              'Upload/ Automation in Progress. Please wait for it to complete.'
+          );
+        }
+      }
       openNotificationWithIcon(
         'error',
         'Failed',

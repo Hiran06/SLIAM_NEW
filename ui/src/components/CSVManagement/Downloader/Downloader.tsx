@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   DownloadOutlined,
   FileTextOutlined,
+  InfoCircleFilled,
   SwapOutlined,
 } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
@@ -17,6 +18,7 @@ import {
   notification,
   Alert,
   Empty,
+  Input,
 } from 'antd';
 import './Downloader.scss';
 import { ColumnsType } from 'antd/lib/table';
@@ -29,6 +31,8 @@ import {
   convertDate,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
+import { set } from 'zod/v4';
+import { AxiosError } from 'axios';
 
 type recentDownloadsType = {
   name: string;
@@ -54,6 +58,9 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const [api, contextHolder] = notification.useNotification();
   const [currentRequests, setCurrentRequests] = useState<any>([]);
   const [requestId, setRequestId] = useState<any>('');
+  const [customerNbr, setCustomerNbr] = useState<string>('');
+  const [customerNbrValidation, setCustomerNbrValidation] =
+    useState<string>('');
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -87,6 +94,21 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   });
 
   const requestExtract = () => {
+    setCustomerNbrValidation('');
+    if (customerNbr.trim() === '') {
+      setCustomerNbrValidation(
+        'Please enter at least one customer number to request the extract.'
+      );
+      return;
+    }
+
+    if (customerNbr.split(',').length > 20) {
+      setCustomerNbrValidation(
+        'You can request extract for maximum 20 customer numbers at a time.'
+      );
+      return;
+    }
+
     axiosPrivate({
       method: 'GET',
       url: `/impex/export/complete-extract`,
@@ -103,12 +125,27 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
         return response.data;
       })
       .catch((error) => {
-        openNotificationWithIcon(
+        if (
+          error instanceof AxiosError &&
+          error.response &&
+          error.response.status === 429
+        ) {
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            error.response.data.message ||
+              'Upload/ Automation in Progress. Please wait for it to complete.'
+          );
+        }
+        /* openNotificationWithIcon(
           'error',
           'Error',
           'Data extract request failed, please try again or contact support.'
-        );
-        console.log(error, 'error');
+        ); */
+      })
+      .finally(() => {
+        setCustomerNbr('');
+        setCustomerNbrValidation('');
       });
   };
 
@@ -274,7 +311,28 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
               <br />
             </div>
           )}
-          <div>
+          <div className="flex flex-col justify-between">
+            <div>
+              <div className="w-full flex flex-col mb-4 justify-start text-left">
+                <label htmlFor="customer-number">
+                  Customer Number{' '}
+                  <Tooltip title="Enter the customer number for which you want to request the SLiAM data extract in comma separated format.">
+                    <InfoCircleFilled style={{ color: '#004E42' }} />
+                  </Tooltip>
+                </label>
+                <Input
+                  id="customer-number"
+                  value={customerNbr}
+                  placeholder="Eg 123567, 765432, 987654"
+                  onChange={(e) => setCustomerNbr(e.target.value)}
+                />
+              </div>
+            </div>
+            {customerNbrValidation && (
+              <div className="mb-4 text-left text-xs">
+                <span className="text-red-600">{customerNbrValidation}</span>
+              </div>
+            )}
             <Button
               onClick={() => requestExtract()}
               className="download-item"
