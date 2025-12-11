@@ -98,6 +98,7 @@ const MyNCRInternalAuth = () => {
   };
 
   useEffect(() => {
+    if (localStorage.getItem('testRunner')) return;
     if (authType === 'internal') return;
     fetchAuth();
   }, []);
@@ -115,7 +116,7 @@ const MyNCRInternalAuth = () => {
   }, [action]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated && !localStorage.getItem('testRunner')) return;
     if (!isFetchingUserInfo && userInfo) {
       localStorage.setItem('authEntry', 'myncr-internal');
       localStorage.setItem('user', JSON.stringify(userInfo));

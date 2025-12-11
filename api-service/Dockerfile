@@ -1,3 +1,4 @@
+# FROM openjdk:17-jdk-alpine
 FROM azul/zulu-openjdk-alpine:17.0.17-jdk
 
 RUN addgroup -S spring && adduser -S spring -G spring
