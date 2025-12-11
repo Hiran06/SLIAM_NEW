@@ -67,6 +67,16 @@ const TableAssetMapColFilters = (
       setEntitlementFilter(null);
       setBlankServiceTag(false);
     }
+
+    if (
+      multipleFilters &&
+      multipleFilters.length > 0 &&
+      multipleFilters.findIndex(
+        (element) => element.searchKey === 'hasServiceTag'
+      ) === -1
+    ) {
+      setBlankServiceTag(false);
+    }
   }, [multipleFilters]);
 
   const onServiceTagEmptyChange = (e: CheckboxChangeEvent) => {
