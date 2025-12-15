@@ -17,10 +17,6 @@ import com.r3.ncr.cordapp.states.asset.ContractUniqueId
 import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.client.rpc.CordaRPCConnection
-import net.corda.core.node.services.vault.PageSpecification
-import net.corda.core.node.services.vault.QueryCriteria
-import net.corda.core.node.services.vault.Sort
-import net.corda.core.node.services.vault.SortAttribute
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.hibernate.query.NativeQuery
@@ -32,6 +28,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import jakarta.persistence.EntityManager
+import net.corda.core.node.services.vault.*
 
 open class MacAddBulkExporterImpl(
     private val ncrRpcConnection: CordaRPCConnection,
@@ -46,7 +43,7 @@ open class MacAddBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val dateFormatter = DateTimeFormatter.ofPattern("dd-MMM-yyyy")
@@ -84,7 +81,9 @@ open class MacAddBulkExporterImpl(
                     logger.info("Fetching Assets from Ledger")
                     val fetchAssetTS = System.currentTimeMillis()
                     val pageResult = ncrRpcConnection.proxy.vaultQueryBy(
-                        criteria = QueryCriteria.VaultQueryCriteria(),
+                        criteria = QueryCriteria.VaultCustomQueryCriteria(
+                            builder { NcrSchemaV1.PersistentAsset::customerId.`in`(mcns) }
+                        ),
                         paging = pageSpec,
                         contractStateType = AssetState::class.java,
                         sorting = Sort(
@@ -466,7 +465,7 @@ open class StubMacAddBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")

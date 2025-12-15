@@ -11,7 +11,6 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.io.File
-import java.time.LocalDateTime
 
 interface ImportExportService {
 
@@ -24,7 +23,7 @@ interface ImportExportService {
         isFullUpload:Boolean = false
     ): ImportExecutionResponse?
 
-    fun performExport(uploadType: FileType, baseFileLocation: String, fileIdentifier: String, startTs: Long): File
+    fun performExport(uploadType: FileType, baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File
 }
 
 @Service
@@ -67,16 +66,17 @@ class ImportExportServiceImpl(
         uploadType: FileType,
         baseFileLocation: String,
         fileIdentifier: String,
+        mcns: List<String>,
         startTs: Long
     ): File {
         return try {
             when (uploadType) {
                 FileType.complete_extract -> {
-                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier, startTs)
+                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs)
                 }
 
                 FileType.new_scan_site_report -> {
-                    unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier, startTs)
+                    unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier, emptyList(), startTs)
                 }
 
                 else -> {

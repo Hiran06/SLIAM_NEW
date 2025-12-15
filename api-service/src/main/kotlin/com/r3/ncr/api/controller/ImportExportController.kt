@@ -253,7 +253,7 @@ open class ImportExportController(
                     ErrorCodes.SYSTEM_BUSY,
                     EXTRACT_IN_PROGRESS
                 ),
-                HttpStatus.INTERNAL_SERVER_ERROR
+                HttpStatus.TOO_MANY_REQUESTS
             )
         }
         catch (e: Exception) {
@@ -360,10 +360,15 @@ open class ImportExportController(
     }
 
     @GetMapping("/export/complete-extract")
-    fun downloadCompleteExtract(principal: Principal): ResponseEntity<Any> {
+    fun downloadCompleteExtract(principal: Principal, @RequestParam(name = "mcns") mcnString: String): ResponseEntity<Any> {
         logger.info("Downloading Complete Extract ")
         return try {
-            executeExport(principal, FileType.complete_extract)
+            val mcns = if(mcnString.isNullOrBlank()){
+                emptyList<String>()
+            }else{
+                mcnString.splitToList(",")
+            }
+            executeExport(principal, FileType.complete_extract, mcns)
         } catch (se: SystemBusyException){
             logger.error(se.formatMessage())
             return ResponseEntity(
@@ -389,7 +394,7 @@ open class ImportExportController(
     fun downloadNewScanSiteReport(principal: Principal): ResponseEntity<Any> {
         logger.info("Downloading New scan Site Report")
         return try {
-            executeExport(principal, FileType.new_scan_site_report)
+            executeExport(principal, FileType.new_scan_site_report, emptyList())
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             return ResponseEntity(
@@ -538,7 +543,7 @@ open class ImportExportController(
         )
     }
 
-    private fun executeExport(principal: Principal, importType: FileType): ResponseEntity<Any> {
+    private fun executeExport(principal: Principal, importType: FileType, mcns: List<String>): ResponseEntity<Any> {
         val inProgressCount =  fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.InProgress, FileImpexAction.UPLOAD)
         if(inProgressCount > 0){
             throw SystemBusyException(UPLOAD_IN_PROGRESS)
@@ -564,7 +569,7 @@ open class ImportExportController(
                 action = FileImpexAction.DOWNLOAD
             )
         )
-        publisher.publishExportEvent(saveFile.id.toString(), importType)
+        publisher.publishExportEvent(saveFile.id.toString(), importType, mcns)
 
         return ResponseEntity(
             ImportExecutionResponse(

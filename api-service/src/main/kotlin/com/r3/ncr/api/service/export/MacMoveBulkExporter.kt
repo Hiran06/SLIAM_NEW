@@ -2,7 +2,6 @@ package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.enum.AccountSiteStatus
-import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
@@ -11,6 +10,7 @@ import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.IBStatus
+import jakarta.persistence.EntityManager
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.Vault
@@ -24,7 +24,6 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDateTime
-import jakarta.persistence.EntityManager
 
 abstract class MacMoveBulkExporter : BaseBulkExporter() {
 
@@ -58,7 +57,7 @@ open class MacMoveBulkExporterImpl(
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
         logger.info("Processing MacMoveBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val macMoveBulkFile = File(baseFileLocation, "MAC-Move-$fileIdentifier.csv")
@@ -144,7 +143,7 @@ open class StubMacMoveBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
         logger.info("Processing MacMoveBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val macMoveBulkFile = File(baseFileLocation, "MAC-Move-$fileIdentifier.csv")

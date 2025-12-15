@@ -29,6 +29,7 @@ class BulkExportEventListener(
             event.importFileType,
             fileUploadLog.fileLocation!!,
             event.fileLogId,
+            event.mcns,
             startTimeStamp
         )
         val totalTimeTaken = System.currentTimeMillis() - startTimeStamp

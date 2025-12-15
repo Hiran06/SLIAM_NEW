@@ -6,7 +6,6 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.io.File
-import java.time.LocalDateTime
 
 
 @Component
@@ -22,7 +21,7 @@ class CompleteBulkExporter(
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
         val exportZipFile = File(baseFileLocation, "Complete-Extract-$fileIdentifier.zip")
         exportZipFile.createNewFile()
         val exportFiles = listOf(
@@ -33,7 +32,7 @@ class CompleteBulkExporter(
             skippedAssetsExporter,
             cdmAddEditBulkExporter
         ).map { exporter ->
-            exporter.processExportFile(baseFileLocation, fileIdentifier, startTs)
+            exporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs)
         }
         try {
             zipManager.zip(exportFiles, exportZipFile)
