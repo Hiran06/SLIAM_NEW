@@ -12,5 +12,6 @@ enum class FileType {
     complete_extract,
     new_scan_site_report,
     auto_rule_job,
-    customer_asset_list_export
+    customer_asset_list_export,
+    customer_list
 }

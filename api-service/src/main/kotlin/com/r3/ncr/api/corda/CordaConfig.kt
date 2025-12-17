@@ -119,6 +119,15 @@ open class CordaConfig {
     }
 
     @Bean
+    open fun customerListExporter(
+        @Autowired customerRepository: CustomerRepository
+    ): SkippedAssetsExporter {
+        return CustomerListExporterImpl(
+            customerRepository
+        )
+    }
+
+    @Bean
     open fun macAddBulkExporter(
         @Autowired nodeRPCConnection: NodeRPCConnection,
         @Autowired cachingService: CachingService,
