@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.extensions.ZipManager
+import com.r3.ncr.api.service.export.macadd.MacAddBulkExporter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
