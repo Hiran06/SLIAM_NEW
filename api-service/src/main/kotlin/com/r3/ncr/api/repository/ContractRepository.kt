@@ -18,6 +18,9 @@ interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificatio
     @Query("select cn from Contract cn where cn.id = :contractId")
     fun findByContractId(contractId: String): Contract?
 
+    @Query("select cn from Contract cn")
+    fun findAllContracts(): List<Contract>?
+
     @Query("select cn from Contract cn where cn.id in (:contractIds)")
     fun findAllByContractIds(contractIds: List<String>): List<Contract>?
 

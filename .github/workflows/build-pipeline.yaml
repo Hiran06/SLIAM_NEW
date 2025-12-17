@@ -1,0 +1,264 @@
+name: "SLiAM: Build Corapp, API Service, UI"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Base Version without build number (e.g. 1.2.0)"
+        required: false
+  push:
+    branches:
+      - main
+      # - pipelines-setup
+
+jobs:
+  resolve_version:
+    name: "SLiAM : Resolve Version"
+    runs-on: ubuntu-latest
+    outputs:
+      VERSION: ${{ steps.setver.outputs.VERSION }}
+    steps:
+      - name: Resolve Version
+        id: setver
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            BASE_VERSION="${{ github.event.inputs.version }}"
+          else
+            BASE_VERSION="${{ vars.BASE_VERSION }}"
+          fi
+
+          VERSION="$BASE_VERSION.v${{ github.run_number }}"
+          echo "VERSION=$VERSION"
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+
+  # ------------------------------------- 
+  # CORDAPPS : Gradle Build & Test (Jar) 
+  # -------------------------------------
+  build_cordapp:
+    name: "SLiAM Cordapp : Build & Publish"
+    runs-on: ubuntu-latest
+    needs: resolve_version
+    # if: env.ENABLE_CORDA_NODES_BUILD == 'true'
+    env:
+      # VERSION: ${{ github.event.inputs.version || format('1.2.0.v{0}', github.run_number) }}
+      VERSION: ${{ needs.resolve_version.outputs.VERSION }}
+
+    steps:
+      - name: "SLiAM Cordapp : Checkout code"
+        uses: actions/checkout@v4
+      
+      - name: "SLiAM Cordapp : Setup Java 17"
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      
+      - name: "SLiAM Cordapp : Gradle Build & Tests"
+        # if: env.ENABLE_CORDA_NPDES_BUILD == 'true'
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: wrapper
+          arguments: clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=2
+        env:
+          GRADLE_OPTS: -Xmx3072m
+      
+      - name: "SLiAM Cordapp : Publish JUnit test Results"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cordapp-test-results
+          path: '**/TEST-*.xml'
+      
+      - name: "SLiAM Cordapp : Creating Artifacts"
+        run: |
+          mkdir -p cordapp-jars
+          cp cordapp-contracts/build/libs/ncr-cordapp-contracts-0.1.1.jar cordapp-jars/
+          cp cordapp-workflows/build/libs/ncr-cordapp-workflows-0.1.1.jar cordapp-jars/
+          tar -czf cordapp-jars.tar.gz cordapp-jars
+
+      - name: "SLiAM Cordapp : Upload Artifacts"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cordapp-jars
+          path: cordapp-jars.tar.gz
+            # cordapp-contracts/build/libs/*.jar
+            # cordapp-workflows/build/libs/*.jar
+      
+      - name: "SLiAM Cordapp : Log in to JFrog Registry"
+        run: |
+          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
+      
+      - name: "SLiAM Cordapp : Build & Push Docker Image"
+        run: |
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${{ env.VERSION }}"
+          echo "Building Cordapp Image: $IMAGE_NAME"
+          docker build -t $IMAGE_NAME -f Dockerfile .
+          docker push $IMAGE_NAME
+      
+      - name: "SLiAM Cordapp : Create or Update Release"
+        uses: softprops/action-gh-release@v2
+        with:
+          # tag_name: v${{ env.VERSION }}-${{ matrix.env_name }}
+          tag_name: v${{ env.VERSION }}
+          # name: "UI Build ${{ matrix.env_name }} v${{ env.VERSION }}"
+          name: "Cordapp Build v${{ env.VERSION }}"
+          body: "Automated release for **Cordapp**."
+          draft: false
+          # prerelease: ${{ matrix.env_name != 'prod' }}
+          files: |
+            cordapp-jars.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # --------------------------------------- 
+  # API Service : Gradle Build & Test
+  # ---------------------------------------
+  build_api_service:
+    name: "SLiAM API : Build & Publish"
+    runs-on: ubuntu-latest
+    needs: resolve_version
+    # if: env.ENABLE_API_SERVICE_BUILD == 'true'
+    env:
+      # VERSION: ${{ github.event.inputs.version || format('1.2.0.v{0}', github.run_number) }}
+      VERSION: ${{ needs.resolve_version.outputs.VERSION }}
+      # ENABLE_API_SERVICE_BUILD: ture
+    
+    steps:
+      - name: "SLiAM API : Checkout code"
+        uses: actions/checkout@v4
+      
+      - name: "SLiAM API : Set up JDK 17"
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+        
+      - name: "SLiAM API : Gradle Build & Test"
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: wrapper
+          arguments: clean api-service:build -x test --parallel --max-workers=2
+        env:
+          GRADLE_OPTS: -Xmx3072m
+
+      - name: "SLiAM API : Upload Artifacts"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-service-jars
+          path: api-service/build/libs/*.jar
+      
+      - name: "SLiAM API : Log in to JFrog Registry"
+        run: |
+          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
+      
+      - name: "SLiAM API : Build & Push Docker Image"
+        run: |
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
+          echo "Building API Service Image: $IMAGE_NAME"
+          cd api-service
+          docker build -t $IMAGE_NAME -f Dockerfile .
+          docker push $IMAGE_NAME
+
+  # ---------------------------------------
+  # UI : Node.js Build job
+  # ---------------------------------------
+  build_ui:
+    name: "SLiAM UI : Build & Publish"
+    runs-on: ubuntu-latest
+    needs: resolve_version
+    strategy:
+      matrix:
+        env_name: [dev, uat, staging, prod]
+    environment: ${{ matrix.env_name }}
+    env:
+      # VERSION: ${{ github.event.inputs.version || format('1.2.0.v{0}', github.run_number) }}
+      VERSION: ${{ needs.resolve_version.outputs.VERSION }}
+      UI_BUILD_PREFIX: "build"
+      WORKSPACE: ${{ vars.WORKSPACE }}
+      CORDA_ENV: ${{ vars.CORDA_ENV }}
+      VITE_APP_API_URL: ${{ vars.VITE_APP_API_URL }}
+      VITE_APP_AZUREAD_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_REDIRECT_URL }}
+      VITE_APP_AZUREAD_INTERNAL_CLIENTID: ${{ vars.VITE_APP_AZUREAD_INTERNAL_CLIENTID }}
+      VITE_APP_AZUREAD_INTERNAL_AUTHORITY: ${{ vars.VITE_APP_AZUREAD_INTERNAL_AUTHORITY }}
+      VITE_APP_AZUREAD_INTERNAL_SCOPES: ${{ vars.VITE_APP_AZUREAD_INTERNAL_SCOPES }}
+      VITE_APP_AZUREAD_INTERNAL_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_INTERNAL_REDIRECT_URL }}
+      VITE_APP_INTERNAL_API_URL: ${{ vars.VITE_APP_INTERNAL_API_URL }}
+      VITE_APP_AZUREAD_B2C_CLIENTID: ${{ vars.VITE_APP_AZUREAD_B2C_CLIENTID }}
+      VITE_APP_AZUREAD_B2C_AUTHORITY: ${{ vars.VITE_APP_AZUREAD_B2C_AUTHORITY }}
+      VITE_APP_AZUREAD_B2C_SCOPES: ${{ vars.VITE_APP_AZUREAD_B2C_SCOPES }}
+      VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES: ${{ vars.VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES }}
+      VITE_APP_AZUREAD_B2C_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_B2C_REDIRECT_URL }}
+      VITE_APP_EXTERNAL_API_URL: ${{ vars.VITE_APP_EXTERNAL_API_URL }}
+    steps:
+      - name: "SLiAM UI : Checkout code"
+        uses: actions/checkout@v4
+      
+      # Install Node.js
+      - name: "SLiAM UI : Setup Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      
+      # Cache node_modules
+      - name: "SLiAM UI : Cache npm dependencies"
+        id: npm-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ui/node_modules
+          key: ${{ runner.os }}-npm-${{ hashfiles('ui/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+      
+      # npm install --legacy-peer-deps
+      - name: "SLiAM UI : Install dependencies"
+        run: |
+          cd ui/
+          npm install --legacy-peer-deps
+      
+      - name: "SLiAM UI : Build Ui"
+        run: |
+          cd ui/
+          npm run ${{ env.UI_BUILD_PREFIX }}-${{ vars.CORDA_ENV }}
+          # npm run build-staging
+
+      - name: "SLiAM UI : Creating Artifacts"
+        run: |
+          cd ui
+          tar -czf ../ui-${{ matrix.env_name }}.tar.gz dist
+      
+      - name: "SLiAM UI : Log in to JFrog Registry"
+        run: |
+          echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
+      
+      - name: "Sliam UI: Build & Push Docker Image"
+        run: |
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.VERSION }}-${{ matrix.env_name }}"
+          echo "Building API Service Image: $IMAGE_NAME"
+          cd ui
+          docker build -t $IMAGE_NAME -f Dockerfile .
+          docker push $IMAGE_NAME
+
+      - name: "SLiAM UI : Upload Artifacts"
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-${{ matrix.env_name }}
+          path: ui-${{ matrix.env_name }}.tar.gz
+      
+      - name: "SLiAM UI : Create or Update Release"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}-${{ matrix.env_name }}
+          name: "UI Build ${{ matrix.env_name }} v${{ env.VERSION }}"
+          body: "Automated release for **${{ matrix.env_name }}** environment."
+          draft: false
+          # prerelease: ${{ matrix.env_name != 'prod' }}
+          files: |
+            ui-${{ matrix.env_name }}.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          
+ 

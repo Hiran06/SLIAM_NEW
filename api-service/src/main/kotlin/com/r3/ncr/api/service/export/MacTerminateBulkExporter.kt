@@ -57,19 +57,30 @@ open class MacTerminateBulkExporterImpl(
         val startDate = LocalDate.now().format(dateFormatter)
         val macTerminateBulkFile = File(baseFileLocation, "MAC-Terminate-$fileIdentifier.csv")
         macTerminateBulkFile.createNewFile()
+
+        /** Preload Data **/
+        logger.info("Preloading Initial Data")
+        val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
+        logger.info("Preloading Initial Data Complete. Time Taken(ms): ${System.currentTimeMillis() - startTimeStamp}")
+
+
         var recordCounter = 0
+        var count = 1
         macTerminateBulkFile.bufferedWriter().use { outBufferedWriter ->
             CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                 csvPrinter.printRecord((1..macTerminateHeaderArray.size).toList())
                 csvPrinter.printRecord("Terminate", "Date", LocalDateTime.now())
                 csvPrinter.printRecord(*macTerminateHeaderArray)
-                val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
 
+                val itemInstances = mutableSetOf<String>()
+                val headers = macTerminateHeaderArray.toList()
+                val totalCols = headers.size
                 var pageNumber = 1
-                val pageSize = 100
+                val pageSize = 2000
                 do {
+                    logger.info("Fetching Assets from Ledger")
+                    val fetchAssetTS = System.currentTimeMillis()
                     val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
-
                     val pageResult = ncrRpcConnection.proxy.vaultQueryBy(
                         criteria = QueryCriteria.VaultQueryCriteria(),
                         paging = pageSpec,
@@ -85,49 +96,69 @@ open class MacTerminateBulkExporterImpl(
                             )
                         )
                     )
-                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
+                    logger.info("Fetching Assets Complete. Time Taken(ms): ${System.currentTimeMillis() - fetchAssetTS}")
+
+                    logger.info("Preloading Data")
+                    val preloadStartTimeStamp = System.currentTimeMillis()
+                    itemInstances.clear()
+                    pageResult.states
+                        .filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
                         .forEach { stateRef ->
-                        val removedServices = stateRef.state.data.removedServices.toMutableSet();
-                        if (removedServices.isNotEmpty()) {
-                            val assetState = stateRef.state.data
-                            removedServices.forEach {serviceNbr ->
-                                ++recordCounter
-                                val assetServicesRawData = assetServicesRawRepository.findByItemInstanceAndServiceNbr(
-                                    assetState.itemInstanceNbr,
-                                    serviceNbr
-                                )?.firstOrNull()
-                                csvPrinter.printRecord(
-                                    *arrayOf(
-                                        recordCounter, //Record Number
-                                        "T", //Transaction Type
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.country ?: ""),// Country Code
-                                        "S",// Terminate Level
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.customerNbr ?: ""), // Customer Number
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.contractNbr ?: ""), // Contract Number
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.contractModifier ?: ""), // Modifier Number
-                                        "", // Suspend Credits
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serviceLineNbr ?: ""), // Service Line Number
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serviceNbr ?: ""), // Service Name
-                                        if(assetState.autoMoved) CsvUtils.escapeAndSanitizeCsvField(assetState.previousSiteNbr) else CsvUtils.escapeAndSanitizeCsvField(assetState.siteId ?: ""), // Site Number
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.sublineNbr ?: ""), // Subline Number
-                                        "N", // Covered Site
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.productId ?: ""), // Product ID
-                                        CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serialNbr ?: ""), // Serial Number
-                                        CsvUtils.escapeAndSanitizeCsvField(assetState.itemInstanceNbr), // Item Instance Number
-                                        CsvUtils.escapeAndSanitizeCsvField(startDate), // Termination Date
-                                        "109", // Termination Reason
-                                        "" // Termination Authorization
-                                    )
-                                )
-                                if (recordCounter % 50 == 0) {
-                                    csvPrinter.flush()
+                            val state = stateRef.state.data
+                            itemInstances.add(state.itemInstanceNbr)
+                        }
+
+                    val allActiveServices = assetServicesRawRepository.findByItemInstances(itemInstances)?: emptyList()
+                    val rawServicesByItemInstance = allActiveServices.groupBy { it.itemInstance }
+                    logger.info("Preloading Data Complete. Time Taken(ms): ${System.currentTimeMillis() - preloadStartTimeStamp}")
+
+                    pageResult.states
+                        .filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
+                        .forEach { stateRef ->
+                            val removedServices = stateRef.state.data.removedServices.toMutableSet();
+                            if (removedServices.isNotEmpty()) {
+                                val assetState = stateRef.state.data
+                                removedServices.forEach {serviceNbr ->
+                                    ++recordCounter
+                                    val assetServicesRawData = rawServicesByItemInstance[assetState.itemInstanceNbr]?.firstOrNull { it.serviceNbr == serviceNbr }
+
+                                    val row = MutableList(totalCols) { "" }
+                                    var idx = 0
+
+                                    row[idx++] = recordCounter.toString() // Row #
+                                    row[idx++] = "T"
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.country ?: "") // Country Code
+                                    row[idx++] =  "S"// Terminate Level
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.customerNbr ?: "") // Customer Number
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.contractNbr ?: "") // Contract Number
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.contractModifier ?: "") // Modifier Number
+                                    row[idx++] = "" // Suspend Credits
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serviceLineNbr ?: "") // Service Line Number
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serviceNbr ?: "") // Service Name
+
+                                    val siteNum = if(assetState.autoMoved){assetState.previousSiteNbr} else {assetState.siteId?:""}
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(siteNum) // Site Number
+
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.sublineNbr ?: "") // Subline Number
+                                    row[idx++] =  "N" // Covered Site
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.productId ?: "") // Product ID
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetServicesRawData?.serialNbr ?: "") // Serial Number
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(assetState.itemInstanceNbr) // Item Instance Number
+                                    row[idx++] = CsvUtils.escapeAndSanitizeCsvField(startDate) // Termination Date
+                                    row[idx++] = "109" // Termination Reason
+                                    row[idx] = "" // Termination Authorization
+
+                                    csvPrinter.printRecord(row)
+                                    if (recordCounter % 100 == 0) {
+                                        csvPrinter.flush()
+                                        logger.info("Progress: $count / ${pageResult.totalStatesAvailable}")
+                                    }
                                 }
                             }
+                            count++
                         }
-                    }
                     pageNumber++
                 } while ((pageSpec.pageSize * (pageNumber - 1)) <= (pageResult.totalStatesAvailable))
-
                 csvPrinter.flush()
             }
         }
