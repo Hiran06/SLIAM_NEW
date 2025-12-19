@@ -111,7 +111,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
 
     axiosPrivate({
       method: 'GET',
-      url: `/impex/export/complete-extract`,
+      url: `/impex/export/complete-extract?customerNbr=${customerNbr}`,
     })
       .then((response) => {
         setCurrentRequests([response.data]);

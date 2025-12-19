@@ -15,11 +15,13 @@ import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE_LOCATION_NOT_FO
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE__NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.UPLOAD_IN_PROGRESS
+import com.r3.ncr.api.exception.ParameterValidationException
 import com.r3.ncr.api.exception.SystemBusyException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.FileUploadLogService
+import com.r3.ncr.api.service.import.ImportFieldValidation.CustomerNbrValidation
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -360,13 +362,29 @@ open class ImportExportController(
     }
 
     @GetMapping("/export/complete-extract")
-    fun downloadCompleteExtract(principal: Principal, @RequestParam(name = "mcns") mcnString: String): ResponseEntity<Any> {
+    fun downloadCompleteExtract(principal: Principal, @RequestParam(name = "customerNbr") mcnString: String): ResponseEntity<Any> {
         logger.info("Downloading Complete Extract ")
         return try {
-            val mcns = if(mcnString.isNullOrBlank()){
-                emptyList<String>()
+            val mcns = if(mcnString.isBlank()){
+                throw ParameterValidationException("MCNs is mandatory")
             }else{
-                mcnString.splitToList(",")
+                val cns = mcnString.splitToList(",").map { it.trim() }
+                cns.map {
+                    val validity = it.validate(
+                        fieldName = "Customer Nbr",
+                        mandatory = true,
+                        maxLen = CustomerNbrValidation.maxLength,
+                        minLen = CustomerNbrValidation.minLength,
+                        rules = CustomerNbrValidation.rules
+                    )
+                    if(!validity.isValid){
+                        throw ParameterValidationException(validity.message)
+                    }
+                }
+                if(cns.size > 20){
+                    throw ParameterValidationException("Maximum of 20 MCNs allowed")
+                }
+                cns
             }
             executeExport(principal, FileType.complete_extract, mcns)
         } catch (se: SystemBusyException){
@@ -378,7 +396,16 @@ open class ImportExportController(
                 ),
                 HttpStatus.TOO_MANY_REQUESTS
             )
-        } catch (e: Exception) {
+        } catch (pe: ParameterValidationException){
+            logger.error(pe.formatMessage())
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    pe.message
+                ),
+                HttpStatus.TOO_MANY_REQUESTS
+            )
+        }catch (e: Exception) {
             logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(

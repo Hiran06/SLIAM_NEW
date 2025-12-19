@@ -27,6 +27,8 @@ open class GeoTagMissingException(message: String? = null, cause: Throwable? = n
 
 open class SystemBusyException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
 
+open class ParameterValidationException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
+
 open class ServiceTypeMissingException(
     val serviceType: String,
     val serviceNumber: String,
