@@ -1,6 +1,13 @@
 name: "SLiAM: Build Corapp, API Service, UI"
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        description: "Build artifact version tag"
+        type: string
+        default: "latest"
+        required: false
   workflow_dispatch:
     inputs:
       version:

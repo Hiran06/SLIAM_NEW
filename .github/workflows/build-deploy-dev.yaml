@@ -1,0 +1,46 @@
+---
+name: "Deploy Dev (latest)"
+
+env:
+  JFROG_URL: ncratleos.jfrog.io
+  JFROG_URI: sliam2025-docker-releases
+  JFROG_USER: SA330222@ncratleos.com
+
+on:
+  push:
+    branches:
+      - rw/Dev-Deploy
+  workflow_dispatch:
+    inputs:
+      deploy_cordapp:
+        description: "Deploy Cordapp?"
+        type: boolean
+        default: true
+      deploy_api:
+        description: "Deploy API Service?"
+        type: boolean
+        default: false
+      deploy_ui:
+        description: "Deploy Frontend UI?"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-pipeline.yaml
+    with:
+      version: latest
+    secrets: inherit
+
+  deploy:
+    needs: build
+    uses: ./.github/workflows/deploy-pipeline.yaml
+    with:
+      environment: dev
+      deploy_cordapp: ${{ inputs.deploy_cordapp }}
+      deploy_api: ${{ inputs.deploy_api }}
+      deploy_ui: ${{ inputs.deploy_ui }}
+      cordapp_version: latest
+      api_version: latest
+      ui_version: latest
+    secrets: inherit

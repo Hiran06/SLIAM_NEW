@@ -1,6 +1,47 @@
 name: "SLiAM: Deploy Cordapp, API Service, UI"
 
 on:
+
+  workflow_call:
+    inputs:
+      environment:
+        description: "Target environment to deploy to (e.g., dev, test, prod)"
+        type: string
+        required: true
+
+      deploy_cordapp:
+        description: "Whether to deploy the Cordapp component"
+        type: boolean
+        required: true
+
+      deploy_api:
+        description: "Whether to deploy the API service"
+        type: boolean
+        required: true
+
+      deploy_ui:
+        description: "Whether to deploy the frontend UI"
+        type: boolean
+        required: true
+
+      cordapp_version:
+        description: "Cordapp artifact version"
+        type: string
+        default: "latest"
+        required: false
+
+      api_version:
+        description: "API artifact version"
+        type: string
+        default: "latest"
+        required: false
+
+      ui_version:
+        description: "UI artifact version"
+        type: string
+        default: "latest"
+        required: false
+
   workflow_dispatch:
     inputs:
       environment:
