@@ -96,14 +96,14 @@ jobs:
       # CORDAPPS : Deploy (Jar) 
       # -------------------------------
       - name: Download Cordapp release Assets (JAR)
-        if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
         uses: actions/download-artifact@v4
         with:
           name: cordapp-jars
           path: .
 
       - name: Verify Downloaded Cordapp Artifacts
-        if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
         run: |
           ls -Rlth ./cordapp-jars.tar.gz
           echo "🗜️ extracting Cordapp archive..."
@@ -114,10 +114,10 @@ jobs:
           echo "-------------------------"
 
       - name: Deploy Cordapp JAR
-        if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
         run: |
           echo "🧭 Environment Name: ${ENVIRONMENT}"
-          echo "🧭 Corda environment ${{ vars.CORDA_ENV }}"
+          echo "🧭 Corda environment: ${{ vars.CORDA_ENV }}"
           echo "🔖 Deploy Cordapp version: ${VERSION:-latest}"
           echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
 
