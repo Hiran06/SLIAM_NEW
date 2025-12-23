@@ -97,13 +97,10 @@ jobs:
       # -------------------------------
       - name: Download Cordapp release Assets (JAR)
         if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
-        env:
-          ENVIRONMENT: ${ENVIRONMENT}
-          CORDAPPS_VERSION_INPUT: ${VERSION}
         uses: dsaltares/fetch-gh-release-asset@1.1.2
         with:
           repo: ${{ github.repository }}
-          version: ${{ env.VERSION }}
+          version: ${{ github.ref }}
           file: "cordapp-jars.tar.gz"
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -158,15 +155,15 @@ jobs:
         uses: dsaltares/fetch-gh-release-asset@1.1.2
         with:
           repo: ${{ github.repository }}
-          version: '${{ env.VERSION }}'
+          version: '${{ github.ref }}'
           file: "ui-${{ env.ENVIRONMENT }}.tar.gz"
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Verify Downloaded UI Artifacts
         if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
         run: |
-          ls -Rlth ./ui-${VERSION}.tar.gz
-          tar xvzf ./ui-${VERSION}.tar.gz
+          ls -Rlth ./ui-${ENVIRONMENT}.tar.gz
+          tar xvzf ./ui-${ENVIRONMENT}.tar.gz
           ls -l ./ui-*
 
       - name: Deploy Frontend UI
