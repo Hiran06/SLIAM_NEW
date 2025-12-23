@@ -164,16 +164,13 @@ jobs:
 
       - name: Deploy Frontend UI
         if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
-        env:
-          ENVIRONMENT: ${ENVIRONMENT}
-          UI_VERSION_INPUT: ${VERSION}
         run: |
           set -e
           echo "🧭 Environment: ${ENVIRONMENT}"
-          echo "🔖 Input version: ${UI_VERSION_INPUT}"
+          echo "🔖 Input version: ${VERSION}"
           echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
 
-          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.UI_VERSION_INPUT }}-${{ env.ENVIRONMENT }}"
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.VERSION }}-${{ env.ENVIRONMENT }}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}-ui-nginx"
           echo "🧭 Frontend UI Image Name: ${IMAGE_NAME}"
 
