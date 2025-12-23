@@ -28,6 +28,8 @@ on:
 
 jobs:
   resolve_version:
+    env:
+      RESOLVED_VERSION: ${{ inputs.version || github.event.inputs.version || vars.BASE_VERSION }}
     name: "SLiAM : Resolve Version"
     runs-on: ubuntu-latest
     outputs:
@@ -36,14 +38,16 @@ jobs:
       - name: Resolve Version
         id: setver
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            BASE_VERSION="${{ github.event.inputs.version }}"
+          BASE_VERSION="${RESOLVED_VERSION}"
+
+          # If BASE_VERSION is exactly "latest", don't append the run number
+          if [ "$BASE_VERSION" = "latest" ]; then
+            VERSION="$BASE_VERSION"
           else
-            BASE_VERSION="${{ vars.BASE_VERSION }}"
+            VERSION="$BASE_VERSION.v${{ github.run_number }}"
           fi
 
-          VERSION="$BASE_VERSION.v${{ github.run_number }}"
-          echo "VERSION=$VERSION"
+          echo "VERSION resolved to: $VERSION"
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
 
   # ------------------------------------- 

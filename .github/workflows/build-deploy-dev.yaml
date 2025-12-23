@@ -27,19 +27,21 @@ on:
 
 jobs:
   build:
+    name: Build (Dev)
     uses: ./.github/workflows/build-pipeline.yaml
     with:
       version: latest
     secrets: inherit
 
   deploy:
+    name: Deploy (Dev)
     needs: build
     uses: ./.github/workflows/deploy-pipeline.yaml
     with:
       environment: dev
-      deploy_cordapp: ${{ inputs.deploy_cordapp }}
-      deploy_api: ${{ inputs.deploy_api }}
-      deploy_ui: ${{ inputs.deploy_ui }}
+      deploy_cordapp: ${{ inputs.deploy_cordapp || true }}
+      deploy_api: ${{ inputs.deploy_api || true }}
+      deploy_ui: ${{ inputs.deploy_ui || true }}
       cordapp_version: latest
       api_version: latest
       ui_version: latest
