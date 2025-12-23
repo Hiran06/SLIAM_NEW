@@ -97,12 +97,10 @@ jobs:
       # -------------------------------
       - name: Download Cordapp release Assets (JAR)
         if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
-        uses: dsaltares/fetch-gh-release-asset@1.1.2
+        uses: actions/download-artifact@v4
         with:
-          repo: ${{ github.repository }}
-          version: ${{ github.ref }}
-          file: "cordapp-jars.tar.gz"
-          token: ${{ secrets.GITHUB_TOKEN }}
+          name: cordapp-jars
+          path: .
 
       - name: Verify Downloaded Cordapp Artifacts
         if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
@@ -150,14 +148,12 @@ jobs:
       # -------------------------------------
       # UI : Deploy Frontend UI 
       # -------------------------------------
-      - name: Download Frontend UI release Assets (Artifacts)
+      - name: Download Frontend UI artifacts
         if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
-        uses: dsaltares/fetch-gh-release-asset@1.1.2
+        uses: actions/download-artifact@v4
         with:
-          repo: ${{ github.repository }}
-          version: '${{ github.ref }}'
-          file: "ui-${{ env.ENVIRONMENT }}.tar.gz"
-          token: ${{ secrets.GITHUB_TOKEN }}
+          name: ui-${{ env.ENVIRONMENT }}
+          path: .
 
       - name: Verify Downloaded UI Artifacts
         if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
@@ -177,7 +173,7 @@ jobs:
           echo "🔖 Input version: ${UI_VERSION_INPUT}"
           echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
 
-          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.UI_VERSION_INPUT }}-${ENVIRONMENT}"
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.UI_VERSION_INPUT }}-${{ env.ENVIRONMENT }}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}-ui-nginx"
           echo "🧭 Frontend UI Image Name: ${IMAGE_NAME}"
 
