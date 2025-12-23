@@ -8,6 +8,14 @@ on:
         type: string
         default: "latest"
         required: false
+
+      # Only available to callers; not shown to users in dispatch
+      env_matrix:
+        description: 'JSON array of environment names for matrix'
+        type: string
+        default: '["dev"]'
+        required: false
+
   workflow_dispatch:
     inputs:
       version:
@@ -177,7 +185,10 @@ jobs:
     needs: resolve_version
     strategy:
       matrix:
-        env_name: [dev, uat, staging, prod]
+        # Use caller-provided env_matrix if present; otherwise use default.
+        # For standalone runs (workflow_dispatch), inputs.env_matrix is absent,
+        # so it falls back cleanly to the default.
+        env_name: ${{ fromJSON(inputs.env_matrix || '["dev","uat","staging","prod"]') }}
     environment: ${{ matrix.env_name }}
     env:
       # VERSION: ${{ github.event.inputs.version || format('1.2.0.v{0}', github.run_number) }}
