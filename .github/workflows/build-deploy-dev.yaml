@@ -33,16 +33,164 @@ jobs:
       version: latest
     secrets: inherit
 
-  deploy:
+  deploy_sliam:
     name: Deploy (Dev)
-    needs: build
-    uses: ./.github/workflows/deploy-pipeline.yaml
-    with:
-      environment: dev
-      deploy_cordapp: ${{ inputs.deploy_cordapp || true }}
-      deploy_api: ${{ inputs.deploy_api || true }}
-      deploy_ui: ${{ inputs.deploy_ui || true }}
-      cordapp_version: latest
-      api_version: latest
-      ui_version: latest
-    secrets: inherit
+    runs-on: cpet-defined-gh-runner2-ubuntu-20.04-16core
+    environment: dev
+    permissions:
+      contents: read
+
+    env:
+      ENVIRONMENT: dev
+      TENANT_ID: ${{ vars.AZ_TENANT_ID}}
+      SUBSCRIPTION_ID: ${{ vars.AZ_SUBSCRIPTION_ID }}
+      RG_NAME: ${{ vars.AZ_RG_NAME }}
+      CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+      APP_ID: ${{ vars.AZ_APP_ID }}
+      CLIENT_SECRET: ${{ secrets.AZ_CLIENT_SECRET }}
+      VERSION: latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Azure CLI Login (SP)
+        run: |
+          az login --service-principal \
+            --username $APP_ID \
+            --password $CLIENT_SECRET \
+            --tenant $TENANT_ID
+          az account set --subscription $SUBSCRIPTION_ID
+      
+      - name: Installing Dependencies...
+        run: |
+          az aks install-cli
+      
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group $RG_NAME \
+            --name $CLUSTER_NAME \
+            --overwrite-existing
+          # Convert for AAD auth if enabled
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl config current-context
+
+      - name: Verify AKS connection
+        run: | 
+          echo "Checking Kubernetes Contexts"
+          kubectl config get-contexts
+          echo " "
+          kubectl get nodes
+          echo " "
+      
+      - name: Configure Github CLI
+        run: |
+          echo "${{ github.token }}" | gh auth login --with-token
+          gh auth status
+          echo "Verify available releases..."
+          gh release list --limit 5
+
+      # ------------------------------- 
+      # CORDAPPS : Deploy (Jar) 
+      # -------------------------------
+      - name: Download Cordapp release Assets (JAR)
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        env:
+          ENVIRONMENT: ${ENVIRONMENT}
+          CORDAPPS_VERSION_INPUT: ${VERSION}
+        uses: dsaltares/fetch-gh-release-asset@1.1.2
+        with:
+          repo: ${{ github.repository }}
+          version: 'tags/v${{ env.CORDAPPS_VERSION_INPUT }}'
+          file: "cordapp-jars.tar.gz"
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Downloaded Cordapp Artifacts
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        run: |
+          ls -Rlth ./cordapp-jars.tar.gz
+          echo "🗜️ extracting Cordapp archive..."
+          tar -xvzf cordapp-jars.tar.gz
+          echo "📁 Extracted successfully!"
+          echo "-------------------------"
+          ls -ltrh cordapp-jars/
+          echo "-------------------------"
+
+      - name: Deploy Cordapp JAR
+        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        run: |
+          echo "🧭 Environment Name: ${ENVIRONMENT}"
+          echo "🧭 Corda environment ${{ vars.CORDA_ENV }}"
+          echo "🔖 Deploy Cordapp version: ${VERSION:-latest}"
+          echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
+
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${VERSION}"
+          DEPLOYMENT="${{ vars.CORDA_ENV }}"
+          echo "🧭 Sliam Cordapp Image Name: ${IMAGE_NAME}"
+
+          kubectl set image deployment/${DEPLOYMENT}-ncr *=${IMAGE_NAME} -n ${DEPLOYMENT}-ncr
+          kubectl set image deployment/${DEPLOYMENT}-client *=${IMAGE_NAME} -n ${DEPLOYMENT}-client
+          echo "✅ Cordapp deployment successful!"
+
+      # -------------------------------------
+      # API Service : Deploy Container Image 
+      # -------------------------------------
+      - name: Deploy API Service (Image)
+        if: ${{ github.event.inputs.deploy_api == 'true' }}
+        run: |
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
+          DEPLOYMENT="${{ vars.CORDA_ENV }}-api-service"
+          echo "🧭 Environment Name: ${ENVIRONMENT}"
+          echo "🔖 API Service Image Tag: ${VERSION}"
+          echo "🧭 API Service Image Name: ${IMAGE_NAME}"
+
+          kubectl set image deployment/${DEPLOYMENT} api-service=${IMAGE_NAME} -n ${DEPLOYMENT}
+          # kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
+          echo "✅ API Service deployment completed."
+
+      # -------------------------------------
+      # UI : Deploy Frontend UI 
+      # -------------------------------------
+      - name: Download Frontend UI release Assets (Artifacts)
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        uses: dsaltares/fetch-gh-release-asset@1.1.2
+        with:
+          repo: ${{ github.repository }}
+          version: '${{ env.VERSION }}-${{ env.ENVIRONMENT }}'
+          file: "ui-${{ env.ENVIRONMENT }}.tar.gz"
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Downloaded UI Artifacts
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        run: |
+          ls -Rlth ./ui-${VERSION}.tar.gz
+          tar xvzf ./ui-${VERSION}.tar.gz
+          ls -l ./ui-*
+
+      - name: Deploy Frontend UI
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        env:
+          ENVIRONMENT: ${ENVIRONMENT}
+          UI_VERSION_INPUT: ${VERSION}
+        run: |
+          set -e
+          echo "🧭 Environment: ${ENVIRONMENT}"
+          echo "🔖 Input version: ${UI_VERSION_INPUT}"
+          echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
+
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.UI_VERSION_INPUT }}-${ENVIRONMENT}"
+          DEPLOYMENT="${{ vars.CORDA_ENV }}-ui-nginx"
+          echo "🧭 Frontend UI Image Name: ${IMAGE_NAME}"
+
+          kubectl set image deployment/${DEPLOYMENT} *=${IMAGE_NAME} -n ${DEPLOYMENT}
+          # kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
+          echo "✅ Frontend UI deployment completed"
+
+      - name: Cleanup
+        if: always()
+        run: |
+          echo "🧹 Cleaning up Azure and Kubernetes credentials..."
+          az logout || true
+          rm -rf ~/.azure ~/.kube
+          echo "✅ Cleanup completed."
