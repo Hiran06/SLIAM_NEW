@@ -33,8 +33,9 @@ jobs:
       version: latest
     secrets: inherit
 
-  deploy_sliam:
+  deploy:
     name: Deploy (Dev)
+    needs: build
     runs-on: cpet-defined-gh-runner2-ubuntu-20.04-16core
     environment: dev
     permissions:
@@ -95,19 +96,19 @@ jobs:
       # CORDAPPS : Deploy (Jar) 
       # -------------------------------
       - name: Download Cordapp release Assets (JAR)
-        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
         env:
           ENVIRONMENT: ${ENVIRONMENT}
           CORDAPPS_VERSION_INPUT: ${VERSION}
         uses: dsaltares/fetch-gh-release-asset@1.1.2
         with:
           repo: ${{ github.repository }}
-          version: 'tags/v${{ env.CORDAPPS_VERSION_INPUT }}'
+          version: ${{ env.VERSION }}
           file: "cordapp-jars.tar.gz"
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Verify Downloaded Cordapp Artifacts
-        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
         run: |
           ls -Rlth ./cordapp-jars.tar.gz
           echo "🗜️ extracting Cordapp archive..."
@@ -118,7 +119,7 @@ jobs:
           echo "-------------------------"
 
       - name: Deploy Cordapp JAR
-        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ true || github.event.inputs.deploy_cordapp == 'true' }}
         run: |
           echo "🧭 Environment Name: ${ENVIRONMENT}"
           echo "🧭 Corda environment ${{ vars.CORDA_ENV }}"
@@ -137,12 +138,12 @@ jobs:
       # API Service : Deploy Container Image 
       # -------------------------------------
       - name: Deploy API Service (Image)
-        if: ${{ github.event.inputs.deploy_api == 'true' }}
+        if: ${{ true || github.event.inputs.deploy_api == 'true' }}
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}-api-service"
           echo "🧭 Environment Name: ${ENVIRONMENT}"
-          echo "🔖 API Service Image Tag: ${VERSION}"
+          echo "🔖 API Service Image Tag: ${VERSION:-latest}"
           echo "🧭 API Service Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT} api-service=${IMAGE_NAME} -n ${DEPLOYMENT}
@@ -153,23 +154,23 @@ jobs:
       # UI : Deploy Frontend UI 
       # -------------------------------------
       - name: Download Frontend UI release Assets (Artifacts)
-        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
         uses: dsaltares/fetch-gh-release-asset@1.1.2
         with:
           repo: ${{ github.repository }}
-          version: '${{ env.VERSION }}-${{ env.ENVIRONMENT }}'
+          version: '${{ env.VERSION }}'
           file: "ui-${{ env.ENVIRONMENT }}.tar.gz"
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Verify Downloaded UI Artifacts
-        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
         run: |
           ls -Rlth ./ui-${VERSION}.tar.gz
           tar xvzf ./ui-${VERSION}.tar.gz
           ls -l ./ui-*
 
       - name: Deploy Frontend UI
-        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
         env:
           ENVIRONMENT: ${ENVIRONMENT}
           UI_VERSION_INPUT: ${VERSION}
