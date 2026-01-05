@@ -189,7 +189,7 @@ const NCRAssetList = () => {
       title: (
         <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
           <TableCustomSorter
-            title="Address"
+            title="Address Line 1"
             sortOrder={sortOrder}
             column="address"
             sortBy={sortBy}
@@ -203,6 +203,60 @@ const NCRAssetList = () => {
           props,
           'address',
           'Address',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      render: (text, record) => (
+        <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+          {text}
+        </div>
+      ),
+    },
+    {
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
+          <TableCustomSorter
+            title="Address Line 2"
+            sortOrder={sortOrder}
+            column="address"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      key: `addressLine2`,
+      dataIndex: `addressLine2`,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'address',
+          'Address Line 2',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      render: (text, record) => (
+        <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+          {text}
+        </div>
+      ),
+    },
+    {
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('ncrSiteId')}>
+          <TableCustomSorter
+            title="Site Number"
+            sortOrder={sortOrder}
+            column="ncrSiteId"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      key: `ncrSiteId`,
+      dataIndex: `ncrSiteId`,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'ncrSiteId',
+          'Site Number',
           setMultipleFilters,
           multipleFilters
         ),
