@@ -667,11 +667,17 @@ const NCRAssetList = () => {
           )} */}
           {canUpdateServiceTag() && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
-              <label htmlFor="service-tag-note">Note:</label>
+              <label
+                htmlFor="service-tag-note"
+                className={serviceTagNoteError ? 'text-red-500' : ''}
+              >
+                Note*
+              </label>
               <Input.TextArea
                 rows={4}
                 id="service-tag-note"
                 className="mt-3 w-full"
+                placeholder="add a note"
                 onChange={(e) =>
                   handleServiceTagValueNoteChange(e.target.value)
                 }
@@ -749,10 +755,16 @@ const NCRAssetList = () => {
           )} */}
           {canUpdateSiteName() && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
-              <label htmlFor="site-name-note">Note:</label>
+              <label
+                htmlFor="site-name-note"
+                className={siteNameNoteError ? 'text-red-500' : ''}
+              >
+                Note*
+              </label>
               <Input.TextArea
                 rows={4}
                 id="site-name-note"
+                placeholder="add a note"
                 className="mt-3 w-full"
                 onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
               />
