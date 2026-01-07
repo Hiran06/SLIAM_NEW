@@ -2,6 +2,8 @@ package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.enum.AccountSiteStatus
+import com.r3.ncr.api.repository.FileUploadLogRepository
+import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.flows.FlowResult
@@ -50,12 +52,13 @@ abstract class MacMoveBulkExporter : BaseBulkExporter() {
 
 open class MacMoveBulkExporterImpl(
     private val ncrRpcConnection: CordaRPCConnection,
-    private val cachingService: CachingService
+    private val cachingService: CachingService,
+    private val fileUploadLogService: FileUploadLogService
 ) : MacMoveBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
         logger.info("Processing MacMoveBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val macMoveBulkFile = File(baseFileLocation, "MAC-Move-$fileIdentifier.csv")
@@ -111,6 +114,9 @@ open class MacMoveBulkExporterImpl(
                         )
                     }
                     pageNumber++
+                    if(recordCounter % 2000 == 0) {
+                        fileUploadLogService.updateExecutionTime(fileIdentifier, startTs)
+                    }
                 } while (((pageSpec.pageSize.toLong()) * (pageNumber - 1)) <= (flowResult.result?.totalStatesAvailable ?: 0L))
 
                 csvPrinter.flush()
@@ -138,7 +144,7 @@ open class StubMacMoveBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
         logger.info("Processing MacMoveBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val macMoveBulkFile = File(baseFileLocation, "MAC-Move-$fileIdentifier.csv")

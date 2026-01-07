@@ -4,11 +4,12 @@ import org.hibernate.ScrollMode
 import org.hibernate.ScrollableResults
 import java.io.BufferedWriter
 import java.io.File
+import java.time.LocalDateTime
 import org.hibernate.query.Query as HibernateQuery
 
 abstract class BaseBulkExporter {
 
-    abstract fun processExportFile(baseFileLocation: String, fileIdentifier: String): File
+    abstract fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File
 
     fun prepareSummaryHeader(outWriter: BufferedWriter, headers: List<String>) {
         headers.forEach { header ->

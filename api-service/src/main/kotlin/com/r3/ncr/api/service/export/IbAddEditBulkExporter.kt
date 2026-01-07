@@ -57,7 +57,7 @@ open class IbAddEditBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
         logger.info("Processing IbAddEditBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val ibAddEditFile = File(baseFileLocation, "IB-Add-Edit-$fileIdentifier.csv")

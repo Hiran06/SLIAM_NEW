@@ -22,15 +22,16 @@ class BulkExportEventListener(
 
     @Async
     override fun onApplicationEvent(event: BulkExportEvent) {
-        val startTimeStamp = LocalDateTime.now()
+        val startTimeStamp = System.currentTimeMillis()
         val fileUploadLog: FileUploadLog = fileUploadLogService.getById(event.fileLogId)
 
         val persistExportFile = importExportService.performExport(
             event.importFileType,
             fileUploadLog.fileLocation!!,
-            event.fileLogId
+            event.fileLogId,
+            startTimeStamp
         )
-        val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+        val totalTimeTaken = System.currentTimeMillis() - startTimeStamp
         logger.info("Total time taken for importing of (fileType,LogId,outputFile,millis) : (${event.importFileType.name}, ${event.fileLogId},  $persistExportFile, $totalTimeTaken)")
         fileUploadLogService.saveFile(
             fileUploadLog.copy(

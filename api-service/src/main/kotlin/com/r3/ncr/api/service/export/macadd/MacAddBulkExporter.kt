@@ -8,6 +8,7 @@ import com.r3.ncr.api.model.ServiceCoverageWeekDay
 import com.r3.ncr.api.model.SuggestedEntitlement
 import com.r3.ncr.api.model.enum.CoverageWeekDay
 import com.r3.ncr.api.repository.*
+import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
@@ -38,13 +39,14 @@ open class MacAddBulkExporterImpl(
     private val serviceCoverageRepository: ServiceCoverageRepository,
     private val contractRepository: ContractRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
-    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
+    private val fileUploadLogService: FileUploadLogService
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val dateFormatter = DateTimeFormatter.ofPattern("dd-MMM-yyyy")
@@ -375,6 +377,8 @@ open class MacAddBulkExporterImpl(
                             count++
                         }
                         pageNumber++
+                        fileUploadLogService.updateExecutionTime(fileIdentifier, startTs)
+
                 } while ((pageSpec.pageSize * (pageNumber - 1)) <= (pageResult.totalStatesAvailable))
             }
         }
@@ -462,7 +466,7 @@ open class StubMacAddBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, startTs: Long): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")

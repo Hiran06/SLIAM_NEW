@@ -10,6 +10,8 @@ import org.springframework.core.io.UrlResource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
 import java.net.MalformedURLException
 import java.nio.file.Path
 import java.nio.file.Paths.get
@@ -20,11 +22,12 @@ interface FileUploadLogService {
     fun listFile(paramMap: Map<String, String>, pageable: Pageable): Page<FileUploadLog>
     fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String)
     fun getLatestUploadsForEachFileType(): List<FileUploadLog>
+    fun updateExecutionTime(fileId: String, executionTime: Long)
 
 }
 
 @Service
-class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLogRepository) : FileUploadLogService {
+open class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLogRepository) : FileUploadLogService {
 
     override fun saveFile(file: FileUploadLog): FileUploadLog = fileUploadLogRepository.save(file)
 
@@ -46,6 +49,13 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
             FileType.PIDMaster
         )
         return fileUploadLogRepository.findLatestUploadsForEachFileType(fileTypes)
+    }
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    override fun updateExecutionTime(fileId: String, executionTime: Long) {
+        fileUploadLogRepository.updateProgressStatusForCompleteExtract(
+            fileId, System.currentTimeMillis() - executionTime
+        )
     }
 
     override fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String) {
