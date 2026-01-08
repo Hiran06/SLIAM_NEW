@@ -356,6 +356,7 @@ const CustomerMapTable = ({
     setValidationErr({});
     const customerMapRow = customerMapData.filter((row) => row.id !== '');
     setCustomerMapData(customerMapRow);
+    setServiceNbr(undefined);
   };
 
   const handleDelete = (record: CustomerMapType) => {
