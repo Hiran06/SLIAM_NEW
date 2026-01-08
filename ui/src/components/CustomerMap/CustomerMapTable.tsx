@@ -557,7 +557,7 @@ const CustomerMapTable = ({
         ),
       render: (record: CustomerMapType) =>
         !record.assetClass && !record.productId ? (
-          <Form.Item style={{ margin: '-5px', width: 160 }}>
+          <Form.Item style={{ margin: '-5px', width: 175 }}>
             {!customerMapLookupFetching ? (
               <AutoComplete
                 options={Array.from(
@@ -612,7 +612,7 @@ const CustomerMapTable = ({
         ),
       render: (record: CustomerMapType) =>
         !record.serviceId?.serviceNbr ? (
-          <Form.Item style={{ margin: '-5px', width: 160 }}>
+          <Form.Item style={{ margin: '-5px', width: 175 }}>
             {!customerMapLookupFetching ? (
               <AutoComplete
                 filterOption

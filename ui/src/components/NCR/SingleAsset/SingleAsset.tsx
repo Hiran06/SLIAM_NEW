@@ -356,7 +356,7 @@ const SingleAsset = () => {
                   {singleAsset?.serialNbr}
                 </p>
               </li>
-              <li>
+              {/* <li>
                 <p>
                   <span>Software Key ID: </span>
                   {singleAsset?.softwareKeyId}
@@ -367,7 +367,7 @@ const SingleAsset = () => {
                   <span>Location: </span>
                   {singleAsset?.site?.name}
                 </p>
-              </li>
+              </li> */}
               {/* <li>
                 <p>
                   <span>Retired: </span>
