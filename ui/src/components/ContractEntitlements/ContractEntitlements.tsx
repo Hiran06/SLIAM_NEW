@@ -155,6 +155,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       <Col span={24}>
         <Card title="Current Service Contracts" className=" snaps">
           <Table
+            rowHoverable={false}
             columns={columns}
             rowKey={(record) => record.id!}
             dataSource={filterRemovedServices(contractServices)}

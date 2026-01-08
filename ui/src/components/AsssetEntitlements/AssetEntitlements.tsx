@@ -226,6 +226,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
           }
         >
           <Table
+            rowHoverable={false}
             columns={columns}
             rowKey={(record) => record.serviceNbr!}
             dataSource={filterRemovedServices(singleAsset?.services)}

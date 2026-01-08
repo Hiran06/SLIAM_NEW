@@ -53,6 +53,7 @@ const ServicesTable: React.FC<tableDataProps> = ({ tableData }) => {
       <Col span={24}>
         <Card title="Service Contracts" className="h-full">
           <Table
+            rowHoverable={false}
             columns={columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}

@@ -613,6 +613,7 @@ const NCRAssetList = () => {
           <br />
           <div className="asset-list-map-table-wrapper pt-3">
             <Table
+              rowHoverable={false}
               columns={columns}
               rowKey={(record) => record.assetId!}
               dataSource={

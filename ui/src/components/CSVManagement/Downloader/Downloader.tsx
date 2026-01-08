@@ -365,6 +365,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
           }
         >
           <Table
+            rowHoverable={false}
             columns={columns}
             loading={isLoading}
             dataSource={recentDownloads}

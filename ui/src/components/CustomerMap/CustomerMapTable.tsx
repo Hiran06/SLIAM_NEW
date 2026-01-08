@@ -1051,6 +1051,7 @@ const CustomerMapTable = ({
 
             <div className="customer-map-table-wrapper pt-3">
               <Table
+                rowHoverable={false}
                 columns={columns}
                 rowKey={(record) => record.id!}
                 dataSource={customerMapData}

@@ -410,6 +410,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         <Card title={tableTitle !== '' ? tableTitle : ''} className="h-full">
           <br />
           <Table
+            rowHoverable={false}
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}

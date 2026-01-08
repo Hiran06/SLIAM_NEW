@@ -361,6 +361,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             />
           </div>
           <Table
+            rowHoverable={false}
             columns={columns}
             rowKey={(record) => record.id!}
             dataSource={contracts?.data}

@@ -309,6 +309,7 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
           }
         >
           <Table
+            rowHoverable={false}
             columns={columns}
             loading={isLoading}
             dataSource={recentReports}

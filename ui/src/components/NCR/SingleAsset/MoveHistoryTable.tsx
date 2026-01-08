@@ -65,6 +65,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Date',
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
+      width: '10%',
       render: (text, record) => {
         if (record?.lastScannedTimeStamp === undefined) {
           return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
@@ -76,6 +77,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Site Coordinates',
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
+      width: '15%',
       render: (_text, record) => {
         if (record?.site?.geotag) {
           return record?.site?.geotag[0]?.concat(', ', record?.site?.geotag[1]);
@@ -97,6 +99,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'NCR Site ID',
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
+      width: '15%',
       render: (_text, record) => {
         return record?.site?.ncrSiteId;
       },
@@ -105,6 +108,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Location Status',
       dataIndex: 'siteStatus',
       key: 'siteStatus',
+      width: '15%',
       render: (_text, record) => {
         let color = 'gray';
         let displayText = 'NO STATUS';
@@ -134,6 +138,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Date',
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
+      width: '10%',
       render: (_text, record) => {
         if (record?.hasOwnProperty('isPreviousSite')) {
           if (record?.isPreviousSite?.lastScannedTimeStamp === undefined) {
@@ -160,6 +165,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Geotag Coordinates',
       dataIndex: 'postalCode',
       key: 'postalCode',
+      width: '15%',
       render: (_text, record) => {
         if (record?.hasOwnProperty('isPreviousSite')) {
           if (record?.isPreviousSite?.geotag) {
@@ -196,6 +202,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'NCR Site ID',
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
+      width: '15%',
       render: (_text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
           return record?.isPreviousSite?.ncrSiteId;
@@ -207,6 +214,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Location Status',
       dataIndex: 'siteStatus',
       key: 'siteStatus',
+      width: '15%',
       render: (_text, record) => {
         let color = 'gray';
         let displayText = 'NO STATUS';
@@ -256,8 +264,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
     <Row>
       <Col span={24}>
         <div title="Current Site" className="p-4">
-          <h4 className="font-semibold my-2">Current Site</h4>
+          <h4 className="font-semibold my-2 text-xl">Current Site</h4>
           <Table
+            rowHoverable={false}
             columns={columnParams || columns}
             rowKey={(record) => record.id}
             dataSource={[currentTableData]}
@@ -269,8 +278,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
           />
         </div>
         <div title="Geotag History" className=" p-4">
-          <h4 className="font-semibold my-2">Geotag History</h4>
+          <h4 className="font-semibold my-2 text-xl">Geotag History</h4>
           <Table
+            rowHoverable={false}
             columns={columnsHistory}
             rowKey={(record) => record?.id}
             dataSource={getTableData()}

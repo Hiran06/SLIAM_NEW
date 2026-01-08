@@ -510,6 +510,7 @@ const TabServiceTag = () => {
             </div>
             <div>
               <Table
+                rowHoverable={false}
                 columns={columns}
                 rowKey={(record) => record.id!}
                 dataSource={serviceTagRows?.data}

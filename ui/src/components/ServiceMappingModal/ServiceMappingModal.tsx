@@ -113,6 +113,7 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
     >
       <Card>
         <Table
+          rowHoverable={false}
           columns={columns}
           id="recent-uploads"
           rowKey={(record) => record.id!}

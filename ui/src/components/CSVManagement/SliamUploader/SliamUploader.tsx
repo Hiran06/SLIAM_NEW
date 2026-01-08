@@ -647,6 +647,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             </div>
             <br />
             <Table
+              rowHoverable={false}
               columns={columnsUploads}
               id="recent-uploads"
               rowKey={(record) => record.id!}
