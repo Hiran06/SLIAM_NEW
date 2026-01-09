@@ -19,6 +19,8 @@ import {
   Alert,
   Empty,
   Input,
+  RadioChangeEvent,
+  Radio,
 } from 'antd';
 import './Downloader.scss';
 import { ColumnsType } from 'antd/lib/table';
@@ -61,6 +63,12 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const [customerNbr, setCustomerNbr] = useState<string>('');
   const [customerNbrValidation, setCustomerNbrValidation] =
     useState<string>('');
+
+  const [fileType, setFileType] = useState<string>('');
+
+  const onFileTypeChange = (e: RadioChangeEvent) => {
+    setFileType(e.target.value);
+  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -313,19 +321,35 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
           )}
           <div className="flex flex-col justify-between">
             <div>
-              <div className="w-full flex flex-col mb-4 justify-start text-left">
-                <label htmlFor="customer-number">
-                  Customer Number{' '}
-                  <Tooltip title="Enter the customer number for which you want to request the SLiAM data extract in comma separated format.">
-                    <InfoCircleFilled style={{ color: '#004E42' }} />
-                  </Tooltip>
-                </label>
-                <Input
-                  id="customer-number"
-                  value={customerNbr}
-                  placeholder="Eg 123567, 765432, 987654"
-                  onChange={(e) => setCustomerNbr(e.target.value)}
-                />
+              <div className="w-full flex flex-col mb-4 justify-start text-left gap-4">
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="filesType">Select Extract Type</label>
+                  <Radio.Group
+                    id="filesType"
+                    onChange={onFileTypeChange}
+                    value={fileType}
+                    options={[
+                      { value: 'mac-only', label: 'MAC Files' },
+                      { value: 'other-files', label: 'Other Files' },
+                    ]}
+                  />
+                </div>
+                {fileType === 'mac-only' && (
+                  <div>
+                    <label htmlFor="customer-number">
+                      Customer Number{' '}
+                      <Tooltip title="Enter the customer number for which you want to request the SLiAM data extract in comma separated format.">
+                        <InfoCircleFilled style={{ color: '#004E42' }} />
+                      </Tooltip>
+                    </label>
+                    <Input
+                      id="customer-number"
+                      value={customerNbr}
+                      placeholder="Eg 123567, 765432, 987654"
+                      onChange={(e) => setCustomerNbr(e.target.value)}
+                    />
+                  </div>
+                )}
               </div>
             </div>
             {customerNbrValidation && (
@@ -337,6 +361,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
               onClick={() => requestExtract()}
               className="download-item flex gap-1"
               type="link"
+              disabled={fileType === ''}
             >
               <div className="icon-box">
                 <FileTextOutlined />
