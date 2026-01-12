@@ -3,6 +3,7 @@ package com.r3.ncr.api.corda
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
+import com.r3.ncr.api.service.export.macadd.MacAddBulkExporterImpl
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.service.support.DataResetService
 import com.r3.ncr.api.service.support.DataResetServiceImpl
@@ -117,13 +118,12 @@ open class CordaConfig {
         @Autowired nodeRPCConnection: NodeRPCConnection,
         @Autowired cachingService: CachingService,
         @Autowired serviceCoverageRepository: ServiceCoverageRepository,
-        @Autowired entitlementRepository: EntitlementRepository,
         @Autowired contractRepository: ContractRepository,
         @Autowired assetServicesRawRepository: AssetServicesRawRepository,
         @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository
     ): MacAddBulkExporterImpl {
         return MacAddBulkExporterImpl(
-            nodeRPCConnection.ncrRpcConnection, cachingService, serviceCoverageRepository, entitlementRepository, contractRepository,
+            nodeRPCConnection.ncrRpcConnection, cachingService, serviceCoverageRepository, contractRepository,
             assetServicesRawRepository, suggestedEntitlementRepository
         )
     }
