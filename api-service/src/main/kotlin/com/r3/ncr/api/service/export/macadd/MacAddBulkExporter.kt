@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.export.macadd
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.splitToList
 import com.r3.ncr.api.model.Contract
@@ -43,7 +44,7 @@ open class MacAddBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val dateFormatter = DateTimeFormatter.ofPattern("dd-MMM-yyyy")
@@ -465,7 +466,7 @@ open class StubMacAddBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")

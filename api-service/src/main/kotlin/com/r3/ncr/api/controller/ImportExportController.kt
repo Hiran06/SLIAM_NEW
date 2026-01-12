@@ -4,10 +4,7 @@ import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.dto.toFileUploadLogDto
-import com.r3.ncr.api.enums.FileImpexAction
-import com.r3.ncr.api.enums.FileType
-import com.r3.ncr.api.enums.FileUploadStatus
-import com.r3.ncr.api.enums.ImportEngineProcessingStatus
+import com.r3.ncr.api.enums.*
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.exception.DataIntegrityException
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.EXTRACT_IN_PROGRESS
@@ -362,31 +359,15 @@ open class ImportExportController(
     }
 
     @GetMapping("/export/complete-extract")
-    fun downloadCompleteExtract(principal: Principal, @RequestParam(name = "customerNbr") mcnString: String): ResponseEntity<Any> {
+    fun downloadCompleteExtract(
+        principal: Principal,
+        @RequestParam(name = "fileType") fileType: ExportFileType,
+        @RequestParam(name = "customerNbr", required = false) mcnString: String): ResponseEntity<Any> {
         logger.info("Downloading Complete Extract ")
         return try {
-            val mcns = if(mcnString.isBlank()){
-                throw ParameterValidationException("MCNs is mandatory")
-            }else{
-                val cns = mcnString.splitToList(",").map { it.trim() }
-                cns.map {
-                    val validity = it.validate(
-                        fieldName = "Customer Nbr",
-                        mandatory = true,
-                        maxLen = CustomerNbrValidation.maxLength,
-                        minLen = CustomerNbrValidation.minLength,
-                        rules = CustomerNbrValidation.rules
-                    )
-                    if(!validity.isValid){
-                        throw ParameterValidationException(validity.message)
-                    }
-                }
-                if(cns.size > 20){
-                    throw ParameterValidationException("Maximum of 20 MCNs allowed")
-                }
-                cns
-            }
-            executeExport(principal, FileType.complete_extract, mcns)
+            val mcns = if(fileType == ExportFileType.MAC_FILES) validateMCNs(mcnString) else emptyList()
+            val extractFileType = if(fileType == ExportFileType.MAC_FILES) FileType.complete_extract else FileType.non_mac_complete_extract
+            executeExport(principal, extractFileType, mcns)
         } catch (se: SystemBusyException){
             logger.error(se.formatMessage())
             return ResponseEntity(
@@ -415,6 +396,31 @@ open class ImportExportController(
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
+    }
+
+    private fun validateMCNs(mcnString: String): List<String>{
+        val mcns = if(mcnString.isBlank()){
+            throw ParameterValidationException("MCNs is mandatory")
+        }else{
+            val cns = mcnString.splitToList(",").map { it.trim() }
+            cns.map {
+                val validity = it.validate(
+                    fieldName = "Customer Nbr",
+                    mandatory = true,
+                    maxLen = CustomerNbrValidation.maxLength,
+                    minLen = CustomerNbrValidation.minLength,
+                    rules = CustomerNbrValidation.rules
+                )
+                if(!validity.isValid){
+                    throw ParameterValidationException(validity.message)
+                }
+            }
+            if(cns.size > 20){
+                throw ParameterValidationException("Maximum of 20 MCNs allowed")
+            }
+            cns
+        }
+        return mcns
     }
 
     @GetMapping("/export/unknown-site-geo-scan-report")

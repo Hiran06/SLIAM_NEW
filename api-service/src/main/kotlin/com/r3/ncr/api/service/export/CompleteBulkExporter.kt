@@ -1,5 +1,7 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.exception.UnsupportedExportFileTypeException
 import com.r3.ncr.api.extensions.ZipManager
 import com.r3.ncr.api.service.export.macadd.MacAddBulkExporter
 import org.slf4j.Logger
@@ -22,20 +24,31 @@ class CompleteBulkExporter(
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         val exportZipFile = File(baseFileLocation, "Complete-Extract-$fileIdentifier.zip")
         exportZipFile.createNewFile()
-        val exportFiles = listOf(
-            ibAddEditBulkExporter,
-            macAddBulkExporter,
-            macMoveBulkExporter,
-            macTerminateBulkExporter,
-            skippedAssetsExporter,
-            cdmAddEditBulkExporter,
-            customerListExporter
-        ).map { exporter ->
-            exporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs)
+
+        val exportFiles = if(fileType == FileType.complete_extract){
+            listOf(
+                macAddBulkExporter,
+                macMoveBulkExporter,
+                macTerminateBulkExporter,
+                customerListExporter
+            ).map { exporter ->
+                exporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, fileType)
+            }
+        }else if(fileType == FileType.non_mac_complete_extract){
+            listOf(
+                ibAddEditBulkExporter,
+                skippedAssetsExporter,
+                cdmAddEditBulkExporter
+            ).map { exporter ->
+                exporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, fileType)
+            }
+        }else{
+            throw UnsupportedExportFileTypeException()
         }
+
         try {
             zipManager.zip(exportFiles, exportZipFile)
         } finally {

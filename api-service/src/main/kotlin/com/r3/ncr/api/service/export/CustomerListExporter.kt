@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
@@ -23,7 +24,7 @@ open class CustomerListExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing Customer List")
         val startTimeStamp = System.currentTimeMillis()
         val customerListFile = File(baseFileLocation, "Customer-List-$fileIdentifier.csv")

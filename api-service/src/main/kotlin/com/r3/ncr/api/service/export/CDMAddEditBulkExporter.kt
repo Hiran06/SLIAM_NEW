@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.model.SiteNameUpdates
 import com.r3.ncr.api.repository.SiteNameUpdatesRepository
 import com.r3.ncr.api.utils.CsvUtils
@@ -29,7 +30,7 @@ open class CDMAddEditBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing CDMAddEditBulkExporter")
         val startTimeStamp = System.currentTimeMillis()
         val cdmAddEditFile = File(baseFileLocation, "CDM-Update-$fileIdentifier.csv")

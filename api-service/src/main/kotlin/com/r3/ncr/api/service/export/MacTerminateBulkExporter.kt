@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.repository.AssetServicesRawRepository
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.utils.CsvUtils
@@ -49,7 +50,7 @@ open class MacTerminateBulkExporterImpl(
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing MacTerminateBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val dateFormatter = DateTimeFormatter.ofPattern("dd-MMM-yyyy")
@@ -174,7 +175,7 @@ open class StubMacTerminateBulkExporterImpl(
     private val assetServicesRawRepository: AssetServicesRawRepository
 ) : MacTerminateBulkExporter() {
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         val macTerminateBulkFile = File(baseFileLocation, "MAC-Terminate-$fileIdentifier.csv")
         macTerminateBulkFile.createNewFile()
         return macTerminateBulkFile

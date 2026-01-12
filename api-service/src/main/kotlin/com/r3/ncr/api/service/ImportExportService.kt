@@ -72,11 +72,11 @@ class ImportExportServiceImpl(
         return try {
             when (uploadType) {
                 FileType.complete_extract -> {
-                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs)
+                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, uploadType)
                 }
 
                 FileType.new_scan_site_report -> {
-                    unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier, emptyList(), startTs)
+                    unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier, emptyList(), startTs, uploadType)
                 }
 
                 else -> {

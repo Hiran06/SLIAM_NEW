@@ -13,5 +13,11 @@ enum class FileType {
     new_scan_site_report,
     auto_rule_job,
     customer_asset_list_export,
-    customer_list
+    customer_list,
+    non_mac_complete_extract
+}
+
+enum class ExportFileType{
+    MAC_FILES,
+    NON_MAC_FILES,
 }

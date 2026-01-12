@@ -58,3 +58,8 @@ open class McnAPIException(
     message: String = "",
     cause: Throwable? = null
 ): Exception(message, cause)
+
+open class UnsupportedExportFileTypeException(
+    message: String = "",
+    cause: Throwable? = null
+): Exception(message, cause)

@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.repository.ServiceTagUpdatesRepository
 import com.r3.ncr.api.utils.CsvUtils
@@ -57,7 +58,7 @@ open class IbAddEditBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing IbAddEditBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val ibAddEditFile = File(baseFileLocation, "IB-Add-Edit-$fileIdentifier.csv")
