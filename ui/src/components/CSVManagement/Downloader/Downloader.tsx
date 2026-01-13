@@ -34,6 +34,7 @@ import {
   convertDate,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
+import { file } from 'zod/v4';
 
 type recentDownloadsType = {
   name: string;
@@ -269,7 +270,11 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       key: 'fileType',
       render: (fileType) => {
         if (fileType === 'complete_extract') {
-          return 'Complete Extract';
+          return 'Mac Extract';
+        }
+
+        if (fileType === 'non_mac_complete_extract') {
+          return 'Non-MAC Complete Extract';
         }
 
         return fileType;
