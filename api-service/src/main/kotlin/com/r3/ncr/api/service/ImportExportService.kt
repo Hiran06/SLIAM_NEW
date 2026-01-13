@@ -75,6 +75,10 @@ class ImportExportServiceImpl(
                     completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, uploadType)
                 }
 
+                FileType.non_mac_complete_extract -> {
+                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, uploadType)
+                }
+
                 FileType.new_scan_site_report -> {
                     unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier, emptyList(), startTs, uploadType)
                 }

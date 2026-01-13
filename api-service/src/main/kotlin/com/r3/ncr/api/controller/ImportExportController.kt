@@ -362,7 +362,7 @@ open class ImportExportController(
     fun downloadCompleteExtract(
         principal: Principal,
         @RequestParam(name = "fileType") fileType: ExportFileType,
-        @RequestParam(name = "customerNbr", required = false) mcnString: String): ResponseEntity<Any> {
+        @RequestParam(name = "customerNbr", required = false) mcnString: String = ""): ResponseEntity<Any> {
         logger.info("Downloading Complete Extract ")
         return try {
             val mcns = if(fileType == ExportFileType.MAC_FILES) validateMCNs(mcnString) else emptyList()

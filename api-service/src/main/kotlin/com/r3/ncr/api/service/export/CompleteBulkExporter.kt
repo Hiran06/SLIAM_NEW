@@ -25,7 +25,8 @@ class CompleteBulkExporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
-        val exportZipFile = File(baseFileLocation, "Complete-Extract-$fileIdentifier.zip")
+        val exportZipFile = if(fileType == FileType.complete_extract) File(baseFileLocation, "MAC-Extract-$fileIdentifier.zip")
+        else File(baseFileLocation, "Non-MAC-Extract-$fileIdentifier.zip")
         exportZipFile.createNewFile()
 
         val exportFiles = if(fileType == FileType.complete_extract){
