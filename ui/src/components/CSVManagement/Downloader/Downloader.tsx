@@ -24,6 +24,7 @@ import {
 } from 'antd';
 import './Downloader.scss';
 import { ColumnsType } from 'antd/lib/table';
+import { AxiosError } from 'axios';
 
 import CSVService from '../../../APIServices/CSVService';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
@@ -33,8 +34,6 @@ import {
   convertDate,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
-import { set } from 'zod/v4';
-import { AxiosError } from 'axios';
 
 type recentDownloadsType = {
   name: string;
@@ -64,10 +63,10 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const [customerNbrValidation, setCustomerNbrValidation] =
     useState<string>('');
 
-  const [fileType, setFileType] = useState<string>('');
+  const [extractType, setExtractType] = useState<string>('');
 
-  const onFileTypeChange = (e: RadioChangeEvent) => {
-    setFileType(e.target.value);
+  const onExtractTypeChange = (e: RadioChangeEvent) => {
+    setExtractType(e.target.value);
   };
 
   const openNotificationWithIcon = (
@@ -102,24 +101,35 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   });
 
   const requestExtract = () => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('fileType', extractType);
     setCustomerNbrValidation('');
-    if (customerNbr.trim() === '') {
+
+    if (extractType === 'MAC_FILES' && customerNbr.trim() === '') {
       setCustomerNbrValidation(
         'Please enter at least one customer number to request the extract.'
       );
       return;
     }
 
-    if (customerNbr.split(',').length > 20) {
+    if (extractType === 'MAC_FILES' && customerNbr.split(',').length > 20) {
       setCustomerNbrValidation(
         'You can request extract for maximum 20 customer numbers at a time.'
       );
       return;
     }
 
+    if (extractType === 'MAC_FILES') {
+      queryParams.append('customerNbr', customerNbr.replace(/\s/g, ''));
+    }
+
     axiosPrivate({
       method: 'GET',
+<<<<<<< HEAD
       url: `/impex/export/complete-extract?customerNbr=${customerNbr}`,
+=======
+      url: `/impex/export/complete-extract?${queryParams.toString()}`,
+>>>>>>> c6266b1d (changes required for api integration)
     })
       .then((response) => {
         setCurrentRequests([response.data]);
@@ -326,15 +336,15 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
                   <label htmlFor="filesType">Select Extract Type</label>
                   <Radio.Group
                     id="filesType"
-                    onChange={onFileTypeChange}
-                    value={fileType}
+                    onChange={onExtractTypeChange}
+                    value={extractType}
                     options={[
-                      { value: 'mac-only', label: 'MAC Files' },
-                      { value: 'other-files', label: 'Other Files' },
+                      { value: 'MAC_FILES', label: 'MAC Files' },
+                      { value: 'NON_MAC_FILES', label: 'Other Files' },
                     ]}
                   />
                 </div>
-                {fileType === 'mac-only' && (
+                {extractType === 'MAC_FILES' && (
                   <div>
                     <label htmlFor="customer-number">
                       Customer Number{' '}
@@ -361,7 +371,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
               onClick={() => requestExtract()}
               className="download-item flex gap-1"
               type="link"
-              disabled={fileType === ''}
+              disabled={extractType === ''}
             >
               <div className="icon-box">
                 <FileTextOutlined />
