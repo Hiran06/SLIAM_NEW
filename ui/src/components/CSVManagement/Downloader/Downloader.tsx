@@ -88,7 +88,13 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   } = useQuery({
     queryKey: ['recentDownloads', page, pageSize],
     queryFn: () =>
-      CSVService.getDownloadLogs(page, pageSize, '&fileType=complete_extract')
+      CSVService.getDownloadLogs(
+        page,
+        pageSize,
+        encodeURIComponent(
+          '&fileType=complete_extract,non_mac_complete_extract'
+        )
+      )
         .then((response) => {
           setTotal(response.headers['x-total-count']);
           return response.data.filter((log: LogType) => {
@@ -119,9 +125,9 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       return;
     }
 
-    if (extractType === 'MAC_FILES') {
-      queryParams.append('customerNbr', customerNbr.replace(/\s/g, ''));
-    }
+    // if (extractType === 'MAC_FILES') {
+    queryParams.append('customerNbr', customerNbr.replace(/\s/g, ''));
+    // }
 
     axiosPrivate({
       method: 'GET',
