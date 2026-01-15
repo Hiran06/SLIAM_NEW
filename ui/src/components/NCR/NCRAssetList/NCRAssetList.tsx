@@ -467,7 +467,35 @@ const NCRAssetList = () => {
         ),
     },
     {
-      title: 'Service Contracts',
+      // title: 'Service Contracts',
+      title: (
+        <div className="flex gap-2">
+          <span>Service Contracts</span>
+          <Tooltip
+            placement="top"
+            destroyOnHidden
+            color="white"
+            title={
+              <div className="flex flex-col gap-2 text-black">
+                <div className="flex gap-2">
+                  <CheckCircleFilled className="text-green-700 text-xl" />
+                  {EntitlementType.ENTITLED}
+                </div>
+                <div className="flex gap-2">
+                  <CloseCircleFilled className="text-red-500 text-xl" />
+                  {EntitlementType.NOT_ENTITLED}
+                </div>
+                <div className="flex gap-2">
+                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                  {EntitlementType.REVIEW_ENTITLEMENTS}
+                </div>
+              </div>
+            }
+          >
+            <InfoCircleFilled className="text-ncr-brand-dark-teal text-base" />
+          </Tooltip>
+        </div>
+      ),
       key: `entitlement`,
       dataIndex: `entitlement`,
       filterDropdown: (props) =>

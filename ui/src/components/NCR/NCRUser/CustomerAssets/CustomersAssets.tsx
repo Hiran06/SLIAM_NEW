@@ -10,6 +10,7 @@ import {
   CloseCircleOutlined,
   ExclamationCircleFilled,
   FormOutlined,
+  InfoCircleFilled,
 } from '@ant-design/icons';
 import {
   Col,
@@ -511,7 +512,34 @@ const NCRUserAssets = () => {
         ),
     },
     {
-      title: 'Service Contracts',
+      title: (
+        <div className="flex gap-2">
+          <span>Service Contracts</span>
+          <Tooltip
+            placement="top"
+            destroyOnHidden
+            color="white"
+            title={
+              <div className="flex flex-col gap-2 text-black">
+                <div className="flex gap-2">
+                  <CheckCircleFilled className="text-green-700 text-xl" />
+                  {EntitlementType.ENTITLED}
+                </div>
+                <div className="flex gap-2">
+                  <CloseCircleFilled className="text-red-500 text-xl" />
+                  {EntitlementType.NOT_ENTITLED}
+                </div>
+                <div className="flex gap-2">
+                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                  {EntitlementType.REVIEW_ENTITLEMENTS}
+                </div>
+              </div>
+            }
+          >
+            <InfoCircleFilled className="text-ncr-brand-dark-teal text-base" />
+          </Tooltip>
+        </div>
+      ),
       key: `entitlement`,
       dataIndex: `entitlement`,
       filterDropdown: (props) =>
@@ -527,26 +555,32 @@ const NCRUserAssets = () => {
           <>
             {record.entitlement === EntitlementType.ENTITLED && (
               <div className="flex justify-start items-center gap-1">
-                <CheckCircleFilled className="text-green-700 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+                <Tooltip title={EntitlementType.ENTITLED}>
+                  <CheckCircleFilled className="text-green-700 text-xl" />
+                </Tooltip>
+                {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
               </div>
             )}
             {record.entitlement === EntitlementType.NOT_ENTITLED && (
               <div className="flex justify-start items-center gap-1">
-                <CloseCircleFilled className="text-red-500 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+                <Tooltip title={EntitlementType.NOT_ENTITLED}>
+                  <CloseCircleFilled className="text-red-500 text-xl" />
+                </Tooltip>
+                {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
               </div>
             )}
             {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
               <div className="flex justify-start items-center gap-1">
-                <ExclamationCircleFilled className="text-yellow-500 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+                <Tooltip title={EntitlementType.REVIEW_ENTITLEMENTS}>
+                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                </Tooltip>
+                {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
               </div>
             )}
           </>
