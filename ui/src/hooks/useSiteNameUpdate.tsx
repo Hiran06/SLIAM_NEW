@@ -63,6 +63,7 @@ const useSiteNameUpdate = (
 
   const handleSiteNameEdit = (record: AssetType) => {
     setSiteNameUpdate(null);
+    setSiteNameNoteError('');
     setSiteNameUpdate({
       assetId: record.assetId,
       siteName: record.siteName || '',
@@ -167,6 +168,7 @@ const useSiteNameUpdate = (
       resetSiteName();
       tableRefresh();
       refetch(); // to reflect the updated site name in the table
+      setSiteNameNoteError('');
     } else {
       openNotificationWithIcon(
         'error',

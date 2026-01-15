@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
+import useAuth from './useAuth';
 import { UserRole } from '../auth/AuthProvider';
-import { AssetType } from '../models/AssetType';
+import { ServiceTagZodValidation } from '../components/NCR/NCRAssetList/validations/ServiceTagZodValidation';
 import { NotificationType, updateServiceTagType } from '../utils/types';
 import { useUpdateServiceTag } from './mutations/asset-list/useUpdateServiceTag';
 import { useValidateServiceTag } from './queries/asset-list/useValidateServiceTag';
-import useAuth from './useAuth';
-import { ServiceTagZodValidation } from '../components/NCR/NCRAssetList/validations/ServiceTagZodValidation';
+import { AssetType } from '../models/AssetType';
+import { set } from 'zod/v4';
 
 const useServiceTagUpdate = (
   customerAssets: AssetType[],
@@ -63,6 +64,7 @@ const useServiceTagUpdate = (
 
   const handleServiceTageEdit = (record: AssetType) => {
     setServiceTagUpdate(null);
+    setServiceTagNoteError('');
     setServiceTagUpdate({
       assetId: record.assetId,
       serviceTag: record.serviceTag || '',
@@ -172,6 +174,7 @@ const useServiceTagUpdate = (
       resetServiceTag();
       tableRefresh();
       refetch(); // to reflect the updated site name in the table
+      setServiceTagNoteError('');
     } else {
       openNotificationWithIcon(
         'error',
