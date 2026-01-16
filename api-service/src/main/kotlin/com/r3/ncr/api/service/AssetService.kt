@@ -634,6 +634,7 @@ open class AssetServiceImpl(
             "serialNbr" to "sub.serial_nbr",
             "productId" to "sub.product_id",
             "address" to "sub.address_line1",
+            "addressLine2" to "sub.address_line2",
             "city" to "sub.city",
             "state" to "sub.state",
             "ncrSiteId" to "sub.ncr_site_id",
@@ -660,7 +661,7 @@ open class AssetServiceImpl(
     private fun getBaseSqlForCustomerAssetList(whereClause: String): String {
         val baseSql = """
             SELECT * FROM (
-            SELECT DISTINCT a.id, a.site_id, s.address_line1, s.address_line2, s.city, s.state, s.ncr_site_id , s.name, 
+            SELECT DISTINCT a.id, a.site_id, s.address_line1, s.address_line2, s.city, s.state, s.ncr_site_id , s.name,
             snu.new_site_name , a.serial_nbr , a.product_id , a.installed_ts , a.service_tag , stu.new_service_tag , c.customer_nbr ,
             CASE
                 WHEN entitlements_summary.has_proposed = 1 THEN 'Review Entitlements'
@@ -672,12 +673,12 @@ open class AssetServiceImpl(
             FROM assets a
             JOIN sites s ON a.site_id = s.id
             JOIN customers c ON a.customer_id = c.id
-            LEFT JOIN site_name_updates snu 
+            LEFT JOIN site_name_updates snu
                 ON snu.site_id = s.id AND snu.status = 'PendingSync'
-            LEFT JOIN service_tag_updates stu 
+            LEFT JOIN service_tag_updates stu
                 ON stu.asset_id = a.id AND stu.status = 'PendingSync'
             LEFT JOIN (
-                SELECT 
+                SELECT
                     asset_id,
                     MAX(CASE WHEN service_status = 'ACTIVE' THEN 1 ELSE 0 END) AS has_active,
                     MAX(CASE WHEN service_status = 'PROPOSED' THEN 1 ELSE 0 END) AS has_proposed
@@ -695,8 +696,8 @@ open class AssetServiceImpl(
                       AND service_nbr NOT IN ('9999-SERV-0001', 'IB-ONLY')
                       )all_entitlements
                 GROUP BY asset_id
-            ) entitlements_summary  
-            ON entitlements_summary.asset_id = a.id             
+            ) entitlements_summary
+            ON entitlements_summary.asset_id = a.id
             $whereClause
             ) AS sub
         """.trimIndent()
@@ -711,6 +712,7 @@ open class AssetServiceImpl(
             "city" to Pair("s.city", "LIKE"),
             "state" to Pair("s.state", "LIKE"),
             "address" to Pair("s.address_line1", "LIKE"),
+            "addressLine2" to Pair("s.address_line2", "LIKE"),
             "ncrSiteId" to Pair("s.ncr_site_id", "LIKE"),
             "customerId" to Pair("c.id", "LIKE"),
             "customerNbr" to Pair("c.customer_nbr", "LIKE"),
@@ -1580,7 +1582,7 @@ open class StubAssetService(
     private fun getBaseSqlForCustomerAssetList(whereClause: String): String {
         val baseSql = """
             SELECT * FROM (
-            SELECT DISTINCT a.id, a.site_id, s.address_line1, s.address_line2, s.city, s.state, s.ncr_site_id , s.name, 
+            SELECT DISTINCT a.id, a.site_id, s.address_line1, s.address_line2, s.city, s.state, s.ncr_site_id , s.name,
             snu.new_site_name , a.serial_nbr , a.product_id , a.installed_ts , a.service_tag , stu.new_service_tag , c.customer_nbr ,
             CASE WHEN EXISTS(SELECT 1 FROM services serv where serv.asset_id=a.id) THEN true ELSE false end as entitlements, a.updated_at,
             LOWER(COALESCE(snu.new_site_name, s.name)) AS effective_name,
@@ -1588,9 +1590,9 @@ open class StubAssetService(
             FROM assets a
             JOIN sites s ON a.site_id = s.id
             JOIN customers c ON a.customer_id = c.id
-            LEFT JOIN site_name_updates snu 
+            LEFT JOIN site_name_updates snu
                 ON snu.site_id = s.id AND snu.status IN ('PendingSync', 'Completed')
-            LEFT JOIN service_tag_updates stu 
+            LEFT JOIN service_tag_updates stu
                 ON stu.asset_id = a.id AND stu.status IN ('PendingSync', 'Completed')
             $whereClause
             ) AS sub
