@@ -214,67 +214,6 @@ const NCRAssetList = () => {
     },
     {
       title: (
-<<<<<<< Updated upstream
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('addressLine2')}
-        >
-          <TableCustomSorter
-            title="Address Line 2"
-            sortOrder={sortOrder}
-            column="addressLine2"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
-      key: `addressLine2`,
-      dataIndex: `addressLine2`,
-      filterDropdown: (props) =>
-        TableAssetMapColFilters(
-          props,
-          'addressLine2',
-          'Address Line 2',
-          setMultipleFilters,
-          multipleFilters
-        ),
-      render: (text, record) => (
-        <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
-          {text}
-        </div>
-      ),
-    },
-    {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('ncrSiteId')}>
-          <TableCustomSorter
-            title="Site Number"
-            sortOrder={sortOrder}
-            column="ncrSiteId"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
-      key: `ncrSiteId`,
-      dataIndex: `ncrSiteId`,
-      filterDropdown: (props) =>
-        TableAssetMapColFilters(
-          props,
-          'ncrSiteId',
-          'Site Number',
-          setMultipleFilters,
-          multipleFilters
-        ),
-      render: (text, record) => (
-        <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
-          {text}
-        </div>
-      ),
-    },
-    {
-      title: (
-=======
->>>>>>> Stashed changes
         <div role="button" tabIndex={0} onClick={() => handleSort('city')}>
           <TableCustomSorter
             title="City"
