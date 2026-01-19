@@ -214,6 +214,7 @@ const NCRAssetList = () => {
     },
     {
       title: (
+<<<<<<< Updated upstream
         <div
           role="button"
           tabIndex={0}
@@ -272,6 +273,8 @@ const NCRAssetList = () => {
     },
     {
       title: (
+=======
+>>>>>>> Stashed changes
         <div role="button" tabIndex={0} onClick={() => handleSort('city')}>
           <TableCustomSorter
             title="City"
@@ -555,6 +558,68 @@ const NCRAssetList = () => {
   ];
 
   if (auth?.roles.includes('ncr-admin') || auth?.roles.includes('ncr-user')) {
+    columns.splice(
+      1,
+      0,
+      {
+        title: (
+          <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
+            <TableCustomSorter
+              title="Address Line 2"
+              sortOrder={sortOrder}
+              column="address"
+              sortBy={sortBy}
+            />
+          </div>
+        ),
+        key: `addressLine2`,
+        dataIndex: `addressLine2`,
+        filterDropdown: (props) =>
+          TableAssetMapColFilters(
+            props,
+            'address',
+            'Address Line 2',
+            setMultipleFilters,
+            multipleFilters
+          ),
+        render: (text, record) => (
+          <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+            {text}
+          </div>
+        ),
+      },
+      {
+        title: (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => handleSort('ncrSiteId')}
+          >
+            <TableCustomSorter
+              title="Site Number"
+              sortOrder={sortOrder}
+              column="ncrSiteId"
+              sortBy={sortBy}
+            />
+          </div>
+        ),
+        key: `ncrSiteId`,
+        dataIndex: `ncrSiteId`,
+        filterDropdown: (props) =>
+          TableAssetMapColFilters(
+            props,
+            'ncrSiteId',
+            'Site Number',
+            setMultipleFilters,
+            multipleFilters
+          ),
+        render: (text, record) => (
+          <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+            {text}
+          </div>
+        ),
+      }
+    );
     columns.splice(6, 0, {
       title: (
         <div
