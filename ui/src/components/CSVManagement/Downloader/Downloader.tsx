@@ -92,9 +92,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       CSVService.getDownloadLogs(
         page,
         pageSize,
-        encodeURIComponent(
-          '&fileType=complete_extract,non_mac_complete_extract'
-        )
+        'fileType=complete_extract,non_mac_complete_extract'
       )
         .then((response) => {
           setTotal(response.headers['x-total-count']);
