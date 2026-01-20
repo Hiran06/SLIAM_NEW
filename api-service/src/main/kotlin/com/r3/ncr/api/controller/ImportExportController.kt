@@ -428,7 +428,17 @@ open class ImportExportController(
         logger.info("Downloading New scan Site Report")
         return try {
             executeExport(principal, FileType.new_scan_site_report, emptyList())
-        } catch (e: Exception) {
+        } catch (se: SystemBusyException){
+            logger.error(se.formatMessage())
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.SYSTEM_BUSY,
+                    UPLOAD_IN_PROGRESS
+                ),
+                HttpStatus.TOO_MANY_REQUESTS
+            )
+        }
+        catch (e: Exception) {
             logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
