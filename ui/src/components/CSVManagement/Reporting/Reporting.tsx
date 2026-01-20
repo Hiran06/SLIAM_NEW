@@ -28,6 +28,7 @@ import {
   convertDate,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
+import { AxiosError } from 'axios';
 
 type recentDownloadsType = {
   name: string;
@@ -105,12 +106,18 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
         return response.data;
       })
       .catch((error) => {
-        openNotificationWithIcon(
-          'error',
-          'Error',
-          'Site report request failed, please try again or contact support.'
-        );
-        console.log(error, 'error');
+        if (
+          error instanceof AxiosError &&
+          error.response &&
+          error.response.status === 429
+        ) {
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            error.response.data.message ||
+              'Upload/ Automation in Progress. Please wait for it to complete.'
+          );
+        }
       });
   };
 
