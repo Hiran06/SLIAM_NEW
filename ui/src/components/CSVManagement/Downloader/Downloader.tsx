@@ -355,7 +355,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
                   <div>
                     <label htmlFor="customer-number">
                       Customer Number{' '}
-                      <Tooltip title="Enter the customer number for which you want to request the SLiAM data extract in comma separated format.">
+                      <Tooltip title="Enter the customer number for which you want to request the IAM data extract in comma separated format.">
                         <InfoCircleFilled style={{ color: '#004E42' }} />
                       </Tooltip>
                     </label>
