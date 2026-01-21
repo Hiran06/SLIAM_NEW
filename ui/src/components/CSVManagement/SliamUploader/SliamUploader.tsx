@@ -526,15 +526,16 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             'error',
             'Error',
             err.response.data.message ||
-              'Upload/ Automation in Progress. Please wait for it to complete.'
+              'Extract Generation in Progress. Please wait for it to complete.'
+          );
+        } else {
+          openNotificationWithIcon(
+            'error',
+            'Failed',
+            'Sync failed, please try again or contact support.'
           );
         }
       }
-      openNotificationWithIcon(
-        'error',
-        'Failed',
-        'Sync failed, please try again or contact support.'
-      );
     },
   });
 
