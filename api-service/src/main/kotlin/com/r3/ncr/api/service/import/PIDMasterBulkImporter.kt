@@ -31,7 +31,6 @@ class PIDMasterBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     private val emptyLine = ",,";
 
-    //@Value("\${pid-master-upload-batch-size}")
     private val BATCH_SIZE = 500
     private var pidRecords =  mutableMapOf<String?, PIDMaster>()
     private var pidBatchCache = mutableSetOf<PIDMaster>()
@@ -126,7 +125,7 @@ class PIDMasterBulkImporter(
                                 }
 
                                 val totalCount = successCount + failedCount
-                                if (totalCount % 500 == 0) {
+                                if (totalCount % BATCH_SIZE == 0) {
                                     fileUploadLogRepository.updateProgressStatus(
                                         fileId = fileId,
                                         progressStatus = FileUploadStatus.InProgress,
@@ -151,7 +150,7 @@ class PIDMasterBulkImporter(
                                 CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
-                        if(pidList.size > 0) {
+                        if(pidList.isNotEmpty()) {
                             pidMasterRepository.saveAll(pidList)
                             pidMasterRepository.flush()
                             pidList.clear()
@@ -208,7 +207,7 @@ class PIDMasterBulkImporter(
 
 
                             // Process Remaining
-                            if(csvBatchCache.size > 0){
+                            if(csvBatchCache.isNotEmpty()){
                                 val counts = processBatch(csvBatchCache, successCount, failedCount, modifiedBy, csvPrinter)
                                 successCount = counts.first
                                 failedCount = counts.second
