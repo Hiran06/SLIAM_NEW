@@ -502,11 +502,15 @@ const NCRAssetList = () => {
       0,
       {
         title: (
-          <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => handleSort('addressLine2')}
+          >
             <TableCustomSorter
               title="Address Line 2"
               sortOrder={sortOrder}
-              column="address"
+              column="addressLine2"
               sortBy={sortBy}
             />
           </div>
@@ -516,7 +520,7 @@ const NCRAssetList = () => {
         filterDropdown: (props) =>
           TableAssetMapColFilters(
             props,
-            'address',
+            'addressLine2',
             'Address Line 2',
             setMultipleFilters,
             multipleFilters
