@@ -334,7 +334,7 @@ class PIDMasterBulkImporter(
 
     private fun processUpdateRecord(pidMaster: PIDMaster, productDescription: String, productBucket: String,
                                     modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
-        pidMasterRepository.save(
+        pidBatchCache.add(
             pidMaster.copy(
                 productDescription = productDescription,
                 productBucket = productBucket,
