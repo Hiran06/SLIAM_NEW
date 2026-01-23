@@ -286,6 +286,9 @@ const TabSiteName = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (_, record: ControlPanelSiteName) => {
+        return `${record.oldSiteName}`;
+      },
     },
     {
       title: (
@@ -312,6 +315,9 @@ const TabSiteName = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (_, record: ControlPanelSiteName) => {
+        return `${record.newSiteName}`;
+      },
     },
     {
       title: (
