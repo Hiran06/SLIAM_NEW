@@ -42,7 +42,8 @@ open class CordaConfig {
         @Autowired assetServicesRawRepository: AssetServicesRawRepository,
         @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
         @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository,
-        @Autowired userInfoService: UserInfoService
+        @Autowired userInfoService: UserInfoService,
+        @Autowired serviceTypeRepository: ServiceTypeRepository
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
@@ -58,7 +59,8 @@ open class CordaConfig {
             assetServicesRawRepository = assetServicesRawRepository,
             serviceTagUpdatesRepository = serviceTagUpdatesRepository,
             siteNameUpdatesRepository = siteNameUpdatesRepository,
-            userInfoService = userInfoService
+            userInfoService = userInfoService,
+            serviceTypeRepository = serviceTypeRepository
         )
     }
 

@@ -137,7 +137,8 @@ open class AssetServiceImpl(
     private val assetServicesRawRepository: AssetServicesRawRepository,
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
-    private val userInfoService: UserInfoService
+    private val userInfoService: UserInfoService,
+    private val serviceTypeRepository: ServiceTypeRepository
 ) : AssetService {
     @PersistenceContext
     private lateinit var entityManager: EntityManager
@@ -203,7 +204,10 @@ open class AssetServiceImpl(
             val updatedServices = if (itemInstancesWithDuplicateServices.contains(assetDto.itemInstance)) {
                 assetDto = assetDto.copy(isAutomationSkipped = true)
                 val services = assetServicesRawRepository.findByItemInstance(assetDto.itemInstance ?: "")
-                services.map { it.toEntitlementDto() }
+                services.map {
+                    val serviceType = serviceTypeRepository.findByServiceNbr(it.serviceNbr?:"")
+                    it.toEntitlementDto(serviceType?.serviceDescription, serviceType?.serviceType)
+                }
             } else {
                 assetDto.services.map {
                     getUpdatedEntitlement(
@@ -272,6 +276,7 @@ open class AssetServiceImpl(
         contracts: List<ContractUniqueId>
     ): EntitlementDto {
         val invalidContract = ContractUniqueId(contractNbr = "TBD", contractModifier = "")
+        val serviceType = serviceTypeRepository.findByServiceNbr(serviceNbr)
         val contractIds = contractAssetsRepository.findContractIdByAssetId(assetId)
         val entitlement = contractIds
             .mapNotNull { entitlementRepository.findOneByContractAndServiceNbr(it, serviceNbr).orElse(null) }
@@ -282,7 +287,9 @@ open class AssetServiceImpl(
         return if (contract != null) {
             original.copy(
                 contractIdentifier = "${contract.contractNbr}-${contract.contractModifier}",
-                serviceCategory = category
+                serviceCategory = category,
+                serviceDesc = serviceType?.serviceDescription,
+                category = serviceType?.serviceType
             )
         } else {
             var isSuggestedEntitlement = false
@@ -301,7 +308,9 @@ open class AssetServiceImpl(
                 serviceCategory = if (fallbackContract?.category == ContractCategory.SERVICE || contractUniqueId.contractNbr == "TBD" || isSuggestedEntitlement)
                     ServiceCategory.SERVICE
                 else
-                    ServiceCategory.WARRANTY
+                    ServiceCategory.WARRANTY,
+                serviceDesc = serviceType?.serviceDescription,
+                category = serviceType?.serviceType
             )
         }
     }
