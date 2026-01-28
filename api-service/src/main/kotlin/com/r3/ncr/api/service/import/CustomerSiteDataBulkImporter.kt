@@ -92,7 +92,7 @@ open class CustomerSiteDataBulkImporter(
                             }
                         }
 
-                        if(batch.size > 0){
+                        if(batch.isNotEmpty()){
                             val result = processBatch(batch, modifiedBy, csvPrinter)
                             successCount += result.first
                             failedCount += result.second
@@ -259,7 +259,7 @@ open class CustomerSiteDataBulkImporter(
                 }
             }
         }
-        if(siteUpdateBatch.size > 0) {
+        if(siteUpdateBatch.isNotEmpty()) {
             siteNameUpdatesRepository.saveAll(siteUpdateBatch)
         }
     }
