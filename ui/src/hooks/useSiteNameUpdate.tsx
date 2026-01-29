@@ -33,7 +33,7 @@ const useSiteNameUpdate = (
     useState<updateSiteNameType | null>(null);
 
   const [siteNameError, setSiteNameError] = useState('');
-  const [siteNameNoteError, setSiteNameNoteError] = useState('');
+  const [siteNameNoteError, setSiteNameNoteError] = useState(false);
 
   const {
     data: siteNameValidation,
@@ -63,7 +63,7 @@ const useSiteNameUpdate = (
 
   const handleSiteNameEdit = (record: AssetType) => {
     setSiteNameUpdate(null);
-    setSiteNameNoteError('');
+    setSiteNameNoteError(false);
     setSiteNameUpdate({
       assetId: record.assetId,
       siteName: record.siteName || '',
@@ -127,8 +127,11 @@ const useSiteNameUpdate = (
       setSiteNameError('');
     }
     if (siteNameUpdate) {
-      setSiteNameUpdate((prev) => (prev ? { ...prev, siteName: value } : null));
+      setSiteNameUpdate((prev) =>
+        prev ? { ...prev, siteName: value, validateMessage: [''] } : null
+      );
     }
+    setSiteNameNoteError(false);
   };
   const handleSiteNameValueNoteChange = (value: string) => {
     if (updateSiteNamePayload) {
@@ -139,7 +142,7 @@ const useSiteNameUpdate = (
           note: value,
         };
       });
-      setSiteNameNoteError('');
+      setSiteNameNoteError(false);
     }
   };
 
@@ -152,7 +155,7 @@ const useSiteNameUpdate = (
       updateSiteNamePayload.note.trim() === '' &&
       !auth.roles.includes(UserRole.client)
     ) {
-      setSiteNameNoteError('Note is required to update the Site Name.');
+      setSiteNameNoteError(true);
       return;
     }
 
@@ -168,7 +171,7 @@ const useSiteNameUpdate = (
       resetSiteName();
       tableRefresh();
       refetch(); // to reflect the updated site name in the table
-      setSiteNameNoteError('');
+      setSiteNameNoteError(false);
     } else {
       openNotificationWithIcon(
         'error',
