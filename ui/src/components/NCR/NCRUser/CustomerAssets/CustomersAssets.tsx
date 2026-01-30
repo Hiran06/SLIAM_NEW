@@ -124,6 +124,7 @@ const NCRUserAssets = () => {
   };
 
   useEffect(() => {
+    tableRefresh();
     refetch();
   }, [multipleFilters]);
 
