@@ -109,7 +109,7 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
 
   const handleSearch = (e: any) => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
@@ -147,6 +147,8 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
+    setPage(0);
+    setPageSize(defaultPageSize);
   };
 
   useEffect(() => {

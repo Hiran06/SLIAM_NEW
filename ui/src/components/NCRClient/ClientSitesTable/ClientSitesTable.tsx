@@ -26,6 +26,7 @@ import { useClient } from '../../../Context/ClientContextProvider';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { SiteType } from '../../../models/SiteType';
 import ClearFilter from '../../ClearFilter';
+import TableCustomSorter from '../../comman/TableCustomSorter';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -56,51 +57,149 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(defaultPageSize);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   useEffect(() => {
-    setSize(defaultPageSize);
+    setPageSize(defaultPageSize);
   }, [defaultPageSize]);
   const [filters, setFilters] = useState('');
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
   const getSingleSiteView = (siteID: string) => {
     navigate(`${siteID}`);
   };
 
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(defaultPageSize);
+  };
+
+  const handleSort = (column: string) => {
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
+    if (filters === '') {
+      tableRefresh();
+    }
+  };
+
   const columns: ColumnsType<SiteType> = [
     {
-      title: 'NCR Site ID',
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('ncrSiteId')}>
+          <TableCustomSorter
+            title="NCR Site ID"
+            sortOrder={sortOrder}
+            column="ncrSiteId"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
     },
     {
-      title: 'Name',
+      title: (
+        <div role="button" tabIndex={1} onClick={() => handleSort('name')}>
+          <TableCustomSorter
+            title="Name"
+            sortOrder={sortOrder}
+            column="name"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'name',
       key: 'name',
     },
     {
-      title: 'Branch No.',
+      title: (
+        <div role="button" tabIndex={2} onClick={() => handleSort('branchNo')}>
+          <TableCustomSorter
+            title="Branch No."
+            sortOrder={sortOrder}
+            column="branchNo"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'branchNo',
       key: 'branchNo',
     },
 
     {
-      title: 'Address Line 1',
+      title: (
+        <div
+          role="button"
+          tabIndex={3}
+          onClick={() => handleSort('addressLine1')}
+        >
+          <TableCustomSorter
+            title="Address Line 1"
+            sortOrder={sortOrder}
+            column="addressLine1"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'addressLine1',
       key: 'addressLine1',
     },
     {
-      title: 'City',
+      title: (
+        <div role="button" tabIndex={4} onClick={() => handleSort('city')}>
+          <TableCustomSorter
+            title="City"
+            sortOrder={sortOrder}
+            column="city"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'city',
       key: 'city',
     },
     {
-      title: 'State',
+      title: (
+        <div role="button" tabIndex={5} onClick={() => handleSort('state')}>
+          <TableCustomSorter
+            title="State"
+            sortOrder={sortOrder}
+            column="state"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'state',
       key: 'state',
     },
     {
-      title: 'Geotag Coordinates',
+      title: (
+        <div role="button" tabIndex={6} onClick={() => handleSort('geotag')}>
+          <TableCustomSorter
+            title="Geotag Coordinates"
+            sortOrder={sortOrder}
+            column="geotag"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'geotag',
       key: 'geotag',
       render: (record) => {
@@ -108,7 +207,16 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Updated At',
+      title: (
+        <div role="button" tabIndex={7} onClick={() => handleSort('updatedAt')}>
+          <TableCustomSorter
+            title="Updated At"
+            sortOrder={sortOrder}
+            column="updatedAt"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'updatedAt',
       key: 'updatedAt',
       render: (time) => {
@@ -117,7 +225,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'View',
+      title: 'Action',
       key: 'view',
       fixed: 'right',
       render: (_, record) => {
@@ -152,19 +260,35 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
     setPage(0);
-    setSize(10);
+    setPageSize(defaultPageSize);
     setFilters(`${searchField}=${encodedValue}`);
   };
 
   const { data: clientSites, isLoading } = useQuery({
-    queryKey: ['client-sites', page, size, filters, customerId],
-    queryFn: () => SiteService.getSites(page, size, filters, customerId!),
+    queryKey: [
+      'client-sites',
+      page,
+      pageSize,
+      filters,
+      customerId,
+      sortBy,
+      sortOrder,
+    ],
+    queryFn: () =>
+      SiteService.getSites(
+        page,
+        pageSize,
+        filters,
+        customerId!,
+        sortBy,
+        sortOrder
+      ),
   });
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
-    setSize(pagination.pageSize);
-    if (pagination.pageSize !== size) {
+    setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
       setDefaultPageSize(pagination.pageSize);
     }
   };
@@ -194,6 +318,8 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
+    setPage(0);
+    setPageSize(defaultPageSize);
   };
 
   if (isLoading) {
@@ -234,7 +360,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             pagination={{
               defaultPageSize,
               current: page + 1,
-              pageSize: size,
+              pageSize: pageSize,
               total: Number(clientSites?.headers['x-total-count']),
               pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {

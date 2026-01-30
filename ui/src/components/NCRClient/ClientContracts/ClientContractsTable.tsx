@@ -26,6 +26,7 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
 import { convertDate } from '../../../utils/ConvertDate';
 import ClearFilter from '../../ClearFilter';
+import TableCustomSorter from '../../comman/TableCustomSorter';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -67,11 +68,14 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(defaultPageSize);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   useEffect(() => {
-    setSize(defaultPageSize);
+    setPageSize(defaultPageSize);
   }, [defaultPageSize]);
   const [filters, setFilters] = useState('');
+
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
 
   const getSingleContractView = (contractID: string, customerID: string) => {
     if (
@@ -89,21 +93,89 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     }
   };
 
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(defaultPageSize);
+  };
+
+  const handleSort = (column: string) => {
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
+    if (filters === '') {
+      tableRefresh();
+    }
+  };
+
   const columns: ColumnsType<ContractType> = [
     {
-      title: 'Contract Number',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('contractNbr')}
+        >
+          <TableCustomSorter
+            title="Contract Number"
+            sortOrder={sortOrder}
+            column="contractNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'contractNbr',
       key: 'contractNbr',
       render: (text) => <p>{text}</p>,
     },
     {
-      title: 'Contract Modifier',
+      title: (
+        <div
+          role="button"
+          tabIndex={1}
+          onClick={() => handleSort('contractModifier')}
+        >
+          <TableCustomSorter
+            title="Contract Modifier"
+            sortOrder={sortOrder}
+            column="contractModifier"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'contractModifier',
       key: 'contractModifier',
       render: (text) => <p>{text}</p>,
     },
     {
-      title: 'Auto Updates',
+      title: (
+        <div
+          role="button"
+          tabIndex={2}
+          onClick={() => handleSort('autoUpdated')}
+        >
+          <TableCustomSorter
+            title="Auto Updates"
+            sortOrder={sortOrder}
+            column="autoUpdated"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'autoUpdated',
       key: 'autoUpdated',
       render: (_, record) => {
@@ -131,7 +203,20 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     },
 
     {
-      title: 'Asset Updated',
+      title: (
+        <div
+          role="button"
+          tabIndex={3}
+          onClick={() => handleSort('assetUpdated')}
+        >
+          <TableCustomSorter
+            title="Asset Updated"
+            sortOrder={sortOrder}
+            column="assetUpdated"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'assetUpdated',
       key: 'assetUpdated',
       render: (_, record) => {
@@ -153,7 +238,20 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Service Updated',
+      title: (
+        <div
+          role="button"
+          tabIndex={4}
+          onClick={() => handleSort('serviceUpdated')}
+        >
+          <TableCustomSorter
+            title="Service Updated"
+            sortOrder={sortOrder}
+            column="serviceUpdated"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'serviceUpdated',
       key: 'serviceUpdated',
       render: (_, record) => {
@@ -175,7 +273,16 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Status',
+      title: (
+        <div role="button" tabIndex={5} onClick={() => handleSort('status')}>
+          <TableCustomSorter
+            title="Status"
+            sortOrder={sortOrder}
+            column="status"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'status',
       dataIndex: 'status',
       render: (text, { status }) => {
@@ -201,7 +308,16 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Last Updated',
+      title: (
+        <div role="button" tabIndex={6} onClick={() => handleSort('updatedAt')}>
+          <TableCustomSorter
+            title="Last Updated"
+            sortOrder={sortOrder}
+            column="updatedAt"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'updatedAt',
       key: 'updatedAt',
       render: (text) => {
@@ -224,14 +340,24 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   ];
 
   const { data: contracts, isLoading } = useQuery({
-    queryKey: ['contracts', page, size, filters, customerId],
+    queryKey: [
+      'contracts',
+      page,
+      pageSize,
+      filters,
+      customerId,
+      sortBy,
+      sortOrder,
+    ],
     queryFn: () =>
       axiosPrivate({
         method: 'GET',
         url: `/contracts?customerId=${customerId}&${filters || ''}`,
         params: {
           page,
-          size,
+          pageSize,
+          sortBy,
+          sortOrder,
         },
       }),
   });
@@ -243,15 +369,15 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
 
   const handleSearch = (e: any) => {
     setPage(0);
-    setSize(10);
+    setPageSize(defaultPageSize);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
-    setSize(pagination.pageSize);
-    if (pagination.pageSize !== size) {
+    setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
       setDefaultPageSize(pagination.pageSize);
     }
   };
@@ -331,7 +457,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
               setSearchFieldSub('Select Field');
               setDisableSearch(false);
               setPage(0);
-              setSize(10);
+              setPageSize(defaultPageSize);
             }}
           >
             Clear Filter
@@ -383,7 +509,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
             pagination={{
               defaultPageSize,
               current: page + 1,
-              pageSize: size,
+              pageSize,
               total: Number(contracts?.headers['x-total-count']),
               pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {

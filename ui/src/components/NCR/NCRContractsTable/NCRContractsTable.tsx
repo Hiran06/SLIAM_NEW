@@ -235,7 +235,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
     setPage(0);
-    setSize(10);
+    setSize(defaultPageSize);
     setFilters(`${searchField}=${encodedValue}`);
   };
 
@@ -337,7 +337,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     setSearchField('Select Field');
     setSearchFieldSub('Select Field');
     setPage(0);
-    setSize(10);
+    setSize(defaultPageSize);
   };
 
   return (

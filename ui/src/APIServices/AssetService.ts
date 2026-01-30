@@ -7,7 +7,9 @@ export default class AssetService {
     size: number,
     filters?: string,
     customerId?: string,
-    isCustomer?: boolean
+    isCustomer?: boolean,
+    sortBy?: string,
+    sortOrder?: string
   ) {
     return axiosPrivate({
       url: `/assets?${isCustomer ? `customerId=${customerId}&` : ''}${
@@ -17,6 +19,8 @@ export default class AssetService {
       params: {
         page,
         size,
+        sortBy,
+        sortOrder,
       },
     });
   }

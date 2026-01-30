@@ -530,7 +530,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
 
   const handleSearch = (e: any) => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
     queryClient.invalidateQueries({ queryKey: ['uploadHistory'] });
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);

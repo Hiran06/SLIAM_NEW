@@ -479,7 +479,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const handleSearch = (e: string) => {
     const encodedValue = encodeURIComponent(e.trim());
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
     setFilters(`${searchField}=${encodedValue}`);
     queryClient.invalidateQueries({ queryKey: ['recentUploads'] });
   };

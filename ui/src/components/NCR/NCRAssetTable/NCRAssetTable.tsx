@@ -34,6 +34,7 @@ import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import AssetActions from '../../AssetActions/AssetActions';
 import ClearFilter from '../../ClearFilter';
+import TableCustomSorter from '../../comman/TableCustomSorter';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -101,6 +102,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   }, [defaultPageSize]);
 
   const [filters, setFilters] = useState('');
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
+
   const [contractCustomer, setContractCustomer] = useState('');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Initialized' },
@@ -138,15 +142,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     setOpenContractsModal(false);
   };
 
-  const getAssetApproval = async (
-    ID: string,
-    serial: string,
-    customerID: string
-  ) => {
-    setOpenApprovalModal(true);
-    setActionAssetID({ AssetId: ID, customerId: customerID });
-  };
-
   const getAssetActions = async (
     ID: string,
     serial: string,
@@ -171,6 +166,35 @@ const AssetTable: React.FC<tableDataProps> = ({
   const viewSingleSite = (customer: string, site: string) => {
     setId(customer);
     navigate(`/ncr/customers/${customer}/sites/${site}`);
+  };
+
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(defaultPageSize);
+  };
+
+  const handleSort = (column: string) => {
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
+    if (filters === '') {
+      tableRefresh();
+    }
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -232,22 +256,66 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Item Instance',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('itemInstance')}
+        >
+          <TableCustomSorter
+            title="Item Instance"
+            sortOrder={sortOrder}
+            column="itemInstance"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'itemInstance',
       key: 'itemInstance',
     },
     {
-      title: 'Product ID',
+      title: (
+        <div role="button" tabIndex={1} onClick={() => handleSort('productId')}>
+          <TableCustomSorter
+            title="Product ID"
+            sortOrder={sortOrder}
+            column="productId"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'productId',
       key: 'productId',
     },
     {
-      title: 'Serial Num',
+      title: (
+        <div role="button" tabIndex={2} onClick={() => handleSort('serialNbr')}>
+          <TableCustomSorter
+            title="Serial Num"
+            sortOrder={sortOrder}
+            column="serialNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'serialNbr',
       key: 'serialNbr',
     },
     {
-      title: 'Customer Num',
+      title: (
+        <div
+          role="button"
+          tabIndex={3}
+          onClick={() => handleSort('customerNbr')}
+        >
+          <TableCustomSorter
+            title="Customer Num"
+            sortOrder={sortOrder}
+            column="customerNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'customerNbr',
       key: 'customerNbr',
       render: (_, { customer }) => {
@@ -258,7 +326,20 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Customer Name',
+      title: (
+        <div
+          role="button"
+          tabIndex={4}
+          onClick={() => handleSort('customerName')}
+        >
+          <TableCustomSorter
+            title="Customer Name"
+            sortOrder={sortOrder}
+            column="customerName"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'customerName',
       key: 'customerName',
       render: (_, { customer }) => {
@@ -295,7 +376,16 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
     isCustomer
       ? {
-          title: 'NCR Site',
+          title: (
+            <div role="button" tabIndex={5} onClick={() => handleSort('name')}>
+              <TableCustomSorter
+                title="NCR Site"
+                sortOrder={sortOrder}
+                column="name"
+                sortBy={sortBy}
+              />
+            </div>
+          ),
           dataIndex: 'name',
           key: 'name',
           render: (_, record: AssetType) => {
@@ -330,7 +420,20 @@ const AssetTable: React.FC<tableDataProps> = ({
           },
         }
       : {
-          title: 'NCR Site ID',
+          title: (
+            <div
+              role="button"
+              tabIndex={5}
+              onClick={() => handleSort('ncrSiteId')}
+            >
+              <TableCustomSorter
+                title="NCR Site ID"
+                sortOrder={sortOrder}
+                column="ncrSiteId"
+                sortBy={sortBy}
+              />
+            </div>
+          ),
           dataIndex: 'ncrSiteId',
           key: 'ncrSiteId',
           render: (_, record: AssetType) => {
@@ -359,7 +462,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: '',
+      title: 'Action',
       key: 'action',
       render: (_, record: AssetType) => {
         if (isCustomer || viewCustomer) {
@@ -449,14 +552,25 @@ const AssetTable: React.FC<tableDataProps> = ({
   }, [filters]);
 
   const { data: assets, isLoading } = useQuery({
-    queryKey: ['assets', page, pageSize, filters, tableFilter, customerId],
+    queryKey: [
+      'assets',
+      page,
+      pageSize,
+      filters,
+      tableFilter,
+      customerId,
+      sortBy,
+      sortOrder,
+    ],
     queryFn: () =>
       AssetService.getAssets(
         page,
         pageSize,
         filters || tableFilter,
         customerId!,
-        isCustomer
+        isCustomer,
+        sortBy,
+        sortOrder
       ),
   });
 
@@ -470,7 +584,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const handleSearch = (e: any) => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
@@ -558,7 +672,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     setSearchField('Select Field');
     setSearchFieldSub('Select Field');
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
   };
 
   return (
