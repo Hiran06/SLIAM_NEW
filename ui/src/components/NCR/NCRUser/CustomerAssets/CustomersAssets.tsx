@@ -779,27 +779,26 @@ const NCRUserAssets = () => {
           )} */}
           {canUpdateServiceTag() && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
-              <label
-                htmlFor="service-tag-note"
-                className={serviceTagNoteError ? 'text-red-500' : ''}
-              >
-                Note*
-              </label>
+              <label htmlFor="service-tag-note">Note:</label>
               <Input.TextArea
                 rows={4}
                 id="service-tag-note"
-                placeholder="add a note"
                 className="mt-3 w-full"
-                required
+                placeholder="add a note"
                 onChange={(e) =>
                   handleServiceTagValueNoteChange(e.target.value)
                 }
               />
-              {serviceTagNoteError && (
-                <span className="text-red-500 text-sm">
-                  {serviceTagNoteError}
-                </span>
-              )}
+
+              <span
+                className={
+                  serviceTagNoteError
+                    ? `text-red-500 text-sm`
+                    : `text-black text-sm`
+                }
+              >
+                Note is required to update the Service Tag.
+              </span>
             </Form.Item>
           )}
         </div>
@@ -868,25 +867,24 @@ const NCRUserAssets = () => {
           )} */}
           {canUpdateSiteName() && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
-              <label
-                htmlFor="site-name-note"
-                className={siteNameNoteError ? 'text-red-500' : ''}
-              >
-                Note*
-              </label>
+              <label htmlFor="site-name-note">Note:</label>
               <Input.TextArea
                 rows={4}
                 id="site-name-note"
                 placeholder="add a note"
                 className="mt-3 w-full"
-                required
                 onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
               />
-              {siteNameNoteError && (
-                <span className="text-red-500 text-sm">
-                  {siteNameNoteError}
-                </span>
-              )}
+
+              <span
+                className={
+                  siteNameNoteError
+                    ? `text-red-500 text-sm`
+                    : `text-black text-sm`
+                }
+              >
+                Note is required to update the Site Name.
+              </span>
             </Form.Item>
           )}
         </div>
