@@ -762,7 +762,7 @@ const NCRAssetList = () => {
           )} */}
           {canUpdateServiceTag() && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
-              <label htmlFor="service-tag-note">Note*</label>
+              <label htmlFor="service-tag-note">Note:</label>
               <Input.TextArea
                 rows={4}
                 id="service-tag-note"
@@ -850,7 +850,7 @@ const NCRAssetList = () => {
           )} */}
           {canUpdateSiteName() && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
-              <label htmlFor="site-name-note">Note*</label>
+              <label htmlFor="site-name-note">Note:</label>
               <Input.TextArea
                 rows={4}
                 id="site-name-note"
