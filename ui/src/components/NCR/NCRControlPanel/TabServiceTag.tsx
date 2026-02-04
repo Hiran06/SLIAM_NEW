@@ -552,6 +552,8 @@ const TabServiceTag = () => {
         onOk={() => setServiceTagRowNote('')}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
         cancelButtonProps={{ style: { display: 'none' } }}
+        keyboard={false}
+        maskClosable={false}
         destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">{serviceTagRowNote}</div>

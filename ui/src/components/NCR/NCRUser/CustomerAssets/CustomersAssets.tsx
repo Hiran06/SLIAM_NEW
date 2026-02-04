@@ -718,7 +718,9 @@ const NCRUserAssets = () => {
         }
         okText={canUpdateServiceTag() ? 'Confirm Update' : 'Proceed'}
         onCancel={() => handleCancelServiceTag()}
-        closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+        keyboard={false}
+        closeIcon={false}
+        maskClosable={false}
         destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">
@@ -806,7 +808,9 @@ const NCRUserAssets = () => {
         }
         okText={canUpdateSiteName() ? 'Confirm Update' : 'Proceed'}
         onCancel={() => handleCancelSiteName()}
-        closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+        keyboard={false}
+        closeIcon={false}
+        maskClosable={false}
         destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">
