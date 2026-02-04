@@ -459,9 +459,6 @@ const NCRAssetList = () => {
               <div className="flex justify-center items-center gap-1">
                 <Tooltip title={EntitlementType.ENTITLED}>
                   <CheckCircleFilled className="text-green-700 text-xl" />
-                  {/* <span className="text-xs whitespace-nowrap">
-                  {record.entitlement}
-                </span> */}
                 </Tooltip>
               </div>
             )}
@@ -469,9 +466,6 @@ const NCRAssetList = () => {
               <div className="flex justify-center items-center gap-1">
                 <Tooltip title={EntitlementType.NOT_ENTITLED}>
                   <CloseCircleFilled className="text-red-500 text-xl" />
-                  {/* <span className="text-xs whitespace-nowrap">
-                  {record.entitlement}
-                </span> */}
                 </Tooltip>
               </div>
             )}
@@ -479,9 +473,6 @@ const NCRAssetList = () => {
               <div className="flex justify-center items-center gap-1">
                 <Tooltip title={EntitlementType.REVIEW_ENTITLEMENTS}>
                   <ExclamationCircleFilled className="text-yellow-500 text-xl" />
-                  {/* <span className="text-xs whitespace-nowrap">
-                  {record.entitlement}
-                </span> */}
                 </Tooltip>
               </div>
             )}

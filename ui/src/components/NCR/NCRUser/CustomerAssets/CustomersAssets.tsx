@@ -559,33 +559,24 @@ const NCRUserAssets = () => {
         return (
           <>
             {record.entitlement === EntitlementType.ENTITLED && (
-              <div className="flex justify-start items-center gap-1">
+              <div className="flex justify-center items-center gap-1">
                 <Tooltip title={EntitlementType.ENTITLED}>
                   <CheckCircleFilled className="text-green-700 text-xl" />
                 </Tooltip>
-                {/* <span className="text-xs whitespace-nowrap">
-                  {record.entitlement}
-                </span> */}
               </div>
             )}
             {record.entitlement === EntitlementType.NOT_ENTITLED && (
-              <div className="flex justify-start items-center gap-1">
+              <div className="flex justify-center items-center gap-1">
                 <Tooltip title={EntitlementType.NOT_ENTITLED}>
                   <CloseCircleFilled className="text-red-500 text-xl" />
                 </Tooltip>
-                {/* <span className="text-xs whitespace-nowrap">
-                  {record.entitlement}
-                </span> */}
               </div>
             )}
             {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
-              <div className="flex justify-start items-center gap-1">
+              <div className="flex justify-center items-center gap-1">
                 <Tooltip title={EntitlementType.REVIEW_ENTITLEMENTS}>
                   <ExclamationCircleFilled className="text-yellow-500 text-xl" />
                 </Tooltip>
-                {/* <span className="text-xs whitespace-nowrap">
-                  {record.entitlement}
-                </span> */}
               </div>
             )}
           </>
