@@ -772,16 +772,18 @@ const NCRAssetList = () => {
                   handleServiceTagValueNoteChange(e.target.value)
                 }
               />
-
-              <span
-                className={
-                  serviceTagNoteError
-                    ? `text-red-500 text-sm`
-                    : `text-black text-sm`
-                }
-              >
-                Note is required to update the Service Tag.
-              </span>
+              {(auth?.roles.includes('ncr-admin') ||
+                auth?.roles.includes('ncr-user')) && (
+                <span
+                  className={
+                    serviceTagNoteError
+                      ? `text-red-500 text-sm`
+                      : `text-black text-sm`
+                  }
+                >
+                  Note is required to update the Service Tag.
+                </span>
+              )}
             </Form.Item>
           )}
         </div>
@@ -858,16 +860,18 @@ const NCRAssetList = () => {
                 className="mt-3 w-full"
                 onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
               />
-
-              <span
-                className={
-                  siteNameNoteError
-                    ? `text-red-500 text-sm`
-                    : `text-black text-sm`
-                }
-              >
-                Note is required to update the Site Name.
-              </span>
+              {(auth?.roles.includes('ncr-admin') ||
+                auth?.roles.includes('ncr-user')) && (
+                <span
+                  className={
+                    siteNameNoteError
+                      ? `text-red-500 text-sm`
+                      : `text-black text-sm`
+                  }
+                >
+                  Note is required to update the Site Name.
+                </span>
+              )}
             </Form.Item>
           )}
         </div>
