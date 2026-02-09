@@ -116,6 +116,7 @@ jobs:
           docker push $IMAGE_NAME
       
       - name: "SLiAM Cordapp : Create or Update Release"
+        if: ${{ env.VERSION != 'latest' }}
         uses: softprops/action-gh-release@v2
         with:
           # tag_name: v${{ env.VERSION }}-${{ matrix.env_name }}
@@ -173,6 +174,7 @@ jobs:
           echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
       
       - name: "SLiAM API : Build & Push Docker Image"
+        if: ${{ env.VERSION != 'latest' }}
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
           echo "Building API Service Image: $IMAGE_NAME"
@@ -271,6 +273,7 @@ jobs:
           path: ui-${{ matrix.env_name }}.tar.gz
       
       - name: "SLiAM UI : Create or Update Release"
+        if: ${{ env.VERSION != 'latest' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}-${{ matrix.env_name }}
