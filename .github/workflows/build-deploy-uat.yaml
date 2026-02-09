@@ -27,6 +27,7 @@ jobs:
     name: Build (UAT)
     uses: ./.github/workflows/build-pipeline.yaml
     with:
+      env_matrix: '["uat"]'
       version: latest
     secrets: inherit
 

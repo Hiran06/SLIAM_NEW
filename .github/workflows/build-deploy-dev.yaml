@@ -30,6 +30,7 @@ jobs:
     name: Build (Dev)
     uses: ./.github/workflows/build-pipeline.yaml
     with:
+      env_matrix: '["dev"]'
       version: latest
     secrets: inherit
 
