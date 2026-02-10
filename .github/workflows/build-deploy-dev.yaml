@@ -27,9 +27,9 @@ jobs:
     name: Build (Dev)
     uses: ./.github/workflows/build-pipeline.yaml
     with:
-      build_cordapp: ${{ github.event.inputs.deploy_cordapp }}
-      build_api: ${{ github.event.inputs.deploy_api }}
-      build_ui: ${{ github.event.inputs.deploy_ui }}
+      build_cordapp: ${{ github.event.inputs.deploy_cordapp && 'true' || 'false' }}
+      build_api: ${{ github.event.inputs.deploy_api && 'true' || 'false' }}
+      build_ui: ${{ github.event.inputs.deploy_ui && 'true' || 'false' }}
       env_matrix: '["dev"]'
       version: latest
     secrets: inherit
