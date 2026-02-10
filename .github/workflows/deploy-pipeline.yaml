@@ -63,7 +63,16 @@ jobs:
       
       - name: Installing Dependencies...
         run: |
-          az aks install-cli
+          for i in {1..5}; do
+            echo "Attempt $i..."
+            if az aks install-cli; then
+              exit 0
+            fi
+            echo "Retrying in 5 seconds..."
+            sleep 5
+          done
+          echo "az aks install-cli failed after 5 attempts"
+          exit 1
       
       - name: Get AKS credentials
         run: |
