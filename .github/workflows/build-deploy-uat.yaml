@@ -12,7 +12,7 @@ on:
       deploy_cordapp:
         description: "Deploy Cordapp?"
         type: boolean
-        default: true
+        default: false
       deploy_api:
         description: "Deploy API Service?"
         type: boolean
@@ -131,7 +131,7 @@ jobs:
       # API Service : Deploy Container Image 
       # -------------------------------------
       - name: Deploy API Service (Image)
-        if: ${{ true || github.event.inputs.deploy_api == 'true' }}
+        if: ${{ github.event.inputs.deploy_api == 'true' }}
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}-api-service"
@@ -147,21 +147,21 @@ jobs:
       # UI : Deploy Frontend UI 
       # -------------------------------------
       - name: Download Frontend UI artifacts
-        if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
         uses: actions/download-artifact@v4
         with:
           name: ui-${{ env.ENVIRONMENT }}
           path: .
 
       - name: Verify Downloaded UI Artifacts
-        if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
         run: |
           ls -Rlth ./ui-${ENVIRONMENT}.tar.gz
           tar xvzf ./ui-${ENVIRONMENT}.tar.gz
           ls -l ./ui-*
 
       - name: Deploy Frontend UI
-        if: ${{ true || github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ github.event.inputs.deploy_ui == 'true' }}
         run: |
           set -e
           echo "🧭 Environment: ${ENVIRONMENT}"

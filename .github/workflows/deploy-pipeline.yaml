@@ -12,7 +12,7 @@ on:
       deploy_cordapp:
         description: "Deploy Cordapp?"
         type: boolean
-        default: true
+        default: false
       cordapp_version:
         description: "Cordapp build/release version (e.g. 1.2.0)"
         required: false
