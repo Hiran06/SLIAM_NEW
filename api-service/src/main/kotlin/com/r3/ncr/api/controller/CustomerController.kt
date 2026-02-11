@@ -58,6 +58,8 @@ class CustomerController(
         @RequestParam active: Boolean?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int,
+        @RequestParam(defaultValue = "customerNbr") sortBy: String,
+        @RequestParam(defaultValue = "asc") sortOrder: String,
         httpSession: HttpSession
     ): ResponseEntity<Any?> {
         logger.info("getting active customer list")
@@ -72,6 +74,11 @@ class CustomerController(
                     if(mcns.isEmpty()) mcns = null
                 }
             }
+            val sortColumn = if(sortBy == "customerNbr" || sortBy == "customerName") {
+                sortBy
+            }else{
+                "customerNbr"
+            }
 
             val customerPage = customerService.listActiveCustomer(
                 CustomerRequestFilter(
@@ -79,7 +86,9 @@ class CustomerController(
                     mcns = mcns,
                     customerName = customerName,
                     searchKeyword = searchKeyword,
-                    active = active
+                    active = active,
+                    sortBy = sortColumn,
+                    sortOrder = sortOrder
                 ), pageable
             )
 

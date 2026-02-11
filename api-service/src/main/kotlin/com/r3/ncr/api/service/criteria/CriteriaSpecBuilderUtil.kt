@@ -211,8 +211,12 @@ object CriteriaSpecBuilderUtil {
     }
 
     fun buildCustomerSpecification(customerRequestFilter: CustomerRequestFilter): Specification<Customer?> {
-        return Specification { root, _, criteriaBuilder ->
+        return Specification { root, criteriaQuery, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
+            val sortBy = customerRequestFilter.sortBy
+            val sortOrder = customerRequestFilter.sortOrder
+
+            prepareOrderBy(sortBy, sortOrder, root, criteriaQuery!!, criteriaBuilder)
 
             if (!customerRequestFilter.customerNbr.isNullOrEmpty()) {
                 predicates.add(
