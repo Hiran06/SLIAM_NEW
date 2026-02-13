@@ -143,7 +143,7 @@ jobs:
           echo "🧭 API Service Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT} api-service=${IMAGE_NAME} -n ${DEPLOYMENT}
-          # kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
+          kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
           echo "✅ API Service deployment completed."
 
       # -------------------------------------
@@ -176,7 +176,7 @@ jobs:
           echo "🧭 Frontend UI Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT} *=${IMAGE_NAME} -n ${DEPLOYMENT}
-          # kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
+          kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
           echo "✅ Frontend UI deployment completed"
 
       - name: Cleanup
