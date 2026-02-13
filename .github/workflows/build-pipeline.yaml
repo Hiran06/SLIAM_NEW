@@ -189,7 +189,6 @@ jobs:
           echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
       
       - name: "SLiAM API : Build & Push Docker Image"
-        if: ${{ env.VERSION != 'latest' }}
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
           echo "Building API Service Image: $IMAGE_NAME"
