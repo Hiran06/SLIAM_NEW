@@ -97,14 +97,14 @@ jobs:
       # CORDAPPS : Deploy (Jar) 
       # -------------------------------
       - name: Download Cordapp release Assets (JAR)
-        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ inputs.deploy_cordapp }}
         uses: actions/download-artifact@v4
         with:
           name: cordapp-jars
           path: .
 
       - name: Verify Downloaded Cordapp Artifacts
-        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ inputs.deploy_cordapp }}
         run: |
           ls -Rlth ./cordapp-jars.tar.gz
           echo "🗜️ extracting Cordapp archive..."
@@ -115,7 +115,7 @@ jobs:
           echo "-------------------------"
 
       - name: Deploy Cordapp JAR
-        if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
+        if: ${{ inputs.deploy_cordapp }}
         run: |
           echo "🧭 Environment Name: ${ENVIRONMENT}"
           echo "🧭 Corda environment: ${{ vars.CORDA_ENV }}"
@@ -134,7 +134,7 @@ jobs:
       # API Service : Deploy Container Image 
       # -------------------------------------
       - name: Deploy API Service (Image)
-        if: ${{ github.event.inputs.deploy_api == 'true' }}
+        if: ${{ inputs.deploy_api }}
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}-api-service"
@@ -150,21 +150,21 @@ jobs:
       # UI : Deploy Frontend UI 
       # -------------------------------------
       - name: Download Frontend UI artifacts
-        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ inputs.deploy_ui }}
         uses: actions/download-artifact@v4
         with:
           name: ui-${{ env.ENVIRONMENT }}
           path: .
 
       - name: Verify Downloaded UI Artifacts
-        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ inputs.deploy_ui }}
         run: |
           ls -Rlth ./ui-${ENVIRONMENT}.tar.gz
           tar xvzf ./ui-${ENVIRONMENT}.tar.gz
           ls -l ./ui-*
 
       - name: Deploy Frontend UI
-        if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        if: ${{ inputs.deploy_ui }}
         run: |
           set -e
           echo "🧭 Environment: ${ENVIRONMENT}"
