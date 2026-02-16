@@ -4,35 +4,48 @@ on:
   workflow_call:
     inputs:
       build_api:
-        description: "Build API Service"
+        description: Build API Service
         type: boolean
         default: false
       build_cordapp:
-        description: "Build Cordapp"
+        description: Build Cordapp
         type: boolean
         default: false
       build_ui:
-        description: "Build Frontend UI"
+        description: Build Frontend UI
         type: boolean
         default: false
 
       version:
-        description: "Build artifact version tag"
+        description: Build artifact version tag
         type: string
-        default: "latest"
+        default: latest
         required: false
 
       # Only available to callers; not shown to users in dispatch
       env_matrix:
-        description: 'JSON array of environment names for matrix'
+        description: JSON array of environment names for matrix
         type: string
         default: '["dev"]'
         required: false
 
   workflow_dispatch:
     inputs:
+      build_api:
+        description: Build API Service
+        type: boolean
+        default: true
+      build_cordapp:
+        description: Build Cordapp
+        type: boolean
+        default: true
+      build_ui:
+        description: Build Frontend UI
+        type: boolean
+        default: true
+
       version:
-        description: "Base Version without build number (e.g. 1.2.0)"
+        description: Base Version without build number (e.g. 1.2.0)
         required: false
   push:
     branches:
@@ -67,7 +80,7 @@ jobs:
   # CORDAPPS : Gradle Build & Test (Jar) 
   # -------------------------------------
   build_cordapp:
-    if: ${{ inputs.build_cordapp || true }}
+    if: ${{ inputs.build_cordapp != 'false' }}
     name: "SLiAM Cordapp : Build & Publish"
     runs-on: ubuntu-latest
     needs: resolve_version
@@ -149,7 +162,7 @@ jobs:
   # API Service : Gradle Build & Test
   # ---------------------------------------
   build_api_service:
-    if: ${{ inputs.build_api || true }}
+    if: ${{ inputs.build_api != 'false' }}
     name: "SLiAM API : Build & Publish"
     runs-on: ubuntu-latest
     needs: resolve_version
@@ -200,7 +213,7 @@ jobs:
   # UI : Node.js Build job
   # ---------------------------------------
   build_ui:
-    if: ${{ inputs.build_ui || true }}
+    if: ${{ inputs.build_ui != 'false' }}
     name: "SLiAM UI : Build & Publish"
     runs-on: ubuntu-latest
     needs: resolve_version
