@@ -80,7 +80,7 @@ jobs:
   # CORDAPPS : Gradle Build & Test (Jar) 
   # -------------------------------------
   build_cordapp:
-    if: ${{ inputs.build_cordapp != 'false' }}
+    if: ${{ github.event.inputs.build_cordapp != 'false' || inputs.build_cordapp != 'false' }}
     name: "SLiAM Cordapp : Build & Publish"
     runs-on: ubuntu-latest
     needs: resolve_version
@@ -162,7 +162,7 @@ jobs:
   # API Service : Gradle Build & Test
   # ---------------------------------------
   build_api_service:
-    if: ${{ inputs.build_api != 'false' }}
+    if: ${{ github.event.inputs.build_api != 'false' || inputs.build_api != 'false' }}
     name: "SLiAM API : Build & Publish"
     runs-on: ubuntu-latest
     needs: resolve_version
@@ -213,7 +213,7 @@ jobs:
   # UI : Node.js Build job
   # ---------------------------------------
   build_ui:
-    if: ${{ inputs.build_ui != 'false' }}
+    if: ${{ github.event.inputs.build_ui != 'false' || inputs.build_ui != 'false' }}
     name: "SLiAM UI : Build & Publish"
     runs-on: ubuntu-latest
     needs: resolve_version
