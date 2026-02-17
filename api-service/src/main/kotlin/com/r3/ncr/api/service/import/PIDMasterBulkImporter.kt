@@ -363,14 +363,16 @@ class PIDMasterBulkImporter(
 
     private fun processNewRecord(productId: String, productDescription: String, productBucket: String,
                                  modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
-        pidBatchCache.add(PIDMaster(
+        val pidRecord = PIDMaster(
             productId = productId,
             productDescription = productDescription,
             productBucket = productBucket,
             isProcessed = true,
             createdBy = modifiedBy,
             updatedBy = modifiedBy
-        ))
+        )
+        pidBatchCache.add(pidRecord)
+        pidRecords[productId] = pidRecord
         updateExecutionSummary(
             csvPrinter,
             csvRecord,
