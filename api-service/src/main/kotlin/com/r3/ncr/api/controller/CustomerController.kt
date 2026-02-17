@@ -74,11 +74,15 @@ class CustomerController(
                     if(mcns.isEmpty()) mcns = null
                 }
             }
-            val sortColumn = if(sortBy == "customerNbr" || sortBy == "customerName") {
-                sortBy
-            }else{
-                "customerNbr"
-            }
+            //var isProjectionSort = false
+
+            val sortColumn =
+                if(sortBy == "customerNbr" || sortBy == "customerName") {
+                    sortBy
+                }else{
+                    // isProjectionSort = true
+                    "customerNbr"
+                }
 
             val customerPage = customerService.listActiveCustomer(
                 CustomerRequestFilter(
@@ -87,7 +91,7 @@ class CustomerController(
                     customerName = customerName,
                     searchKeyword = searchKeyword,
                     active = active,
-                    sortBy = sortColumn,
+                    sortBy = sortBy,
                     sortOrder = sortOrder
                 ), pageable
             )

@@ -154,10 +154,16 @@ class ContractServiceImpl(
     }
 
     override fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto> {
+        val sortCriteria = if(!paramMap["sortBy"].isNullOrBlank()){
+            Pair(paramMap["sortBy"], paramMap["sortOrder"])
+        }else{
+            null
+        }
         val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> = ncrRpcConnection.proxy.startFlowDynamic(
             ContractQueryFlows.ListContractsByFilters::class.java,
             paramMap,
-            PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize)
+            PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize),
+            sortCriteria
         )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
