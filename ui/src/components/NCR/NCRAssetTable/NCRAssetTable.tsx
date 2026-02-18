@@ -431,7 +431,16 @@ const AssetTable: React.FC<tableDataProps> = ({
           },
         },
     {
-      title: 'Status',
+      title: (
+        <div role="button" tabIndex={3} onClick={() => handleSort('status')}>
+          <TableCustomSorter
+            title="Status"
+            sortOrder={sortOrder}
+            column="status"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'status',
       dataIndex: 'status',
       render: (text, record: AssetType) => {
