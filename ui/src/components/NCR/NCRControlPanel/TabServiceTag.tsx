@@ -30,6 +30,7 @@ import { type ControlPanelServiceTagType } from '../../../models/ControlPanelSer
 import { NotificationType, StatusCountsType } from '../../../utils/types';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 import Loader from '../../Loader/Loader';
+import { record } from 'zod/v4';
 
 const TabServiceTag = () => {
   const [api, contextHolder] = notification.useNotification();
@@ -275,6 +276,13 @@ const TabServiceTag = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (_, record: ControlPanelServiceTagType) => {
+        return (
+          <span className="text-sm self-center w-3/4 whitespace-pre">
+            {record.oldServiceTag}
+          </span>
+        );
+      },
     },
     {
       title: (
@@ -301,6 +309,13 @@ const TabServiceTag = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (_, record: ControlPanelServiceTagType) => {
+        return (
+          <span className="text-sm self-center w-3/4 whitespace-pre">
+            {record.newServiceTag}
+          </span>
+        );
+      },
     },
     {
       title: (

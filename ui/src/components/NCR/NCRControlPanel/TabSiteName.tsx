@@ -287,7 +287,11 @@ const TabSiteName = () => {
           multipleFilters
         ),
       render: (_, record: ControlPanelSiteName) => {
-        return `${record.oldSiteName}`;
+        return (
+          <span className="text-sm self-center w-3/4 whitespace-pre">
+            {record.oldSiteName}
+          </span>
+        );
       },
     },
     {
@@ -316,7 +320,11 @@ const TabSiteName = () => {
           multipleFilters
         ),
       render: (_, record: ControlPanelSiteName) => {
-        return `${record.newSiteName}`;
+        return (
+          <span className="text-sm self-center w-3/4 whitespace-pre">
+            {record.newSiteName}
+          </span>
+        );
       },
     },
     {

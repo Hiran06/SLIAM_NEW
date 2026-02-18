@@ -294,7 +294,9 @@ const NCRAssetList = () => {
             </Tooltip>
           </div>
         ) : (
-          <span className="text-sm self-center w-3/4">{record.siteName}</span>
+          <span className="text-sm self-center w-3/4 whitespace-pre">
+            {record.siteName}
+          </span>
         );
       },
     },
@@ -348,7 +350,7 @@ const NCRAssetList = () => {
       width: '12%',
       render: (_, record: AssetType) => {
         return record.assetId !== serviceTagUpdate?.assetId ? (
-          <div className="flex items-center justify-between gap-2 w-full">
+          <div className="flex items-center justify-between gap-2 w-full whitespace-pre">
             <span className="text-sm self-center w-3/4">
               {record.serviceTag}
             </span>
@@ -360,7 +362,9 @@ const NCRAssetList = () => {
             </Tooltip>
           </div>
         ) : (
-          <span className="text-sm self-center w-3/4">{record.serviceTag}</span>
+          <span className="text-sm self-center w-3/4 whitespace-pre">
+            {record.serviceTag}
+          </span>
         );
       },
     },
