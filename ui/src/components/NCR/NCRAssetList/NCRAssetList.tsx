@@ -10,6 +10,7 @@ import {
   CloseCircleOutlined,
   ExclamationCircleFilled,
   FormOutlined,
+  InfoCircleFilled,
 } from '@ant-design/icons';
 import {
   Col,
@@ -188,7 +189,7 @@ const NCRAssetList = () => {
       title: (
         <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
           <TableCustomSorter
-            title="Address"
+            title="Address Line 1"
             sortOrder={sortOrder}
             column="address"
             sortBy={sortBy}
@@ -412,14 +413,42 @@ const NCRAssetList = () => {
         ),
     },
     {
-      title: 'Entitlement',
+      // title: 'Service Contracts',
+      title: (
+        <div className="flex gap-2">
+          <span>Service Contracts</span>
+          <Tooltip
+            placement="top"
+            destroyOnHidden
+            color="white"
+            title={
+              <div className="flex flex-col gap-2 text-black">
+                <div className="flex gap-2">
+                  <CheckCircleFilled className="text-green-700 text-xl" />
+                  {EntitlementType.ENTITLED}
+                </div>
+                <div className="flex gap-2">
+                  <CloseCircleFilled className="text-red-500 text-xl" />
+                  {EntitlementType.NOT_ENTITLED}
+                </div>
+                <div className="flex gap-2">
+                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                  {EntitlementType.REVIEW_ENTITLEMENTS}
+                </div>
+              </div>
+            }
+          >
+            <InfoCircleFilled className="text-ncr-brand-dark-teal text-base" />
+          </Tooltip>
+        </div>
+      ),
       key: `entitlement`,
       dataIndex: `entitlement`,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
           'entitlement',
-          'Entitlement',
+          'Service Contracts',
           setMultipleFilters,
           multipleFilters
         ),
@@ -427,27 +456,33 @@ const NCRAssetList = () => {
         return (
           <>
             {record.entitlement === EntitlementType.ENTITLED && (
-              <div className="flex justify-start items-center gap-1">
-                <CheckCircleFilled className="text-green-700 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+              <div className="flex justify-center items-center gap-1">
+                <Tooltip title={EntitlementType.ENTITLED}>
+                  <CheckCircleFilled className="text-green-700 text-xl" />
+                  {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
+                </Tooltip>
               </div>
             )}
             {record.entitlement === EntitlementType.NOT_ENTITLED && (
-              <div className="flex justify-start items-center gap-1">
-                <CloseCircleFilled className="text-red-500 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+              <div className="flex justify-center items-center gap-1">
+                <Tooltip title={EntitlementType.NOT_ENTITLED}>
+                  <CloseCircleFilled className="text-red-500 text-xl" />
+                  {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
+                </Tooltip>
               </div>
             )}
             {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
-              <div className="flex justify-start items-center gap-1">
-                <ExclamationCircleFilled className="text-yellow-500 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+              <div className="flex justify-center items-center gap-1">
+                <Tooltip title={EntitlementType.REVIEW_ENTITLEMENTS}>
+                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                  {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
+                </Tooltip>
               </div>
             )}
           </>
@@ -462,6 +497,72 @@ const NCRAssetList = () => {
   ];
 
   if (auth?.roles.includes('ncr-admin') || auth?.roles.includes('ncr-user')) {
+    columns.splice(
+      1,
+      0,
+      {
+        title: (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => handleSort('addressLine2')}
+          >
+            <TableCustomSorter
+              title="Address Line 2"
+              sortOrder={sortOrder}
+              column="addressLine2"
+              sortBy={sortBy}
+            />
+          </div>
+        ),
+        key: `addressLine2`,
+        dataIndex: `addressLine2`,
+        filterDropdown: (props) =>
+          TableAssetMapColFilters(
+            props,
+            'addressLine2',
+            'Address Line 2',
+            setMultipleFilters,
+            multipleFilters
+          ),
+        render: (text, record) => (
+          <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+            {text}
+          </div>
+        ),
+      },
+      {
+        title: (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => handleSort('ncrSiteId')}
+          >
+            <TableCustomSorter
+              title="Site Number"
+              sortOrder={sortOrder}
+              column="ncrSiteId"
+              sortBy={sortBy}
+            />
+          </div>
+        ),
+        key: `ncrSiteId`,
+        dataIndex: `ncrSiteId`,
+        filterDropdown: (props) =>
+          TableAssetMapColFilters(
+            props,
+            'ncrSiteId',
+            'Site Number',
+            setMultipleFilters,
+            multipleFilters
+          ),
+        render: (text, record) => (
+          <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+            {text}
+          </div>
+        ),
+      }
+    );
     columns.splice(6, 0, {
       title: (
         <div
@@ -552,6 +653,7 @@ const NCRAssetList = () => {
           <br />
           <div className="asset-list-map-table-wrapper pt-3">
             <Table
+              rowHoverable={false}
               columns={columns}
               rowKey={(record) => record.assetId!}
               dataSource={
@@ -665,13 +767,21 @@ const NCRAssetList = () => {
                 rows={4}
                 id="service-tag-note"
                 className="mt-3 w-full"
+                placeholder="add a note"
                 onChange={(e) =>
                   handleServiceTagValueNoteChange(e.target.value)
                 }
               />
-              {serviceTagNoteError && (
-                <span className="text-red-500 text-sm">
-                  {serviceTagNoteError}
+              {(auth?.roles.includes('ncr-admin') ||
+                auth?.roles.includes('ncr-user')) && (
+                <span
+                  className={
+                    serviceTagNoteError
+                      ? `text-red-500 text-sm`
+                      : `text-black text-sm`
+                  }
+                >
+                  Note is required to update the Service Tag.
                 </span>
               )}
             </Form.Item>
@@ -746,12 +856,20 @@ const NCRAssetList = () => {
               <Input.TextArea
                 rows={4}
                 id="site-name-note"
+                placeholder="add a note"
                 className="mt-3 w-full"
                 onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
               />
-              {siteNameNoteError && (
-                <span className="text-red-500 text-sm">
-                  {siteNameNoteError}
+              {(auth?.roles.includes('ncr-admin') ||
+                auth?.roles.includes('ncr-user')) && (
+                <span
+                  className={
+                    siteNameNoteError
+                      ? `text-red-500 text-sm`
+                      : `text-black text-sm`
+                  }
+                >
+                  Note is required to update the Site Name.
                 </span>
               )}
             </Form.Item>

@@ -22,7 +22,7 @@ const Login = () => {
         <div className="flex-grow flex items-center justify-center login-page">
           <div className="form">
             <h1 className="text-xl text-ncr-brand-dark-teal font-bold mb-4 text-center">
-              Welcome to SLiAM
+              Welcome to NCR Atleos Intelligent Asset Manager
             </h1>
             <div className="flex flex-col gap-4">
               <InternalAuth />

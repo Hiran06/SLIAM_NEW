@@ -428,6 +428,8 @@ object CriteriaSpecBuilderUtil {
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
             )
+
+
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
@@ -442,7 +444,8 @@ object CriteriaSpecBuilderUtil {
                 if (!it.value.isNullOrBlank()) {
                     it.key to when (it.key) {
                         "progressStatus" -> enumValueOfOrNull<FileUploadStatus>(it.value)
-                        "fileType" -> enumValueOfOrNull<FileType>(it.value)
+                        "fileType" -> it.value.split(",")
+                            .mapNotNull { enumValueOfOrNull<FileType>(it.trim()) }
                         "action" -> enumValueOfOrNull<FileImpexAction>(it.value)
                         in params -> it.value
                         else -> null
@@ -450,13 +453,38 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
-            prepareEqualCriteria(
+            prepareEqualAndInCriteria(
                 paramMap = normalizedMap,
                 root = root,
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
             )
             criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    private fun prepareEqualAndInCriteria(
+        paramMap: Map<String, Any?>,
+        root: Root<FileUploadLog?>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (key, value) ->
+
+            when (value) {
+
+                is List<*> -> {
+                    if (value.isNotEmpty()) {
+                        predicates.add(root.get<Any>(key).`in`(value))
+                    }
+                }
+
+                null -> Unit
+
+                else -> {
+                    predicates.add(criteriaBuilder.equal(root.get<Any>(key), value))
+                }
+            }
         }
     }
 

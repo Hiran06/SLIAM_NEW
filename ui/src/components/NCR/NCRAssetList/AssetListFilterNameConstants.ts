@@ -7,11 +7,12 @@ export const filterMap = new Map([
   ['hasServiceTag', 'Service Tag'],
   ['productId', 'Product ID'],
   ['city', 'City'],
-  ['entitlement', 'Entitlement'],
+  ['entitlement', 'Service Contracts'],
   ['address', 'Address'],
   ['state', 'State'],
   ['customerNbr', 'Customer Nbr'],
   ['ncrSiteId', 'Site Number'],
+  ['addressLine2', 'Address Line 2'],
 ]);
 
 export const filterValue = (searchKey: string, searchValue: string) => {

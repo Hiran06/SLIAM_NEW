@@ -1,5 +1,7 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.exception.UnsupportedExportFileTypeException
 import com.r3.ncr.api.extensions.ZipManager
 import com.r3.ncr.api.service.export.macadd.MacAddBulkExporter
 import org.slf4j.Logger
@@ -16,24 +18,38 @@ class CompleteBulkExporter(
     private val macTerminateBulkExporter: MacTerminateBulkExporter,
     private val skippedAssetsExporter: SkippedAssetsExporter,
     private val zipManager: ZipManager,
-    private val cdmAddEditBulkExporter: CDMAddEditBulkExporter
+    private val cdmAddEditBulkExporter: CDMAddEditBulkExporter,
+    private val customerListExporter: CustomerListExporter
 ) : BaseBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
-        val exportZipFile = File(baseFileLocation, "Complete-Extract-$fileIdentifier.zip")
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
+        val exportZipFile = if(fileType == FileType.complete_extract) File(baseFileLocation, "MAC-Extract-$fileIdentifier.zip")
+        else File(baseFileLocation, "Non-MAC-Extract-$fileIdentifier.zip")
         exportZipFile.createNewFile()
-        val exportFiles = listOf(
-            ibAddEditBulkExporter,
-            macAddBulkExporter,
-            macMoveBulkExporter,
-            macTerminateBulkExporter,
-            skippedAssetsExporter,
-            cdmAddEditBulkExporter
-        ).map { exporter ->
-            exporter.processExportFile(baseFileLocation, fileIdentifier)
+
+        val exportFiles = if(fileType == FileType.complete_extract){
+            listOf(
+                macAddBulkExporter,
+                macMoveBulkExporter,
+                macTerminateBulkExporter,
+                customerListExporter
+            ).map { exporter ->
+                exporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, fileType)
+            }
+        }else if(fileType == FileType.non_mac_complete_extract){
+            listOf(
+                ibAddEditBulkExporter,
+                skippedAssetsExporter,
+                cdmAddEditBulkExporter
+            ).map { exporter ->
+                exporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, fileType)
+            }
+        }else{
+            throw UnsupportedExportFileTypeException()
         }
+
         try {
             zipManager.zip(exportFiles, exportZipFile)
         } finally {

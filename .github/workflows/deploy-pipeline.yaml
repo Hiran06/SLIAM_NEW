@@ -12,11 +12,11 @@ on:
       deploy_cordapp:
         description: "Deploy Cordapp?"
         type: boolean
-        default: true
+        default: false
       cordapp_version:
         description: "Cordapp build/release version (e.g. 1.2.0)"
         required: false
-      
+
       deploy_api:
         description: "Deploy API Service?"
         type: boolean
@@ -63,7 +63,16 @@ jobs:
       
       - name: Installing Dependencies...
         run: |
-          az aks install-cli
+          for i in {1..5}; do
+            echo "Attempt $i..."
+            if az aks install-cli; then
+              exit 0
+            fi
+            echo "Retrying in 5 seconds..."
+            sleep 5
+          done
+          echo "az aks install-cli failed after 5 attempts"
+          exit 1
       
       - name: Get AKS credentials
         run: |
@@ -152,7 +161,7 @@ jobs:
           echo "🧭 API Service Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT} api-service=${IMAGE_NAME} -n ${DEPLOYMENT}
-          # kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
+          kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
           echo "✅ API Service deployment completed."
 
       # -------------------------------------
@@ -193,7 +202,7 @@ jobs:
           echo "🧭 Frontend UI Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT} *=${IMAGE_NAME} -n ${DEPLOYMENT}
-          # kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
+          kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
           echo "✅ Frontend UI deployment completed"
 
       - name: Cleanup

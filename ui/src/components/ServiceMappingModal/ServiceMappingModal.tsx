@@ -100,7 +100,7 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
 
   return (
     <Modal
-      title="Asset Entitlement Mapping"
+      title="Asset Service Contracts Mapping"
       open={mappingModal}
       onCancel={() => setMappingModal(false)}
       destroyOnHidden
@@ -113,6 +113,7 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
     >
       <Card>
         <Table
+          rowHoverable={false}
           columns={columns}
           id="recent-uploads"
           rowKey={(record) => record.id!}
@@ -122,7 +123,7 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
           locale={{
             emptyText: (
               <Empty
-                description={`No entitlements available for this asset class: ${assetClass} with a customer number: ${customerNbr}`}
+                description={`No Service Contracts available for this asset class: ${assetClass} with a customer number: ${customerNbr}`}
               />
             ),
           }}

@@ -174,6 +174,7 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
             />
           </div>
           <Table
+            rowHoverable={false}
             columns={columns}
             rowKey={(record) => record.customerNbr!}
             dataSource={customers?.data}

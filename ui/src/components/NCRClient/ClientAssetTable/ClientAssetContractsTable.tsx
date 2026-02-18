@@ -217,6 +217,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
           </div>
           <br />
           <Table
+            rowHoverable={false}
             columns={columns}
             rowKey={(record) => record.id!}
             dataSource={data}

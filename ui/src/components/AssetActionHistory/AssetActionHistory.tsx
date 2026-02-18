@@ -211,7 +211,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                       {historyItem.serviceUpdated && (
                         <Timeline.Item>
                           <span>
-                            <strong>Entitlement Updated: </strong>{' '}
+                            <strong>Service Contracts Updated: </strong>{' '}
                             <Tag color="green">Yes</Tag>
                             {historyItem.autoUpdated ? (
                               <Tag color="blue">Auto Updated</Tag>

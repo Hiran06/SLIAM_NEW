@@ -221,6 +221,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             />
           </div>
           <Table
+            rowHoverable={false}
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={clientSites?.data}

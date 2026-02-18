@@ -11,9 +11,9 @@ class EventPublisher(private val publisher: ApplicationEventPublisher) {
         publisher.publishEvent(BulkImportEvent(this, fileLogId, fileType))
     }
 
-    fun publishExportEvent(fileLogId: String, fileType: FileType) {
+    fun publishExportEvent(fileLogId: String, fileType: FileType, mcns: List<String>) {
         // Publishing event created by extending ApplicationEvent
-        publisher.publishEvent(BulkExportEvent(this, fileLogId, fileType))
+        publisher.publishEvent(BulkExportEvent(this, fileLogId, fileType, mcns))
     }
 
     fun publishProcessPersistedImportEvent() {

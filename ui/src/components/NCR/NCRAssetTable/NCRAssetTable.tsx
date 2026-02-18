@@ -582,6 +582,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             />
           </div>
           <Table
+            rowHoverable={false}
             columns={
               columnParams || isCustomer
                 ? columns.filter((col) => col.key !== 'customerNbr')

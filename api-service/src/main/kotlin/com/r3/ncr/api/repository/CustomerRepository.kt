@@ -20,6 +20,9 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
     @Cacheable(value = ["customers"], cacheManager = "customerCacheManager", key = "#customerNbr")
     fun findByCustomerNbr(customerNbr: String): Customer?
 
+    @Query("select c from Customer c where c.customerNbr in (:customerNbrs)")
+    fun findByCustomerNbrs(customerNbrs: List<String>): List<Customer>
+
     @Modifying
     @Transactional
     @Query("update Customer set isactive = false, isdeleted = true where id = :customerId")

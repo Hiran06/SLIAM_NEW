@@ -44,6 +44,7 @@ import {
   sliamUploaderFileType,
 } from '../../../utils/helpers';
 import type { NotificationType } from '../../../utils/types';
+import { AxiosError } from 'axios';
 
 interface Props {
   sliam?: boolean;
@@ -518,12 +519,23 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       }
       queryClient.clear();
     },
-    onError: () => {
-      openNotificationWithIcon(
-        'error',
-        'Failed',
-        'Sync failed, please try again or contact support.'
-      );
+    onError: (err) => {
+      if (err instanceof AxiosError) {
+        if (err.response && err.response.status === 429) {
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            err.response.data.message ||
+              'Extract Generation in Progress. Please wait for it to complete.'
+          );
+        } else {
+          openNotificationWithIcon(
+            'error',
+            'Failed',
+            'Sync failed, please try again or contact support.'
+          );
+        }
+      }
     },
   });
 
@@ -636,6 +648,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             </div>
             <br />
             <Table
+              rowHoverable={false}
               columns={columnsUploads}
               id="recent-uploads"
               rowKey={(record) => record.id!}

@@ -186,3 +186,23 @@ export const removeSession = async () => {
   localStorage.removeItem('authType');
   localStorage.removeItem('authEntry');
 };
+
+export const formatAddressString = (
+  addressLine1: string,
+  addressLine2: string,
+  city: string,
+  state: string
+): string => {
+  let address = '';
+  if (addressLine1) {
+    address += `${addressLine1},`;
+  }
+  if (addressLine2) {
+    address += `${addressLine2},`;
+  }
+  if (city) {
+    address += `${city},`;
+  }
+
+  return `${address}${state}`;
+};

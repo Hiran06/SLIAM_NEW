@@ -27,6 +27,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.InputStreamResource
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
@@ -442,10 +443,19 @@ class AssetController(
                 serviceTagUpdateRequest.newServiceTagValue,
                 serviceTagUpdateRequest.note,
                 userInfo.name?:"",
+                userInfo.roles,
                 customerNbr
             )
             ResponseEntity(updated, HttpStatus.OK)
-        } catch (e: Exception) {
+        }catch (de: DataIntegrityViolationException) {
+            logger.error(de.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, de.message
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+        catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(

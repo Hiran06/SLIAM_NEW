@@ -27,6 +27,7 @@ import {
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import ControlPanelSiteName from '../../../models/ControlPanelSiteNameType';
+import { formatAddressString } from '../../../utils/helpers';
 import { NotificationType, StatusCountsType } from '../../../utils/types';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 import Loader from '../../Loader/Loader';
@@ -244,7 +245,12 @@ const TabSiteName = () => {
       dataIndex: 'addressLine1',
       key: 'addressLine1',
       render: (_, record: ControlPanelSiteName) => {
-        return `${record.addressLine1}, ${record.addressLine2}, ${record.city}, ${record.state}`;
+        return formatAddressString(
+          record.addressLine1,
+          record.addressLine2,
+          record.city,
+          record.state
+        );
       },
       filterDropdown: (props) =>
         TableSiteNameColFilter(
@@ -515,6 +521,7 @@ const TabSiteName = () => {
             </div>
             <div>
               <Table
+                rowHoverable={false}
                 columns={columns}
                 rowKey={(record) => record.id!}
                 dataSource={siteNameRows?.data}

@@ -130,7 +130,7 @@ const SingleAssetClient = () => {
     //   children: <AssetPendingTasks assetId={singleAsset?.id!} />,
     // },
     {
-      label: 'Entitlements',
+      label: 'Service Contracts',
       key: 'asset-services',
       children: <NCRServicesTable tableData={singleAsset?.services!} />,
     },
@@ -301,7 +301,7 @@ const SingleAssetClient = () => {
                   {singleAsset?.serialNbr}
                 </p>
               </li>
-              <li>
+              {/* <li>
                 <p>
                   <span>Software Key ID: </span>
                   {singleAsset?.softwareKeyId}
@@ -314,7 +314,7 @@ const SingleAssetClient = () => {
                   {singleAsset?.site?.state},{singleAsset?.site?.postalCode},{' '}
                   {singleAsset?.site?.country}
                 </p>
-              </li>
+              </li> */}
               <li>
                 <p>
                   <span>Retired: </span>

@@ -43,6 +43,8 @@ const AssetMapExport = ({
   const { auth, setAuth } = useAuth();
   const [loading, setLoading] = React.useState(false);
   const [logId, setLogId] = React.useState<string | null>(null);
+  const [showCustomerNbrFilterWarning, setShowCustomerNbrFilterWarning] =
+    React.useState(false);
   const axiosPrivate = useAxiosPrivate();
 
   if (localStorage.getItem('customerAssetExportLogId') && !logId) {
@@ -59,11 +61,12 @@ const AssetMapExport = ({
       (auth?.roles.includes('ncr-admin') || auth?.roles.includes('ncr-user'))
     ) {
       openNotificationWithIcon(
-        'info',
+        'error',
         'Customer Number filter required',
         'CSV export operation requires customer number to be filtered from table view using Customer Nbr column.',
         10
       );
+      setShowCustomerNbrFilterWarning(true);
       return;
     }
 
@@ -90,6 +93,7 @@ const AssetMapExport = ({
           3
         );
       }
+      if (showCustomerNbrFilterWarning) setShowCustomerNbrFilterWarning(false);
     } catch (error) {
       openNotificationWithIcon(
         'error',
@@ -174,15 +178,21 @@ const AssetMapExport = ({
   }, [logId]);
 
   return (
-    <div>
-      <Button
-        type="primary"
-        className="px-4"
-        onClick={requestExport}
-        loading={loading}
-      >
-        Export CSV
-      </Button>
+    <div className="flex flex-col justify-start align-middle">
+      <div>
+        <Button
+          type="primary"
+          className="px-4"
+          onClick={requestExport}
+          loading={loading}
+        >
+          Export CSV
+        </Button>
+      </div>
+      <span className="text-red-600 text-sm">
+        {showCustomerNbrFilterWarning &&
+          `CSV export operation requires customer number to be filtered from table view using Customer Nbr column.`}
+      </span>
     </div>
   );
 };
