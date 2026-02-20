@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
 import java.time.LocalDateTime
+import kotlin.collections.set
 
 @Component
 class PIDMasterBulkImporter(
@@ -333,14 +334,16 @@ class PIDMasterBulkImporter(
 
     private fun processUpdateRecord(pidMaster: PIDMaster, productDescription: String, productBucket: String,
                                     modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
-        pidBatchCache.add(
-            pidMaster.copy(
-                productDescription = productDescription,
-                productBucket = productBucket,
-                isProcessed = true,
-                updatedBy = modifiedBy
-            )
+        val record = pidMaster.copy(
+            productDescription = productDescription,
+            productBucket = productBucket,
+            isProcessed = true,
+            updatedBy = modifiedBy
         )
+
+        pidBatchCache.remove(record)
+        pidBatchCache.add(record)
+        pidRecords[record.productId] = record
 
         val changes = getChanges(pidMaster, productDescription, productBucket)
         updateExecutionSummary(
