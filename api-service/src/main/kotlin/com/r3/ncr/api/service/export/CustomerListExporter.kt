@@ -38,12 +38,18 @@ open class CustomerListExporterImpl(
                 csvPrinter.printRecord(*customerListHeaderArray)
 
                 val customers = customerRepository.findByCustomerNbrs(mcns)
-                customers.forEach {
-                    recordCounter++
+                val customerMap = customers.associateBy { it.customerNbr }
+
+                mcns.forEach {
+                        customerNbr ->
+                    val customerName =
+                        customerMap[customerNbr]?.customerName
+                            ?: "Unknown Customer Number"
                     csvPrinter.printRecord(
-                        CsvUtils.escapeAndSanitizeCsvField(it.customerNbr),
-                        CsvUtils.escapeAndSanitizeCsvField(it.customerName)
+                        CsvUtils.escapeAndSanitizeCsvField(customerNbr),
+                        CsvUtils.escapeAndSanitizeCsvField(customerName)
                     )
+                    recordCounter++
                     if (recordCounter % 50 == 0) {
                         csvPrinter.flush()
                     }
