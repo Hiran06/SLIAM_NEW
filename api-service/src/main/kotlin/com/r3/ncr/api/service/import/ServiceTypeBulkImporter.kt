@@ -323,14 +323,17 @@ class ServiceTypeBulkImporter(
 
     private fun processNewRecord(serviceId: String, serviceDescription: String, serviceCategory: String,
                                  modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
-        sidBatchCache.add(ServiceType(
+
+        val record = ServiceType(
             serviceNbr = serviceId,
             serviceDescription = serviceDescription,
             serviceType = serviceCategory,
             isProcessed = true,
             createdBy = modifiedBy,
             updatedBy = modifiedBy
-        ))
+        )
+        sidBatchCache.add(record)
+        sidRecords[serviceId] = record
         updateExecutionSummary(
             csvPrinter,
             csvRecord,
@@ -341,14 +344,15 @@ class ServiceTypeBulkImporter(
 
     private fun processUpdateRecord(serviceType: ServiceType, serviceDescription: String, serviceCategory: String,
                                     modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
-        sidBatchCache.add(
-            serviceType.copy(
-                serviceDescription = serviceDescription,
-                serviceType = serviceCategory,
-                isProcessed = true,
-                updatedBy = modifiedBy
-            )
+        val record = serviceType.copy(
+            serviceDescription = serviceDescription,
+            serviceType = serviceCategory,
+            isProcessed = true,
+            updatedBy = modifiedBy
         )
+        sidBatchCache.remove(record)
+        sidBatchCache.add(record)
+        sidRecords[record.serviceNbr] = record
 
         val changes = getChanges(serviceType, serviceDescription, serviceCategory)
         updateExecutionSummary(
