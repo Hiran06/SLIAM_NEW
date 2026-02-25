@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
 import java.time.LocalDateTime
+import kotlin.collections.set
 
 @Component
 class PIDMasterBulkImporter(
@@ -30,6 +31,10 @@ class PIDMasterBulkImporter(
 ): BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     private val emptyLine = ",,";
+
+    private val BATCH_SIZE = 500
+    private var pidRecords =  mutableMapOf<String?, PIDMaster>()
+    private var pidBatchCache = mutableSetOf<PIDMaster>()
 
     private enum class PIDMasterHeader {
         PID, PIDDescription, PIDBucket
@@ -66,6 +71,8 @@ class PIDMasterBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val pidCache = mutableSetOf<String>()
+        val pidList = mutableListOf<PIDMaster>()
 
         validateImportFileLocation(uploadDir, importFile)
 
@@ -91,9 +98,9 @@ class PIDMasterBulkImporter(
                                 val productBucket = csvRecord.get(PIDMasterHeader.PIDBucket)
 
                                 if (validateRecord(csvRecord)) {
-                                    val serviceType = pidMasterRepository.findByProductId(productId)
-                                    if (serviceType == null) {
-                                        pidMasterRepository.save(
+                                    if (!(pidCache.contains(productId))) {
+                                        pidCache.add(productId)
+                                        pidList.add(
                                             PIDMaster(
                                                 productId = productId,
                                                 productDescription = productDescription,
@@ -102,6 +109,11 @@ class PIDMasterBulkImporter(
                                                 updatedBy = modifiedBy
                                             )
                                         )
+                                        if(pidList.size == BATCH_SIZE) {
+                                            pidMasterRepository.saveAll(pidList)
+                                            pidMasterRepository.flush()
+                                            pidList.clear()
+                                        }
 
                                         successCount++
                                         executionStatus = ExecutionStatus.SUCCESS
@@ -114,7 +126,7 @@ class PIDMasterBulkImporter(
                                 }
 
                                 val totalCount = successCount + failedCount
-                                if (totalCount % 200 == 0) {
+                                if (totalCount % BATCH_SIZE == 0) {
                                     fileUploadLogRepository.updateProgressStatus(
                                         fileId = fileId,
                                         progressStatus = FileUploadStatus.InProgress,
@@ -139,6 +151,11 @@ class PIDMasterBulkImporter(
                                 CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
                         }
+                        if(pidList.isNotEmpty()) {
+                            pidMasterRepository.saveAll(pidList)
+                            pidMasterRepository.flush()
+                            pidList.clear()
+                        }
                     }
                 }
             }
@@ -159,6 +176,7 @@ class PIDMasterBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val csvBatchCache = mutableSetOf<CSVRecord>()
 
         validateImportFileLocation(uploadDir, importFile)
 
@@ -178,104 +196,24 @@ class PIDMasterBulkImporter(
                             for (csvRecord in csvParser) {
                                 if(isResetRequested) return null
 
-                                var executionStatus = ExecutionStatus.FAILED
-                                var executionSummary = "N/A"
-                                var isNewRecord = false
-                                var pidMaster: PIDMaster? = null
-
-                                try {
-                                    val productId = csvRecord.get(PIDMasterHeader.PID)
-                                    val productDescription = csvRecord.get(PIDMasterHeader.PIDDescription)
-                                    val productBucket = csvRecord.get(PIDMasterHeader.PIDBucket)
-
-                                    pidMaster = pidMasterRepository.findByProductId(productId)
-                                    if(pidMaster == null) {
-                                        isNewRecord = true
-                                    }
-
-                                    if (validateRecord(csvRecord)) {
-                                        // New Record
-                                        if (pidMaster == null) {
-                                            pidMasterRepository.save(
-                                                PIDMaster(
-                                                    productId = productId,
-                                                    productDescription = productDescription,
-                                                    productBucket = productBucket,
-                                                    isProcessed = true,
-                                                    createdBy = modifiedBy,
-                                                    updatedBy = modifiedBy
-                                                )
-                                            )
-
-                                            executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
-                                            executionStatus = ExecutionStatus.SUCCESS
-                                        }else{
-                                            // Duplicate Record
-                                            if(pidMaster.productBucket.equals(productBucket) &&
-                                                pidMaster.productDescription.equals(productDescription)){
-                                                executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
-                                                executionStatus = ExecutionStatus.SKIPPED
-
-                                                pidMasterRepository.save(
-                                                    pidMaster.copy(isProcessed = true)
-                                                )
-                                            }
-                                            // Updated Record
-                                            else
-                                            {
-                                                pidMasterRepository.save(
-                                                    pidMaster.copy(
-                                                        productDescription = productDescription,
-                                                        productBucket = productBucket,
-                                                        isProcessed = true,
-                                                        updatedBy = modifiedBy
-                                                    )
-                                                )
-
-                                                val changes = getChanges(pidMaster, productDescription, productBucket)
-                                                executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
-                                                executionStatus = ExecutionStatus.SUCCESS
-                                            }
-                                        }
-                                        successCount++
-                                    }
-
-                                    val totalCount = successCount + failedCount
-                                    if (totalCount > 0 && totalCount % 200 == 0) {
-                                        fileUploadLogRepository.updateProgressStatus(
-                                            fileId = fileId,
-                                            progressStatus = FileUploadStatus.InProgress,
-                                            successCount = successCount,
-                                            failedCount = failedCount,
-                                            executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-                                        )
-                                        logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
-                                    }
+                                csvBatchCache.add(csvRecord)
+                                if(csvBatchCache.size == BATCH_SIZE){
+                                    val counts = processBatch(csvBatchCache, successCount, failedCount, modifiedBy, csvPrinter)
+                                    successCount = counts.first
+                                    failedCount = counts.second
+                                    updateProgress(successCount, failedCount, startTimeStamp, fileId)
+                                    csvBatchCache.clear()
                                 }
-                                catch (e: Exception){
-                                    failedCount ++
-                                    executionStatus = ExecutionStatus.FAILED
-                                    if(isNewRecord) {
-                                        executionSummary =
-                                            "Warning: " + e.message + " # " + (e.cause?.let {
-                                                it.toString() + (it.cause ?: "")
-                                            }
-                                                ?: "")
-                                        logger.info("Record failed: Cause: " + e.formatMessage())
-                                    }else{
-                                        pidMasterRepository.save(pidMaster!!.copy(isProcessed = true))
-                                        executionSummary =
-                                            "Warning: Record Skipped: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
-                                                ?: "")
-                                        logger.info("Record validation Failed: Cause: " + e.formatMessage())
-                                    }
-                                }
+                            }
 
-                                csvPrinter.printRecord(
-                                    *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
-                                    CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
-                                    CsvUtils.escapeAndSanitizeCsvField(executionSummary)
-                                )
+
+                            // Process Remaining
+                            if(csvBatchCache.isNotEmpty()){
+                                val counts = processBatch(csvBatchCache, successCount, failedCount, modifiedBy, csvPrinter)
+                                successCount = counts.first
+                                failedCount = counts.second
+                                updateProgress(successCount, failedCount, startTimeStamp, fileId)
+                                csvBatchCache.clear()
                             }
                         }
                     }
@@ -306,6 +244,157 @@ class PIDMasterBulkImporter(
                 FileUploadStatus.Failed.name
             )
         }
+    }
+
+    private fun preLoadBatchData(batch: Set<CSVRecord>){
+        val pids = batch.map { it.get(PIDMasterHeader.PID) }.mapNotNull { it }
+        pidRecords = pidMasterRepository.findByProductIds(pids).associateBy { it.productId }.toMutableMap()
+    }
+
+    private fun updateProgress(successCount: Int, failedCount: Int, startTime: LocalDateTime, fileId: String){
+        val totalCount = successCount + failedCount
+        fileUploadLogRepository.updateProgressStatus(
+            fileId = fileId,
+            progressStatus = FileUploadStatus.InProgress,
+            successCount = successCount,
+            failedCount = failedCount,
+            executionTime = Duration.between(startTime, LocalDateTime.now()).toMillis()
+        )
+        logger.info("$totalCount Record processed, successCount: $successCount failedCount: $failedCount")
+    }
+
+    private fun processBatch(
+        batch: Set<CSVRecord>,
+        successCnt: Int,
+        failCount: Int,
+        modifiedBy: String,
+        csvPrinter: CSVPrinter
+    ): Pair<Int, Int>{
+        preLoadBatchData(batch)
+
+        var failedCount = failCount
+        var successCount = successCnt
+        batch.forEach{ csvRecord ->
+            val isNewRecord = pidRecords[csvRecord.get(PIDMasterHeader.PID)] == null
+            try {
+                validateRecord(csvRecord)
+                processRecord(csvRecord, modifiedBy, csvPrinter)
+                successCount++
+
+            }catch (e: Exception){
+                failedCount ++
+                if(isNewRecord) {
+                    updateExecutionSummary(
+                        csvPrinter, csvRecord,
+                        ExecutionStatus.FAILED,
+                        "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") } ?: "")
+                    )
+                    logger.info("New Record failed: Cause: " + e.formatMessage())
+                }else{
+                    val pidMaster = pidRecords[csvRecord.get(PIDMasterHeader.PID)]
+                    pidBatchCache.add(pidMaster!!.copy(isProcessed = true))
+                    updateExecutionSummary(
+                        csvPrinter, csvRecord,
+                        ExecutionStatus.FAILED,
+                        "Warning: Record Skipped: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") } ?: "")
+                    )
+                    logger.info("Record Update validation Failed: Cause: " + e.formatMessage())
+                }
+            }
+        }
+
+        pidMasterRepository.saveAll(pidBatchCache)
+        pidMasterRepository.flush()
+        pidBatchCache.clear()
+
+        csvPrinter.flush()
+        pidRecords.clear()
+        return Pair(successCount, failedCount)
+    }
+
+    private fun processRecord(csvRecord: CSVRecord, modifiedBy: String, csvPrinter: CSVPrinter): Boolean{
+        val productId = csvRecord.get(PIDMasterHeader.PID)
+        val productDescription = csvRecord.get(PIDMasterHeader.PIDDescription)
+        val productBucket = csvRecord.get(PIDMasterHeader.PIDBucket)
+
+        val pidMaster = pidRecords[productId]
+        if(pidMaster == null) {
+            processNewRecord(productId, productDescription, productBucket, modifiedBy, csvPrinter, csvRecord)
+            return true
+        }else{
+            if(pidMaster.productBucket.equals(productBucket) &&
+                pidMaster.productDescription.equals(productDescription)){
+                processDuplicateRecord(pidMaster, csvPrinter, csvRecord)
+            }else{
+                processUpdateRecord(pidMaster, productDescription, productBucket, modifiedBy, csvPrinter, csvRecord)
+            }
+        }
+        return false
+    }
+
+    private fun processUpdateRecord(pidMaster: PIDMaster, productDescription: String, productBucket: String,
+                                    modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
+        val record = pidMaster.copy(
+            productDescription = productDescription,
+            productBucket = productBucket,
+            isProcessed = true,
+            updatedBy = modifiedBy
+        )
+
+        pidBatchCache.remove(record)
+        pidBatchCache.add(record)
+        pidRecords[record.productId] = record
+
+        val changes = getChanges(pidMaster, productDescription, productBucket)
+        updateExecutionSummary(
+            csvPrinter,
+            csvRecord,
+            ExecutionStatus.SUCCESS,
+            "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
+        )
+    }
+
+    private fun processDuplicateRecord(pidMaster: PIDMaster, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
+        pidBatchCache.add(pidMaster.copy(isProcessed = true))
+        updateExecutionSummary(
+            csvPrinter,
+            csvRecord,
+            ExecutionStatus.SKIPPED,
+            "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
+        )
+    }
+
+    private fun processNewRecord(productId: String, productDescription: String, productBucket: String,
+                                 modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
+        val pidRecord = PIDMaster(
+            productId = productId,
+            productDescription = productDescription,
+            productBucket = productBucket,
+            isProcessed = true,
+            createdBy = modifiedBy,
+            updatedBy = modifiedBy
+        )
+        pidBatchCache.add(pidRecord)
+        pidRecords[productId] = pidRecord
+        updateExecutionSummary(
+            csvPrinter,
+            csvRecord,
+            ExecutionStatus.SUCCESS,
+            "New Record Added, Timestamp: ${LocalDateTime.now()}"
+        )
+    }
+
+    private fun updateExecutionSummary(
+        csvPrinter: CSVPrinter,
+        csvRecord: CSVRecord,
+        executionStatus: ExecutionStatus,
+        executionSummary: String
+    ){
+        csvPrinter.printRecord(
+            *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+            CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+            CsvUtils.escapeAndSanitizeCsvField(executionSummary)
+        )
     }
 
     private fun getChanges(

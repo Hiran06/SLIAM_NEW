@@ -18,6 +18,7 @@ data class EntitlementDto(
     val subLineNbr: String? = null,
     val serviceNbr: String? = null,
     val serviceCategory: ServiceCategory? = null,
+    val category: String? = null,
     val serviceStatus: ServiceStatus? = null,
     val autoUpdate: Boolean = false,
     val added: Boolean = false,
@@ -67,10 +68,12 @@ fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
     contractId = contractId
 )
 
-fun AssetServicesRaw.toEntitlementDto(): EntitlementDto = EntitlementDto (
+fun AssetServicesRaw.toEntitlementDto(serviceDesc: String? = null, category: String?=null): EntitlementDto = EntitlementDto (
     serviceNbr = serviceNbr!!,
     contractIdentifier = "$contractNbr-$contractModifier",
-    serviceCategory = if(contractCategory == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE
+    serviceCategory = if(contractCategory == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
+    serviceDesc = serviceDesc,
+    category = category
 )
 
 

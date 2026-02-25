@@ -12,4 +12,5 @@ export type ServiceType = {
   added?: boolean;
   removed: boolean;
   recommendedAction: string;
+  category: string;
 };
