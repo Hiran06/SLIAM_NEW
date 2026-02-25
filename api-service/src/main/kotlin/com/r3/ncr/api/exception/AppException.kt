@@ -25,6 +25,10 @@ open class InvalidUserRoleException(message: String? = null, cause: Throwable? =
 
 open class GeoTagMissingException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
 
+open class SystemBusyException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
+
+open class ParameterValidationException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
+
 open class ServiceTypeMissingException(
     val serviceType: String,
     val serviceNumber: String,
@@ -51,6 +55,11 @@ open class CustomerMapNotFoundException(
 ): Exception(message, cause)
 
 open class McnAPIException(
+    message: String = "",
+    cause: Throwable? = null
+): Exception(message, cause)
+
+open class UnsupportedExportFileTypeException(
     message: String = "",
     cause: Throwable? = null
 ): Exception(message, cause)

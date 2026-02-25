@@ -4,7 +4,7 @@
 
 # NCR Project
 
-Welcome to the NCR Corda Project. 
+Welcome to the NCR Corda Project.
 Purpose of this project is to reduce effort required by NCR (and customers) to engage with ATMs and to increase accuracy and reduce manual effort.
 
 Key entity involved in the Project are: Customer, Asset, Contract, Service.
@@ -15,13 +15,14 @@ Operations performed on Asset & Contract are ADD/UPDATE/CANCEL/MOVE/CHANGE
 
 ## Architecture
 
-## NCR - SLiAM [ReactJS UI webapp + Spring Boot CorDapp Client + Cordapp]
+## NCR Atleos Intelligent Asset Manager [ReactJS UI webapp + Spring Boot CorDapp Client + Cordapp]
 
-## /Cordapp Client - Spring boot api-service  
-A spring boot API-Service layer is provided with the cordapp & ReactJS web-app(SLiAM), which exposes several REST endpoints as mentioned 
-in PostMan Collection to interact with CorDapp and ReactJS web-app UI interface for user. 
+## /Cordapp Client - Spring boot api-service
 
-The API service runs as a SpringBoot application that exposes a REST API interface to manage data entity. 
+A spring boot API-Service layer is provided with the cordapp & ReactJS web-app(NCR Atleos Intelligent Asset Manager), which exposes several REST endpoints as mentioned
+in PostMan Collection to interact with CorDapp and ReactJS web-app UI interface for user.
+
+The API service runs as a SpringBoot application that exposes a REST API interface to manage data entity.
 It has it's own DB schema in which in manages off-ledger data such as Customer, Asset, Contract, Service, Site.
 
 Maintain the Artifactory access credential in global gradle.properties file present in Home Directory (<Home-Dir>/.gradle/)
@@ -39,11 +40,11 @@ or with Corda profile:
 
 ### PostMan API Collection
 API Collection available at {Project_Root}}/api-service/postman
-#### SLiAM applications operations API
-This includes CRUD, bulk import, download file & other related operations on entities such as 
-1. Customer 
+#### NCR Atleos Intelligent Asset Manager applications operations API
+This includes CRUD, bulk import, download file & other related operations on entities such as
+1. Customer
 2. Site
-3. ServiceProvider 
+3. ServiceProvider
 4. Asset
 5. Contract
 6. Service/Entitlement
@@ -105,14 +106,17 @@ Then execute: (to run the nodes)
 We will interact with this CorDapp via the nodes' [CRaSH](https://docs.corda.net/docs/corda-os/shell.html) shells.
 
 ## Logging method execution time with annotation "@LogExecutionTime"
+
 The custom annotation @LogExecutionTime can be added on public methods in a public class to print the execution time of that method. The annotation is processed by an Aspect implementation which uses an Around AOP advice to log the execution time.
 
 The annotation can be used only for following conditions:
+
 1. Public methods in public class
 2. Public methods that are called by an external class. Methods that are called only within the same class will not work.
 3. Interface methods (e.g. Repository interfaces) will not work with this annotation
 
 Examples of methods that can be annotated are -
+
 1. AssetAuditServiceImpl public methods after making it an open class
 2. CustomerSiteDataBulkImporter.processImportFile which is a public method
 3. ImportExportServiceImpl.performImport method - public method and called from outside the class

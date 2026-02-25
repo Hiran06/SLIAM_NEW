@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.extensions.ZipManager
 import com.r3.ncr.api.utils.CsvUtils
 import jakarta.persistence.EntityManager
@@ -22,7 +23,7 @@ open class UnknownSiteReportExporter(
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         val exportZipFile = File(baseFileLocation, "Unknown-Site-GeoScan-Report-$fileIdentifier.zip")
         exportZipFile.createNewFile()
         val exportFiles = processUnknownGeoScanReportExportFile(baseFileLocation, fileIdentifier)

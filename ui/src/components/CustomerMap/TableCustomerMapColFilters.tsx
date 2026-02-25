@@ -58,6 +58,16 @@ const TableCustomerMapColFilters = (
       setSearchInput('');
       setBlankProductId(false);
     }
+
+    if (
+      multipleFilters &&
+      multipleFilters.length > 0 &&
+      multipleFilters.findIndex(
+        (element) => element.searchKey === 'hasProductId'
+      ) === -1
+    ) {
+      setBlankProductId(false);
+    }
   }, [multipleFilters]);
 
   const onProductIdEmptyChange = (e: CheckboxChangeEvent) => {

@@ -356,6 +356,7 @@ const CustomerMapTable = ({
     setValidationErr({});
     const customerMapRow = customerMapData.filter((row) => row.id !== '');
     setCustomerMapData(customerMapRow);
+    setServiceNbr(undefined);
   };
 
   const handleDelete = (record: CustomerMapType) => {
@@ -386,7 +387,7 @@ const CustomerMapTable = ({
       onSuccess: () => {
         refetch();
         setEntryCount(0);
-        // to update values in asset entitlement service mapping modal
+        // to update values in asset Service Contracts service mapping modal
         queryClient.invalidateQueries({
           queryKey: ['recentUploads', 'serviceMapping', 'singleAsset'],
         });
@@ -557,7 +558,7 @@ const CustomerMapTable = ({
         ),
       render: (record: CustomerMapType) =>
         !record.assetClass && !record.productId ? (
-          <Form.Item style={{ margin: '-5px', width: 160 }}>
+          <Form.Item style={{ margin: '-5px', width: 175 }}>
             {!customerMapLookupFetching ? (
               <AutoComplete
                 options={Array.from(
@@ -612,7 +613,7 @@ const CustomerMapTable = ({
         ),
       render: (record: CustomerMapType) =>
         !record.serviceId?.serviceNbr ? (
-          <Form.Item style={{ margin: '-5px', width: 160 }}>
+          <Form.Item style={{ margin: '-5px', width: 175 }}>
             {!customerMapLookupFetching ? (
               <AutoComplete
                 filterOption
@@ -1051,6 +1052,7 @@ const CustomerMapTable = ({
 
             <div className="customer-map-table-wrapper pt-3">
               <Table
+                rowHoverable={false}
                 columns={columns}
                 rowKey={(record) => record.id!}
                 dataSource={customerMapData}

@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
+import org.springframework  .scheduling.concurrent.ThreadPoolTaskExecutor
 import org.springframework.web.client.RestClient
 
 @Configuration
@@ -41,7 +41,8 @@ open class CordaConfig {
         @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository,
         @Autowired assetServicesRawRepository: AssetServicesRawRepository,
         @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
-        @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
+        @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository,
+        @Autowired userInfoService: UserInfoService
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
@@ -56,7 +57,8 @@ open class CordaConfig {
             suggestedEntitlementRepository = suggestedEntitlementRepository,
             assetServicesRawRepository = assetServicesRawRepository,
             serviceTagUpdatesRepository = serviceTagUpdatesRepository,
-            siteNameUpdatesRepository = siteNameUpdatesRepository
+            siteNameUpdatesRepository = siteNameUpdatesRepository,
+            userInfoService = userInfoService
         )
     }
 
@@ -86,21 +88,24 @@ open class CordaConfig {
     @Bean
     open fun macMoveBulkExporter(
         @Autowired nodeRPCConnection: NodeRPCConnection,
-        @Autowired cachingService: CachingService
+        @Autowired cachingService: CachingService,
+        @Autowired fileUploadLogService: FileUploadLogService
     ): MacMoveBulkExporter {
         return MacMoveBulkExporterImpl(
             nodeRPCConnection.ncrRpcConnection,
-            cachingService
+            cachingService,
+            fileUploadLogService
         )
     }
 
     @Bean
     open fun macTerminateBulkExporter(
         @Autowired nodeRPCConnection: NodeRPCConnection,
-        @Autowired assetServicesRawRepository: AssetServicesRawRepository
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository,
+        @Autowired fileUploadLogService: FileUploadLogService
     ): MacTerminateBulkExporter {
         return MacTerminateBulkExporterImpl(
-            assetServicesRawRepository, nodeRPCConnection.ncrRpcConnection
+            assetServicesRawRepository, nodeRPCConnection.ncrRpcConnection, fileUploadLogService
         )
     }
 
@@ -114,17 +119,27 @@ open class CordaConfig {
     }
 
     @Bean
+    open fun customerListExporter(
+        @Autowired customerRepository: CustomerRepository
+    ): CustomerListExporter {
+        return CustomerListExporterImpl(
+            customerRepository
+        )
+    }
+
+    @Bean
     open fun macAddBulkExporter(
         @Autowired nodeRPCConnection: NodeRPCConnection,
         @Autowired cachingService: CachingService,
         @Autowired serviceCoverageRepository: ServiceCoverageRepository,
         @Autowired contractRepository: ContractRepository,
         @Autowired assetServicesRawRepository: AssetServicesRawRepository,
-        @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository
+        @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository,
+        @Autowired fileUploadLogService: FileUploadLogService
     ): MacAddBulkExporterImpl {
         return MacAddBulkExporterImpl(
             nodeRPCConnection.ncrRpcConnection, cachingService, serviceCoverageRepository, contractRepository,
-            assetServicesRawRepository, suggestedEntitlementRepository
+            assetServicesRawRepository, suggestedEntitlementRepository, fileUploadLogService
         )
     }
 

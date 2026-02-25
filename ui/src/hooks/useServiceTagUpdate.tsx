@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
+import useAuth from './useAuth';
 import { UserRole } from '../auth/AuthProvider';
-import { AssetType } from '../models/AssetType';
+import { ServiceTagZodValidation } from '../components/NCR/NCRAssetList/validations/ServiceTagZodValidation';
 import { NotificationType, updateServiceTagType } from '../utils/types';
 import { useUpdateServiceTag } from './mutations/asset-list/useUpdateServiceTag';
 import { useValidateServiceTag } from './queries/asset-list/useValidateServiceTag';
-import useAuth from './useAuth';
-import { ServiceTagZodValidation } from '../components/NCR/NCRAssetList/validations/ServiceTagZodValidation';
+import { AssetType } from '../models/AssetType';
 
 const useServiceTagUpdate = (
   customerAssets: AssetType[],
@@ -33,7 +33,7 @@ const useServiceTagUpdate = (
     useState<updateServiceTagType | null>(null);
 
   const [serviceTagError, setServiceTagError] = useState('');
-  const [serviceTagNoteError, setServiceTagNoteError] = useState('');
+  const [serviceTagNoteError, setServiceTagNoteError] = useState(false);
 
   const {
     data: serviceTagValidation,
@@ -63,6 +63,7 @@ const useServiceTagUpdate = (
 
   const handleServiceTageEdit = (record: AssetType) => {
     setServiceTagUpdate(null);
+    setServiceTagNoteError(false);
     setServiceTagUpdate({
       assetId: record.assetId,
       serviceTag: record.serviceTag || '',
@@ -128,9 +129,10 @@ const useServiceTagUpdate = (
     }
     if (serviceTagUpdate) {
       setServiceTagUpdate((prev) =>
-        prev ? { ...prev, serviceTag: value } : null
+        prev ? { ...prev, serviceTag: value, validateMessage: [''] } : null
       );
     }
+    setServiceTagNoteError(false);
   };
 
   const handleServiceTagValueNoteChange = (value: string) => {
@@ -142,7 +144,7 @@ const useServiceTagUpdate = (
           note: value,
         };
       });
-      setServiceTagNoteError('');
+      setServiceTagNoteError(false);
     }
   };
 
@@ -155,7 +157,7 @@ const useServiceTagUpdate = (
       updateServiceTagPayload.note.trim() === '' &&
       !auth.roles.includes(UserRole.client)
     ) {
-      setServiceTagNoteError('Note is required to update the Service Tag.');
+      setServiceTagNoteError(true);
       return;
     }
 
@@ -172,6 +174,7 @@ const useServiceTagUpdate = (
       resetServiceTag();
       tableRefresh();
       refetch(); // to reflect the updated site name in the table
+      setServiceTagNoteError(false);
     } else {
       openNotificationWithIcon(
         'error',

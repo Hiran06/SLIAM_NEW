@@ -66,5 +66,5 @@ val customerAssetCSVColumns = listOf(
     CSVColumn("Customer Number") { "${it?.customerNbr}" },
     CSVColumn("PID/Model") { "${it?.productId}" },
     CSVColumn("Install Date") { "${it?.installedTs}" },
-    CSVColumn("Entitlement") { "${it?.entitlement}" },
+    CSVColumn("Service Contracts") { "${it?.entitlement}" },
 )

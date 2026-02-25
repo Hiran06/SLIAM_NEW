@@ -210,7 +210,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
     <Row>
       <Col span={24}>
         <Card
-          title="Current Entitlements"
+          title="Current Service Contracts"
           className=" snaps"
           loading={isLoadingEntitlements}
           extra={
@@ -220,19 +220,20 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                 onClick={() => openServiceMapping()}
                 disabled={isLoadingEntitlements}
               >
-                Asset Entitlement Mapping
+                Asset Service Contract Mapping
               </Button>
             )
           }
         >
           <Table
+            rowHoverable={false}
             columns={columns}
             rowKey={(record) => record.serviceNbr!}
             dataSource={filterRemovedServices(singleAsset?.services)}
             pagination={false}
             locale={{
               emptyText: (
-                <Empty description="No entitlements associated with this asset" />
+                <Empty description="No service contracts associated with this asset" />
               ),
             }}
           />
@@ -241,7 +242,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         </Card>
         <br />
         {!auth?.roles.includes(UserRole.ncrUser) && (
-          <Card title="Entitlements History" className="snaps">
+          <Card title="Service Contracts History" className="snaps">
             {entitlementsHistory?.data.length >= 1 ? (
               <>
                 <List
@@ -292,10 +293,10 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                                       )}
                                     </li>
                                     <li>
-                                      <strong>Entitlement:</strong>{' '}
+                                      <strong>Service Contracts:</strong>{' '}
                                       {entitlements.serviceUpdated ? (
                                         <Tag color="green">
-                                          Entitlement Updated
+                                          Service Contracts Updated
                                         </Tag>
                                       ) : (
                                         <Tag color="default">-</Tag>

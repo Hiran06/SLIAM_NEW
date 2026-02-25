@@ -204,6 +204,7 @@ const AuditTrailModal = ({
         </div>
         <br />
         <Table
+          rowHoverable={false}
           columns={columns}
           rowKey={(record) => record.id!}
           id="audit-trail"

@@ -23,7 +23,7 @@ interface ImportExportService {
         isFullUpload:Boolean = false
     ): ImportExecutionResponse?
 
-    fun performExport(uploadType: FileType, baseFileLocation: String, fileIdentifier: String): File
+    fun performExport(uploadType: FileType, baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long): File
 }
 
 @Service
@@ -65,16 +65,22 @@ class ImportExportServiceImpl(
     override fun performExport(
         uploadType: FileType,
         baseFileLocation: String,
-        fileIdentifier: String
+        fileIdentifier: String,
+        mcns: List<String>,
+        startTs: Long
     ): File {
         return try {
             when (uploadType) {
                 FileType.complete_extract -> {
-                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier)
+                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, uploadType)
+                }
+
+                FileType.non_mac_complete_extract -> {
+                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier, mcns, startTs, uploadType)
                 }
 
                 FileType.new_scan_site_report -> {
-                    unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier)
+                    unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier, emptyList(), startTs, uploadType)
                 }
 
                 else -> {

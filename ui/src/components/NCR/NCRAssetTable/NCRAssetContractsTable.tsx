@@ -203,6 +203,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
       <Col span={24}>
         <Card title="Contracts" className="h-full">
           <Table
+            rowHoverable={false}
             columns={columns}
             rowKey={(record) => record.id!}
             dataSource={data}

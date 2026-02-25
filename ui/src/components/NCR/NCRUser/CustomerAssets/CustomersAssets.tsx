@@ -10,6 +10,7 @@ import {
   CloseCircleOutlined,
   ExclamationCircleFilled,
   FormOutlined,
+  InfoCircleFilled,
 } from '@ant-design/icons';
 import {
   Col,
@@ -123,6 +124,7 @@ const NCRUserAssets = () => {
   };
 
   useEffect(() => {
+    tableRefresh();
     refetch();
   }, [multipleFilters]);
 
@@ -232,11 +234,15 @@ const NCRUserAssets = () => {
     },
     {
       title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('addressLine2')}
+        >
           <TableCustomSorter
             title="Address Line 2"
             sortOrder={sortOrder}
-            column="address"
+            column="addressLine2"
             sortBy={sortBy}
           />
         </div>
@@ -246,7 +252,7 @@ const NCRUserAssets = () => {
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
-          'address',
+          'addressLine2',
           'Address Line 2',
           setMultipleFilters,
           multipleFilters
@@ -511,14 +517,41 @@ const NCRUserAssets = () => {
         ),
     },
     {
-      title: 'Entitlement',
+      title: (
+        <div className="flex gap-2">
+          <span>Service Contracts</span>
+          <Tooltip
+            placement="top"
+            destroyOnHidden
+            color="white"
+            title={
+              <div className="flex flex-col gap-2 text-black">
+                <div className="flex gap-2">
+                  <CheckCircleFilled className="text-green-700 text-xl" />
+                  {EntitlementType.ENTITLED}
+                </div>
+                <div className="flex gap-2">
+                  <CloseCircleFilled className="text-red-500 text-xl" />
+                  {EntitlementType.NOT_ENTITLED}
+                </div>
+                <div className="flex gap-2">
+                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                  {EntitlementType.REVIEW_ENTITLEMENTS}
+                </div>
+              </div>
+            }
+          >
+            <InfoCircleFilled className="text-ncr-brand-dark-teal text-base" />
+          </Tooltip>
+        </div>
+      ),
       key: `entitlement`,
       dataIndex: `entitlement`,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
           'entitlement',
-          'Entitlement',
+          'Service Contracts',
           setMultipleFilters,
           multipleFilters
         ),
@@ -527,26 +560,32 @@ const NCRUserAssets = () => {
           <>
             {record.entitlement === EntitlementType.ENTITLED && (
               <div className="flex justify-start items-center gap-1">
-                <CheckCircleFilled className="text-green-700 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+                <Tooltip title={EntitlementType.ENTITLED}>
+                  <CheckCircleFilled className="text-green-700 text-xl" />
+                </Tooltip>
+                {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
               </div>
             )}
             {record.entitlement === EntitlementType.NOT_ENTITLED && (
               <div className="flex justify-start items-center gap-1">
-                <CloseCircleFilled className="text-red-500 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+                <Tooltip title={EntitlementType.NOT_ENTITLED}>
+                  <CloseCircleFilled className="text-red-500 text-xl" />
+                </Tooltip>
+                {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
               </div>
             )}
             {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
               <div className="flex justify-start items-center gap-1">
-                <ExclamationCircleFilled className="text-yellow-500 text-xl" />
-                <span className="text-xs whitespace-nowrap">
+                <Tooltip title={EntitlementType.REVIEW_ENTITLEMENTS}>
+                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                </Tooltip>
+                {/* <span className="text-xs whitespace-nowrap">
                   {record.entitlement}
-                </span>
+                </span> */}
               </div>
             )}
           </>
@@ -631,6 +670,7 @@ const NCRUserAssets = () => {
           <br />
           <div className="asset-list-map-table-wrapper pt-3">
             <Table
+              rowHoverable={false}
               columns={columns}
               rowKey={(record) => record.assetId!}
               dataSource={
@@ -744,16 +784,21 @@ const NCRUserAssets = () => {
                 rows={4}
                 id="service-tag-note"
                 className="mt-3 w-full"
-                required
+                placeholder="add a note"
                 onChange={(e) =>
                   handleServiceTagValueNoteChange(e.target.value)
                 }
               />
-              {serviceTagNoteError && (
-                <span className="text-red-500 text-sm">
-                  {serviceTagNoteError}
-                </span>
-              )}
+
+              <span
+                className={
+                  serviceTagNoteError
+                    ? `text-red-500 text-sm`
+                    : `text-black text-sm`
+                }
+              >
+                Note is required to update the Service Tag.
+              </span>
             </Form.Item>
           )}
         </div>
@@ -826,15 +871,20 @@ const NCRUserAssets = () => {
               <Input.TextArea
                 rows={4}
                 id="site-name-note"
+                placeholder="add a note"
                 className="mt-3 w-full"
-                required
                 onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
               />
-              {siteNameNoteError && (
-                <span className="text-red-500 text-sm">
-                  {siteNameNoteError}
-                </span>
-              )}
+
+              <span
+                className={
+                  siteNameNoteError
+                    ? `text-red-500 text-sm`
+                    : `text-black text-sm`
+                }
+              >
+                Note is required to update the Site Name.
+              </span>
             </Form.Item>
           )}
         </div>

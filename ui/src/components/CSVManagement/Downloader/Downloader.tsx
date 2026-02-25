@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   DownloadOutlined,
   FileTextOutlined,
+  InfoCircleFilled,
   SwapOutlined,
 } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
@@ -17,9 +18,13 @@ import {
   notification,
   Alert,
   Empty,
+  Input,
+  RadioChangeEvent,
+  Radio,
 } from 'antd';
 import './Downloader.scss';
 import { ColumnsType } from 'antd/lib/table';
+import { AxiosError } from 'axios';
 
 import CSVService from '../../../APIServices/CSVService';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
@@ -29,6 +34,7 @@ import {
   convertDate,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
+import { file } from 'zod/v4';
 
 type recentDownloadsType = {
   name: string;
@@ -54,6 +60,15 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const [api, contextHolder] = notification.useNotification();
   const [currentRequests, setCurrentRequests] = useState<any>([]);
   const [requestId, setRequestId] = useState<any>('');
+  const [customerNbr, setCustomerNbr] = useState<string>('');
+  const [customerNbrValidation, setCustomerNbrValidation] =
+    useState<string>('');
+
+  const [extractType, setExtractType] = useState<string>('');
+
+  const onExtractTypeChange = (e: RadioChangeEvent) => {
+    setExtractType(e.target.value);
+  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -74,7 +89,11 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   } = useQuery({
     queryKey: ['recentDownloads', page, pageSize],
     queryFn: () =>
-      CSVService.getDownloadLogs(page, pageSize, '&fileType=complete_extract')
+      CSVService.getDownloadLogs(
+        page,
+        pageSize,
+        'fileType=complete_extract,non_mac_complete_extract'
+      )
         .then((response) => {
           setTotal(response.headers['x-total-count']);
           return response.data.filter((log: LogType) => {
@@ -87,9 +106,31 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   });
 
   const requestExtract = () => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('fileType', extractType);
+    setCustomerNbrValidation('');
+
+    if (extractType === 'MAC_FILES' && customerNbr.trim() === '') {
+      setCustomerNbrValidation(
+        'Please enter at least one customer number to request the extract.'
+      );
+      return;
+    }
+
+    if (extractType === 'MAC_FILES' && customerNbr.split(',').length > 20) {
+      setCustomerNbrValidation(
+        'You can request extract for maximum 20 customer numbers at a time.'
+      );
+      return;
+    }
+
+    // if (extractType === 'MAC_FILES') {
+    queryParams.append('customerNbr', customerNbr.replace(/\s/g, ''));
+    // }
+
     axiosPrivate({
       method: 'GET',
-      url: `/impex/export/complete-extract`,
+      url: `/impex/export/complete-extract?${queryParams.toString()}`,
     })
       .then((response) => {
         setCurrentRequests([response.data]);
@@ -103,12 +144,27 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
         return response.data;
       })
       .catch((error) => {
-        openNotificationWithIcon(
+        if (
+          error instanceof AxiosError &&
+          error.response &&
+          error.response.status === 429
+        ) {
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            error.response.data.message ||
+              'Upload/ Automation in Progress. Please wait for it to complete.'
+          );
+        }
+        /* openNotificationWithIcon(
           'error',
           'Error',
           'Data extract request failed, please try again or contact support.'
-        );
-        console.log(error, 'error');
+        ); */
+      })
+      .finally(() => {
+        setCustomerNbr('');
+        setCustomerNbrValidation('');
       });
   };
 
@@ -212,7 +268,11 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       key: 'fileType',
       render: (fileType) => {
         if (fileType === 'complete_extract') {
-          return 'Complete Extract';
+          return 'Mac Extract';
+        }
+
+        if (fileType === 'non_mac_complete_extract') {
+          return 'Non-MAC Complete Extract';
         }
 
         return fileType;
@@ -274,17 +334,58 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
               <br />
             </div>
           )}
-          <div>
+          <div className="flex flex-col justify-between">
+            <div>
+              <div className="w-full flex flex-col mb-4 justify-start text-left gap-4">
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="filesType">Select Extract Type</label>
+                  <Radio.Group
+                    id="filesType"
+                    onChange={onExtractTypeChange}
+                    value={extractType}
+                    options={[
+                      { value: 'MAC_FILES', label: 'MAC Files' },
+                      { value: 'NON_MAC_FILES', label: 'Other Files' },
+                    ]}
+                  />
+                </div>
+                {extractType === 'MAC_FILES' && (
+                  <div>
+                    <label htmlFor="customer-number">
+                      Customer Number{' '}
+                      <Tooltip title="Enter the customer number for which you want to request the IAM data extract in comma separated format.">
+                        <InfoCircleFilled style={{ color: '#004E42' }} />
+                      </Tooltip>
+                    </label>
+                    <Input
+                      id="customer-number"
+                      value={customerNbr}
+                      placeholder="Eg 123567, 765432, 987654"
+                      onChange={(e) => setCustomerNbr(e.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+            {customerNbrValidation && (
+              <div className="mb-4 text-left text-xs">
+                <span className="text-red-600">{customerNbrValidation}</span>
+              </div>
+            )}
             <Button
               onClick={() => requestExtract()}
-              className="download-item"
+              className="download-item flex gap-1"
               type="link"
+              disabled={extractType === ''}
             >
               <div className="icon-box">
                 <FileTextOutlined />
               </div>
               <div className="icon-data">
-                <h3>SLiAM Data Extract</h3>
+                <div className="flex flex-col gap-1 text-sm justify-start items-start w-48">
+                  <span>NCR Atleos</span>
+                  <span>IAM Data Extract</span>
+                </div>
               </div>
               <div className="icon-download">
                 <SwapOutlined />
@@ -304,6 +405,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
           }
         >
           <Table
+            rowHoverable={false}
             columns={columns}
             loading={isLoading}
             dataSource={recentDownloads}

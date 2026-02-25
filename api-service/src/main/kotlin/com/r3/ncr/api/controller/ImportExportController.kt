@@ -4,19 +4,21 @@ import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.dto.toFileUploadLogDto
-import com.r3.ncr.api.enums.FileImpexAction
-import com.r3.ncr.api.enums.FileType
-import com.r3.ncr.api.enums.FileUploadStatus
-import com.r3.ncr.api.enums.ImportEngineProcessingStatus
+import com.r3.ncr.api.enums.*
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.exception.DataIntegrityException
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.EXTRACT_IN_PROGRESS
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE_LOCATION_NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE__NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.UPLOAD_IN_PROGRESS
+import com.r3.ncr.api.exception.ParameterValidationException
+import com.r3.ncr.api.exception.SystemBusyException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.FileUploadLogService
+import com.r3.ncr.api.service.import.ImportFieldValidation.CustomerNbrValidation
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -227,6 +229,12 @@ open class ImportExportController(
     ): ResponseEntity<Any> {
         logger.info("Processing for all the imported & persisted files started")
         return try {
+
+            val inProgressCount =  fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.InProgress, FileImpexAction.DOWNLOAD)
+            if(inProgressCount > 0){
+                throw SystemBusyException()
+            }
+
             publisher.publishProcessPersistedImportEvent()
             Thread.sleep(1000)
             val persistedCount = fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.FilePersisted, FileImpexAction.UPLOAD)
@@ -237,7 +245,17 @@ open class ImportExportController(
                 } else ImportEngineProcessingStatus.BatchJobInProcess
             } else ImportEngineProcessingStatus.BatchJobInPipeline
             ResponseEntity(engineProcessingStatus, HttpStatus.OK)
-        } catch (e: Exception) {
+        } catch (se: SystemBusyException){
+            logger.error(se.formatMessage())
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.SYSTEM_BUSY,
+                    EXTRACT_IN_PROGRESS
+                ),
+                HttpStatus.TOO_MANY_REQUESTS
+            )
+        }
+        catch (e: Exception) {
             logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
@@ -341,11 +359,34 @@ open class ImportExportController(
     }
 
     @GetMapping("/export/complete-extract")
-    fun downloadCompleteExtract(principal: Principal): ResponseEntity<Any> {
+    fun downloadCompleteExtract(
+        principal: Principal,
+        @RequestParam(name = "fileType") fileType: ExportFileType,
+        @RequestParam(name = "customerNbr", required = false) mcnString: String = ""): ResponseEntity<Any> {
         logger.info("Downloading Complete Extract ")
         return try {
-            executeExport(principal, FileType.complete_extract)
-        } catch (e: Exception) {
+            val mcns = if(fileType == ExportFileType.MAC_FILES) validateMCNs(mcnString) else emptyList()
+            val extractFileType = if(fileType == ExportFileType.MAC_FILES) FileType.complete_extract else FileType.non_mac_complete_extract
+            executeExport(principal, extractFileType, mcns)
+        } catch (se: SystemBusyException){
+            logger.error(se.formatMessage())
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.SYSTEM_BUSY,
+                    UPLOAD_IN_PROGRESS
+                ),
+                HttpStatus.TOO_MANY_REQUESTS
+            )
+        } catch (pe: ParameterValidationException){
+            logger.error(pe.formatMessage())
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    pe.message
+                ),
+                HttpStatus.TOO_MANY_REQUESTS
+            )
+        }catch (e: Exception) {
             logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
@@ -357,12 +398,47 @@ open class ImportExportController(
         }
     }
 
+    private fun validateMCNs(mcnString: String): List<String>{
+        val mcns = if(mcnString.isBlank()){
+            throw ParameterValidationException("MCNs is mandatory")
+        }else{
+            val cns = mcnString.splitToList(",").map { it.trim() }
+            cns.map {
+                val validity = it.validate(
+                    fieldName = "Customer Nbr",
+                    mandatory = true,
+                    maxLen = CustomerNbrValidation.maxLength,
+                    minLen = CustomerNbrValidation.minLength,
+                    rules = CustomerNbrValidation.rules
+                )
+                if(!validity.isValid){
+                    throw ParameterValidationException(validity.message)
+                }
+            }
+            if(cns.size > 20){
+                throw ParameterValidationException("Maximum of 20 MCNs allowed")
+            }
+            cns
+        }
+        return mcns
+    }
+
     @GetMapping("/export/unknown-site-geo-scan-report")
     fun downloadNewScanSiteReport(principal: Principal): ResponseEntity<Any> {
         logger.info("Downloading New scan Site Report")
         return try {
-            executeExport(principal, FileType.new_scan_site_report)
-        } catch (e: Exception) {
+            executeExport(principal, FileType.new_scan_site_report, emptyList())
+        } catch (se: SystemBusyException){
+            logger.error(se.formatMessage())
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.SYSTEM_BUSY,
+                    UPLOAD_IN_PROGRESS
+                ),
+                HttpStatus.TOO_MANY_REQUESTS
+            )
+        }
+        catch (e: Exception) {
             logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
@@ -510,7 +586,12 @@ open class ImportExportController(
         )
     }
 
-    private fun executeExport(principal: Principal, importType: FileType): ResponseEntity<Any> {
+    private fun executeExport(principal: Principal, importType: FileType, mcns: List<String>): ResponseEntity<Any> {
+        val inProgressCount =  fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.InProgress, FileImpexAction.UPLOAD)
+        if(inProgressCount > 0){
+            throw SystemBusyException(UPLOAD_IN_PROGRESS)
+        }
+
         val pathSep = File.separator
         val fileStorageLocation = Paths.get(
             "$downloadDir$pathSep$importType$pathSep"
@@ -531,7 +612,7 @@ open class ImportExportController(
                 action = FileImpexAction.DOWNLOAD
             )
         )
-        publisher.publishExportEvent(saveFile.id.toString(), importType)
+        publisher.publishExportEvent(saveFile.id.toString(), importType, mcns)
 
         return ResponseEntity(
             ImportExecutionResponse(

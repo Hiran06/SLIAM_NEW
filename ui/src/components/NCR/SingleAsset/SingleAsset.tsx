@@ -133,7 +133,7 @@ const SingleAsset = () => {
 
   const ncrUserItems: TabsProps['items'] = [
     {
-      label: 'Entitlements',
+      label: 'Service Contracts',
       key: 'asset-services',
       children: <AssetEntitlements singleAsset={singleAsset} />,
     },
@@ -146,7 +146,7 @@ const SingleAsset = () => {
 
   const items: TabsProps['items'] = [
     {
-      label: 'Entitlements',
+      label: 'Service Contracts',
       key: 'asset-services',
       children: <AssetEntitlements singleAsset={singleAsset} />,
     },
@@ -356,7 +356,7 @@ const SingleAsset = () => {
                   {singleAsset?.serialNbr}
                 </p>
               </li>
-              <li>
+              {/* <li>
                 <p>
                   <span>Software Key ID: </span>
                   {singleAsset?.softwareKeyId}
@@ -367,7 +367,7 @@ const SingleAsset = () => {
                   <span>Location: </span>
                   {singleAsset?.site?.name}
                 </p>
-              </li>
+              </li> */}
               {/* <li>
                 <p>
                   <span>Retired: </span>

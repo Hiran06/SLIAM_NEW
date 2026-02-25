@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
 import org.hibernate.ScrollMode
 import org.hibernate.ScrollableResults
 import java.io.BufferedWriter
@@ -8,7 +9,7 @@ import org.hibernate.query.Query as HibernateQuery
 
 abstract class BaseBulkExporter {
 
-    abstract fun processExportFile(baseFileLocation: String, fileIdentifier: String): File
+    abstract fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File
 
     fun prepareSummaryHeader(outWriter: BufferedWriter, headers: List<String>) {
         headers.forEach { header ->

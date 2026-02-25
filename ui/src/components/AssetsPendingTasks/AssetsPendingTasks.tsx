@@ -214,6 +214,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
           <>
             <>
               <Table
+                rowHoverable={false}
                 columns={columns}
                 rowKey={(record) => record.proposalId}
                 dataSource={pendingItems?.data}

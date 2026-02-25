@@ -17,6 +17,9 @@ class ExceptionMessages {
         const val CUSTOMER_MAP_NOT_FOUND = "Customer map not found for id: {0}"
         const val FILE_LOCATION_NOT_FOUND = "File location not found"
         const val FILE__NOT_FOUND = "File not found"
+        const val UPLOAD_IN_PROGRESS = "Upload/ Automation in Progress. Please wait for it to complete"
+        const val EXTRACT_IN_PROGRESS = "Extract Generation in Progress. Please wait for it to complete"
+        const val PARAMETER_VALIDATION_ERROR = "{0} "
     }
 }
 

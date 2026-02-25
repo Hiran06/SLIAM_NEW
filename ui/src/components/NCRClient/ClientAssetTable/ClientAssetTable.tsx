@@ -489,6 +489,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           </div>
           <br />
           <Table
+            rowHoverable={false}
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={assets?.data}

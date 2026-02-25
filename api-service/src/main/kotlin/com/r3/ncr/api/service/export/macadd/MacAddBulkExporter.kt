@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.export.macadd
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.splitToList
 import com.r3.ncr.api.model.Contract
@@ -8,6 +9,7 @@ import com.r3.ncr.api.model.ServiceCoverageWeekDay
 import com.r3.ncr.api.model.SuggestedEntitlement
 import com.r3.ncr.api.model.enum.CoverageWeekDay
 import com.r3.ncr.api.repository.*
+import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
@@ -16,10 +18,6 @@ import com.r3.ncr.cordapp.states.asset.ContractUniqueId
 import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.client.rpc.CordaRPCConnection
-import net.corda.core.node.services.vault.PageSpecification
-import net.corda.core.node.services.vault.QueryCriteria
-import net.corda.core.node.services.vault.Sort
-import net.corda.core.node.services.vault.SortAttribute
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.hibernate.query.NativeQuery
@@ -31,6 +29,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import jakarta.persistence.EntityManager
+import net.corda.core.node.services.vault.*
 
 open class MacAddBulkExporterImpl(
     private val ncrRpcConnection: CordaRPCConnection,
@@ -38,13 +37,14 @@ open class MacAddBulkExporterImpl(
     private val serviceCoverageRepository: ServiceCoverageRepository,
     private val contractRepository: ContractRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
-    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
+    private val fileUploadLogService: FileUploadLogService
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val dateFormatter = DateTimeFormatter.ofPattern("dd-MMM-yyyy")
@@ -82,7 +82,9 @@ open class MacAddBulkExporterImpl(
                     logger.info("Fetching Assets from Ledger")
                     val fetchAssetTS = System.currentTimeMillis()
                     val pageResult = ncrRpcConnection.proxy.vaultQueryBy(
-                        criteria = QueryCriteria.VaultQueryCriteria(),
+                        criteria = QueryCriteria.VaultCustomQueryCriteria(
+                            builder { NcrSchemaV1.PersistentAsset::customerId.`in`(mcns) }
+                        ),
                         paging = pageSpec,
                         contractStateType = AssetState::class.java,
                         sorting = Sort(
@@ -375,6 +377,8 @@ open class MacAddBulkExporterImpl(
                             count++
                         }
                         pageNumber++
+                        fileUploadLogService.updateExecutionTime(fileIdentifier, startTs)
+
                 } while ((pageSpec.pageSize * (pageNumber - 1)) <= (pageResult.totalStatesAvailable))
             }
         }
@@ -462,7 +466,7 @@ open class StubMacAddBulkExporterImpl(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")

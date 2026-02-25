@@ -563,6 +563,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
             </div>
             <br />
             <Table
+              rowHoverable={false}
               columns={columns}
               id="recent-uploads"
               rowKey={(record) => record.id!}

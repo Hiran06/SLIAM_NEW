@@ -1,15 +1,14 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.repository.AssetServicesRawRepository
+import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.IBStatus
 import net.corda.client.rpc.CordaRPCConnection
-import net.corda.core.node.services.vault.PageSpecification
-import net.corda.core.node.services.vault.QueryCriteria
-import net.corda.core.node.services.vault.Sort
-import net.corda.core.node.services.vault.SortAttribute
+import net.corda.core.node.services.vault.*
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
@@ -45,12 +44,13 @@ abstract class MacTerminateBulkExporter : BaseBulkExporter() {
 }
 open class MacTerminateBulkExporterImpl(
     private val assetServicesRawRepository: AssetServicesRawRepository,
-    private val ncrRpcConnection: CordaRPCConnection
+    private val ncrRpcConnection: CordaRPCConnection,
+    private val fileUploadLogService: FileUploadLogService
 ) : MacTerminateBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         logger.info("Processing MacTerminateBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val dateFormatter = DateTimeFormatter.ofPattern("dd-MMM-yyyy")
@@ -82,7 +82,9 @@ open class MacTerminateBulkExporterImpl(
                     val fetchAssetTS = System.currentTimeMillis()
                     val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
                     val pageResult = ncrRpcConnection.proxy.vaultQueryBy(
-                        criteria = QueryCriteria.VaultQueryCriteria(),
+                        criteria = QueryCriteria.VaultCustomQueryCriteria(
+                            builder { NcrSchemaV1.PersistentAsset::customerId.`in`(mcns) }
+                        ),
                         paging = pageSpec,
                         contractStateType = AssetState::class.java,
                         sorting = Sort(
@@ -158,6 +160,8 @@ open class MacTerminateBulkExporterImpl(
                             count++
                         }
                     pageNumber++
+                    fileUploadLogService.updateExecutionTime(fileIdentifier, startTs)
+
                 } while ((pageSpec.pageSize * (pageNumber - 1)) <= (pageResult.totalStatesAvailable))
                 csvPrinter.flush()
             }
@@ -171,7 +175,7 @@ open class StubMacTerminateBulkExporterImpl(
     private val assetServicesRawRepository: AssetServicesRawRepository
 ) : MacTerminateBulkExporter() {
     @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
         val macTerminateBulkFile = File(baseFileLocation, "MAC-Terminate-$fileIdentifier.csv")
         macTerminateBulkFile.createNewFile()
         return macTerminateBulkFile
