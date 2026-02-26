@@ -45,6 +45,7 @@ import {
 } from '../../../utils/helpers';
 import type { NotificationType } from '../../../utils/types';
 import { AxiosError } from 'axios';
+import TableCustomSorter from '../../comman/TableCustomSorter';
 
 interface Props {
   sliam?: boolean;
@@ -62,6 +63,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     setPageSize(defaultPageSize);
   }, [defaultPageSize]);
   const [filters, setFilters] = useState<any>('');
+  // sorting logic
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
+
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
 
@@ -150,8 +155,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     refetch: refetchRecentUploads,
     error,
   } = useQuery({
-    queryKey: ['recentUploads', page, pageSize, filters],
-    queryFn: () => CSVService.getUploadLogs(page, pageSize, filters),
+    queryKey: ['recentUploads', page, pageSize, filters, sortBy, sortOrder],
+    queryFn: () =>
+      CSVService.getUploadLogs(page, pageSize, filters, sortBy, sortOrder),
     staleTime: 0,
   });
 
@@ -166,6 +172,30 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const tableRefresh = () => {
     refetchLatestUploadsSummary();
     refetchRecentUploads();
+  };
+
+  const handleSort = (column: string) => {
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
+    if (filters === '') {
+      tableRefresh();
+    }
   };
 
   const props: UploadProps = {
@@ -313,7 +343,21 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
 
   const columnsUploads: ColumnsType<LogType> = [
     {
-      title: 'Status',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('progressStatus')}
+        >
+          <TableCustomSorter
+            title="Status"
+            sortOrder={sortOrder}
+            column="progressStatus"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      // title: 'Status',
       dataIndex: 'progressStatus',
       key: 'progressStatus',
       render: (_, record) => {
@@ -321,12 +365,34 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       },
     },
     {
-      title: 'File Name',
+      title: (
+        <div role="button" tabIndex={1} onClick={() => handleSort('srcFile')}>
+          <TableCustomSorter
+            title="File Name"
+            sortOrder={sortOrder}
+            column="srcFile"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'srcFile',
       key: 'srcFile',
     },
     {
-      title: 'Success Count',
+      title: (
+        <div
+          role="button"
+          tabIndex={2}
+          onClick={() => handleSort('successCount')}
+        >
+          <TableCustomSorter
+            title="Success Count"
+            sortOrder={sortOrder}
+            column="successCount"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'successCount',
       key: 'successCount',
       render: (record) => {
@@ -334,7 +400,20 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       },
     },
     {
-      title: 'Failed Count',
+      title: (
+        <div
+          role="button"
+          tabIndex={3}
+          onClick={() => handleSort('failedCount')}
+        >
+          <TableCustomSorter
+            title="Failed Count"
+            sortOrder={sortOrder}
+            column="failedCount"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'failedCount',
       key: 'failedCount',
       render: (record) => {
@@ -346,7 +425,20 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       },
     },
     {
-      title: 'Execution Time',
+      title: (
+        <div
+          role="button"
+          tabIndex={4}
+          onClick={() => handleSort('executionTime')}
+        >
+          <TableCustomSorter
+            title="Execution Time"
+            sortOrder={sortOrder}
+            column="executionTime"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'executionTime',
       key: 'executionTime',
       render: (time) => {
@@ -358,12 +450,34 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       },
     },
     {
-      title: 'Uploaded By',
+      title: (
+        <div
+          role="button"
+          tabIndex={5}
+          onClick={() => handleSort('uploadedBy')}
+        >
+          <TableCustomSorter
+            title="Uploaded By"
+            sortOrder={sortOrder}
+            column="uploadedBy"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'uploadedBy',
       key: 'uploadedBy',
     },
     {
-      title: 'File Type',
+      title: (
+        <div role="button" tabIndex={6} onClick={() => handleSort('fileType')}>
+          <TableCustomSorter
+            title="File Type"
+            sortOrder={sortOrder}
+            column="fileType"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'fileType',
       key: 'fileType',
       render: (_, { fileType }) => {
@@ -375,15 +489,25 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       },
     },
     {
-      title: 'Uploaded',
+      title: (
+        <div
+          role="button"
+          tabIndex={7}
+          onClick={() => handleSort('uploadedAt')}
+        >
+          <TableCustomSorter
+            title="Uploaded"
+            sortOrder={sortOrder}
+            column="uploadedAt"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
-      sortDirections: ['descend', 'ascend'],
       render: (time) => {
         return <span className="whitespace-nowrap">{convertDate(time)}</span>;
       },
-      sorter: (a, b) =>
-        convertDateToNumber(a.uploadedAt!) - convertDateToNumber(b.uploadedAt!),
     },
     {
       title: 'Execution Summary',

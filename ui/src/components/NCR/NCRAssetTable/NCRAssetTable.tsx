@@ -326,7 +326,20 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Customer Name',
+      title: (
+        <div
+          role="button"
+          tabIndex={4}
+          onClick={() => handleSort('customerName')}
+        >
+          <TableCustomSorter
+            title="Customer Name"
+            sortOrder={sortOrder}
+            column="customerName"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'customerName',
       key: 'customerName',
       render: (_, { customer }) => {
@@ -432,7 +445,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         },
     {
       title: (
-        <div role="button" tabIndex={3} onClick={() => handleSort('status')}>
+        <div role="button" tabIndex={6} onClick={() => handleSort('status')}>
           <TableCustomSorter
             title="Status"
             sortOrder={sortOrder}

@@ -190,7 +190,16 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       key: 'state',
     },
     {
-      title: 'Geotag Coordinates',
+      title: (
+        <div role="button" tabIndex={6} onClick={() => handleSort('geotag')}>
+          <TableCustomSorter
+            title="Geotag Coordinates"
+            sortOrder={sortOrder}
+            column="geotag"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'geotag',
       key: 'geotag',
       render: (record) => {

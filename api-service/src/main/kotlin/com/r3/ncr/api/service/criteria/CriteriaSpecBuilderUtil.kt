@@ -479,7 +479,14 @@ object CriteriaSpecBuilderUtil {
         return Specification { root, cq, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
 
-            cq.orderBy(criteriaBuilder.desc(root.get<Any>("uploadedAt")))
+            if(paramMap["sortBy"].isNullOrBlank()){
+                cq.orderBy(criteriaBuilder.desc(root.get<Any>("uploadedAt")))
+            }else{
+                val sortBy = paramMap["sortBy"]
+                val sortOrder = paramMap["sortOrder"]
+                prepareOrderBy(sortBy, sortOrder, root, cq!!, criteriaBuilder)
+            }
+
             val params = arrayOf("progressStatus", "fileType", "id", "action")
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {

@@ -27,6 +27,7 @@ import { ContractType } from '../../../models/ContractType';
 import { CustomerType } from '../../../models/CustomerType';
 import { convertDate } from '../../../utils/ConvertDate';
 import ClearFilter from '../../ClearFilter';
+import TableCustomSorter from '../../comman/TableCustomSorter';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -68,11 +69,15 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(defaultPageSize);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   useEffect(() => {
-    setSize(defaultPageSize);
+    setPageSize(defaultPageSize);
   }, [defaultPageSize]);
   const [filters, setFilters] = useState('');
+
+  // sorting state
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
 
   const getSingleContractView = (contractID: string, customerID: string) => {
     if (
@@ -90,15 +95,70 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     }
   };
 
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(defaultPageSize);
+  };
+
+  const handleSort = (column: string) => {
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
+    if (filters === '') {
+      tableRefresh();
+    }
+  };
+
   const columns: ColumnsType<ContractType> = [
     {
-      title: 'Contract Number',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('contractNbr')}
+        >
+          <TableCustomSorter
+            title="Contract Number"
+            sortOrder={sortOrder}
+            column="contractNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'contractNbr',
       key: 'contractNbr',
       render: (text) => <p>{text}</p>,
     },
     {
-      title: 'Contract Modifier',
+      title: (
+        <div
+          role="button"
+          tabIndex={1}
+          onClick={() => handleSort('contractModifier')}
+        >
+          <TableCustomSorter
+            title="Contract Modifier"
+            sortOrder={sortOrder}
+            column="contractModifier"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'contractModifier',
       key: 'contractModifier',
       render: (text) => <p>{text}</p>,
@@ -131,7 +191,16 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Customer',
+      title: (
+        <div role="button" tabIndex={2} onClick={() => handleSort('customer')}>
+          <TableCustomSorter
+            title="Customer"
+            sortOrder={sortOrder}
+            column="customer"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'customer',
       key: 'customer',
       render: (customer: CustomerType) => <span>{customer?.customerNbr}</span>,
@@ -181,7 +250,16 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Status',
+      title: (
+        <div role="button" tabIndex={3} onClick={() => handleSort('status')}>
+          <TableCustomSorter
+            title="Status"
+            sortOrder={sortOrder}
+            column="status"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'status',
       dataIndex: 'status',
       render: (text, { status }) => {
@@ -205,7 +283,16 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Last Updated',
+      title: (
+        <div role="button" tabIndex={4} onClick={() => handleSort('updatedAt')}>
+          <TableCustomSorter
+            title="Status"
+            sortOrder={sortOrder}
+            column="updatedAt"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'updatedAt',
       key: 'updatedAt',
       render: (text) => {
@@ -228,21 +315,22 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   ];
 
   const { data: contracts, isLoading } = useQuery({
-    queryKey: ['contracts', page, size, filters],
-    queryFn: () => ContractService.getContracts(page, size, filters),
+    queryKey: ['contracts', page, pageSize, filters, sortBy, sortOrder],
+    queryFn: () =>
+      ContractService.getContracts(page, pageSize, filters, sortBy, sortOrder),
   });
 
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
     setPage(0);
-    setSize(defaultPageSize);
+    setPageSize(defaultPageSize);
     setFilters(`${searchField}=${encodedValue}`);
   };
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
-    setSize(pagination.pageSize);
-    if (pagination.pageSize !== size) {
+    setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
       setDefaultPageSize(pagination.pageSize);
     }
   };
@@ -337,7 +425,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     setSearchField('Select Field');
     setSearchFieldSub('Select Field');
     setPage(0);
-    setSize(defaultPageSize);
+    setPageSize(defaultPageSize);
   };
 
   return (
@@ -374,7 +462,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             pagination={{
               defaultPageSize,
               current: page + 1,
-              pageSize: size,
+              pageSize,
               total: Number(contracts?.headers['x-total-count']),
               pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
