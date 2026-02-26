@@ -20,7 +20,7 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
     @Cacheable(value = ["customers"], cacheManager = "customerCacheManager", key = "#customerNbr")
     fun findByCustomerNbr(customerNbr: String): Customer?
 
-    @Query("select c from Customer c where c.customerNbr in (:customerNbrs)")
+    @Query("select * from customers where customer_nbr in (:customerNbrs)", nativeQuery = true)
     fun findByCustomerNbrs(customerNbrs: List<String>): List<Customer>
 
     @Modifying
