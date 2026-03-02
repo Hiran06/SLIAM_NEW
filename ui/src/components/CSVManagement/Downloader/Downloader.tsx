@@ -67,6 +67,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const [extractType, setExtractType] = useState<string>('');
 
   const onExtractTypeChange = (e: RadioChangeEvent) => {
+    setCustomerNbrValidation('');
     setExtractType(e.target.value);
   };
 
@@ -367,7 +368,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
                 )}
               </div>
             </div>
-            {customerNbrValidation && (
+            {extractType === 'MAC_FILES' && customerNbrValidation && (
               <div className="mb-4 text-left text-xs">
                 <span className="text-red-600">{customerNbrValidation}</span>
               </div>
