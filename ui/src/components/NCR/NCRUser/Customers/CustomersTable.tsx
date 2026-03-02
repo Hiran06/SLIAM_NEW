@@ -35,11 +35,14 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const { Search } = Input;
   const { Option } = Select;
   const navigate = useNavigate();
-  const getSingleCustomerView = (customerID: string, customerNbr: string) => {
-    setId(customerID);
-    localStorage.setItem('customerNbr', customerNbr);
-    navigate(`/ncr-user/customers/${customerID}/assets`, {
-      state: { customerID },
+  const getSingleCustomerView = (
+    customerId: string,
+    customerNbr: string,
+    customerName: string
+  ) => {
+    setId(customerId);
+    navigate(`/ncr-user/customers/${customerId}/assets`, {
+      state: { customerId, customerNbr, customerName },
     });
   };
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
@@ -91,7 +94,11 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
           <Button
             type="primary"
             onClick={() =>
-              getSingleCustomerView(record.id!, record.customerNbr!)
+              getSingleCustomerView(
+                record.id!,
+                record.customerNbr!,
+                record.customerName!
+              )
             }
             size="small"
           >
@@ -150,10 +157,6 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     setPage(0);
     setPageSize(defaultPageSize);
   };
-
-  useEffect(() => {
-    localStorage.removeItem('customerNbr');
-  }, []);
 
   return (
     <Row className="h-full">
