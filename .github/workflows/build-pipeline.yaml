@@ -104,7 +104,7 @@ jobs:
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: wrapper
-          arguments: clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=2
+          arguments: clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=4
         env:
           GRADLE_OPTS: -Xmx3072m
       
@@ -186,7 +186,7 @@ jobs:
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: wrapper
-          arguments: clean api-service:build -x test --parallel --max-workers=2
+          arguments: clean api-service:build -x test --parallel --max-workers=4
         env:
           GRADLE_OPTS: -Xmx3072m
 
