@@ -51,6 +51,7 @@ jobs:
       APP_ID: ${{ vars.AZ_APP_ID }}
       CLIENT_SECRET: ${{ secrets.AZ_CLIENT_SECRET }}
       VERSION: latest
+      DIGEST: ${{ needs.build.outputs.digest }}
 
     steps:
       - name: Checkout code

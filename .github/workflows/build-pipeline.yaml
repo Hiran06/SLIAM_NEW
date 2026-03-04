@@ -29,6 +29,11 @@ on:
         default: '["dev"]'
         required: false
 
+    outputs:
+      digest:
+        description: "Pushed image digest (sha256:...)"
+        value: ${{ jobs.build_cordapp.outputs.digest }}
+
   workflow_dispatch:
     inputs:
       build_api:
@@ -89,6 +94,8 @@ jobs:
       # VERSION: ${{ github.event.inputs.version || format('1.2.0.v{0}', github.run_number) }}
       VERSION: ${{ needs.resolve_version.outputs.VERSION }}
 
+    outputs:
+      digest: ${{ steps.docker.outputs.digest }}
     steps:
       - name: "SLiAM Cordapp : Checkout code"
         uses: actions/checkout@v4
@@ -134,8 +141,9 @@ jobs:
       - name: "SLiAM Cordapp : Log in to JFrog Registry"
         run: |
           echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
-      
+
       - name: "SLiAM Cordapp : Build & Push Docker Image"
+        id: docker
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${{ env.VERSION }}"
           echo "Building Cordapp Image: $IMAGE_NAME"
@@ -144,6 +152,8 @@ jobs:
           docker manifest inspect $IMAGE_NAME
           DIGEST=$(grep digest docker-push.log | grep -o "sha256:\S\+")
           echo "Pushed image: $DIGEST"
+          # Expose step output
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
 
       - name: "SLiAM Cordapp : Create or Update Release"
         if: ${{ env.VERSION != 'latest' }}
