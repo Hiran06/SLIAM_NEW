@@ -107,7 +107,7 @@ jobs:
           arguments: clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=4
         env:
           GRADLE_OPTS: -Xmx3072m
-      
+
       - name: "SLiAM Cordapp : Publish JUnit test Results"
         if: always()
         uses: actions/upload-artifact@v4
@@ -140,9 +140,9 @@ jobs:
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${{ env.VERSION }}"
           echo "Building Cordapp Image: $IMAGE_NAME"
           docker build -t $IMAGE_NAME -f Dockerfile .
-          docker tag $IMAGE_NAME $IMAGE_NAME
-          docker push $IMAGE_NAME
+          docker push $IMAGE_NAME | tee docker-push.log
           docker manifest inspect $IMAGE_NAME
+          grep digest docker-push.log
 
       - name: "SLiAM Cordapp : Create or Update Release"
         if: ${{ env.VERSION != 'latest' }}
@@ -209,7 +209,7 @@ jobs:
           echo "Building API Service Image: $IMAGE_NAME"
           cd api-service
           docker build -t $IMAGE_NAME -f Dockerfile .
-          docker push $IMAGE_NAME
+          docker push $IMAGE_NAME | tee docker-push.log
           docker manifest inspect $IMAGE_NAME
 
   # ---------------------------------------
@@ -295,7 +295,7 @@ jobs:
           echo "Building API Service Image: $IMAGE_NAME"
           cd ui
           docker build -t $IMAGE_NAME -f Dockerfile .
-          docker push $IMAGE_NAME
+          docker push $IMAGE_NAME | tee docker-push.log
           docker manifest inspect $IMAGE_NAME
 
       - name: "SLiAM UI : Upload Artifacts"
