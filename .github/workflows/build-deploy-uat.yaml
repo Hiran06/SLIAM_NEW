@@ -123,7 +123,7 @@ jobs:
           echo "🔖 Deploy Cordapp version: ${VERSION:-latest}"
           echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
 
-          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp:${VERSION}"
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp@${DIGEST}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}"
           echo "🧭 Sliam Cordapp Image Name: ${IMAGE_NAME}"
 
