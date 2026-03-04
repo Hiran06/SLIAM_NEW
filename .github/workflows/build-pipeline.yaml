@@ -142,7 +142,8 @@ jobs:
           docker build -t $IMAGE_NAME -f Dockerfile .
           docker push $IMAGE_NAME | tee docker-push.log
           docker manifest inspect $IMAGE_NAME
-          grep digest docker-push.log
+          DIGEST=$(grep digest docker-push.log | grep -o "sha256:\S\+")
+          echo "Pushed image: $DIGEST"
 
       - name: "SLiAM Cordapp : Create or Update Release"
         if: ${{ env.VERSION != 'latest' }}
