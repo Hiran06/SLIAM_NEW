@@ -43,15 +43,16 @@ jobs:
       contents: read
 
     env:
-      ENVIRONMENT: uat
-      TENANT_ID: ${{ vars.AZ_TENANT_ID}}
-      SUBSCRIPTION_ID: ${{ vars.AZ_SUBSCRIPTION_ID }}
-      RG_NAME: ${{ vars.AZ_RG_NAME }}
-      CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
       APP_ID: ${{ vars.AZ_APP_ID }}
       CLIENT_SECRET: ${{ secrets.AZ_CLIENT_SECRET }}
-      VERSION: latest
-      DIGEST: ${{ needs.build.outputs.digest }}
+      CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+      DIGEST_API: ${{ needs.build.outputs.digest_api_service }}
+      DIGEST_CORDAPP: ${{ needs.build.outputs.digest_cordapp }}
+      DIGEST_UI: ${{ needs.build.outputs.digest_ui }}
+      ENVIRONMENT: uat
+      RG_NAME: ${{ vars.AZ_RG_NAME }}
+      SUBSCRIPTION_ID: ${{ vars.AZ_SUBSCRIPTION_ID }}
+      TENANT_ID: ${{ vars.AZ_TENANT_ID}}
 
     steps:
       - name: Checkout code
@@ -120,11 +121,11 @@ jobs:
         run: |
           echo "🧭 Environment Name: ${ENVIRONMENT}"
           echo "🧭 Corda environment: ${{ vars.CORDA_ENV }}"
-          echo "🔖 Deploy Cordapp version: ${VERSION:-latest}"
           echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
 
-          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp@${DIGEST}"
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-cordapp@${DIGEST_CORDAPP}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}"
+          echo "🔖 Sliam Cordapp Image Digest: ${DIGEST_CORDAPP}"
           echo "🧭 Sliam Cordapp Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT}-client *=${IMAGE_NAME} -n ${DEPLOYMENT}-client
@@ -141,10 +142,10 @@ jobs:
       - name: Deploy API Service (Image)
         if: ${{ inputs.deploy_api }}
         run: |
-          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service@${DIGEST_API}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}-api-service"
           echo "🧭 Environment Name: ${ENVIRONMENT}"
-          echo "🔖 API Service Image Tag: ${VERSION:-latest}"
+          echo "🔖 API Service Image Digest: ${DIGEST_API}"
           echo "🧭 API Service Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT} api-service=${IMAGE_NAME} -n ${DEPLOYMENT}
@@ -174,11 +175,11 @@ jobs:
         run: |
           set -e
           echo "🧭 Environment: ${ENVIRONMENT}"
-          echo "🔖 Input version: ${VERSION}"
           echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
 
-          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.VERSION }}-${{ env.ENVIRONMENT }}"
+          IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui@${DIGEST_UI}"
           DEPLOYMENT="${{ vars.CORDA_ENV }}-ui-nginx"
+          echo "🔖 Frontend UI Image Digest: ${DIGEST_UI}"
           echo "🧭 Frontend UI Image Name: ${IMAGE_NAME}"
 
           kubectl set image deployment/${DEPLOYMENT} *=${IMAGE_NAME} -n ${DEPLOYMENT}
