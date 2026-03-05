@@ -30,9 +30,15 @@ on:
         required: false
 
     outputs:
-      digest:
-        description: "Pushed image digest (sha256:...)"
+      digest_api_service:
+        description: "API Service: Pushed image digest (sha256:...)"
+        value: ${{ jobs.build_api_service.outputs.digest }}
+      digest_cordapp:
+        description: "Cordapp: Pushed image digest (sha256:...)"
         value: ${{ jobs.build_cordapp.outputs.digest }}
+      digest_ui:
+        description: "UI: Pushed image digest (sha256:...)"
+        value: ${{ jobs.build_ui.outputs.digest }}
 
   workflow_dispatch:
     inputs:
@@ -99,7 +105,7 @@ jobs:
     steps:
       - name: "SLiAM Cordapp : Checkout code"
         uses: actions/checkout@v4
-      
+
       - name: "SLiAM Cordapp : Setup Java 17"
         uses: actions/setup-java@v4
         with:
@@ -185,6 +191,8 @@ jobs:
       VERSION: ${{ needs.resolve_version.outputs.VERSION }}
       # ENABLE_API_SERVICE_BUILD: ture
     
+    outputs:
+      digest: ${{ steps.docker.outputs.digest }}
     steps:
       - name: "SLiAM API : Checkout code"
         uses: actions/checkout@v4
@@ -215,6 +223,7 @@ jobs:
           echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
       
       - name: "SLiAM API : Build & Push Docker Image"
+        id: docker
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/api-service:${{ env.VERSION }}"
           echo "Building API Service Image: $IMAGE_NAME"
@@ -222,6 +231,10 @@ jobs:
           docker build -t $IMAGE_NAME -f Dockerfile .
           docker push $IMAGE_NAME | tee docker-push.log
           docker manifest inspect $IMAGE_NAME
+          DIGEST=$(grep digest docker-push.log | grep -o "sha256:\S\+")
+          echo "Pushed image: $DIGEST"
+          # Expose step output
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
 
   # ---------------------------------------
   # UI : Node.js Build job
@@ -257,6 +270,8 @@ jobs:
       VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES: ${{ vars.VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES }}
       VITE_APP_AZUREAD_B2C_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_B2C_REDIRECT_URL }}
       VITE_APP_EXTERNAL_API_URL: ${{ vars.VITE_APP_EXTERNAL_API_URL }}
+    outputs:
+      digest: ${{ steps.docker.outputs.digest }}
     steps:
       - name: "SLiAM UI : Checkout code"
         uses: actions/checkout@v4
@@ -301,6 +316,7 @@ jobs:
           echo "${{ secrets.JFROG_API_KEY }}" | docker login ${{ vars.JFROG_REGISTRY_URL }} -u "${{ vars.JFROG_USERNAME }}" --password-stdin
       
       - name: "Sliam UI: Build & Push Docker Image"
+        id: docker
         run: |
           IMAGE_NAME="${{ vars.JFROG_REGISTRY_URL }}/${{ vars.JFROG_REPO }}/sliam-ui:${{ env.VERSION }}-${{ matrix.env_name }}"
           echo "Building API Service Image: $IMAGE_NAME"
@@ -308,6 +324,10 @@ jobs:
           docker build -t $IMAGE_NAME -f Dockerfile .
           docker push $IMAGE_NAME | tee docker-push.log
           docker manifest inspect $IMAGE_NAME
+          DIGEST=$(grep digest docker-push.log | grep -o "sha256:\S\+")
+          echo "Pushed image: $DIGEST"
+          # Expose step output
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
 
       - name: "SLiAM UI : Upload Artifacts"
         uses: actions/upload-artifact@v4
