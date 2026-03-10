@@ -58,7 +58,6 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   }, [defaultPageSize]);
   const [total, setTotal] = useState('0');
   const [api, contextHolder] = notification.useNotification();
-  const [currentRequests, setCurrentRequests] = useState<any>([]);
   const [requestId, setRequestId] = useState<any>('');
   const [customerNbr, setCustomerNbr] = useState<string>('');
   const [customerNbrValidation, setCustomerNbrValidation] =
@@ -134,7 +133,6 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       url: `/impex/export/complete-extract?${queryParams.toString()}`,
     })
       .then((response) => {
-        setCurrentRequests([response.data]);
         setRequestId(response.data.logId);
         recallRecentDownloads();
         openNotificationWithIcon(
@@ -325,16 +323,6 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       {contextHolder}
       <Col lg={24} xl={6}>
         <Card title="Request Extract" className="downloader-container">
-          {currentRequests.length !== 0 && (
-            <div className="alert-download">
-              <Alert
-                message="Request accepted, please check back for updates. Some requests may take a while to complete."
-                type="success"
-                showIcon
-              />
-              <br />
-            </div>
-          )}
           <div className="flex flex-col justify-between">
             <div>
               <div className="w-full flex flex-col mb-4 justify-start text-left gap-4">
