@@ -12,41 +12,49 @@ import net.corda.core.flows.InitiatingFlow
 import net.corda.core.flows.StartableByRPC
 import net.corda.core.utilities.ProgressTracker
 
+
 object ContractIssueUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(private val contractDataList: List<ContractData>) : FlowLogic<List<FlowResult<ContractIdentifier>>>() {
+    class Initiator(private val contractDataList: List<ContractData>) :
+        FlowLogic<List<FlowResult<ContractIdentifier>>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): List<FlowResult<ContractIdentifier>> {
-            logger.info("Running AutomatedContractIssueUpdate Flow")
+            logger.debug("Start AutomatedContractIssueUpdate Flow")
             val ledgerRepository: LedgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
-
-            val existingContracts = mutableListOf<ContractData>()
+            //val existingContracts = mutableListOf<ContractData>()
+            val existingContracts =
+                mutableListOf<Pair<ContractData, StateAndRef<ContractState>>>()
             val nonExistingContracts = mutableListOf<ContractData>()
             contractDataList.forEach {
-                val contractStateRef : StateAndRef<ContractState>? =
-                    ledgerRepository.findContractStateAndRefByContractNbrAndModifier(it.contractNbr , it.contractModifier)
-                if(contractStateRef != null){
-                    existingContracts.add(it.copy(contractId = contractStateRef.state.data.contractId.toString()))
-                }else{
+                val contractStateRef: StateAndRef<ContractState>? =
+                    ledgerRepository.findContractStateAndRefByContractNbrAndModifier(
+                        it.contractNbr,
+                        it.contractModifier
+                    )
+                if (contractStateRef != null) {
+                    val enrichedContractData =
+                        it.copy(
+                            contractId = contractStateRef.state.data.contractId.toString()
+                        )
+                    existingContracts.add(enrichedContractData to contractStateRef)
+                } else {
                     nonExistingContracts.add(it)
                 }
             }
 
             val response = mutableListOf<FlowResult<ContractIdentifier>>()
-            if(existingContracts.isNotEmpty()){
+            if (existingContracts.isNotEmpty()) {
                 response.addAll(subFlow(UpdateContractFlow.Initiator(existingContracts)))
             }
 
-            if(nonExistingContracts.isNotEmpty()){
+            if (nonExistingContracts.isNotEmpty()) {
                 response.addAll(subFlow(IssueContractFlow.Initiator(nonExistingContracts)))
             }
 
             return response
         }
-
     }
-
 }

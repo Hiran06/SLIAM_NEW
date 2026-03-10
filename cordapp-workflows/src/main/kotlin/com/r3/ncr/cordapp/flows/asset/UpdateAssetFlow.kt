@@ -3,7 +3,6 @@ package com.r3.ncr.cordapp.flows.asset
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.*
-import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.NoStateUpdateException
 import com.r3.ncr.cordapp.util.Parties
@@ -19,69 +18,53 @@ import java.time.LocalDateTime
 object UpdateAssetFlow {
     @InitiatingFlow
     @StartableByService
-    class Initiator(private val assetDataList: List<AssetData>) : FlowLogic<List<SingleAssetFlowResponse>>() {
+    class Initiator( private val assetInputs: List<Pair<AssetData, StateAndRef<AssetState>>>) :
+        FlowLogic<List<SingleAssetFlowResponse>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): List<SingleAssetFlowResponse> {
-            logger.info("Running UpdateAssetFlow")
+            logger.info("Start UpdateAssetFlow ...Asset Batch size ${assetInputs.size}")
             val startTimeStamp = LocalDateTime.now()
-            val ncr: Party = ourIdentity
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-            val repository = serviceHub.cordaService(LedgerRepository::class.java)
             val inputAssetStateRefs = mutableListOf<StateAndRef<AssetState>>()
             val outputAssetStates = mutableListOf<AssetState>()
-
             val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
-            assetDataList.forEach { assetData ->
-                //Changed from assetId to  itemInstanceNbr column having index
-                val inputAssetStateAndRef = repository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
-                if (inputAssetStateAndRef != null) {
-                    val inputAssetState = inputAssetStateAndRef.state.data
-                    //val isOpenProposal = repository.isPendingAssetProposalExist(assetData.assetId!!)
 
-                    var singleAssetResponse = SingleAssetFlowResponse(
-                        assetId = assetData.assetId!!,
-                        itemInstanceNbr = assetData.itemInstanceNbr,
-                        ledgerId = inputAssetState.linearId.id
-                    )
+            assetInputs.forEach { (assetData, inputAssetStateAndRef) ->
 
+                val inputAssetState = inputAssetStateAndRef.state.data
 
-                    try {
-                        logger.info("before prepareOutputAssetState call .. ")
-                        val outputAsset = prepareOutputAssetState(inputAssetState, assetData)
-                        logger.info("Final outputAsset ADDED SERVICES :${outputAsset.addedServices}, REMOVED SERVICES: ${outputAsset.removedServices} ")
-                        outputAssetStates.add(outputAsset)
-                        inputAssetStateRefs.add(inputAssetStateAndRef)
-                    } catch (e: Exception) {
-                        singleAssetResponse = when (e) {
-                            is NoStateUpdateException -> singleAssetResponse.copy(
-                                status = AssetProcessingStatus(
-                                    code = StatusCode.NOTHING_TO_UPDATE.code,
-                                    msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage(assetData.assetId.toString())
-                                )
+                var singleAssetResponse = SingleAssetFlowResponse(
+                    assetId = assetData.assetId!!,
+                    itemInstanceNbr = assetData.itemInstanceNbr,
+                    ledgerId = inputAssetState.linearId.id
+                )
+
+                try {
+                    val outputAssetState = prepareOutputAssetState(inputAssetState, assetData)
+                    outputAssetStates.add(outputAssetState)
+                    inputAssetStateRefs.add(inputAssetStateAndRef)
+
+                } catch (e: Exception) {
+                    singleAssetResponse = when (e) {
+                        is NoStateUpdateException -> singleAssetResponse.copy(
+                            status = AssetProcessingStatus(
+                                code = StatusCode.NOTHING_TO_UPDATE.code,
+                                msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage(assetData.assetId.toString())
                             )
-
-                            else -> singleAssetResponse.copy(
-                                status = AssetProcessingStatus(
-                                    code = StatusCode.SOMETHING_WENT_WRONG.code,
-                                    msg = StatusCode.SOMETHING_WENT_WRONG.msg
-                                )
-                            )
-                        }
-                    }
-
-                    outAssetsResponseMap[inputAssetState.itemInstanceNbr] = singleAssetResponse
-                } else {
-                    outAssetsResponseMap[assetData.itemInstanceNbr] = SingleAssetFlowResponse(
-                        assetId = assetData.assetId!!,
-                        itemInstanceNbr = assetData.itemInstanceNbr,
-                        status = AssetProcessingStatus(
-                            code = StatusCode.NO_SUCH_ASSET.code,
-                            msg = StatusCode.NO_SUCH_ASSET.resolveMessage(assetData.assetId.toString())
                         )
-                    )
+                        else -> singleAssetResponse.copy(
+                            status = AssetProcessingStatus(
+                                code = StatusCode.SOMETHING_WENT_WRONG.code,
+                                msg = StatusCode.SOMETHING_WENT_WRONG.msg
+                            )
+                        )
+                    }
                 }
+
+                outAssetsResponseMap[inputAssetState.itemInstanceNbr] = singleAssetResponse
             }
 
             if (outputAssetStates.isEmpty()) {
@@ -89,7 +72,7 @@ object UpdateAssetFlow {
                 return outAssetsResponseMap.values.toList()
             }
 
-            logger.info("On the way to add execute Transaction. (inputStates, outputStates): (${inputAssetStateRefs.size}, ${outputAssetStates.size})")
+            logger.debug("(inputStates, outputStates): (${inputAssetStateRefs.size}, ${outputAssetStates.size})")
             // Obtain a reference from a notary we wish to use.
             val notary: Party = serviceHub.networkMapCache.notaryIdentities[0]
             val counterparty = ourIdentity.counterParty(ncr, client)
@@ -113,16 +96,13 @@ object UpdateAssetFlow {
                             )
                         )
                     }
-                    logger.info("Added response in CATCH of size | AssetContract verification failed" + outputAssetStates.size)
+                    logger.debug("AssetContract verification failed" + outputAssetStates.size)
                 }
                 return outAssetsResponseMap.values.toList()
             }
 
             // Signing the transaction ourselves.
             val signedTx = serviceHub.signInitialTransaction(txBuilder)
-
-            //val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
-
             val counterpartySession: FlowSession = initiateFlow(counterparty)
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(signedTx, listOf(counterpartySession)))
@@ -139,39 +119,45 @@ object UpdateAssetFlow {
                 }
             }
             val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-            logger.debug("UpdateAssetFlow completed, took $executionTime ms")
+            logger.info("UpdateAssetFlow completed, took $executionTime ms")
             return outAssetsResponseMap.values.toList()
         }
 
         private fun prepareOutputAssetState(inputAssetState: AssetState, assetData: AssetData): AssetState {
-            logger.info("inputAssetState services ${inputAssetState.services.distinct()}")
-            logger.info("incoming services ${assetData.services.distinct()}")
+            logger.debug("inputAssetState services ${inputAssetState.services.distinct()}")
+            logger.debug("incoming services ${assetData.services.distinct()}")
 
+            logger.debug("Existing siteId ${inputAssetState.siteId}, New SiteId: ${assetData.siteId}")
             // Creating the output.
             val locationUpdated =
                 inputAssetState.siteId != assetData.siteId || inputAssetState.locationVerificationStatus != assetData.locationVerificationStatus
+            logger.debug("locationUpdated:$locationUpdated")
 
             val contractUpdated =
                 assetData.isContractUpdate && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
+            logger.debug("contractUpdated:$contractUpdated")
 
             val serviceUpdated =
                 assetData.isServiceUpdate && !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct()) || (assetData.serviceReversalStateRef != null)
+            logger.debug("serviceUpdated:$serviceUpdated")
 
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
-
+            logger.debug("Existing software Key ${inputAssetState.softwareKeyId}, New Software key: ${assetData.softwareKeyId}")
             val otherUpdated =
                 assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus
                         || assetData.assetClass != inputAssetState.assetClass || assetData.productId != inputAssetState.productId
                         || assetData.serialNbr != inputAssetState.serialNbr || assetData.noAvailableContract != inputAssetState.noAvailableContract
                         || assetData.ibStatus != inputAssetState.ibStatus
+            logger.debug("otherUpdated:$otherUpdated")
 
             val suggestedServicesUpdated = assetData.isServiceUpdate &&
                     (!inputAssetState.addedServices.distinct().equalsIgnoreOrder(assetData.suggestedServicesToAdd?.distinct()?:emptyList() ) ||
                             !inputAssetState.removedServices?.distinct()
-                                !!.equalsIgnoreOrder(assetData.suggestedServicesToRemove?.distinct()?:emptyList()))
+                            !!.equalsIgnoreOrder(assetData.suggestedServicesToRemove?.distinct()?:emptyList()))
 
-            logger.info("serviceUpdated flag :$serviceUpdated ,suggestedServicesUpdated flag: $suggestedServicesUpdated")
+            logger.debug("serviceUpdated flag :$serviceUpdated ,suggestedServicesUpdated flag: $suggestedServicesUpdated")
             if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated || suggestedServicesUpdated)) {
+                logger.info("Exception nothing to update ...")
                 throw NoStateUpdateException(
                     message = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
                 )
@@ -245,9 +231,9 @@ object UpdateAssetFlow {
                 }
 
                 if (contractUpdated) {
-                    logger.info("Inside contractUpdated true ..")
-                    logger.info("asset autoUpdated flag => ${assetData.autoUpdated}")
-                    logger.info("asset CFS services => ${assetData.services}")
+                    logger.debug("Inside contractUpdated true ..")
+                    logger.debug("asset autoUpdated flag => ${assetData.autoUpdated}")
+                    logger.debug("asset CFS services => ${assetData.services}")
                     outputAssetState = outputAssetState.copy(
                         contracts = assetData.contracts.distinct(),
                         services = assetData.services.distinct()
@@ -255,8 +241,8 @@ object UpdateAssetFlow {
                 }
 
                 if (serviceUpdated || suggestedServicesUpdated) {
-                    logger.info("Inside serviceUpdated true .. ")
-                    logger.info("autoUpdated flag  .. ${assetData.autoUpdated}")
+                    logger.debug("Inside serviceUpdated true .. ")
+                    logger.debug("autoUpdated flag  .. ${assetData.autoUpdated}")
 
                     val updatedOutputState = outputAssetState.copy(
                         services = assetData.services.distinct(),

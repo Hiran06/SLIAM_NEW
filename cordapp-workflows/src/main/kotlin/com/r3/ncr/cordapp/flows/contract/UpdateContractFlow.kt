@@ -21,17 +21,15 @@ import java.util.*
 
 object UpdateContractFlow {
     @InitiatingFlow
-    class Initiator(private val contractDataList: List<ContractData>) :
+    class Initiator(private val contracts: List<Pair<ContractData, StateAndRef<ContractState>>>) :
         FlowLogic<List<FlowResult<ContractIdentifier>>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): List<FlowResult<ContractIdentifier>> {
-            logger.info("Initiated UpdateContract Flow")
-
+            logger.info("start UpdateContract Flow - Contracts Batch size :${contracts.size}")
             val startTimeStamp = LocalDateTime.now()
-            val repository = serviceHub.cordaService(LedgerRepository::class.java)
-            val ncr: Party = ourIdentity
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
@@ -39,79 +37,66 @@ object UpdateContractFlow {
             val inputAssetStateRefs = mutableListOf<StateAndRef<ContractState>>()
             val outputAssetStates = mutableListOf<ContractState>()
 
-            contractDataList.forEach { contractData ->
+            contracts.forEach { (contractData, inputContractStateAndRef) ->
                 val contractId = contractData.contractId!!
+                val inputContractState = inputContractStateAndRef.state.data
 
-                val inputContractStateAndRef =
-                    repository.findStateAndRefByContractId(UUID.fromString(contractId))
+                // Creating the output.
+                val assetUpdated = !(inputContractState.assets.map { it.assetId + it.status }
+                    .distinct() equalsIgnoreOrder contractData.assets.map { it.assetId + it.status }.distinct())
+                val serviceUpdated =
+                    !(inputContractState.services.distinct() equalsIgnoreOrder contractData.services.distinct())
 
-                if(inputContractStateAndRef == null){
-                    response.add(
-                        FlowResult.Error(
-                            statusCode = StatusCode.NO_SUCH_CONTRACT,
-                            msg = StatusCode.NO_SUCH_CONTRACT.resolveMessage(contractId)
+                val statusUpdated = contractData.status != inputContractState.status
+
+
+                if (!(assetUpdated || serviceUpdated || statusUpdated)) {
+                    response.add(FlowResult.Error(
+                        statusCode = StatusCode.NOTHING_TO_UPDATE,
+                        msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage("ContractNbr-Modifier: " + inputContractState.contractNbr + '-' + inputContractState.contractModifier),
+                        result = ContractIdentifier(
+                            UUID.fromString(contractId), inputContractState.linearId.id, inputContractState.status, contractData.contractNbr, contractData.contractModifier
                         )
+                    ))
+
+
+                }
+                else if (inputContractState.customerId != contractData.customerId) {
+                    response.add(FlowResult.Error(
+                        statusCode = StatusCode.CUSTOMER_MOVE_NOT_ALLOWED,
+                        msg = StatusCode.CUSTOMER_MOVE_NOT_ALLOWED.resolveMessage("ContractNbr-Modifier: " + inputContractState.contractNbr + '-' + inputContractState.contractModifier),
+                        result = ContractIdentifier(
+                            UUID.fromString(contractId), inputContractState.linearId.id, inputContractState.status, contractData.contractNbr, contractData.contractModifier
+                        )
+                    ))
+                }
+                else {
+                    inputAssetStateRefs.add(inputContractStateAndRef)
+                    var outputContractState = inputContractState.copy(
+                        status = contractData.status,
+                        actionOwner = ourIdentity,
+                        updatedAt = serviceHub.localDateTime(),
+                        evolvedBy = contractData.evolvedBy,
+                        autoUpdated = contractData.autoUpdated,
+                        statusUpdated = statusUpdated
                     )
-                }else{
-                    val inputContractState = inputContractStateAndRef.state.data
-
-                    // Creating the output.
-                    val assetUpdated = !(inputContractState.assets.map { it.assetId + it.status }
-                        .distinct() equalsIgnoreOrder contractData.assets.map { it.assetId + it.status }.distinct())
-                    val serviceUpdated =
-                        !(inputContractState.services.distinct() equalsIgnoreOrder contractData.services.distinct())
-
-                    val statusUpdated = contractData.status != inputContractState.status
-
-
-                    if (!(assetUpdated || serviceUpdated || statusUpdated)) {
-                        response.add(FlowResult.Error(
-                            statusCode = StatusCode.NOTHING_TO_UPDATE,
-                            msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage("ContractNbr-Modifier: " + inputContractState.contractNbr + '-' + inputContractState.contractModifier),
-                            result = ContractIdentifier(
-                                UUID.fromString(contractId), inputContractState.linearId.id, inputContractState.status, contractData.contractNbr, contractData.contractModifier
-                            )
-                        ))
-
-
-                    }
-                    else if (inputContractState.customerId != contractData.customerId) {
-                        response.add(FlowResult.Error(
-                            statusCode = StatusCode.CUSTOMER_MOVE_NOT_ALLOWED,
-                            msg = StatusCode.CUSTOMER_MOVE_NOT_ALLOWED.resolveMessage("ContractNbr-Modifier: " + inputContractState.contractNbr + '-' + inputContractState.contractModifier),
-                            result = ContractIdentifier(
-                                UUID.fromString(contractId), inputContractState.linearId.id, inputContractState.status, contractData.contractNbr, contractData.contractModifier
-                            )
-                        ))
-                    }
-                    else {
-                        inputAssetStateRefs.add(inputContractStateAndRef)
-                        var outputContractState = inputContractState.copy(
-                            status = contractData.status,
-                            actionOwner = ourIdentity,
-                            updatedAt = serviceHub.localDateTime(),
-                            evolvedBy = contractData.evolvedBy,
-                            autoUpdated = contractData.autoUpdated,
-                            statusUpdated = statusUpdated
+                    if (assetUpdated) {
+                        outputContractState = outputContractState.copy(
+                            assetUpdated = true,
+                            assets = contractData.assets.distinct()
                         )
-                        if (assetUpdated) {
-                            outputContractState = outputContractState.copy(
-                                assetUpdated = true,
-                                assets = contractData.assets.distinct()
-                            )
-                        }
-
-                        if (serviceUpdated) {
-                            outputContractState = outputContractState.copy(
-                                serviceUpdated = true,
-                                services = contractData.services.distinct(),
-                                addedServices = contractData.services.distinct() - inputContractState.services.toSet(),
-                                removedServices = inputContractState.services.distinct() - contractData.services.toSet()
-                            )
-                        }
-
-                        outputAssetStates.add(outputContractState)
                     }
+
+                    if (serviceUpdated) {
+                        outputContractState = outputContractState.copy(
+                            serviceUpdated = true,
+                            services = contractData.services.distinct(),
+                            addedServices = contractData.services.distinct() - inputContractState.services.toSet(),
+                            removedServices = inputContractState.services.distinct() - contractData.services.toSet()
+                        )
+                    }
+
+                    outputAssetStates.add(outputContractState)
                 }
             }
 
@@ -160,7 +145,7 @@ object UpdateContractFlow {
                 }
             }
             val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-            logger.debug("UpdateContractFlow completed, took $executionTime ms")
+            logger.info("UpdateContractFlow completed, took $executionTime ms")
             return response
         }
     }

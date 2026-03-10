@@ -434,7 +434,7 @@ open class AssetServiceImpl(
     }
 
     private fun wrapAssetData(assetDataWrapper: AssetDataWrapper): AssetData {
-        logger.info("Processing Contract Assets for ${assetDataWrapper.asset.contractAssets}")
+        //logger.info("Processing Contract Assets for ${assetDataWrapper.asset.contractAssets}")
         val contractUniqueIds = assetDataWrapper.asset.contractAssets.mapNotNull { ca ->
             contractRepository.findByContractId(ca.contractId!!)?.let { contract ->
                 ContractUniqueId(

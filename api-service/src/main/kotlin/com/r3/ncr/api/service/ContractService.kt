@@ -268,10 +268,10 @@ class ContractServiceImpl(
         val startTimeStamp = LocalDateTime.now()
 
         val contractDataMap = contracts.associateBy { it.contractModifier + it.contractNbr }
-        val contractDateList = contracts.map { it.toContractData() }
+        val contractDataList = contracts.map { it.toContractData() }
 
         val flow: FlowHandle<List<FlowResult<ContractIdentifier>>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractIssueUpdateFlow.Initiator::class.java, contractDateList
+            ContractIssueUpdateFlow.Initiator::class.java, contractDataList
         )
 
         val flowResults = flow.returnValue.getOrThrow()
