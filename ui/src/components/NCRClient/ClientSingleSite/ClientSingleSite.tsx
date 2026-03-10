@@ -26,6 +26,7 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import AssetMap from '../../AssetMap/AssetMap';
+import { convertDate } from '../../../utils/ConvertDate';
 import './ClientSingleSite.scss';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
@@ -166,10 +167,6 @@ const ClientSingleSite = () => {
     }
   };
 
-  const convertDate = (date: any) => {
-    const datetime = new Date(date);
-    return datetime.toLocaleDateString();
-  };
 
   return (
     <Row

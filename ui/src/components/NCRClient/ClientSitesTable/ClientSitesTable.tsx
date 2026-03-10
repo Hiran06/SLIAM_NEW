@@ -28,6 +28,8 @@ import { SiteType } from '../../../models/SiteType';
 import ClearFilter from '../../ClearFilter';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 
+import { convertDate } from '../../../utils/ConvertDate';
+
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
@@ -220,8 +222,8 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       dataIndex: 'updatedAt',
       key: 'updatedAt',
       render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+        //const datetime = new Date(time);
+        return convertDate(time);
       },
     },
     {

@@ -51,7 +51,6 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
   }, [defaultPageSize]);
   const [total, setTotal] = useState('0');
   const [api, contextHolder] = notification.useNotification();
-  const [currentRequests, setCurrentRequests] = useState<any>([]);
   const [requestId, setRequestId] = useState<any>('');
 
   const openNotificationWithIcon = (
@@ -95,7 +94,6 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
       url: `/impex/export/unknown-site-geo-scan-report`,
     })
       .then((response) => {
-        setCurrentRequests([response.data]);
         setRequestId(response.data.logId);
         recallRecentReports();
         openNotificationWithIcon(
@@ -115,7 +113,7 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
             'error',
             'Error',
             error.response.data.message ||
-              'Upload/ Automation in Progress. Please wait for it to complete.'
+            'Upload/ Automation in Progress. Please wait for it to complete.'
           );
         }
       });
@@ -276,16 +274,6 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
           title="Request Potential Site Report"
           className="downloader-container"
         >
-          {currentRequests.length !== 0 && (
-            <div className="alert-download">
-              <Alert
-                message="Request accepted, please check back for updates. Some requests may take a while to complete."
-                type="success"
-                showIcon
-              />
-              <br />
-            </div>
-          )}
           <div>
             <Button
               onClick={() => requestExtract()}

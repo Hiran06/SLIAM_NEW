@@ -286,7 +286,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       title: (
         <div role="button" tabIndex={4} onClick={() => handleSort('updatedAt')}>
           <TableCustomSorter
-            title="Status"
+            title="Last Updated"
             sortOrder={sortOrder}
             column="updatedAt"
             sortBy={sortBy}
