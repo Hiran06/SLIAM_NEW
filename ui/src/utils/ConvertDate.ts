@@ -28,7 +28,7 @@ export const convertDate = (d: any) => {
   //}
 
   // Return the formatted date and time
-  return `${date[0]} ${h}:${m}:${s}`;
+  return `${date[0]}-${h}:${m}:${s}`;
 };
 
 export const convertMillisecondsToDHMS = (milliseconds: number): string => {
