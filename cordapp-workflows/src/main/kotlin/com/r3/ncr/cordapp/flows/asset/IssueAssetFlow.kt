@@ -2,14 +2,18 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.flows.*
+import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.addOutputStates
+import com.r3.ncr.cordapp.flows.counterParty
+import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
-import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
+import java.time.Duration
+import java.time.LocalDateTime
 import java.util.*
 
 object IssueAssetFlow {
@@ -19,10 +23,10 @@ object IssueAssetFlow {
 
         @Suspendable
         override fun call(): List<SingleAssetFlowResponse> {
-            logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
-            //val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
+            logger.info("Start IssueAssetFlow ..Assets batch size ${assetDataList.size}")
+            val startTimeStamp = LocalDateTime.now()
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
-            val ncr: Party = ourIdentity
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
@@ -61,7 +65,6 @@ object IssueAssetFlow {
                     client = client,
                     evolvedBy = assetData.evolvedBy)
                 )
-                // }
                 outAssetsResponseMap[assetData.itemInstanceNbr] = singleAssetResponse
             }
 
@@ -89,7 +92,7 @@ object IssueAssetFlow {
 
             // Send the state to the counterparty, and receive it back with their signature.
             //val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))
-            
+
             val otherPartySession: FlowSession = initiateFlow(ourIdentity.counterParty(ncr, client))
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(signedTx, listOf(otherPartySession)))
@@ -104,6 +107,8 @@ object IssueAssetFlow {
                                 msg = "Successfully finalized transaction"))
                 }
             }
+            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+            logger.info("IssueAssetFlow completed, took $executionTime ms")
             return outAssetsResponseMap.values.toList()
         }
     }

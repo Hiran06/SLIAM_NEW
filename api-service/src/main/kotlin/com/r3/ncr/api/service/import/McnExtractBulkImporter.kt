@@ -223,7 +223,7 @@ open class McnExtractBulkImporter(
                                         failedCount = failedCount,
                                         executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                                     )
-                                    logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
+                                    logger.info("Total $totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
                             }
                             catch (e: Exception) {
@@ -489,11 +489,11 @@ open class McnExtractBulkImporter(
         isIncrementalLoad : Boolean
     ) {
         if(contract == null) return
-        logger.info("Start Persisting Contract")
+        logger.debug("Start Persisting Contract")
         val updatedContractAssets = mutableSetOf<ContractAssets>()
         val existingContractAssets = contractAssetsRepository.findContractAssetsByContractId(contract.id!!).toMutableSet()
         val assetIdItemInstanceMap = contractAssets.associateBy({it.assetId}, {it.itemInstanceNbr})
-        logger.info("Populate Contract Assets")
+        logger.debug("Populate Contract Assets")
         // Add existing contract assets and any new contract assets fetched from input csv
         if(existingContractAssets.isNotEmpty()){
             existingContractAssets.forEach {
@@ -521,14 +521,14 @@ open class McnExtractBulkImporter(
         }
 
 
-        logger.info("Populate Contract Entitlements")
+        logger.debug("Populate Contract Entitlements")
         contract.entitlements.forEach{ ce ->
             if(!contractEntitlements.contains(ce)){
                 contractEntitlements.add(ce)
             }
         }
 
-        logger.info("Populate Asset Entitlements")
+        logger.debug("Populate Asset Entitlements")
         val skippedItemInstances = assetEntitlementsMap.keys - assetItemInstances
         skippedItemInstances.forEach { assetEntitlementsMap.remove(it) }
         assetEntitlementsMap.keys.forEach{ itemInstance ->

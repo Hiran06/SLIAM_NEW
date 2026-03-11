@@ -2,22 +2,22 @@ package com.r3.ncr.cordapp.services
 
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
-import kotlin.reflect.KProperty1
 import net.corda.core.contracts.ContractState
 import net.corda.core.contracts.StateAndRef
 import net.corda.core.node.AppServiceHub
 import net.corda.core.node.services.CordaService
 import net.corda.core.node.services.Vault
 import net.corda.core.node.services.queryBy
+import net.corda.core.node.services.vault.Builder.equal
+import net.corda.core.node.services.vault.Builder.`in`
 import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.node.services.vault.builder
-import net.corda.core.node.services.vault.Builder.equal
-import net.corda.core.node.services.vault.Builder.notEqual
 import net.corda.core.schemas.PersistentState
 import net.corda.core.schemas.QueryableState
 import net.corda.core.serialization.SingletonSerializeAsToken
 import java.util.*
+import kotlin.reflect.KProperty1
 
 @CordaService
 class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
@@ -65,4 +65,25 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
         )
     }
 
+
+    fun findAssetStatesByItemInstanceNbrs(
+        itemInstanceNbrs: List<String>
+    ): Map<String, StateAndRef<AssetState>> {
+
+        if (itemInstanceNbrs.isEmpty()) return emptyMap()
+
+        val criteria = QueryCriteria.VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentAsset::itemInstanceNbr.`in`(itemInstanceNbrs)
+        ).and(
+            QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
+        )
+
+        val results = serviceHub.vaultService
+            .queryBy(AssetState::class.java, criteria)
+            .states
+
+        return results.associateBy {
+            it.state.data.itemInstanceNbr
+        }
+    }
 }

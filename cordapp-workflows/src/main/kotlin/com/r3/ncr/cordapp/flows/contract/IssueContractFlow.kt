@@ -3,18 +3,17 @@ package com.r3.ncr.cordapp.flows.contract
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.*
-import com.r3.ncr.cordapp.services.LedgerRepository
-import com.r3.ncr.cordapp.states.asset.AssetProcessingStatus
-import com.r3.ncr.cordapp.states.asset.AssetState
-import com.r3.ncr.cordapp.states.contract.*
+import com.r3.ncr.cordapp.states.contract.ContractData
+import com.r3.ncr.cordapp.states.contract.ContractIdentifier
+import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.util.Parties
-import net.corda.core.contracts.StateAndRef
-import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.time.Duration
+import java.time.LocalDateTime
 import java.util.*
 
 object IssueContractFlow {
@@ -24,10 +23,10 @@ object IssueContractFlow {
 
         @Suspendable
         override fun call(): List<FlowResult<ContractIdentifier>> {
-            logger.info("Initiated IssueContracts Flow")
-            val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
+            logger.info("Start IssueContracts Flow..contracts batch size ${contractDataList.size}")
+            val startTimeStamp = LocalDateTime.now()
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
-            val ncr: Party = ourIdentity
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             lateinit var txBuilder: TransactionBuilder
@@ -35,36 +34,24 @@ object IssueContractFlow {
             val response = mutableListOf<FlowResult<ContractIdentifier>>()
 
             contractDataList.forEach {
-
-                val contractStateRef: StateAndRef<ContractState>? =
-                    ledgerRepository.findContractStateAndRefByContractNbrAndModifier(it.contractNbr, it.contractModifier)
-                if (contractStateRef != null) {
-                    response.add(
-                        FlowResult.Error(
-                            statusCode = StatusCode.DUPLICATE_CONTRACT,
-                            args = arrayOf(contractStateRef.state.data.linearId.id.toString())
-                        )
+                //Building the output Contract state based on ContractData
+                outputContractStates.add(
+                    ContractState(
+                        status = it.status,
+                        contractId = UUID.randomUUID(),
+                        contractNbr = it.contractNbr,
+                        contractModifier = it.contractModifier,
+                        category = it.category,
+                        customerId = it.customerId,
+                        updatedAt = serviceHub.localDateTime(),
+                        evolvedBy = it.evolvedBy,
+                        services = it.services,
+                        assets = it.assets,
+                        ncr = ncr,
+                        client = client,
+                        actionOwner = ourIdentity
                     )
-                }else{
-                    //Building the output Contract state based on ContractData
-                    outputContractStates.add(
-                        ContractState(
-                            status = it.status,
-                            contractId = UUID.randomUUID(),
-                            contractNbr = it.contractNbr,
-                            contractModifier = it.contractModifier,
-                            category = it.category,
-                            customerId = it.customerId,
-                            updatedAt = serviceHub.localDateTime(),
-                            evolvedBy = it.evolvedBy,
-                            services = it.services,
-                            assets = it.assets,
-                            ncr = ncr,
-                            client = client,
-                            actionOwner = ourIdentity
-                        )
-                    )
-                }
+                )
             }
 
             if(outputContractStates.isNotEmpty()) {
@@ -112,6 +99,8 @@ object IssueContractFlow {
                     }
                 }
             }
+            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+            logger.info("IssueContracts completed, took $executionTime ms")
             return response
         }
     }
