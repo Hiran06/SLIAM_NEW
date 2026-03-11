@@ -29,7 +29,7 @@ object UpdateContractFlow {
         override fun call(): List<FlowResult<ContractIdentifier>> {
             logger.info("start UpdateContract Flow - Contracts Batch size :${contracts.size}")
             val startTimeStamp = LocalDateTime.now()
-            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = ourIdentity
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 

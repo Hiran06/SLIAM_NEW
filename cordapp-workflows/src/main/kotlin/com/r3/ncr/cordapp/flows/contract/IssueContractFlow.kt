@@ -26,7 +26,7 @@ object IssueContractFlow {
             logger.info("Start IssueContracts Flow..contracts batch size ${contractDataList.size}")
             val startTimeStamp = LocalDateTime.now()
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
-            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = ourIdentity
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             lateinit var txBuilder: TransactionBuilder
