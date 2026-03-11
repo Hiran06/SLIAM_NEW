@@ -26,7 +26,7 @@ object UpdateAssetFlow {
         override fun call(): List<SingleAssetFlowResponse> {
             logger.info("Start UpdateAssetFlow ...Asset Batch size ${assetInputs.size}")
             val startTimeStamp = LocalDateTime.now()
-            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = ourIdentity
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
             val inputAssetStateRefs = mutableListOf<StateAndRef<AssetState>>()
             val outputAssetStates = mutableListOf<AssetState>()
