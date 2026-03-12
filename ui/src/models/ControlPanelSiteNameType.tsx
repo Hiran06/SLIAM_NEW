@@ -7,8 +7,8 @@ interface ControlPanelSiteName {
   addressLine2: string;
   city: string;
   state: string;
-  currentSiteName: string;
-  requestedSiteName: string;
+  oldSiteName: string;
+  newSiteName: string;
   requestedDate: string;
   requester: string;
   completedDate: string;

@@ -26,7 +26,7 @@ object UpdateAssetFlow {
         override fun call(): List<SingleAssetFlowResponse> {
             logger.info("Running UpdateAssetFlow")
             val startTimeStamp = LocalDateTime.now()
-            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = ourIdentity
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
             val repository = serviceHub.cordaService(LedgerRepository::class.java)
             val inputAssetStateRefs = mutableListOf<StateAndRef<AssetState>>()

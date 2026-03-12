@@ -126,5 +126,11 @@
         "peerDependencies": false
       }
     ]
-  }
+  },
+  "prettier/prettier": [
+    "error",
+    {
+      "endOfLine": "auto"
+    }
+  ]
 }

@@ -286,6 +286,13 @@ const TabSiteName = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (_, record: ControlPanelSiteName) => {
+        return (
+          <span className="text-sm self-center w-3/4 whitespace-pre">
+            {record.oldSiteName}
+          </span>
+        );
+      },
     },
     {
       title: (
@@ -312,6 +319,13 @@ const TabSiteName = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (_, record: ControlPanelSiteName) => {
+        return (
+          <span className="text-sm self-center w-3/4 whitespace-pre">
+            {record.newSiteName}
+          </span>
+        );
+      },
     },
     {
       title: (
@@ -560,6 +574,8 @@ const TabSiteName = () => {
         onOk={() => setSiteNameRowNote('')}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
         cancelButtonProps={{ style: { display: 'none' } }}
+        keyboard={false}
+        maskClosable={false}
         destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">{siteNameRowNote}</div>

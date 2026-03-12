@@ -22,7 +22,7 @@ object IssueAssetFlow {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
             //val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
-            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = ourIdentity
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()

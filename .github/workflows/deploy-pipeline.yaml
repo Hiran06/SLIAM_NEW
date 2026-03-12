@@ -73,7 +73,7 @@ jobs:
           done
           echo "az aks install-cli failed after 5 attempts"
           exit 1
-      
+
       - name: Get AKS credentials
         run: |
           az aks get-credentials \

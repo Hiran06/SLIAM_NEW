@@ -13,6 +13,7 @@ import com.r3.ncr.api.model.ServiceType
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.CustomerMapValidator
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter.AssetClassServiceMapHeader.*
+import com.r3.ncr.api.service.support.AssetScanProcessingService
 import com.r3.ncr.api.utils.CsvUtils
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -35,7 +36,8 @@ class AssetClassServiceMapBulkImporter(
     private val coverageRepository: ServiceCoverageRepository,
     private val serviceTypeRepository: ServiceTypeRepository,
     private val pidMasterRepository: PIDMasterRepository,
-    private val auditLogRepository: CustomerMapAuditLogRepository
+    private val auditLogRepository: CustomerMapAuditLogRepository,
+    private val assetScanProcessingService: AssetScanProcessingService
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -433,7 +435,8 @@ class AssetClassServiceMapBulkImporter(
 
         // Update assets for auto rule processing
         if(assetIdSet.isNotEmpty()) {
-            assetRepository.markScanProcessRequire(assetIdSet.toList())
+            //assetRepository.markScanProcessRequire(assetIdSet.toList())
+            assetScanProcessingService.markAssetsForScanProcessing(assetIdSet)
         }
 
         coverageSet.clear()

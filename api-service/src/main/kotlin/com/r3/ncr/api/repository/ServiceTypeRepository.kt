@@ -1,6 +1,7 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.AssetClassServiceMap
+import com.r3.ncr.api.model.PIDMaster
 import com.r3.ncr.api.model.ServiceCoverage
 import com.r3.ncr.api.model.ServiceType
 import org.springframework.data.jpa.repository.JpaRepository
@@ -13,6 +14,9 @@ import org.springframework.transaction.annotation.Transactional
 interface ServiceTypeRepository : JpaRepository<ServiceType, String?> {
 
     fun findByServiceNbr(serviceNbr: String): ServiceType?
+
+    @Query("SELECT * FROM  service_types st WHERE st.service_nbr IN (:serviceNbrs)", nativeQuery = true)
+    fun findByServiceNbrs(serviceNbrs: List<String>): List<ServiceType>
 
     @Query("select st.serviceNbr from ServiceType st where st.serviceType = 'SLM'")
     fun findSLMServices(): List<String>

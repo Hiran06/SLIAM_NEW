@@ -77,6 +77,29 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
 
   const columns: ColumnsType<ServiceType> = [
     {
+      title: 'SID Type',
+      dataIndex: 'serviceType',
+      key: 'serviceType',
+      render: (_, record) => {
+        return <span>{record.category}</span>;
+      },
+    },
+    {
+      title: 'SID Description',
+      dataIndex: 'serviceDescription',
+      key: 'serviceDescription',
+      render: (_, record) => {
+        return (
+          <Tooltip title={record.serviceDesc}>
+            <span className="truncate block w-96 cursor-pointer">
+              {record.serviceDesc}
+            </span>
+          </Tooltip>
+        );
+      },
+    },
+
+    {
       title: 'Service ID',
       dataIndex: 'serviceNbr',
       key: 'serviceNbr',
@@ -87,13 +110,6 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       dataIndex: 'contractIdentifier',
       key: 'contractIdentifier',
     },
-
-    {
-      title: 'Category',
-      dataIndex: 'serviceCategory',
-      key: 'serviceCategory',
-    },
-
     {
       title: 'Status',
       dataIndex: 'autoUpdate',
