@@ -53,4 +53,5 @@
   <include file="db/023-customer-sites-raw-v1.xml"/>
   <include file="db/019_2-suggested_entitlements.sql"/>
   <include file="db/007_1-services.sql"/>
+  <include file="db/016_3-asset-services-raw.xml"/>
 </databaseChangeLog>

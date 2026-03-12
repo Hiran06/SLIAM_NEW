@@ -31,6 +31,10 @@ class ServiceTypeBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     private val emptyLine = ",,"
 
+    private val BATCH_SIZE = 500
+    private var sidRecords =  mutableMapOf<String?, ServiceType>()
+    private var sidBatchCache = mutableSetOf<ServiceType>()
+
     @Value("\${uploads-dir}")
     private val uploadDir = "uploads"
 
@@ -66,6 +70,8 @@ class ServiceTypeBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val sidCache = mutableSetOf<String>()
+        val sidList = mutableListOf<ServiceType>()
 
         validateImportFileLocation(uploadDir, importFile)
 
@@ -92,9 +98,10 @@ class ServiceTypeBulkImporter(
                                 val serviceDescription = csvRecord.get(ServiceTypeHeader.ServiceDescription)
 
                                 if (validateRecord(csvRecord)) {
-                                    val serviceType = serviceTypeRepository.findByServiceNbr(serviceId)
-                                    if (serviceType == null) {
-                                        serviceTypeRepository.save(
+
+                                    if (!(sidCache.contains(serviceId))) {
+                                        sidCache.add(serviceId)
+                                        sidList.add(
                                             ServiceType(
                                                 serviceNbr = serviceId,
                                                 serviceType = serviceCategory,
@@ -103,6 +110,11 @@ class ServiceTypeBulkImporter(
                                                 updatedBy = modifiedBy
                                             )
                                         )
+                                        if(sidList.size == BATCH_SIZE) {
+                                            serviceTypeRepository.saveAll(sidList)
+                                            serviceTypeRepository.flush()
+                                            sidList.clear()
+                                        }
 
                                         successCount++
                                         executionStatus = ExecutionStatus.SUCCESS
@@ -115,7 +127,7 @@ class ServiceTypeBulkImporter(
                                 }
 
                                 val totalCount = successCount + failedCount
-                                if (totalCount % 200 == 0) {
+                                if (totalCount % BATCH_SIZE == 0) {
                                     fileUploadLogRepository.updateProgressStatus(
                                         fileId = fileId,
                                         progressStatus = FileUploadStatus.InProgress,
@@ -123,7 +135,7 @@ class ServiceTypeBulkImporter(
                                         failedCount = failedCount,
                                         executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                                     )
-                                    logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
+                                    logger.info("$totalCount Records processed successCount: $successCount failedCount: $failedCount")
                                 }
 
                             }catch (e: Exception){
@@ -139,6 +151,11 @@ class ServiceTypeBulkImporter(
                                 CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
                                 CsvUtils.escapeAndSanitizeCsvField(executionSummary)
                             )
+                        }
+                        if(sidList.isNotEmpty()) {
+                            serviceTypeRepository.saveAll(sidList)
+                            serviceTypeRepository.flush()
+                            sidList.clear()
                         }
                     }
                 }
@@ -160,6 +177,7 @@ class ServiceTypeBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val csvBatchCache = mutableSetOf<CSVRecord>()
 
         validateImportFileLocation(uploadDir, importFile)
 
@@ -178,106 +196,26 @@ class ServiceTypeBulkImporter(
                         CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                             for (csvRecord in csvParser) {
                                 // Terminate processing if data reset is requested
-                                // Terminate processing if data reset is requested
-                                if(isResetRequested) return null
+                                if (isResetRequested) return null
 
-                                var executionStatus = ExecutionStatus.FAILED
-                                var executionSummary = "N/A"
-                                var isNewRecord = false
-                                var serviceType: ServiceType? = null
-
-                                try {
-                                    val serviceId = csvRecord.get(ServiceTypeHeader.ServiceID)
-                                    val serviceCategory = csvRecord.get(ServiceTypeHeader.ServiceCategory)
-                                    val serviceDescription = csvRecord.get(ServiceTypeHeader.ServiceDescription)
-
-                                    serviceType = serviceTypeRepository.findByServiceNbr(serviceId)
-                                    if(serviceType == null) {
-                                        isNewRecord = true
-                                    }
-
-                                    if (validateRecord(csvRecord)) {
-                                        // New Record
-                                        if (serviceType == null) {
-                                            serviceTypeRepository.save(
-                                                ServiceType(
-                                                    serviceNbr = serviceId,
-                                                    serviceType = serviceCategory,
-                                                    serviceDescription = serviceDescription,
-                                                    isProcessed = true,
-                                                    createdBy = modifiedBy,
-                                                    updatedBy = modifiedBy
-                                                )
-                                            )
-
-                                            executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
-                                            executionStatus = ExecutionStatus.SUCCESS
-                                        }else{
-                                            // Duplicate Record
-                                            if(serviceType.serviceType.equals(serviceCategory) &&
-                                                serviceType.serviceDescription.equals(serviceDescription)){
-                                                executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
-                                                executionStatus = ExecutionStatus.SKIPPED
-
-                                                serviceTypeRepository.save(
-                                                    serviceType.copy(isProcessed = true)
-                                                )
-                                            }
-                                            // Updated Record
-                                            else
-                                            {
-                                                serviceTypeRepository.save(
-                                                    serviceType.copy(
-                                                        serviceType = serviceCategory,
-                                                        isProcessed = true,
-                                                        updatedBy = modifiedBy
-                                                    )
-                                                )
-
-                                                val changes = getUpdates(csvRecord, serviceType)
-                                                executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
-                                                executionStatus = ExecutionStatus.SUCCESS
-                                            }
-                                        }
-                                        successCount++
-                                    }
-
-                                    val totalCount = successCount + failedCount
-                                    if (totalCount > 0 && totalCount % 200 == 0) {
-                                        fileUploadLogRepository.updateProgressStatus(
-                                            fileId = fileId,
-                                            progressStatus = FileUploadStatus.InProgress,
-                                            successCount = successCount,
-                                            failedCount = failedCount,
-                                            executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-                                        )
-                                        logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
-                                    }
+                                csvBatchCache.add(csvRecord)
+                                if (csvBatchCache.size == BATCH_SIZE) {
+                                    val counts =
+                                        processBatch(csvBatchCache, successCount, failedCount, modifiedBy, csvPrinter)
+                                    successCount = counts.first
+                                    failedCount = counts.second
+                                    updateProgress(successCount, failedCount, startTimeStamp, fileId)
+                                    csvBatchCache.clear()
                                 }
-                                catch (e: Exception){
-                                    failedCount ++
-                                    executionStatus = ExecutionStatus.FAILED
-                                    if(isNewRecord) {
-                                        executionSummary =
-                                            "Warning: " + e.message + " # " + (e.cause?.let {
-                                                it.toString() + (it.cause ?: "")
-                                            }
-                                                ?: "")
-                                        logger.info("Record failed: Cause: " + e.formatMessage())
-                                    }else{
-                                        serviceTypeRepository.save(serviceType!!.copy(isProcessed = true))
-                                        executionSummary =
-                                            "Warning: Record Skipped: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
-                                                ?: "")
-                                        logger.info("Record validation Failed: Cause: " + e.formatMessage())
-                                    }
-                                }
+                            }
 
-                                csvPrinter.printRecord(
-                                    *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
-                                    CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
-                                    CsvUtils.escapeAndSanitizeCsvField(executionSummary)
-                                )
+                            // Process Remaining
+                            if(csvBatchCache.isNotEmpty()){
+                                val counts = processBatch(csvBatchCache, successCount, failedCount, modifiedBy, csvPrinter)
+                                successCount = counts.first
+                                failedCount = counts.second
+                                updateProgress(successCount, failedCount, startTimeStamp, fileId)
+                                csvBatchCache.clear()
                             }
                         }
                     }
@@ -310,15 +248,169 @@ class ServiceTypeBulkImporter(
         }
     }
 
-    private fun getUpdates(csvRecord: CSVRecord, serviceType: ServiceType): String{
+    private fun preLoadBatchData(batch: Set<CSVRecord>){
+        val sids = batch.map { it.get(ServiceTypeHeader.ServiceID) }.mapNotNull { it }
+        sidRecords = serviceTypeRepository.findByServiceNbrs(sids).associateBy { it.serviceNbr }.toMutableMap()
+    }
+
+    private fun processBatch(
+        batch: Set<CSVRecord>,
+        successCnt: Int,
+        failCount: Int,
+        modifiedBy: String,
+        csvPrinter: CSVPrinter
+    ): Pair<Int, Int>{
+        preLoadBatchData(batch)
+
+        var failedCount = failCount
+        var successCount = successCnt
+        batch.forEach{ csvRecord ->
+            val isNewRecord = sidRecords[csvRecord.get(ServiceTypeHeader.ServiceID)] == null
+            try {
+                validateRecord(csvRecord)
+                processRecord(csvRecord, modifiedBy, csvPrinter)
+                successCount++
+
+            }catch (e: Exception) {
+                failedCount ++
+                if(isNewRecord) {
+                    updateExecutionSummary(
+                        csvPrinter, csvRecord,
+                        ExecutionStatus.FAILED,
+                        "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") } ?: "")
+                    )
+                    logger.info("New Record failed: Cause: " + e.formatMessage())
+                }else{
+                    val serviceId = sidRecords[csvRecord.get(ServiceTypeHeader.ServiceID)]
+                    sidBatchCache.add(serviceId!!.copy(isProcessed = true))
+                    updateExecutionSummary(
+                        csvPrinter, csvRecord,
+                        ExecutionStatus.FAILED,
+                        "Warning: Record Skipped: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") } ?: "")
+                    )
+                    logger.info("Record Update validation Failed: Cause: " + e.formatMessage())
+                }
+            }
+        }
+        serviceTypeRepository.saveAll(sidBatchCache)
+        serviceTypeRepository.flush()
+        sidBatchCache.clear()
+
+        csvPrinter.flush()
+        sidRecords.clear()
+        return Pair(successCount, failedCount)
+    }
+
+    private fun processRecord(csvRecord: CSVRecord, modifiedBy: String, csvPrinter: CSVPrinter): Boolean{
+        val serviceId = csvRecord.get(ServiceTypeHeader.ServiceID)
+        val serviceDescription = csvRecord.get(ServiceTypeHeader.ServiceDescription)
+        val serviceCategory = csvRecord.get(ServiceTypeHeader.ServiceCategory)
+
+        val serviceType = sidRecords[serviceId]
+        if(serviceType == null) {
+            processNewRecord(serviceId, serviceDescription, serviceCategory, modifiedBy, csvPrinter, csvRecord)
+            return true
+        }else{
+            if(serviceType.serviceType.equals(serviceCategory) &&
+                serviceType.serviceDescription.equals(serviceDescription)){
+                processDuplicateRecord(serviceType, csvPrinter, csvRecord)
+            }else{
+                processUpdateRecord(serviceType, serviceDescription, serviceCategory, modifiedBy, csvPrinter, csvRecord)
+            }
+        }
+        return false
+    }
+
+    private fun processNewRecord(serviceId: String, serviceDescription: String, serviceCategory: String,
+                                 modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
+
+        val record = ServiceType(
+            serviceNbr = serviceId,
+            serviceDescription = serviceDescription,
+            serviceType = serviceCategory,
+            isProcessed = true,
+            createdBy = modifiedBy,
+            updatedBy = modifiedBy
+        )
+        sidBatchCache.add(record)
+        sidRecords[serviceId] = record
+        updateExecutionSummary(
+            csvPrinter,
+            csvRecord,
+            ExecutionStatus.SUCCESS,
+            "New Record Added, Timestamp: ${LocalDateTime.now()}"
+        )
+    }
+
+    private fun processUpdateRecord(serviceType: ServiceType, serviceDescription: String, serviceCategory: String,
+                                    modifiedBy: String, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
+        val record = serviceType.copy(
+            serviceDescription = serviceDescription,
+            serviceType = serviceCategory,
+            isProcessed = true,
+            updatedBy = modifiedBy
+        )
+        sidBatchCache.remove(record)
+        sidBatchCache.add(record)
+        sidRecords[record.serviceNbr] = record
+
+        val changes = getChanges(serviceType, serviceDescription, serviceCategory)
+        updateExecutionSummary(
+            csvPrinter,
+            csvRecord,
+            ExecutionStatus.SUCCESS,
+            "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
+        )
+    }
+
+    private fun processDuplicateRecord(serviceType: ServiceType, csvPrinter: CSVPrinter, csvRecord: CSVRecord){
+        sidBatchCache.add(serviceType.copy(isProcessed = true))
+        updateExecutionSummary(
+            csvPrinter,
+            csvRecord,
+            ExecutionStatus.SKIPPED,
+            "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
+        )
+    }
+
+    private fun updateProgress(successCount: Int, failedCount: Int, startTime: LocalDateTime, fileId: String){
+        val totalCount = successCount + failedCount
+        fileUploadLogRepository.updateProgressStatus(
+            fileId = fileId,
+            progressStatus = FileUploadStatus.InProgress,
+            successCount = successCount,
+            failedCount = failedCount,
+            executionTime = Duration.between(startTime, LocalDateTime.now()).toMillis()
+        )
+        logger.info("$totalCount Record processed, successCount: $successCount failedCount: $failedCount")
+    }
+
+    private fun updateExecutionSummary(
+        csvPrinter: CSVPrinter,
+        csvRecord: CSVRecord,
+        executionStatus: ExecutionStatus,
+        executionSummary: String
+    ){
+        csvPrinter.printRecord(
+            *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
+            CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+            CsvUtils.escapeAndSanitizeCsvField(executionSummary)
+        )
+    }
+
+    private fun getChanges(
+        serviceType: ServiceType,
+        serviceDescription: String,
+        serviceCategory: String
+    ): String {
         var changes = "FIELDS CHANGED: "
-        if(!csvRecord.get(ServiceTypeHeader.ServiceID).equals(serviceType.serviceNbr)){
-            changes+="ServiceID: ${serviceType.serviceNbr} --> ${csvRecord.get(ServiceTypeHeader.ServiceID)}; "
+        if(!serviceType.serviceDescription.equals(serviceDescription)){
+            changes += "Service Description: ${serviceType.serviceDescription} --> $serviceDescription, "
         }
-        if(!csvRecord.get(ServiceTypeHeader.ServiceCategory).equals(serviceType.serviceType)){
-            changes+="Service Category: ${serviceType.serviceType} --> ${csvRecord.get(ServiceTypeHeader.ServiceCategory)}; "
+        if(!serviceType.serviceType.equals(serviceCategory)){
+            changes += "Service Category: ${serviceType.serviceType} --> $serviceCategory, "
         }
-        return changes;
+        return changes
     }
 
     private fun validateUpdateImport(
