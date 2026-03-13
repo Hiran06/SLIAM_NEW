@@ -192,11 +192,15 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     },
     {
       title: (
-        <div role="button" tabIndex={2} onClick={() => handleSort('customer')}>
+        <div
+          role="button"
+          tabIndex={2}
+          onClick={() => handleSort('customerNbr')}
+        >
           <TableCustomSorter
             title="Customer"
             sortOrder={sortOrder}
-            column="customer"
+            column="customerNbr"
             sortBy={sortBy}
           />
         </div>

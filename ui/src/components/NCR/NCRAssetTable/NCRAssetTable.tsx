@@ -325,30 +325,44 @@ const AssetTable: React.FC<tableDataProps> = ({
         return <span>{customer?.customerNbr}</span>;
       },
     },
-    {
-      title: (
-        <div
-          role="button"
-          tabIndex={4}
-          onClick={() => handleSort('customerName')}
-        >
-          <TableCustomSorter
-            title="Customer Name"
-            sortOrder={sortOrder}
-            column="customerName"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
-      dataIndex: 'customerName',
-      key: 'customerName',
-      render: (_, { customer }) => {
-        if (customer?.customerName === undefined) {
-          return <Tag color="default">No Customer Name</Tag>;
+
+    isCustomer
+      ? {
+          title: 'Customer Name',
+
+          dataIndex: 'customerName',
+          key: 'customerName',
+          render: (_, { customer }) => {
+            if (customer?.customerName === undefined) {
+              return <Tag color="default">No Customer Name</Tag>;
+            }
+            return <span>{customer?.customerName}</span>;
+          },
         }
-        return <span>{customer?.customerName}</span>;
-      },
-    },
+      : {
+          title: (
+            <div
+              role="button"
+              tabIndex={4}
+              onClick={() => handleSort('customerName')}
+            >
+              <TableCustomSorter
+                title="Customer Name"
+                sortOrder={sortOrder}
+                column="customerName"
+                sortBy={sortBy}
+              />
+            </div>
+          ),
+          dataIndex: 'customerName',
+          key: 'customerName',
+          render: (_, { customer }) => {
+            if (customer?.customerName === undefined) {
+              return <Tag color="default">No Customer Name</Tag>;
+            }
+            return <span>{customer?.customerName}</span>;
+          },
+        },
     {
       title: 'Contract',
       dataIndex: 'contract',

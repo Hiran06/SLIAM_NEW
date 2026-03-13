@@ -25,7 +25,7 @@ object CriteriaSpecBuilderUtil {
     private val dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     fun buildAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
-        val customerColumns = arrayOf("customerName")
+        val customerColumns = arrayOf("customerNbr", "customerName")
         val siteColumns = arrayOf("ncrSiteId", "name", "branchNo", "addressLine1", "city", "state")
 
         return Specification { root, criteriaQuery, criteriaBuilder ->

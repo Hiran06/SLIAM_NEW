@@ -127,20 +127,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       key: 'customerName',
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={2}
-          onClick={() => handleSort('actionRequiredAssetCount')}
-        >
-          <TableCustomSorter
-            title="Action Required"
-            sortOrder={sortOrder}
-            column="actionRequiredAssetCount"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Action Required',
       dataIndex: 'actionRequiredAssetCount',
       key: 'actionRequiredAssetCount',
       render: (_, record: any) => {
@@ -159,20 +146,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       },
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={3}
-          onClick={() => handleSort('autoMovedAssetCount')}
-        >
-          <TableCustomSorter
-            title="Auto Moved"
-            sortOrder={sortOrder}
-            column="autoMovedAssetCount"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Auto Moved',
       dataIndex: 'autoMovedAssetCount',
       key: 'autoMovedAssetCount',
       render: (_, record: any) => {
@@ -195,20 +169,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     },
 
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={4}
-          onClick={() => handleSort('requireContractAssetCount')}
-        >
-          <TableCustomSorter
-            title="Require Contract"
-            sortOrder={sortOrder}
-            column="requireContractAssetCount"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Require Contract',
       dataIndex: 'requireContractAssetCount',
       key: 'requireContractAssetCount',
       render: (_, record: any) => {
@@ -234,20 +195,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     },
 
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={5}
-          onClick={() => handleSort('autoUpdatedAssetCount')}
-        >
-          <TableCustomSorter
-            title="Updated Asset"
-            sortOrder={sortOrder}
-            column="autoUpdatedAssetCount"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Updated Asset',
       dataIndex: 'autoUpdatedAssetCount',
       key: 'autoUpdatedAssetCount',
       render: (_, record: any) => {
@@ -266,52 +214,17 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       },
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={6}
-          onClick={() => handleSort('assetCount')}
-        >
-          <TableCustomSorter
-            title="Asset Count"
-            sortOrder={sortOrder}
-            column="assetCount"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Asset Count',
       dataIndex: 'assetCount',
       key: 'assetCount',
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={6}
-          onClick={() => handleSort('contractCount')}
-        >
-          <TableCustomSorter
-            title="Contract Count"
-            sortOrder={sortOrder}
-            column="contractCount"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Contract Count',
       dataIndex: 'contractCount',
       key: 'contractCount',
     },
     {
-      title: (
-        <div role="button" tabIndex={6} onClick={() => handleSort('siteCount')}>
-          <TableCustomSorter
-            title="Site Count"
-            sortOrder={sortOrder}
-            column="siteCount"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Site Count',
       dataIndex: 'siteCount',
       key: 'siteCount',
     },

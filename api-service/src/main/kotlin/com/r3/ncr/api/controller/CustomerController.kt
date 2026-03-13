@@ -74,13 +74,11 @@ class CustomerController(
                     if(mcns.isEmpty()) mcns = null
                 }
             }
-            //var isProjectionSort = false
 
             val sortColumn =
                 if(sortBy == "customerNbr" || sortBy == "customerName") {
                     sortBy
                 }else{
-                    // isProjectionSort = true
                     "customerNbr"
                 }
 
@@ -91,7 +89,7 @@ class CustomerController(
                     customerName = customerName,
                     searchKeyword = searchKeyword,
                     active = active,
-                    sortBy = sortBy,
+                    sortBy = sortColumn,
                     sortOrder = sortOrder
                 ), pageable
             )

@@ -631,6 +631,21 @@ const NCRUserAssets = () => {
     }
   }, [customerAssetsStatus]);
 
+  const calculateMultpleFilterLength = () => {
+    const isCustomerNbrFilter = multipleFilters?.find(
+      (mf) => mf.searchKey === 'customerNbr'
+    );
+    if (
+      isCustomerNbrFilter &&
+      customerNbr &&
+      multipleFilters &&
+      multipleFilters?.length === 1
+    ) {
+      return 0;
+    }
+    return (multipleFilters && multipleFilters?.length) || 0;
+  };
+
   return (
     <>
       {contextHolder}
@@ -669,7 +684,7 @@ const NCRUserAssets = () => {
                 })}
             </div>
             <div className="flex gap-2 self-center">
-              {multipleFilters && multipleFilters.length > 1 && (
+              {calculateMultpleFilterLength() > 1 && (
                 <Button type="primary" onClick={handleClearAll}>
                   <span className="capitalize font-semibold text-xs">
                     Clear All
