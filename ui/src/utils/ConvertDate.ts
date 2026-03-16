@@ -1,12 +1,15 @@
 export const convertDate = (d: any) => {
-
   if (!d) {
     return 'Invalid Date';
   }
 
   const date = d.split('T');
 
-  const dateUTC = new Date(d);
+  const dateEasternTimezone = new Date(d).toLocaleString('en-US', {
+    timeZone: 'America/New_York',
+  });
+
+  const dateUTC = new Date(dateEasternTimezone);
 
   const hours = dateUTC.getUTCHours();
   const minutes = dateUTC.getUTCMinutes();
@@ -17,22 +20,11 @@ export const convertDate = (d: any) => {
   const m = String(minutes).padStart(2, '0');
   const s = String(seconds).padStart(2, '0');
 
-  // const date = new Date(d);
-
-  // Get the local date and time based on the user's device time zone
-  // const localDate = date.toLocaleDateString();
-  // const localTime = date.toLocaleTimeString([], { hour12: false });
-
-  // if (localDate === 'Invalid Date' || localTime === 'Invalid Date') {
-  // return 'Invalid Date';
-  //}
-
   // Return the formatted date and time
   return `${date[0]}-${h}:${m}:${s}`;
 };
 
 export const convertMillisecondsToDHMS = (milliseconds: number): string => {
-
   let seconds = Math.floor(milliseconds / 1000);
 
   // 2. Calculate hours (can be > 24)
