@@ -1,3 +1,5 @@
+import { parse } from 'date-fns';
+
 export const convertDate = (d: any) => {
   if (!d) {
     return 'Invalid Date';
@@ -5,22 +7,16 @@ export const convertDate = (d: any) => {
 
   const date = d.split('T');
 
-  const dateEasternTimezone = new Date(d).toLocaleString('en-US', {
-    timeZone: 'America/New_York',
-  });
+  const result = parse(d, "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS", new Date());
 
-  const dateUTC = new Date(dateEasternTimezone);
-
-  const hours = dateUTC.getUTCHours();
-  const minutes = dateUTC.getUTCMinutes();
-  const seconds = dateUTC.getUTCSeconds();
+  const hours = result.getHours();
+  const minutes = result.getMinutes();
+  const seconds = result.getSeconds();
 
   // Pad single-digit numbers with a leading zero to ensure "hh:mm:ss" format
   const h = String(hours).padStart(2, '0');
   const m = String(minutes).padStart(2, '0');
   const s = String(seconds).padStart(2, '0');
-
-  // Return the formatted date and time
   return `${date[0]}-${h}:${m}:${s}`;
 };
 

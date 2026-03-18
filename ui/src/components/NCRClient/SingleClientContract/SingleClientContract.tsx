@@ -189,13 +189,13 @@ const SingleClientContract = () => {
               <li>
                 <p>
                   <span>Start Date:</span> {}
-                  {convertDate(singleContract?.startDate!)}
+                  {singleContract?.startDate! || ''}
                 </p>
               </li>
               <li>
                 <p>
                   <span>End Date:</span> {}
-                  {convertDate(singleContract?.endDate!)}
+                  {singleContract?.endDate! || ''}
                 </p>
               </li>
               <li>
