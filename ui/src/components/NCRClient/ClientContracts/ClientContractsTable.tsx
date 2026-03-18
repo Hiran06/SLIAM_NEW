@@ -352,7 +352,9 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     queryFn: () =>
       axiosPrivate({
         method: 'GET',
-        url: `/contracts?customerId=${customerId}&${filters || ''}`,
+        url: `/contracts?customerId=${customerId}${
+          filters ? `&${filters}` : ''
+        }`,
         params: {
           page,
           pageSize,
