@@ -632,17 +632,7 @@ const NCRUserAssets = () => {
   }, [customerAssetsStatus]);
 
   const calculateMultpleFilterLength = () => {
-    const isCustomerNbrFilter = multipleFilters?.find(
-      (mf) => mf.searchKey === 'customerNbr'
-    );
-    if (
-      isCustomerNbrFilter &&
-      customerNbr &&
-      multipleFilters &&
-      multipleFilters?.length === 1
-    ) {
-      return 0;
-    }
+    if (customerNbr) return 0;
     return (multipleFilters && multipleFilters?.length) || 0;
   };
 
