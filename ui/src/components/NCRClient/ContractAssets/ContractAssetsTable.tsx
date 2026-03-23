@@ -248,9 +248,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'End Date',
       key: 'endDate',
       dataIndex: 'endDate',
-      render: (text) => {
-        return convertDate(text);
-      },
     },
     {
       title: '',

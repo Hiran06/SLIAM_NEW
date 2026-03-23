@@ -162,20 +162,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       render: (text) => <p>{text}</p>,
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={2}
-          onClick={() => handleSort('autoUpdated')}
-        >
-          <TableCustomSorter
-            title="Auto Updates"
-            sortOrder={sortOrder}
-            column="autoUpdated"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Auto Updates',
       dataIndex: 'autoUpdated',
       key: 'autoUpdated',
       render: (_, record) => {
@@ -203,20 +190,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     },
 
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={3}
-          onClick={() => handleSort('assetUpdated')}
-        >
-          <TableCustomSorter
-            title="Asset Updated"
-            sortOrder={sortOrder}
-            column="assetUpdated"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Asset Updated',
       dataIndex: 'assetUpdated',
       key: 'assetUpdated',
       render: (_, record) => {
@@ -238,20 +212,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={4}
-          onClick={() => handleSort('serviceUpdated')}
-        >
-          <TableCustomSorter
-            title="Service Updated"
-            sortOrder={sortOrder}
-            column="serviceUpdated"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: 'Service Updated',
       dataIndex: 'serviceUpdated',
       key: 'serviceUpdated',
       render: (_, record) => {
@@ -357,7 +318,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
         }`,
         params: {
           page,
-          pageSize,
+          size: pageSize,
           sortBy,
           sortOrder,
         },
@@ -512,7 +473,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
               defaultPageSize,
               current: page + 1,
               pageSize,
-              total: Number(contracts?.headers['x-total-count']),
+              total: Number(contracts?.headers['x-total-count']) || 0,
               pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
