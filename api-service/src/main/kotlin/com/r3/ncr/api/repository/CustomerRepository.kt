@@ -2,6 +2,7 @@ package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.repository.projections.CustomerResourcesStatsPj
+import com.r3.ncr.api.service.import.cfs.CustomerSiteCache
 import org.springframework.cache.annotation.CacheEvict
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.data.domain.Page
@@ -63,6 +64,12 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
     @Transactional
     @CacheEvict(value = ["customers"], cacheManager = "customerCacheManager", allEntries = true)
     override fun <S : Customer?> saveAll(entities: Iterable<S>?): MutableList<S?>?
+
+    @Query(
+        """select c.customer_nbr, s.ncr_site_id, s.account_site_status_cd from customers c left outer join sites s 
+            on c.id = s.customer_id where c.customer_nbr  = :customerNbr """, nativeQuery = true
+    )
+    fun findCustomerWithSites(customerNbr: String): List<CustomerSiteCache>
 
 }
 
