@@ -312,8 +312,8 @@ open class McnExtractBulkImporterV2(
 
     private fun loadBatchData(contractIdentifier: String, batchRecords: MutableList<BatchRecord?>){
         val services = servicesRawCache[contractIdentifier]
-        val contractModifier = contractIdentifier.split("-")[0]
-        val contractNbr = contractIdentifier.split("-")[1]
+        val contractNbr = contractIdentifier.split("-")[0]
+        val contractModifier = contractIdentifier.split("-")[1]
 
         if(services.isNullOrEmpty()){
             val servicesRaw = assetServicesRawRepository.findByContractNbrAndContractModifier(
