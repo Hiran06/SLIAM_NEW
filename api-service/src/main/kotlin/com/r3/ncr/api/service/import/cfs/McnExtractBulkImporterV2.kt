@@ -153,9 +153,6 @@ open class McnExtractBulkImporterV2(
 
             try {
                 val contractRecord = createContractRecord(csvRecord)
-                if(contractRecord.subLineSerialNbr == "30-51955857"){
-                    logger.debug(contractRecord.subLineSerialNbr)
-                }
                 validateCSVRecord(contractRecord)
 
                 contractIdentifier = "${contractRecord.contractNbr}-${contractRecord.contractModifier}"
