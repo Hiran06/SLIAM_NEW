@@ -502,7 +502,7 @@ open class McnExtractBulkImporterV2(
 
         val assetServicesData = servicesRawBySublineCache[contractRecord.subLineNbr!!]
         val assetServicesRawData = if (assetServicesData != null) {
-            contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, serviceStatus = entitlementStatus,
+            contractRecord.toAssetServicesRawModel(assetServicesData.id, assetServicesData.createdAt, quoteNbr, serviceStatus = entitlementStatus,
                 isProcessed = true, annualRate = contractRecord.annualRate, contractStatus = contractStatus, sublineStatus = entitlementStatus)
         } else {
             contractRecord.toAssetServicesRawModel(id = null, quoteNbr = quoteNbr, serviceStatus = entitlementStatus,
