@@ -49,7 +49,7 @@
     "build-uat": "tsc && vite build",
     "build-perf": "tsc && vite build",
     "build-staging": "tsc && vite build",
-    "build-prod": "tsc && vite build",
+    "build-prd": "tsc && vite build",
     "build-dev": "tsc && vite build",
     "build-stg": "tsc && vite build",
     "lint:check": "eslint --ext .js,.ts,.tsx src --color",
