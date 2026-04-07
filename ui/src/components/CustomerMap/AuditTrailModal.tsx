@@ -70,7 +70,7 @@ const AuditTrailModal = ({
 
   const tableRefresh = () => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
   };
 
   const handleSearch = (e: any) => {

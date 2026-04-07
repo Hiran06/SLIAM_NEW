@@ -22,6 +22,9 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
     @Cacheable(value = ["sites"], cacheManager = "siteCacheManager", key = "#ncrSiteId")
     fun findByNcrSiteId(ncrSiteId: String): Site?
 
+    @Query("from Site u where u.ncrSiteId in (:ncrSiteIds)")
+    fun findAllByNcrSiteIds(ncrSiteIds: List<String>): List<Site>
+
     @Query("from Site u where u.customer.customerNbr=:customerNbr and u.ncrSiteId = :ncrSiteId")
     fun findByNcrSiteIdAndCustomerNbr(ncrSiteId: String, customerNbr: String): Site?
 

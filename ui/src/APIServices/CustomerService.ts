@@ -2,13 +2,21 @@ import { axiosPrivate } from '../api/axios';
 import { CustomerType } from '../models/CustomerType';
 
 export default class CustomerService {
-  static async getCustomers(page: number, size: number, filters?: string) {
+  static async getCustomers(
+    page: number,
+    size: number,
+    filters?: string,
+    sortBy?: string,
+    sortOrder?: string
+  ) {
     return axiosPrivate({
       url: `/customers${filters ? `?${filters}` : ''}`,
       method: 'GET',
       params: {
         page,
         size,
+        sortBy,
+        sortOrder,
       },
     });
   }

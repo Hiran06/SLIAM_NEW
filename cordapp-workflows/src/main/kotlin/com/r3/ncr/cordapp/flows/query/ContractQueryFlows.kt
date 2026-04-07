@@ -9,6 +9,7 @@ import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.StartableByRPC
 import net.corda.core.node.services.Vault
 import net.corda.core.node.services.vault.PageSpecification
+import net.corda.core.node.services.vault.QueryCriteria
 
 object ContractQueryFlows {
     @StartableByRPC
@@ -45,7 +46,8 @@ object ContractQueryFlows {
     @StartableByRPC
     class ListContractsByFilters(
         private val filterMap: Map<String, String>,
-        private val pageSpecification: PageSpecification
+        private val pageSpecification: PageSpecification,
+        private val sortCriteria: Pair<String, String>?
     ) : FlowLogic<FlowResult<Vault.Page<ContractState>>>() {
         @Suspendable
         override fun call(): FlowResult<Vault.Page<ContractState>> {
@@ -53,7 +55,8 @@ object ContractQueryFlows {
             return FlowResult.Success(
                 finderService.findAllByFilter(
                     filterMap,
-                    pageSpecification
+                    pageSpecification,
+                    sortCriteria
                 )
             )
         }

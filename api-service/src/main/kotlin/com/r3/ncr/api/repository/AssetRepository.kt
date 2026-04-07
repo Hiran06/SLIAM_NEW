@@ -199,63 +199,14 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query(value = """select a.id from assets a left join service_tag_updates stu on stu.asset_id = a.id where a.service_tag = '' and (stu.asset_id is null or stu.status = 'Completed')""", nativeQuery = true)
     fun findAssetIdsForBlankServiceTagButNoUpdate(): List<String>
 
-   /* @Query(value = """select * from (select distinct a.id,
-	LOWER(COALESCE(stu.new_service_tag, a.service_tag)) as effective_tag
-	from assets a 
-        JOIN sites s on a.site_id=s.id 
-        LEFT JOIN site_name_Updates snu on snu.asset_id = a.id and snu.status in ('PendingSync', 'Completed') 
-        LEFT JOIN service_tag_updates stu on stu.asset_id = a.id and stu.status in ('PendingSync', 'Completed') 
-        where
-         (:hasEntitlement IS NULL OR (:hasEntitlement = TRUE AND exists (select 1 from services serv where serv.asset_id = a.id))
-                                OR (:hasEntitlement = FALSE AND not exists (select 1 from services serv where serv.asset_id = a.id)))
-        AND (:siteName IS NULL OR LOWER(snu.new_site_name) LIKE :siteName or (LOWER(s.name) LIKE :siteName and snu.id is null))
-        AND (:serviceTag IS NULL OR LOWER(stu.new_service_tag) LIKE :serviceTag or (LOWER(a.service_tag) LIKE :serviceTag and  stu.id is null))
-        AND (:hasServiceTag IS NULL OR 
-            ((a.service_tag IS NULL OR a.service_tag = '') and stu.id is null))) as sub order by effective_tag :sortOrder
-            LIMIT :pageSize OFFSET :pageNumber""", nativeQuery = true)
-    fun findAsstIdsForCustomerAssetListOrderByServiceTag(
-        serviceTag: String?,
-        siteName: String?,
-        hasEntitlement: Boolean?,
-        hasServiceTag: Boolean?,
-        pageSize: Int?,
-        pageNumber: Int?,
-        sortOrder: String?
-    ): List<Array<Any>>
+//    @Query(value = "select a.id, a.item_instance, a.ib_status, s.ncr_site_id  from ncr_schema.assets a left join ncr_schema.sites s on a.site_id = s.id where a.item_instance in (:itemInstances)", nativeQuery = true)
+//    fun findAssetsForMCNProcessing(itemInstances: List<String>): List<AssetCache>
 
-    @Query(value = """select * from (select distinct a.id,
-	LOWER(COALESCE(snu.new_site_name, s.name)) as effective_name
-	from assets a 
-        JOIN sites s on a.site_id=s.id 
-        LEFT JOIN site_name_Updates snu on snu.asset_id = a.id and snu.status in ('PendingSync', 'Completed') 
-        LEFT JOIN service_tag_updates stu on stu.asset_id = a.id and stu.status in ('PendingSync', 'Completed') 
-        where
-         (:hasEntitlement IS NULL OR (:hasEntitlement = TRUE AND exists (select 1 from services serv where serv.asset_id = a.id))
-                                OR (:hasEntitlement = FALSE AND not exists (select 1 from services serv where serv.asset_id = a.id)))
-        AND (:siteName IS NULL OR LOWER(snu.new_site_name) LIKE :siteName or (LOWER(s.name) LIKE :siteName and snu.id is null))
-        AND (:serviceTag IS NULL OR LOWER(stu.new_service_tag) LIKE :serviceTag or (LOWER(a.service_tag) LIKE :serviceTag and  stu.id is null))
-        AND (:hasServiceTag IS NULL OR 
-            ((a.service_tag IS NULL OR a.service_tag = '') and stu.id is null))) as sub order by effective_name """ + $sortOrder + """
-            LIMIT :pageSize OFFSET :pageNumber""", nativeQuery = true)
-    fun findAsstIdsForCustomerAssetListOrderBySiteName(
-        serviceTag: String?,
-        siteName: String?,
-        hasEntitlement: Boolean?,
-        hasServiceTag: Boolean?,
-        pageSize: Int?,
-        pageNumber: Int?,
-        sortOrder: String?
-    ): List<Array<Any>>*/
+    @Query("from Asset where itemInstance in (:itemInstances)")
+    fun findAssetsByItemInstances(itemInstances: List<String>): List<Asset>
 
-    /* @Query(value = """select distinct a.id from assets a
-         JOIN sites s on a.site_id=s.id
-         LEFT JOIN site_name_Updates snu on snu.asset_id = a.id
-         LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
-         where (:siteName IS NULL OR LOWER(COALESCE(snu.new_site_name, s.name)) LIKE :siteName)
-         AND (:serviceTag IS NULL OR LOWER(COALESCE(stu.new_service_tag, a.service_tag)) LIKE :serviceTag)
-         AND (:hasServiceTag IS NULL OR (
-             NOT EXISTS (SELECT 1 from service_tag_updates stu2 where stu2.asset_id = a.id )
-             AND (a.service_tag IS NULL OR a.service_tag = '')
-             ))""")
-     fun findAssetIdsForCustomerAssetFilters(serviceTag: String, siteName: String, hasServiceTag: Boolean)*/
+    @Modifying
+    @Transactional
+    @Query("update assets set auto_updated = false where id in (:assetIds)", nativeQuery = true)
+    fun resetAutoUpdated(assetIds: List<String>)
 }

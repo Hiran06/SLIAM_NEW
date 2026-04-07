@@ -5,6 +5,7 @@ import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.service.export.CompleteBulkExporter
 import com.r3.ncr.api.service.export.UnknownSiteReportExporter
 import com.r3.ncr.api.service.import.*
+import com.r3.ncr.api.service.import.cfs.McnExtractBulkImporterV2
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.service.support.DataResetService
 import org.slf4j.Logger
@@ -31,7 +32,7 @@ class ImportExportServiceImpl(
     private val cachingService: CachingService,
     private val customerSiteDataBulkImporter: CustomerSiteDataBulkImporter,
     private val assetInstallBaseExtractBulkImporter: AssetInstallBaseExtractBulkImporter,
-    private val mcnExtractBulkImporter: McnExtractBulkImporter,
+    private val mcnExtractBulkImporter: McnExtractBulkImporterV2,
     private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter,
     private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter,
     private val serviceCoverageBulkImporter: ServiceCoverageBulkImporter,
