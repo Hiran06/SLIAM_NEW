@@ -185,7 +185,7 @@ export const NCRUserRoutes: Routes[] = [
   },
   {
     path: ROUTES.ASSETS,
-    element: <NCRUserAssets />,
+    element: <NCRUserAssets key="assets" />,
     routeType: [routeType.ncrUser],
   },
   {
@@ -195,7 +195,7 @@ export const NCRUserRoutes: Routes[] = [
   },
   {
     path: ROUTES.NCR_USER_CUSTOMERS_ASSETS,
-    element: <NCRUserAssets />,
+    element: <NCRUserAssets key="customer-assets" />,
     routeType: [routeType.ncrUser],
   },
   /* {

@@ -28,7 +28,7 @@ import {
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useUserPreferences } from '../../../../Context/UserPreferencesProvider';
 import { useGetAllAssets } from '../../../../hooks/queries/asset-list/useGetAllAssets';
@@ -46,22 +46,31 @@ import {
 import AssetMapExport from '../../NCRAssetList/AssetMapExport';
 import TableAssetMapColFilters from '../../NCRAssetList/TableAssetMapColFilters';
 
-const AssetListCardTitle = () => {
+const AssetListCardTitle = (customerName: string, customerNbr: string) => {
+  if (customerName && customerNbr) {
+    return (
+      <div className="flex justify-start gap-3 items-center text-ncr-brand-dark-teal text-lg font-semibold leading-relaxed">
+        <span className="">{customerName}</span>
+        <span className="font-light">({customerNbr})</span>
+        <span>-</span>
+        <span>Asset List</span>
+      </div>
+    );
+  }
   return (
-    <div className="flex justify-between items-center">
-      <h2>Asset List</h2>
+    <div className="flex justify-start gap-3 items-center text-2xl font-semibold leading-relaxed">
+      <span>Asset List</span>
     </div>
   );
 };
 
 const NCRUserAssets = () => {
   const navigate = useNavigate();
-  const params = useParams();
-  const customerId = params?.id || '';
-  // const { auth, _ } = useAuth();
+  const location = useLocation();
+  const { state } = location;
+  const { customerId, customerNbr, customerName } = state || {};
 
   const [api, contextHolder] = notification.useNotification();
-  const customerNbr = localStorage.getItem('customerNbr') || '';
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -289,32 +298,6 @@ const NCRUserAssets = () => {
           {text}
         </div>
       ),
-    },
-    {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('customerNbr')}
-        >
-          <TableCustomSorter
-            title="Customer Nbr"
-            sortOrder={sortOrder}
-            column="customerNbr"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
-      key: `customerNbr`,
-      dataIndex: `customerNbr`,
-      filterDropdown: (props) =>
-        TableAssetMapColFilters(
-          props,
-          'customerNbr',
-          'Customer Nbr',
-          setMultipleFilters,
-          multipleFilters
-        ),
     },
     {
       title: (
@@ -604,6 +587,35 @@ const NCRUserAssets = () => {
     },
   ];
 
+  if (!customerNbr) {
+    columns.splice(3, 0, {
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('customerNbr')}
+        >
+          <TableCustomSorter
+            title="Customer Nbr"
+            sortOrder={sortOrder}
+            column="customerNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      key: `customerNbr`,
+      dataIndex: `customerNbr`,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'customerNbr',
+          'Customer Nbr',
+          setMultipleFilters,
+          multipleFilters
+        ),
+    });
+  }
+
   useEffect(() => {
     if (
       customerAssetsStatus === 'error' &&
@@ -619,15 +631,37 @@ const NCRUserAssets = () => {
     }
   }, [customerAssetsStatus]);
 
+  const calculateMultpleFilterLength = () => {
+    // if customerNbr and multiple filters is length 1
+    // return 0
+    if (customerNbr && multipleFilters && multipleFilters.length === 1)
+      return 0;
+
+    // if customerNbr and multiple filters is greater than 1
+    // return mutipleFilters.length - 1
+    if (customerNbr && multipleFilters && multipleFilters.length > 1)
+      return multipleFilters.length - 1;
+
+    // if no customer filter
+    // return multiplefilters.length
+    return (multipleFilters && multipleFilters?.length) || 0;
+  };
+
   return (
     <>
       {contextHolder}
       <Col span={24}>
-        <Card title={AssetListCardTitle()} className="h-full asset-list-card">
+        <Card
+          title={AssetListCardTitle(customerName, customerNbr)}
+          className="h-full asset-list-card"
+        >
           <div className="flex justify-start items-center pt-3 gap-4 h-auto">
             <div className="flex gap-2 justify-start items-center">
               {multipleFilters &&
                 multipleFilters.map((filter) => {
+                  if (filter.searchKey === 'customerNbr' && customerNbr) {
+                    return '';
+                  }
                   return (
                     <Button
                       type="link"
@@ -640,19 +674,18 @@ const NCRUserAssets = () => {
                       <span className="pl-2 capitalize font-semibold">
                         {filterValue(filter.searchKey, filter.searchValue)}
                       </span>
-                      {customerId !== '' ? null : (
-                        <CloseCircleOutlined
-                          onClick={() =>
-                            handleClearSingleFilter(filter.searchKey)
-                          }
-                        />
-                      )}
+
+                      <CloseCircleOutlined
+                        onClick={() =>
+                          handleClearSingleFilter(filter.searchKey)
+                        }
+                      />
                     </Button>
                   );
                 })}
             </div>
             <div className="flex gap-2 self-center">
-              {multipleFilters && multipleFilters.length > 1 && (
+              {calculateMultpleFilterLength() > 1 && (
                 <Button type="primary" onClick={handleClearAll}>
                   <span className="capitalize font-semibold text-xs">
                     Clear All

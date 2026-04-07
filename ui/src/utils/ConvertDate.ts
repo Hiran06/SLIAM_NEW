@@ -1,55 +1,42 @@
+import { parse } from 'date-fns';
+
 export const convertDate = (d: any) => {
-  const date = new Date(d);
-
-  // Get the local date and time based on the user's device time zone
-  const localDate = date.toLocaleDateString();
-  const localTime = date.toLocaleTimeString([], { hour12: false });
-
-  if (localDate === 'Invalid Date' || localTime === 'Invalid Date') {
+  if (!d) {
     return 'Invalid Date';
   }
 
-  // Return the formatted date and time
-  return `${localDate}-${localTime}`;
+  const date = d.split('T');
+
+  const result = parse(d, "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS", new Date());
+
+  const hours = result.getHours();
+  const minutes = result.getMinutes();
+  const seconds = result.getSeconds();
+
+  // Pad single-digit numbers with a leading zero to ensure "hh:mm:ss" format
+  const h = String(hours).padStart(2, '0');
+  const m = String(minutes).padStart(2, '0');
+  const s = String(seconds).padStart(2, '0');
+  return `${date[0]}-${h}:${m}:${s}`;
 };
 
 export const convertMillisecondsToDHMS = (milliseconds: number): string => {
-  const secondsInMillisecond = 1000;
-  const minutesInMillisecond = secondsInMillisecond * 60;
-  const hoursInMillisecond = minutesInMillisecond * 60;
-  const daysInMillisecond = hoursInMillisecond * 24;
+  let seconds = Math.floor(milliseconds / 1000);
 
-  const days = Math.floor(milliseconds / daysInMillisecond);
-  milliseconds -= days * daysInMillisecond;
+  // 2. Calculate hours (can be > 24)
+  const hours = Math.floor(seconds / 3600);
+  seconds %= 3600; // Remaining seconds after extracting hours
 
-  const hours = Math.floor(milliseconds / hoursInMillisecond);
-  milliseconds -= hours * hoursInMillisecond;
+  // 3. Calculate minutes
+  const minutes = Math.floor(seconds / 60);
+  seconds %= 60; // Remaining seconds after extracting minutes
 
-  const minutes = Math.floor(milliseconds / minutesInMillisecond);
-  milliseconds -= minutes * minutesInMillisecond;
+  // 4. Pad single digits with a leading zero
+  const formattedHours = String(hours).padStart(2, '0');
+  const formattedMinutes = String(minutes).padStart(2, '0');
+  const formattedSeconds = String(seconds).padStart(2, '0');
 
-  const seconds = Math.floor(milliseconds / secondsInMillisecond);
-  milliseconds -= seconds * secondsInMillisecond;
-
-  const timeUnits: string[] = [];
-
-  if (days > 0) {
-    timeUnits.push(`${days}d`);
-  }
-  if (hours > 0) {
-    timeUnits.push(`${hours}h`);
-  }
-  if (minutes > 0) {
-    timeUnits.push(`${minutes}m`);
-  }
-  if (seconds > 0) {
-    timeUnits.push(`${seconds}s`);
-  }
-  if (milliseconds > 0) {
-    timeUnits.push(`${milliseconds}ms`);
-  }
-
-  return timeUnits.join(':') || '0 milliseconds';
+  return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
 };
 
 export const convertDateToNumber = (d: string) => {

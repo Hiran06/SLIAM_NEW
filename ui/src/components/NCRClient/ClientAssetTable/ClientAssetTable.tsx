@@ -391,7 +391,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const handleSearch = (e: any) => {
     setPage(0);
-    setSize(10);
+    setSize(defaultPageSize);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
@@ -459,7 +459,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             setSearchFieldSub('Select Field');
             setDisableSearch(false);
             setPage(0);
-            setSize(10);
+            setSize(defaultPageSize);
           }}
         >
           Clear Filter

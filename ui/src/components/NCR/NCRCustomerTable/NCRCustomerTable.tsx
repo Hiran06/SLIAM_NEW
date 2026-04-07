@@ -29,6 +29,7 @@ import { useClient } from '../../../Context/ClientContextProvider';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { CustomerType } from '../../../models/CustomerType';
 import ClearFilter from '../../ClearFilter';
+import TableCustomSorter from '../../comman/TableCustomSorter';
 
 interface tableData {
   searchFields?: { id: string; value: string }[];
@@ -56,15 +57,72 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     setPageSize(defaultPageSize);
   }, [defaultPageSize]);
   const [filters, setFilters] = React.useState('');
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
+
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(defaultPageSize);
+  };
+
+  const handleSort = (column: string) => {
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
+    if (filters === '') {
+      tableRefresh();
+    }
+  };
 
   const columns: ColumnsType<CustomerType> = [
     {
-      title: 'Customer No',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('customerNbr')}
+        >
+          <TableCustomSorter
+            title="Customer No"
+            sortOrder={sortOrder}
+            column="customerNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'customerNbr',
       key: 'customerNbr',
     },
     {
-      title: 'Customer Name',
+      title: (
+        <div
+          role="button"
+          tabIndex={1}
+          onClick={() => handleSort('customerName')}
+        >
+          <TableCustomSorter
+            title="Customer Name"
+            sortOrder={sortOrder}
+            column="customerName"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       dataIndex: 'customerName',
       key: 'customerName',
     },
@@ -72,9 +130,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       title: 'Action Required',
       dataIndex: 'actionRequiredAssetCount',
       key: 'actionRequiredAssetCount',
-      sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) =>
-        a.actionRequiredAssetCount! - b.actionRequiredAssetCount!,
       render: (_, record: any) => {
         if (record.actionRequiredAssetCount >= 1) {
           return (
@@ -94,8 +149,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       title: 'Auto Moved',
       dataIndex: 'autoMovedAssetCount',
       key: 'autoMovedAssetCount',
-      sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) => a.autoMovedAssetCount! - b.autoMovedAssetCount!,
       render: (_, record: any) => {
         if (record.autoMovedAssetCount >= 1) {
           return (
@@ -119,9 +172,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       title: 'Require Contract',
       dataIndex: 'requireContractAssetCount',
       key: 'requireContractAssetCount',
-      sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) =>
-        a.requireContractAssetCount! - b.requireContractAssetCount!,
       render: (_, record: any) => {
         if (record.requireContractAssetCount >= 1) {
           return (
@@ -148,8 +198,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       title: 'Updated Asset',
       dataIndex: 'autoUpdatedAssetCount',
       key: 'autoUpdatedAssetCount',
-      sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) => a.autoUpdatedAssetCount! - b.autoUpdatedAssetCount!,
       render: (_, record: any) => {
         if (record.autoUpdatedAssetCount >= 1) {
           return (
@@ -169,22 +217,16 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       title: 'Asset Count',
       dataIndex: 'assetCount',
       key: 'assetCount',
-      sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) => a.assetCount! - b.assetCount!,
     },
     {
       title: 'Contract Count',
       dataIndex: 'contractCount',
       key: 'contractCount',
-      sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) => a.contractCount! - b.contractCount!,
     },
     {
       title: 'Site Count',
       dataIndex: 'siteCount',
       key: 'siteCount',
-      sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) => a.siteCount! - b.siteCount!,
     },
     {
       title: 'Action',
@@ -204,13 +246,14 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   ];
 
   const { data: customers, isLoading } = useQuery({
-    queryKey: ['customers', page, pageSize, filters],
-    queryFn: () => CustomerService.getCustomers(page, pageSize, filters),
+    queryKey: ['customers', page, pageSize, filters, sortBy, sortOrder],
+    queryFn: () =>
+      CustomerService.getCustomers(page, pageSize, filters, sortBy, sortOrder),
   });
 
   const handleSearch = (e: any) => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };

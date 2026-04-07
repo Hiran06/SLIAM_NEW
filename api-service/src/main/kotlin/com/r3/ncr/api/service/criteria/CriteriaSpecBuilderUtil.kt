@@ -25,7 +25,10 @@ object CriteriaSpecBuilderUtil {
     private val dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     fun buildAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
-        return Specification { root, _, criteriaBuilder ->
+        val customerColumns = arrayOf("customerNbr", "customerName")
+        val siteColumns = arrayOf("ncrSiteId", "name", "branchNo", "addressLine1", "city", "state")
+
+        return Specification { root, criteriaQuery, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
 
             val booleanFields = arrayOf(
@@ -92,6 +95,33 @@ object CriteriaSpecBuilderUtil {
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
             )
+
+            if(!paramMap["sortBy"].isNullOrBlank()) {
+                val sortBy = paramMap["sortBy"]
+                val sortOrder = paramMap["sortOrder"]
+
+                if(customerColumns.contains(sortBy)) {
+                    prepareOrderByClauseForJoinTable<Asset, Customer>(
+                        criteriaQuery = criteriaQuery,
+                        root = root,
+                        criteriaBuilder = criteriaBuilder,
+                        sortByCol = sortBy,
+                        sortOrder = sortOrder,
+                        primaryAttribute = "customer"
+                    )
+                }else if(siteColumns.contains(sortBy)) {
+                    prepareOrderByClauseForJoinTable<Asset, Site>(
+                        criteriaQuery = criteriaQuery,
+                        root = root,
+                        criteriaBuilder = criteriaBuilder,
+                        sortByCol = sortBy,
+                        sortOrder = sortOrder,
+                        primaryAttribute = "site"
+                    )
+                }else{
+                    prepareOrderBy(sortBy, sortOrder, root, criteriaQuery!!, criteriaBuilder)
+                }
+            }
 
             criteriaBuilder.and(*predicates.toTypedArray())
         }
@@ -211,8 +241,12 @@ object CriteriaSpecBuilderUtil {
     }
 
     fun buildCustomerSpecification(customerRequestFilter: CustomerRequestFilter): Specification<Customer?> {
-        return Specification { root, _, criteriaBuilder ->
+        return Specification { root, criteriaQuery, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
+            val sortBy = customerRequestFilter.sortBy
+            val sortOrder = customerRequestFilter.sortOrder
+
+            prepareOrderBy(sortBy, sortOrder, root, criteriaQuery!!, criteriaBuilder)
 
             if (!customerRequestFilter.customerNbr.isNullOrEmpty()) {
                 predicates.add(
@@ -363,7 +397,7 @@ object CriteriaSpecBuilderUtil {
     }
 
     fun buildSiteSpecification(paramMap: Map<String, String>): Specification<Site?> {
-        return Specification { root, _, criteriaBuilder ->
+        return Specification { root, criteriaQuery, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
 
             val stringFields = arrayOf("siteStatus", "ncrSiteId", "branchNo")
@@ -403,6 +437,13 @@ object CriteriaSpecBuilderUtil {
                 criteriaBuilder = criteriaBuilder
             )
 
+            if(!paramMap["sortBy"].isNullOrBlank()) {
+                val sortBy = paramMap["sortBy"]
+                val sortOrder = paramMap["sortOrder"]
+
+                prepareOrderBy(sortBy, sortOrder, root, criteriaQuery!!, criteriaBuilder)
+            }
+
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
@@ -438,7 +479,14 @@ object CriteriaSpecBuilderUtil {
         return Specification { root, cq, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
 
-            cq.orderBy(criteriaBuilder.desc(root.get<Any>("uploadedAt")))
+            if(paramMap["sortBy"].isNullOrBlank()){
+                cq.orderBy(criteriaBuilder.desc(root.get<Any>("uploadedAt")))
+            }else{
+                val sortBy = paramMap["sortBy"]
+                val sortOrder = paramMap["sortOrder"]
+                prepareOrderBy(sortBy, sortOrder, root, cq!!, criteriaBuilder)
+            }
+
             val params = arrayOf("progressStatus", "fileType", "id", "action")
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {

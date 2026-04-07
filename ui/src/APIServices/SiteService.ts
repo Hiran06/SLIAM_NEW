@@ -6,7 +6,9 @@ export default class SiteService {
     page: number,
     size: number,
     filters?: string,
-    customerId?: string
+    customerId?: string,
+    sortBy?: string,
+    sortOrder?: string
   ) {
     return axiosPrivate({
       url: `/sites?customerId=${customerId}${filters ? `&${filters}` : ''}`,
@@ -14,6 +16,8 @@ export default class SiteService {
       params: {
         page,
         size,
+        sortBy,
+        sortOrder,
       },
     });
   }

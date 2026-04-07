@@ -19,8 +19,8 @@ class AssetIssueUpdateService(private val serviceHub: AppServiceHub) : Singleton
         var taskExecutor: ExecutorService = Executors.newFixedThreadPool(8)
         var response: List<SingleAssetFlowResponse>? = null
         taskExecutor.execute {
-                response = serviceHub.startFlow(IssueAssetFlow.Initiator(assets)).returnValue.get()
-            }
+            response = serviceHub.startFlow(IssueAssetFlow.Initiator(assets)).returnValue.get()
+        }
         taskExecutor.shutdown()
         try {
             taskExecutor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
@@ -34,8 +34,18 @@ class AssetIssueUpdateService(private val serviceHub: AppServiceHub) : Singleton
     fun updateAssets( assets: kotlin.collections.List<AssetData>): List<SingleAssetFlowResponse>? {
         var taskExecutor: ExecutorService = Executors.newFixedThreadPool(8)
         var response: List<SingleAssetFlowResponse>? = null
+
+        val repository = serviceHub.cordaService(LedgerRepository::class.java)
+        val statesMap = repository.findAssetStatesByItemInstanceNbrs(
+            assets.map { it.itemInstanceNbr }
+        )
+        val inputs = assets.mapNotNull { asset ->
+            statesMap[asset.itemInstanceNbr]?.let { stateAndRef ->
+                asset.copy(assetId = stateAndRef.state.data.assetId) to stateAndRef
+            }}
+
         taskExecutor.execute {
-            response = serviceHub.startFlow(UpdateAssetFlow.Initiator(assets)).returnValue.get()
+            response = serviceHub.startFlow(UpdateAssetFlow.Initiator(inputs)).returnValue.get()
         }
         taskExecutor.shutdown()
         try {

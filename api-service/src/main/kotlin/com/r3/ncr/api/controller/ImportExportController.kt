@@ -276,7 +276,7 @@ open class ImportExportController(
     ): ResponseEntity<Any?> {
         logger.info("getting Upload log list")
         return try {
-            val pageable: Pageable = PageRequest.of(page, size, Sort.by(Sort.Order(Sort.Direction.DESC, "uploadedAt")))
+            val pageable: Pageable = PageRequest.of(page, size)
             if (paramMap["responseType"] == SUMMARY_RESPONSE_TYPE) {
                 val latestUploads = fileUploadLogService.getLatestUploadsForEachFileType()
                 ResponseEntity(latestUploads.map { it.toFileUploadLogDto() }, HttpStatus.OK)

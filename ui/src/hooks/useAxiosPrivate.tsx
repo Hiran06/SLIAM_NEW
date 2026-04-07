@@ -1,10 +1,6 @@
 import { useEffect } from 'react';
 
-import { useNavigate } from 'react-router-dom';
-
 import useAuth from './useAuth';
-import useLogout from './useLogout';
-import useRefreshToken from './useRefreshToken';
 import { axiosPrivate } from '../api/axios';
 import { removeSession } from '../utils/helpers';
 

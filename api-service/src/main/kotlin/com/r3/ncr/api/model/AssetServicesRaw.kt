@@ -6,13 +6,17 @@ import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import jakarta.persistence.*
+import org.hibernate.annotations.GenericGenerator
 
 @Entity
 @Table(name = "asset_services_raw")
 data class AssetServicesRaw(
 
+
     @Id
     @Column(name = "id")
+    @GeneratedValue(generator = "system-uuid")
+    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
     @Column(name="agreement_id")
