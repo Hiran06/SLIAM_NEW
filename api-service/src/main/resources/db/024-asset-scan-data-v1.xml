@@ -1,0 +1,39 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="Ashutosh Meher" id="asset_scan_data">
+        <createTable tableName="asset_scan_data">
+
+            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+
+            <column name="sr_nbr" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="task_nbr" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="end_data" type="TIMESTAMP" />
+            <column name="serial_nbr" type="VARCHAR2(30)" />
+            <column name="pid" type="VARCHAR2(30)" />
+            <column name="latitude" type="NUMERIC(10,6)" />
+            <column name="longitude" type="NUMERIC(10,6)" />
+            <column name="accuracy" type="NUMERIC(10,6)" />
+            <column name="mcn" type="VARCHAR2(30)" />
+            <column name="coverage_cd" type="VARCHAR2(30)" />
+
+            <column name="CREATED_AT" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="CREATED_BY" type="VARCHAR2(36)">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

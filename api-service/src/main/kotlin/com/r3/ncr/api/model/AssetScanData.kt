@@ -7,6 +7,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Entity
 @Table(name = "asset_scan_data")
@@ -47,6 +48,12 @@ data class AssetScanData(
 
     @Column(name = "coverage_cd")
     val coverageCd: String? = null,
+
+    @Column(name = "created_by")
+    val createdBy: String = "",
+
+    @Column(name = "created_at")
+    val createdAt: LocalDateTime = LocalDateTime.now(),
 ){
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
