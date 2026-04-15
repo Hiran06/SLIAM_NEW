@@ -42,7 +42,7 @@ class AssetGeotagScanBulkImporterV2(
     @Value("\${asset-geo-tag-batch-size}")
     private val assetBatchSize: Int = 100
 
-    private val BATCH_SIZE = 100
+    private val BATCH_SIZE = 1000
     private val executionResultBuffer = mutableListOf<ExecutionResult?>()
     private var assetCache = mutableMapOf<String, Asset>()
     private val assetSerialSet = hashSetOf<String>()

@@ -61,15 +61,10 @@ data class AssetScanData(
 
         other as AssetScanData
 
-        if (srNbr != other.srNbr) return false
-        if (taskNbr != other.taskNbr) return false
-
-        return true
+        return id == other.id
     }
 
     override fun hashCode(): Int {
-        var result = srNbr?.hashCode() ?: 0
-        result = 31 * result + (taskNbr?.hashCode() ?: 0)
-        return result
+        return id?.hashCode() ?: 0
     }
 }
