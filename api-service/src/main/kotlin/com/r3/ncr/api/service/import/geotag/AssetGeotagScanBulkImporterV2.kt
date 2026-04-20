@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.import.geotag
 
+import com.r3.ncr.api.client.dto.AssetDataWrapper
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.GeoTagMissingException
@@ -7,13 +8,21 @@ import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.AssetScanData
+import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.AssetScanDataRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
+import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetAuditService
+import com.r3.ncr.api.service.AssetService
+import com.r3.ncr.api.service.GeoTagScanProcessingStatus
 import com.r3.ncr.api.service.import.cfs.ExecutionStats
 import com.r3.ncr.api.service.import.data.AssetScanRecord
+import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
+import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -26,18 +35,25 @@ import java.io.File
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlin.collections.forEach
 
 @Component
 class AssetGeotagScanBulkImporterV2(
     private val assetAuditService: AssetAuditService,
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val assetRepository: AssetRepository,
-    private val assetScanDataRepository: AssetScanDataRepository
+    private val assetScanDataRepository: AssetScanDataRepository,
+    private val siteRepository: SiteRepository,
+    private val cachingService: CachingService,
+    private val assetService: AssetService
 ): AssetGeotagScanBulkImporterBase() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Value("\${uploads-dir}")
     private val uploadDir = "uploads"
+
+    @Value("\${valid-address-radius}")
+    private val validAddressRadius: String = "0.3"
 
     @Value("\${asset-geo-tag-batch-size}")
     private val assetBatchSize: Int = 100
@@ -48,6 +64,8 @@ class AssetGeotagScanBulkImporterV2(
     private val assetSerialSet = hashSetOf<String>()
     private val assetScanMap = mutableMapOf<LocalDate, MutableList<String>>()
     private val assetScanDataCache = mutableListOf<AssetScanData>()
+    //private val assetBatch = mutableMapOf<String, MutableList<Asset>>()
+    private val assetBatch = mutableListOf<Asset>()
 
     override fun processImportFile(
         modifiedBy: String,
@@ -105,6 +123,7 @@ class AssetGeotagScanBulkImporterV2(
         assetSerialSet.clear()
         assetScanMap.clear()
         assetScanDataCache.clear()
+        assetBatch.clear()
     }
 
     private fun processImport(
@@ -190,6 +209,7 @@ class AssetGeotagScanBulkImporterV2(
             }
         }
 
+        updateLedger()
         updateExecutionStats(fileId, executionStats.successCount, executionStats.failedCount, executionStats.startTimeStamp)
         flushExecutionSummary(executionResultBuffer, csvPrinter)
         executionResultBuffer.clear()
@@ -199,42 +219,56 @@ class AssetGeotagScanBulkImporterV2(
         return executionStats
     }
 
+    private fun updateLedger(){
+
+        val tracker = mutableMapOf<String?, Int>()
+        val buckets = mutableMapOf<Int, MutableList<Asset>>()
+
+        for (asset in assetBatch) {
+            val itemInstance = asset.itemInstance
+
+            val index = tracker.getOrDefault(itemInstance, 0)
+            buckets.getOrPut(index) { mutableListOf() }.add(asset)
+            tracker[itemInstance] = index + 1
+        }
+
+        val assetsLists = buckets.values.toList()
+
+        assetBatch.clear()
+    }
+
     private fun loadBatchData(batchRecords: MutableList<BatchRecord?>){
-        val pidList = mutableListOf<String>()
         val serialList = mutableListOf<String>()
         batchRecords.forEach { record ->
-            if(record!=null) {
-                record.assetScanRecord.pid?.let { pidList.add(record.assetScanRecord.pid) }
-                record.assetScanRecord.serialNbr?.let {serialList.add(record.assetScanRecord.serialNbr)}
-            }
+            record?.assetScanRecord?.serialNbr?.let {serialList.add(record.assetScanRecord.serialNbr)}
         }
-        val assets = assetRepository.findAllByProductIdAndSerialNbr(pidList, serialList)
-        assetCache = assets.associateBy { it.productId + "_" + it.serialNbr }.toMutableMap()
+        val assets = assetRepository.findAllBySerialNbr(serialList)
+        assetCache = assets.associateBy { it.serialNbr!! }.toMutableMap()
     }
 
     private fun processRecord(batchRecord: BatchRecord, modifiedBy: String, index: Int){
         val scanTimeStamp = batchRecord.assetScanRecord.endDate!!
             .toLocalDateTime(arrayOf("dd/MM/yy", "dd/MM/yyyy", "dd-MMM-yy", "dd-MMM-yyyy"))
             .toLocalDate()
-        val asset = assetCache[batchRecord.assetScanRecord.pid + "_" + batchRecord.assetScanRecord.serialNbr]//assetRepository.findByProductIdAndSerialNbr(productId, serialNbr)
-            ?: throw DataIntegrityViolationException("Asset[ProductId: ${batchRecord.assetScanRecord.pid}, SerialNbr: ${batchRecord.assetScanRecord.serialNbr}] does not exist")
+        val asset = assetCache[batchRecord.assetScanRecord.serialNbr]
+            ?: throw DataIntegrityViolationException("Asset[SerialNbr: ${batchRecord.assetScanRecord.serialNbr}] does not exist")
 
         if (asset.lastScannedTimeStamp != null && asset.lastScannedTimeStamp.isAfter(scanTimeStamp)) {
             throw DataIntegrityViolationException("Asset[Last Scanned TimeStamp (${asset.lastScannedTimeStamp}) > Current Scan TimeStamp(${batchRecord.assetScanRecord.endDate})]")
         }
 
-        if(assetSerialSet.size >= assetBatchSize || assetSerialSet.contains(batchRecord.assetScanRecord.serialNbr)){
-            logger.info("Flushing & resetting batch for existing serial number: ${batchRecord.assetScanRecord.serialNbr}")
-            assetScanMap.map {
-                assetRepository.updateScannedTimeStampAndScanProcessRequired(
-                    it.value, it.key
-                )
-            }
-            assetSerialSet.clear()
-            assetScanMap.clear()
-        }
+//        if(assetSerialSet.size >= assetBatchSize || assetSerialSet.contains(batchRecord.assetScanRecord.serialNbr)){
+//            logger.info("Flushing & resetting batch for existing serial number: ${batchRecord.assetScanRecord.serialNbr}")
+//            assetScanMap.map {
+//                assetRepository.updateScannedTimeStampAndScanProcessRequired(
+//                    it.value, it.key
+//                )
+//            }
+//            assetSerialSet.clear()
+//            assetScanMap.clear()
+//        }
 
-        val processingStatus = assetAuditService.performScannedLocationAudit(
+        val processingStatus = performScannedLocationAudit(
             asset.id!!,
             batchRecord.assetScanRecord.scanLatitude!!,
             batchRecord.assetScanRecord.scanLongitude!!,
@@ -249,6 +283,109 @@ class AssetGeotagScanBulkImporterV2(
                 StringBuilder(processingStatus.toString()),
                 batchRecord.csvRecord
             )
+    }
+
+    private fun performScannedLocationAudit(
+        assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String, scanTimeStamp: LocalDate
+    ): GeoTagScanProcessingStatus?{
+        val asset: Asset = assetRepository.findById(assetId).get()
+
+        val processingStatus =
+            if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
+                logger.debug("Site Geotag Missing. Site Id: " + asset.site!!.ncrSiteId)
+                GeoTagScanProcessingStatus.SiteGeoTagMissing
+            }
+            else if(scannedLatitude.isBlank() || scannedLongitude.isBlank()){
+                GeoTagScanProcessingStatus.TaskGeoTagMissing
+            }
+            else if (asset.site != null && isScanGeotagWithinPrescribedGeotag(
+                    asset.site!!.latitude!!, asset.site!!.longitude!!, scannedLatitude, scannedLongitude, validAddressRadius.toDouble()
+                )
+            )
+            {
+                logger.debug("Scan Within Range of the Asset's existing site")
+                assetBatch.add(asset.copy(
+                    updatedBy = modifiedBy,
+                    lastScannedTimeStamp = scanTimeStamp,
+                    locationVerificationStatus = AssetLocationVerificationStatus.Verified,
+                    scanLatitude = scannedLatitude,
+                    scanLongitude = scannedLongitude,
+                    newLocationScan = false,
+                    previousSiteNbr = asset.site.ncrSiteId,
+                    previousCustomerNbr = asset.customer?.customerNbr
+                ))
+                GeoTagScanProcessingStatus.GeotagVerifiedSite
+            } else {
+                val site = findCustomerSiteInScannedRange(
+                    asset.customer!!, scannedLatitude, scannedLongitude
+                ) //Check if any matching site exist from existing Customer Site's
+                if (site != null) {
+                    assetBatch.add(asset.copy(
+                        autoMoved = true,
+                        site = site,
+                        updatedBy = modifiedBy,
+                        lastScannedTimeStamp = scanTimeStamp,
+                        locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                        scanLatitude = scannedLatitude,
+                        scanLongitude = scannedLongitude,
+                        newLocationScan = false,
+                        previousSiteNbr = asset.site?.ncrSiteId,
+                        previousCustomerNbr = asset.customer.customerNbr
+                    ))
+
+                    //Auto Moved to New Site
+                    GeoTagScanProcessingStatus.AutoMoved
+                } else {
+                    validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)
+                    GeoTagScanProcessingStatus.UnknownLocationScanned
+                }
+            }
+        return processingStatus
+    }
+
+    private fun validateUpdateNewScannedLocation(asset: Asset, scannedLatitude: String, scannedLongitude: String) {
+        //Update first new unknown location scan if no new location scan already exists for this asset
+        if (asset.scanLatitude.isNullOrBlank() || asset.scanLongitude.isNullOrBlank()) {
+            assetRepository.updateScannedLatitudeLongitude(asset.id!!, scannedLatitude, scannedLongitude)
+        } else {
+            //Check for 2nd unknown scan is in near-proximity or same to last Scanned location
+            // if not then update new location scan as first new scan
+            // else mark the asset for new location scan and action Required flagged for user to create new Site/Location
+            val diffDistance = haversineDistance(
+                scannedLatitude.toDouble(),
+                scannedLongitude.toDouble(),
+                asset.scanLatitude!!.toDouble(),
+                asset.scanLongitude!!.toDouble()
+            )
+            if (diffDistance > validAddressRadius.toDouble()) {
+                // Since the 2nd unknown scan is away by more than the prescribed limit from the first Unknown scan,
+                // it will be treated as a New Unknown Scan
+                assetRepository.updateScannedLatitudeLongitude(asset.id!!, scannedLatitude, scannedLongitude)
+            } else {
+                assetRepository.setUnknownLocationScannedAndActionRequired(
+                    assetId = asset.id!!,
+                    scanLatitude = scannedLatitude,
+                    scanLongitude = scannedLongitude,
+                    newLocationScan = true,
+                    actionRequired = true
+                )
+            }
+        }
+    }
+
+    private fun findCustomerSiteInScannedRange(
+        customer: Customer, scannedLatitude: String, scannedLongitude: String
+    ): Site? {
+        val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr!!)
+        val filteredSites = customerSiteList?.filter { (!it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank()) && it.siteStatusCode != AccountSiteStatus.I }
+        return filteredSites
+            ?.firstOrNull { siteRecord ->
+                isScanGeotagWithinPrescribedGeotag(
+                    siteRecord.latitude!!, siteRecord.longitude!!, scannedLatitude, scannedLongitude, validAddressRadius.toDouble()
+                )
+            }?.let { siteRecord ->
+                siteRepository.findByNcrSiteId(siteRecord.siteNbr)
+            }
     }
 
     private fun saveAssetScanData(assetScanRecord: AssetScanRecord, modifiedBy: String){

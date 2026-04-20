@@ -8,6 +8,12 @@ import com.r3.ncr.api.service.import.BaseBulkImporter
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.AssetScanRecord
 import org.apache.commons.csv.CSVRecord
+import java.lang.NumberFormatException
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 abstract class AssetGeotagScanBulkImporterBase: BaseBulkImporter() {
 
@@ -97,6 +103,36 @@ abstract class AssetGeotagScanBulkImporterBase: BaseBulkImporter() {
         if (errorMessage.isNotBlank()) {
             throw RecordValidationFailedException(errorMessage.toString())
         }
+    }
+
+    protected fun isScanGeotagWithinPrescribedGeotag(
+        siteLatitude: String, siteLongitude: String, scannedLatitude: String, scannedLongitude: String,
+        validAddressRadius: Double
+    ): Boolean {
+        try {
+            val diffDistance = haversineDistance(
+                siteLatitude.toDouble(),
+                siteLongitude.toDouble(),
+                scannedLatitude.toDouble(),
+                scannedLongitude.toDouble()
+            )
+            return diffDistance <= validAddressRadius
+        }catch (ne: NumberFormatException){
+            throw NumberFormatException("Invalid latitude or longitude")
+        }
+    }
+
+    protected fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double {
+        val earthRadiusKm = 6372.8
+        val dLat = Math.toRadians(destLat - sourceLat)
+        val dLon = Math.toRadians(destLong - sourceLong)
+        val originLat = Math.toRadians(sourceLat)
+        val destinationLat = Math.toRadians(destLat)
+
+        val a =
+            sin(dLat / 2).pow(2.toDouble()) + sin(dLon / 2).pow(2.toDouble()) * cos(originLat) * cos(destinationLat)
+        val c = 2 * asin(sqrt(a))
+        return earthRadiusKm * c
     }
 }
 
