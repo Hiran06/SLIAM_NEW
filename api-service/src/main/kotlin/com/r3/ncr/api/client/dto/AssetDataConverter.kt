@@ -7,7 +7,7 @@ import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetState
 
-fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true): AssetData =
+fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true, srRef: String? = null): AssetData =
     AssetData(
         itemInstanceNbr = itemInstance!!,
         ibStatus = ibStatus,
@@ -34,7 +34,8 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.mapNotNull { it.serviceNbr },
         suggestedServicesToAdd = suggestedServicesToAdd ?: emptyList(),
         suggestedServicesToRemove =suggestedServicesToRemove ?: emptyList(),
-        evolvedBy = updatedBy
+        evolvedBy = updatedBy,
+        srRef = srRef
     )
 
 fun AssetState.toAssetDto(inactiveSuggestions: List<String> = emptyList()): AssetDto {

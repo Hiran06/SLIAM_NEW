@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.import.geotag
 
 import com.r3.ncr.api.client.dto.AssetDataWrapper
+import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.GeoTagMissingException
@@ -22,7 +23,9 @@ import com.r3.ncr.api.service.import.cfs.ExecutionStats
 import com.r3.ncr.api.service.import.data.AssetScanRecord
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
+import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
+import com.r3.ncr.cordapp.states.asset.ContractUniqueId
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -58,13 +61,12 @@ class AssetGeotagScanBulkImporterV2(
     @Value("\${asset-geo-tag-batch-size}")
     private val assetBatchSize: Int = 100
 
-    private val BATCH_SIZE = 1000
+    private val BATCH_SIZE = 500
     private val executionResultBuffer = mutableListOf<ExecutionResult?>()
     private var assetCache = mutableMapOf<String, Asset>()
     private val assetSerialSet = hashSetOf<String>()
     private val assetScanMap = mutableMapOf<LocalDate, MutableList<String>>()
     private val assetScanDataCache = mutableListOf<AssetScanData>()
-    //private val assetBatch = mutableMapOf<String, MutableList<Asset>>()
     private val assetBatch = mutableListOf<Asset>()
 
     override fun processImportFile(
@@ -209,18 +211,17 @@ class AssetGeotagScanBulkImporterV2(
             }
         }
 
+        flushAssetScanData()
         updateLedger()
         updateExecutionStats(fileId, executionStats.successCount, executionStats.failedCount, executionStats.startTimeStamp)
         flushExecutionSummary(executionResultBuffer, csvPrinter)
         executionResultBuffer.clear()
         batchRecords.clear()
-        flushDbUpdates()
 
         return executionStats
     }
 
     private fun updateLedger(){
-
         val tracker = mutableMapOf<String?, Int>()
         val buckets = mutableMapOf<Int, MutableList<Asset>>()
 
@@ -232,9 +233,20 @@ class AssetGeotagScanBulkImporterV2(
             tracker[itemInstance] = index + 1
         }
 
-        val assetsLists = buckets.values.toList()
-
+        val assetDataList = prepareAssetDataForLedger(buckets.values.toList())
+        assetService.onLedgerAssetUpdateForMove(assetDataList)
         assetBatch.clear()
+    }
+
+    private fun prepareAssetDataForLedger(assetsList: List<MutableList<Asset>>): List<List<AssetData>>{
+        return assetsList.map {
+            it.map { asset->
+                asset.toAssetData(
+                    isServiceUpdate = false,
+                    isContractUpdate = false
+                )
+            }
+        }
     }
 
     private fun loadBatchData(batchRecords: MutableList<BatchRecord?>){
@@ -407,7 +419,7 @@ class AssetGeotagScanBulkImporterV2(
         assetScanDataCache.add(scanData)
     }
 
-    private fun flushDbUpdates(){
+    private fun flushAssetScanData(){
         assetScanDataRepository.saveAll(assetScanDataCache)
         assetScanDataCache.clear()
     }

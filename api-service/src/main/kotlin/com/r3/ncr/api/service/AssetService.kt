@@ -13,6 +13,7 @@ import com.r3.ncr.api.utils.CSVBuilder
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.asset.AssetIssueUpdateFlow
+import com.r3.ncr.cordapp.flows.asset.AssetMoveFlow
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
@@ -57,6 +58,8 @@ interface AssetService {
     fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
 
     fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean = false)
+
+    fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>)
 
     fun listHistoryByAssetIdAndFilter(
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
@@ -431,6 +434,32 @@ open class AssetServiceImpl(
         } else {
             logger.error("Something went wrong: ${flowResult.msg}")
         }
+    }
+
+    override fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>){
+        logger.info("Inside onLedgerAssetUpdateForMove()")
+        val startTimeStamp = LocalDateTime.now()
+
+        val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
+            ncrRpcConnection.proxy.startFlowDynamic(
+                AssetMoveFlow.Initiator::class.java,
+                assetsList
+            )
+
+        val flowResult = flow.returnValue.get()
+        logger.info("onLedgerAssetUpdateForMove Flow Completed")
+
+//        val assetResponseList = flowResult.result
+//        if (!assetResponseList.isNullOrEmpty()) {
+//            val updatedOffLedgerAssets =
+//                assetResponseList?.let { processFlowResponses(it, assetMap, true, flowResult) }
+//            assetRepository.saveAll(updatedOffLedgerAssets)
+//
+//            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+//            logger.debug("onLedgerAssetUpdateForMove() successful, took $executionTime ms")
+//        } else {
+//            logger.error("Something went wrong on onLedgerAssetUpdateForMove: ${flowResult.msg}")
+//        }
     }
 
     private fun wrapAssetData(assetDataWrapper: AssetDataWrapper): AssetData {
@@ -1426,6 +1455,10 @@ open class StubAssetService(
                 assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
             }
         }
+    }
+
+    override fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>) {
+        TODO("Not yet implemented")
     }
 
     override fun listHistoryByAssetIdAndFilter(

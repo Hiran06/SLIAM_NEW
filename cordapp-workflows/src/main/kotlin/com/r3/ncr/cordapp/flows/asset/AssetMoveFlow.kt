@@ -35,7 +35,7 @@ object AssetMoveFlow {
                     }
                 }
                 logger.debug("AssetInputs size =>${assetInputs.size}")
-                val response = subFlow(UpdateAssetFlow.Initiator(assetInputs))
+                val response = subFlow(AssetMoveSubFlow.Initiator(assetInputs))
                 assetFlowResponse.addAll(response)
             }
             return FlowResult.Success(assetFlowResponse)
