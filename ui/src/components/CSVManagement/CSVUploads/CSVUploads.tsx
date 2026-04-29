@@ -32,6 +32,7 @@ import {
   fileDownloadErrorCodes,
   sliamUploaderFileType,
 } from '../../../utils/helpers';
+import TableCustomSorter from '../../comman/TableCustomSorter';
 
 interface UploaderProps {
   tab?: string;
@@ -66,6 +67,10 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
 
   const [currentUploads, setCurrentUploads] = useState<any>([]);
   const [filters, setFilters] = useState<any>('');
+
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
+
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
 
@@ -191,8 +196,9 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
     isLoading,
     refetch: recallRecentUploads,
   } = useQuery({
-    queryKey: ['uploadHistory', page, pageSize, filters],
-    queryFn: () => CSVService.getUploadLogs(page, pageSize, filters),
+    queryKey: ['uploadHistory', page, pageSize, filters, sortBy, sortOrder],
+    queryFn: () =>
+      CSVService.getUploadLogs(page, pageSize, filters, sortBy, sortOrder),
   });
 
   const downloadSourceFile = (log: LogType, fileName: string) => {
@@ -235,9 +241,52 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       });
   };
 
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(defaultPageSize);
+  };
+
+  const handleSort = (column: string) => {
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
+    if (filters === '') {
+      tableRefresh();
+    }
+  };
+
   const columns: ColumnsType<LogType> = [
     {
-      title: 'Status',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('progressStatus')}
+        >
+          <TableCustomSorter
+            title="Status"
+            sortOrder={sortOrder}
+            column="progressStatus"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      // title: 'Status',
       dataIndex: 'progressStatus',
       key: 'progressStatus',
       render: (_, record) => {
@@ -287,13 +336,37 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       },
     },
     {
-      title: 'File Name',
+      title: (
+        <div role="button" tabIndex={1} onClick={() => handleSort('srcFile')}>
+          <TableCustomSorter
+            title="File Name"
+            sortOrder={sortOrder}
+            column="srcFile"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      // title: 'File Name',
       dataIndex: 'srcFile',
       key: 'srcFile',
     },
 
     {
-      title: 'Success Count',
+      title: (
+        <div
+          role="button"
+          tabIndex={2}
+          onClick={() => handleSort('successCount')}
+        >
+          <TableCustomSorter
+            title="Success Count"
+            sortOrder={sortOrder}
+            column="successCount"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      // title: 'Success Count',
       dataIndex: 'successCount',
       key: 'successCount',
       render: (record) => {
@@ -301,7 +374,21 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       },
     },
     {
-      title: 'Failed Count',
+      title: (
+        <div
+          role="button"
+          tabIndex={3}
+          onClick={() => handleSort('failedCount')}
+        >
+          <TableCustomSorter
+            title="Failed Count"
+            sortOrder={sortOrder}
+            column="failedCount"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      // title: 'Failed Count',
       dataIndex: 'failedCount',
       key: 'failedCount',
       render: (record) => {
@@ -313,7 +400,21 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       },
     },
     {
-      title: 'Execution Time',
+      title: (
+        <div
+          role="button"
+          tabIndex={4}
+          onClick={() => handleSort('executionTime')}
+        >
+          <TableCustomSorter
+            title="Execution Time"
+            sortOrder={sortOrder}
+            column="executionTime"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      // title: 'Execution Time',
       dataIndex: 'executionTime',
       key: 'executionTime',
       render: (time) => {
@@ -325,7 +426,17 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       },
     },
     {
-      title: 'File Type',
+      title: (
+        <div role="button" tabIndex={5} onClick={() => handleSort('fileType')}>
+          <TableCustomSorter
+            title="File Type"
+            sortOrder={sortOrder}
+            column="fileType"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      // title: 'File Type',
       dataIndex: 'fileType',
       key: 'fileType',
       render: (fileType) => {
@@ -351,12 +462,40 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       },
     },
     {
-      title: 'Uploaded By',
+      title: (
+        <div
+          role="button"
+          tabIndex={6}
+          onClick={() => handleSort('uploadedBy')}
+        >
+          <TableCustomSorter
+            title="Uploaded By"
+            sortOrder={sortOrder}
+            column="uploadedBy"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      //title: 'Uploaded By',
       dataIndex: 'uploadedBy',
       key: 'uploadedBy',
     },
     {
-      title: 'Uploaded',
+      title: (
+        <div
+          role="button"
+          tabIndex={7}
+          onClick={() => handleSort('uploadedAt')}
+        >
+          <TableCustomSorter
+            title="Uploaded"
+            sortOrder={sortOrder}
+            column="uploadedAt"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      // title: 'Uploaded',
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
       render: (time) => {
@@ -530,7 +669,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
 
   const handleSearch = (e: any) => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
     queryClient.invalidateQueries({ queryKey: ['uploadHistory'] });
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);

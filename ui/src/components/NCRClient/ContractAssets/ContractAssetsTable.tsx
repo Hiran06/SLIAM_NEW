@@ -248,9 +248,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'End Date',
       key: 'endDate',
       dataIndex: 'endDate',
-      render: (text) => {
-        return convertDate(text);
-      },
     },
     {
       title: '',
@@ -394,7 +391,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             setSearchFieldSub('Select Field');
             setDisableSearch(false);
             setPage(0);
-            setSize(10);
+            setSize(defaultPageSize);
           }}
         >
           Clear Filter

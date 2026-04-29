@@ -42,4 +42,7 @@ interface AssetServicesRawRepository : JpaRepository<AssetServicesRaw, String?>,
     @Query("SELECT asr.item_instance, asr.serial_nbr, asr.product_id, asr.customer_nbr, s.ncr_site_id, asr.service_nbr, COUNT(*) AS count FROM asset_services_raw asr, assets a, sites s" +
             " where asr.item_instance = a.item_instance and a.site_id = s.id and asr.subline_status = 'ACTIVE' GROUP BY asr.item_instance, asr.serial_nbr, asr.product_id, asr.customer_nbr, s.ncr_site_id, asr.service_nbr HAVING COUNT(*) > 1;", nativeQuery = true)
     fun findSkippedAssets(): List<Tuple>
+
+    @Query("from AssetServicesRaw asr where asr.contractNbr = :contractNbr and asr.contractModifier = :contractModifier")
+    fun findByContractNbrAndContractModifier(contractNbr: String, contractModifier: String): List<AssetServicesRaw>
 }

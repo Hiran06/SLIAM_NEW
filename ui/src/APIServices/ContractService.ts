@@ -1,13 +1,21 @@
 import { axiosPrivate } from '../api/axios';
 
 export default class ContractService {
-  static async getContracts(page: number, size: number, filters?: string) {
+  static async getContracts(
+    page: number,
+    size: number,
+    filters?: string,
+    sortBy?: string,
+    sortOrder?: string
+  ) {
     return axiosPrivate({
       url: `/contracts${filters ? `?${filters}` : ''}`,
       method: 'GET',
       params: {
         page,
         size,
+        sortBy,
+        sortOrder,
       },
     });
   }

@@ -9,6 +9,7 @@ data class CustomerRequestFilter(
     val customerName: String?,
     val active: Boolean? = null,
 
-    val sort: List<String>? = null
+    val sortBy: String? = null,
+    val sortOrder: String? = null
 
 )
