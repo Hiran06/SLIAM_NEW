@@ -1,10 +1,12 @@
 package com.r3.ncr.cordapp.flows.asset
 
+import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.SingleAssetFlowResponse
+import com.r3.ncr.cordapp.states.asset.SingleAssetMoveFlowResponse
 import net.corda.core.contracts.StateAndRef
 import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.InitiatingFlow
@@ -14,11 +16,12 @@ object AssetMoveFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(private val assetDataList: List<List<AssetData>>) :
-        FlowLogic<FlowResult<List<SingleAssetFlowResponse>>>() {
+        FlowLogic<FlowResult<List<SingleAssetMoveFlowResponse>>>() {
 
-        override fun call(): FlowResult<List<SingleAssetFlowResponse>> {
+        @Suspendable
+        override fun call(): FlowResult<List<SingleAssetMoveFlowResponse>> {
             val ledgerRepository: LedgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
-            val assetFlowResponse = mutableListOf<SingleAssetFlowResponse>()
+            val assetFlowResponse = mutableListOf<SingleAssetMoveFlowResponse>()
             logger.debug("Start Asset Move Flow")
             for (assets in assetDataList){
 

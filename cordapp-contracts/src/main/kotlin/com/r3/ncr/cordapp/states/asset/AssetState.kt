@@ -196,6 +196,18 @@ data class SingleAssetFlowResponse(
 )
 
 @CordaSerializable
+data class SingleAssetMoveFlowResponse(
+    val itemInstanceNbr: String,
+    val assetId: UUID? = null,
+    val assetStatus: AssetStatus? = null,
+    val ledgerId: UUID? = null,
+    val status: AssetProcessingStatus? = null,
+    val scanLatitude: String? = null,
+    val scanLongitude: String? = null,
+    val lastScannedTimeStamp: LocalDate? = null,
+)
+
+@CordaSerializable
 data class AssetProcessingStatus(
     val code: Int,
     val msg: String? = null,

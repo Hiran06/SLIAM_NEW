@@ -59,7 +59,7 @@ interface AssetService {
 
     fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean = false)
 
-    fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>)
+    fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>, assetMap: Map<String, Asset>)
 
     fun listHistoryByAssetIdAndFilter(
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
@@ -436,11 +436,10 @@ open class AssetServiceImpl(
         }
     }
 
-    override fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>){
+    override fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>, assetMap: Map<String, Asset>){
         logger.info("Inside onLedgerAssetUpdateForMove()")
         val startTimeStamp = LocalDateTime.now()
-
-        val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
+        val flow: FlowHandle<FlowResult<List<SingleAssetMoveFlowResponse>>> =
             ncrRpcConnection.proxy.startFlowDynamic(
                 AssetMoveFlow.Initiator::class.java,
                 assetsList
@@ -449,17 +448,17 @@ open class AssetServiceImpl(
         val flowResult = flow.returnValue.get()
         logger.info("onLedgerAssetUpdateForMove Flow Completed")
 
-//        val assetResponseList = flowResult.result
-//        if (!assetResponseList.isNullOrEmpty()) {
-//            val updatedOffLedgerAssets =
-//                assetResponseList?.let { processFlowResponses(it, assetMap, true, flowResult) }
-//            assetRepository.saveAll(updatedOffLedgerAssets)
-//
-//            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-//            logger.debug("onLedgerAssetUpdateForMove() successful, took $executionTime ms")
-//        } else {
-//            logger.error("Something went wrong on onLedgerAssetUpdateForMove: ${flowResult.msg}")
-//        }
+        val assetResponseList = flowResult.result
+        if (!assetResponseList.isNullOrEmpty()) {
+            val updatedOffLedgerAssets =
+                assetResponseList?.let { processMoveFlowResponse(it, flowResult, assetMap) }
+            assetRepository.saveAll(updatedOffLedgerAssets)
+
+            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+            logger.debug("onLedgerAssetUpdateForMove() successful, took $executionTime ms")
+        } else {
+            logger.error("Something went wrong on onLedgerAssetUpdateForMove: ${flowResult.msg}")
+        }
     }
 
     private fun wrapAssetData(assetDataWrapper: AssetDataWrapper): AssetData {
@@ -476,6 +475,33 @@ open class AssetServiceImpl(
             isServiceUpdate = assetDataWrapper.isServiceUpdate,
             isContractUpdate = assetDataWrapper.isContractUpdate
         ).copy(contracts = contractUniqueIds)
+    }
+
+    private fun processMoveFlowResponse(
+        assetResponseList: List<SingleAssetMoveFlowResponse>,
+        flowResult: FlowResult<List<SingleAssetMoveFlowResponse>>,
+        assetMap: Map<String, Asset>
+    ): List<Asset>{
+        val updatedOffLedgerAssets = mutableListOf<Asset>()
+        assetResponseList.forEach { response ->
+
+            when (response.status?.code) {
+                StatusCode.SUCCESS.code -> {
+                    logger.info("Move Flow successful for Asset ItemInstanceNbr: ${response.itemInstanceNbr}")
+                    updatedOffLedgerAssets.add(prepareOffLedgerAssetForMove(response, assetMap[response.itemInstanceNbr]!!))
+                }
+
+                StatusCode.NOTHING_TO_UPDATE.code -> {
+                    logger.info("Flow aborted No Update: ${flowResult.msg}")
+                    updatedOffLedgerAssets.add(prepareOffLedgerAssetForMove(response, assetMap[response.itemInstanceNbr]!!))
+                }
+
+                else -> {
+                    logger.error("Move Error Asset: ${flowResult.msg} ItemInstanceNbr: ${response.itemInstanceNbr}")
+                }
+            }
+        }
+        return updatedOffLedgerAssets
     }
 
     private fun processFlowResponses(
@@ -511,6 +537,24 @@ open class AssetServiceImpl(
         return updatedOffLedgerAssets
     }
 
+    private fun prepareOffLedgerAssetForMove(
+        assetResponse: SingleAssetMoveFlowResponse, offLedgerAsset: Asset
+    ): Asset {
+        val asset = offLedgerAsset.copy(
+            id = assetResponse.assetId.toString(),
+            ledgerId = assetResponse.ledgerId!!.toString(),
+            updatedAt = LocalDateTime.now(),
+            scanProcessed = false,
+            scanLatitude = assetResponse.scanLatitude,
+            scanLongitude = assetResponse.scanLongitude,
+            lastScannedTimeStamp = assetResponse.lastScannedTimeStamp,
+        )
+        return assetResponse.assetStatus?.let {
+            asset.copy(
+                status = assetResponse.assetStatus
+            )
+        } ?: asset
+    }
 
     private fun prepareOffLedgerAsset(
         assetResponse: SingleAssetFlowResponse, offLedgerAsset: Asset, isScanned: Boolean
@@ -1457,7 +1501,7 @@ open class StubAssetService(
         }
     }
 
-    override fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>) {
+    override fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>, assetMap: Map<String, Asset>) {
         TODO("Not yet implemented")
     }
 

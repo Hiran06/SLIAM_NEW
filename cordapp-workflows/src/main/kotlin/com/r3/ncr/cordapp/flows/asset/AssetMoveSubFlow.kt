@@ -19,27 +19,30 @@ object AssetMoveSubFlow {
     @InitiatingFlow
     @StartableByService
     class Initiator( private val assetInputs: List<Pair<AssetData, StateAndRef<AssetState>>>) :
-        FlowLogic<List<SingleAssetFlowResponse>>() {
+        FlowLogic<List<SingleAssetMoveFlowResponse>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): List<SingleAssetFlowResponse> {
+        override fun call(): List<SingleAssetMoveFlowResponse> {
             logger.info("Start AssetMoveSubFlow: Asset Batch size ${assetInputs.size}")
             val startTimeStamp = LocalDateTime.now()
             val ncr: Party = ourIdentity
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
             val inputAssetStateRefs = mutableListOf<StateAndRef<AssetState>>()
             val outputAssetStates = mutableListOf<AssetState>()
-            val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
+            val outAssetsResponseMap = mutableMapOf<String, SingleAssetMoveFlowResponse>()
 
             assetInputs.forEach { (assetData, inputAssetStateAndRef) ->
 
                 val inputAssetState = inputAssetStateAndRef.state.data
 
-                var singleAssetResponse = SingleAssetFlowResponse(
+                var singleAssetResponse = SingleAssetMoveFlowResponse(
                     assetId = assetData.assetId!!,
                     itemInstanceNbr = assetData.itemInstanceNbr,
-                    ledgerId = inputAssetState.linearId.id
+                    ledgerId = inputAssetState.linearId.id,
+                    scanLatitude = assetData.scanLatitude,
+                    scanLongitude = assetData.scanLongitude,
+                    lastScannedTimeStamp = assetData.lastScannedTimeStamp
                 )
 
                 try {
@@ -163,7 +166,7 @@ object AssetMoveSubFlow {
     }
 
 
-    @InitiatedBy(UpdateAssetFlow.Initiator::class)
+    @InitiatedBy(Initiator::class)
     class Responder(val counterpartySession: FlowSession) : FlowLogic<Unit>() {
         @Suspendable
         override fun call() {
