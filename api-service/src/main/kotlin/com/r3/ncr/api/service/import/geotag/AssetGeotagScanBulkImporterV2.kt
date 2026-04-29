@@ -59,7 +59,7 @@ class AssetGeotagScanBulkImporterV2(
     @Value("\${valid-address-radius}")
     private val validAddressRadius: String = "0.3"
 
-    private val BATCH_SIZE = 500
+    private val BATCH_SIZE = 200
     private val executionResultBuffer = mutableListOf<ExecutionResult?>()
     private var assetCache = mutableMapOf<String, Asset>()
     private val assetScanDataCache = mutableListOf<AssetScanData>()
@@ -246,7 +246,7 @@ class AssetGeotagScanBulkImporterV2(
             record?.assetScanRecord?.serialNbr?.let {serialList.add(record.assetScanRecord.serialNbr)}
         }
         val assets = assetRepository.findAllBySerialNbr(serialList)
-        assetCache = assets.associateBy { it.serialNbr!! }.toMutableMap()
+        assetCache = assets.associateBy { it.serialNbr!! + "_" + (it.productId?:"") }.toMutableMap()
     }
 
     private fun processRecord(
@@ -255,8 +255,8 @@ class AssetGeotagScanBulkImporterV2(
         val scanTimeStamp = batchRecord.assetScanRecord.endDate!!
             .toLocalDateTime(arrayOf("dd/MM/yy", "dd/MM/yyyy", "dd-MMM-yy", "dd-MMM-yyyy"))
             .toLocalDate()
-        val asset = assetCache[batchRecord.assetScanRecord.serialNbr]
-            ?: throw DataIntegrityViolationException("Asset[SerialNbr: ${batchRecord.assetScanRecord.serialNbr}] does not exist")
+        val asset = assetCache[batchRecord.assetScanRecord.serialNbr + "_" + (batchRecord.assetScanRecord.pid?:"")]
+            ?: throw DataIntegrityViolationException("Asset [Pid: ${batchRecord.assetScanRecord.pid}] [SerialNbr: ${batchRecord.assetScanRecord.serialNbr}] does not exist")
 
         if (asset.lastScannedTimeStamp != null && asset.lastScannedTimeStamp.isAfter(scanTimeStamp)) {
             throw DataIntegrityViolationException("Asset[Last Scanned TimeStamp (${asset.lastScannedTimeStamp}) > Current Scan TimeStamp(${batchRecord.assetScanRecord.endDate})]")
@@ -398,9 +398,9 @@ class AssetGeotagScanBulkImporterV2(
                 ?.toLocalDate(),
             serialNbr = assetScanRecord.serialNbr,
             pid = assetScanRecord.pid,
-            latitude = assetScanRecord.scanLatitude?.toFloat(),
-            longitude = assetScanRecord.scanLongitude?.toFloat(),
-            accuracy = assetScanRecord.accuracy?.toFloat(),
+            latitude = assetScanRecord.scanLatitude?.toFloatOrNull(),
+            longitude = assetScanRecord.scanLongitude?.toFloatOrNull(),
+            accuracy = assetScanRecord.accuracy?.toFloatOrNull(),
             mcn = assetScanRecord.mcn,
             coverageCd = assetScanRecord.coverageCd,
             createdAt = LocalDateTime.now(),
