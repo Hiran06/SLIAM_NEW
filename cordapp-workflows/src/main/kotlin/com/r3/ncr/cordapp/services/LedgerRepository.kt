@@ -79,7 +79,7 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
         )
 
         val results = serviceHub.vaultService
-            .queryBy(AssetState::class.java, criteria)
+            .queryBy(AssetState::class.java, criteria, paging = PageSpecification(1, itemInstanceNbrs.size))
             .states
 
         return results.associateBy {
