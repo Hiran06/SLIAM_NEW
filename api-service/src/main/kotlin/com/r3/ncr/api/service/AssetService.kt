@@ -55,6 +55,8 @@ interface AssetService {
 
     fun getAssetById(assetId: String): AssetDto
 
+    fun getAssetByFromLedger(itemInstance: String): AssetState
+
     fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
 
     fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean = false)
@@ -249,6 +251,22 @@ open class AssetServiceImpl(
                     services = updatedServices
                 )
             } else assetDto.copy(services = updatedServices)
+        } else {
+            throw DataIntegrityViolationException(
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
+            )
+        }
+    }
+
+    override fun getAssetByFromLedger(itemInstance: String): AssetState {
+        val nodeRpcConnection = getNodeRpcConnection()
+        val flow: FlowHandle<FlowResult<AssetState?>> = nodeRpcConnection.proxy.startFlowDynamic(
+            AssetQueryFlows.GetAssetByItemInstance::class.java, itemInstance
+        )
+
+        val flowResult = flow.returnValue.getOrThrow()
+        return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
+            flowResult.result!!
         } else {
             throw DataIntegrityViolationException(
                 "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
@@ -1342,6 +1360,10 @@ open class StubAssetService(
             )
         }
         return asset.toAssetDto().copy(contracts = contractDtos)
+    }
+
+    override fun getAssetByFromLedger(itemInstance: String): AssetState {
+        TODO("Not yet implemented")
     }
 
     override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {

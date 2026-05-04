@@ -122,6 +122,21 @@ class AssetController(
         }
     }
 
+    @GetMapping("/ledger/{itemInstance}")
+    fun getAssetFromLeger(@PathVariable itemInstance: String): ResponseEntity<Any?> {
+        logger.info("getting asset state by itemInstance $itemInstance")
+        return try {
+            val asset = assetService.getAssetByFromLedger(itemInstance)
+            ResponseEntity(asset, HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
+                HttpStatus.NOT_FOUND
+            )
+        }
+    }
+
     @GetMapping("/{assetId}/history")
     fun listAssetActivityHistory(
         @PathVariable assetId: String,
