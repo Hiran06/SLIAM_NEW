@@ -41,6 +41,7 @@ object IssueAssetFlow {
                     ibStatus = assetData.ibStatus,
                     assetId = assetId,
                     itemInstanceNbr = assetData.itemInstanceNbr,
+                    serviceTag = assetData.serviceTag,
                     productId = assetData.productId,
                     assetClass = assetData.assetClass,
                     serialNbr = assetData.serialNbr,
