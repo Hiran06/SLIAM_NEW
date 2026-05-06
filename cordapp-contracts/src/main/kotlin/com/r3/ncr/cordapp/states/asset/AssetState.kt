@@ -32,6 +32,8 @@ data class AssetState(
     val previousSiteNbr: String? = null,
     val softwareKeyId: String? = null,
     val assetClass: String? = null,
+    val serviceTag: String? = null,
+    val serviceTagUpdateRequestId: String? = null,
     val retired: Boolean = false,
     val autoUpdated: Boolean = false,
     val autoMoved: Boolean = false,
@@ -138,7 +140,9 @@ data class AssetData(
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
     val endDate: LocalDate? = null,
-    val srRef: String? = null
+    val srRef: String? = null,
+    val serviceTag: String? = null,
+    val serviceTagUpdateRequestId: String? = null
 ) {
     override fun toString(): String {
         return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, suggestedServicesToAdd=$suggestedServicesToAdd,suggestedServicesToRemove=$suggestedServicesToRemove,serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts, evolvedBy=$evolvedBy, lastScannedTimeStamp=$lastScannedTimeStamp, locationVerificationStatus=$locationVerificationStatus, scanLatitude=$scanLatitude, scanLongitude=$scanLongitude, noAvailableContract=$noAvailableContract)"

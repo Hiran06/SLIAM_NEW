@@ -150,7 +150,15 @@ class AssetInstallBaseExtractBulkImporter(
                                             isServiceUpdate = false,
                                             isContractUpdate = false
                                         )
-                                        completePendingServiceTagChanges(assetModel, modifiedBy)
+                                        val serviceTagUpdateRequestId = completePendingServiceTagChanges(assetModel, modifiedBy)
+                                        if(serviceTagUpdateRequestId!=null){
+                                            assetMap[assetRecord.itemInstanceNbr] = AssetDataWrapper(
+                                                asset = assetModel,
+                                                isServiceUpdate = false,
+                                                isContractUpdate = false,
+                                                serviceTagUpdateRequestId = serviceTagUpdateRequestId
+                                            )
+                                        }
                                     }
                                     //executionStatus = ExecutionStatus.SUCCESS
                                     totalSuccessCount++
@@ -218,13 +226,13 @@ class AssetInstallBaseExtractBulkImporter(
         }
     }
 
-    private fun completePendingServiceTagChanges(asset: Asset?, modifiedBy: String){
+    private fun completePendingServiceTagChanges(asset: Asset?, modifiedBy: String): String?{
         // update service_tag_updates status to COMPLETED if the service tag is updated by IB file
-        if(asset?.id == null) return
+        if(asset?.id == null) return null
 
         val existingServiceTagUpdatesRecord =
             serviceTagUpdatesRepository.findByAssetIdAndStatus(asset.id, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-                ?: return
+                ?: return null
 
         // update service_tag_updates status to DELETED if the asset is deleted
         if(asset.ibStatus == com.r3.ncr.cordapp.states.asset.IBStatus.D){
@@ -233,14 +241,14 @@ class AssetInstallBaseExtractBulkImporter(
             existingServiceTagUpdatesRecord.updateCompleteTimestamp = LocalDateTime.now()
             serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord)
 
-            return
+            return null
         }
 
-        if (existingServiceTagUpdatesRecord.newServiceTag != asset.serviceTag) return
+        if (existingServiceTagUpdatesRecord.newServiceTag != asset.serviceTag) return null
         existingServiceTagUpdatesRecord.status = ServiceTagUpdates.ServiceTagUpdateStatus.Completed
         existingServiceTagUpdatesRecord.updateCompletedBy = modifiedBy
         existingServiceTagUpdatesRecord.updateCompleteTimestamp = LocalDateTime.now()
-        serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord)
+        return serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord).id
     }
 
     private fun createAssetRecord(csvRecord: CSVRecord): AssetRecord {

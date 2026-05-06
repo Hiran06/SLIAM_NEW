@@ -181,7 +181,9 @@ object UpdateAssetFlow {
                 evolvedBy = assetData.evolvedBy,
                 noAvailableContract = assetData.noAvailableContract,
                 country = assetData.country,
-                suggestedServicesUpdated = suggestedServicesUpdated
+                suggestedServicesUpdated = suggestedServicesUpdated,
+                serviceTag = assetData.serviceTag,
+                serviceTagUpdateRequestId = assetData.serviceTagUpdateRequestId?:inputAssetState.serviceTagUpdateRequestId
             )
 
             if (ownerUpdated) {

@@ -491,7 +491,8 @@ open class AssetServiceImpl(
         }
         return assetDataWrapper.asset.toAssetData(
             isServiceUpdate = assetDataWrapper.isServiceUpdate,
-            isContractUpdate = assetDataWrapper.isContractUpdate
+            isContractUpdate = assetDataWrapper.isContractUpdate,
+            serviceTagUpdateReqId = assetDataWrapper.serviceTagUpdateRequestId
         ).copy(contracts = contractUniqueIds)
     }
 

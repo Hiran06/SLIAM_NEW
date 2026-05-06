@@ -2,12 +2,13 @@ package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetState
 
-fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true, srRef: String? = null): AssetData =
+fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true, srRef: String? = null, serviceTagUpdateReqId: String? = null): AssetData =
     AssetData(
         itemInstanceNbr = itemInstance!!,
         ibStatus = ibStatus,
@@ -35,7 +36,9 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         suggestedServicesToAdd = suggestedServicesToAdd ?: emptyList(),
         suggestedServicesToRemove =suggestedServicesToRemove ?: emptyList(),
         evolvedBy = updatedBy,
-        srRef = srRef
+        srRef = srRef,
+        serviceTag = serviceTag,
+        serviceTagUpdateRequestId = serviceTagUpdateReqId
     )
 
 fun AssetState.toAssetDto(inactiveSuggestions: List<String> = emptyList()): AssetDto {
@@ -132,5 +135,6 @@ data class AssetDataWrapper(
     val asset: Asset,
     val isServiceUpdate: Boolean,
     val isContractUpdate: Boolean,
-    val isEndDateExpired: Boolean = false
+    val isEndDateExpired: Boolean = false,
+    val serviceTagUpdateRequestId: String? = null
 )
