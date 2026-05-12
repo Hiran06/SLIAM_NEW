@@ -3,6 +3,7 @@ package com.r3.ncr.api.dto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.cordapp.states.contract.ContractAssetRecord
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.states.contract.EntitlementRecord
 import net.corda.core.identity.CordaX500Name
 import java.time.LocalDateTime
 import java.util.*
@@ -21,9 +22,7 @@ data class ContractHistoryDto(
     val evolvedBy: String? = null,
 
     val assets: List<ContractAssetRecord> = emptyList(),
-    val services: List<String>? = emptyList(),
-    val addedServices: List<String>? = emptyList(),
-    val removedServices: List<String>? = emptyList(),
+    val services: List<EntitlementRecord>? = emptyList(),
 
     val autoUpdated: Boolean = false,
     val assetUpdated: Boolean = false,

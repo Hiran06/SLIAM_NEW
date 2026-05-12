@@ -24,9 +24,7 @@ data class ContractState(
     val category: ContractCategory,
     val customerId: String,
     val assets: List<ContractAssetRecord> = emptyList(),
-    val services: List<String> = emptyList(),
-    val addedServices: List<String> = emptyList(),
-    val removedServices: List<String> = emptyList(),
+    val services: List<EntitlementRecord> = emptyList(),
     val actionOwner: Party,
     val updatedAt: LocalDateTime = LocalDateTime.now(),
     val autoUpdated: Boolean = false,
@@ -76,7 +74,7 @@ data class ContractData(
     val autoUpdated: Boolean = false,
     val customerId: String,
     val assets: List<ContractAssetRecord> = emptyList(),
-    val services: List<String>,
+    val services: List<EntitlementRecord>,
     val evolvedBy: String
 )
 
@@ -117,4 +115,10 @@ data class ContractAssetRecord(
     val status: AssetServiceStatus? = null,
     val startDate: LocalDate? = null,
     val endDate: LocalDate? = null
+)
+
+@CordaSerializable
+data class EntitlementRecord(
+    val serviceNbr: String? = null,
+    val subLineNbr: String? = null
 )

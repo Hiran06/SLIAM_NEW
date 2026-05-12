@@ -75,11 +75,16 @@ data class Entitlement(
 
         other as Entitlement
 
+        if (contractId != other.contractId) return false
+        if (subLineNbr != other.subLineNbr) return false
         if (serviceNbr != other.serviceNbr) return false
         return true
     }
 
     override fun hashCode(): Int {
-        return serviceNbr?.hashCode() ?: 0
+        var result = contractId?.hashCode() ?: 0
+        result = 31 * result + (subLineNbr?.hashCode() ?: 0)
+        result = 31 * result + (serviceNbr?.hashCode() ?: 0)
+        return result
     }
 }

@@ -21,7 +21,7 @@ fun Contract.toContractData(): ContractData =
                 status = it.status
             )
         },
-        services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.map { it.serviceNbr!! },
+        services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.map { EntitlementRecord(it.serviceNbr!!, it.subLineNbr )},
         evolvedBy = updatedBy
     )
 
@@ -32,7 +32,7 @@ fun ContractState.toContractDto(): ContractDto =
         contractModifier = contractModifier,
         category = category,
         customer = CustomerDto(customerNbr = customerId),
-        services = services.map { EntitlementDto(serviceNbr = it) },
+        services = services.map { EntitlementDto(serviceNbr = it.serviceNbr, subLineNbr = it.subLineNbr) },
         assets = assets.map {
             AssetDto(
                 id = it.assetId,
@@ -42,8 +42,6 @@ fun ContractState.toContractDto(): ContractDto =
             )
         },
         status = status,
-        addedServices = addedServices,
-        removedServices = removedServices,
         updatedAt = updatedAt,
         updatedBy = evolvedBy,
         autoUpdated = autoUpdated,
@@ -62,8 +60,6 @@ fun ContractState.toContractHistoryDto(): ContractHistoryDto =
         customer = CustomerDto(customerNbr = customerId),
         assets = assets,
         services = services,
-        addedServices = addedServices,
-        removedServices = removedServices,
         actionOwner = actionOwner.name.toString(),
         updatedAt = updatedAt,
         evolvedBy = evolvedBy,

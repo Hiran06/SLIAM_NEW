@@ -3,14 +3,8 @@ package com.r3.ncr.api.service.import.cfs
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.toLocalDateTime
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.AssetServicesRaw
-import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.ContractAssets
-import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.repository.*
@@ -20,7 +14,6 @@ import com.r3.ncr.api.service.import.data.toAssetServicesRawModel
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
-import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat
@@ -34,8 +27,7 @@ import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.UUID
-import kotlin.collections.MutableMap
+import java.util.*
 
 @Component
 open class McnExtractBulkImporterV2(
@@ -321,6 +313,8 @@ open class McnExtractBulkImporterV2(
             )
             servicesRawCache[contractIdentifier] = servicesRaw
             servicesRawBySublineCache = servicesRaw.associateBy { it.sublineNbr }.toMutableMap()
+        }else{
+            servicesRawBySublineCache = services.associateBy { it.sublineNbr }.toMutableMap()
         }
         val itemInstances = batchRecords.mapNotNull{ it?.contractRecord?.subLineItemInstanceNbr }.toSet()
         assetCache = assetRepository.findAssetsByItemInstances(itemInstances.toList()).associateBy { it.itemInstance }.toMutableMap()
@@ -439,19 +433,7 @@ open class McnExtractBulkImporterV2(
 
         contractEntitlements.add(entitlement)
         contractAssets.add(
-            ContractAssets(
-                assetId = asset.id,
-                itemInstanceNbr = asset.itemInstance,
-                status = enumValueOfOrNull(
-                    entitlementStatus.name,
-                    AssetServiceStatus.OTHER
-                ),
-                endDate = contractRecord.subLineEndDate?.toLocalDateTime()
-                    ?.toLocalDate(),
-                fileId = fileId,
-                recent = true,
-                isactive = true
-            )
+            createContractAsset(asset.id!!, asset.itemInstance, contractRecord.subLineEndDate, entitlementStatus, fileId)
         )
     }
 

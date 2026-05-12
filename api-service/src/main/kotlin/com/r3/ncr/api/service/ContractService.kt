@@ -6,7 +6,6 @@ import com.r3.ncr.api.client.dto.toContractDto
 import com.r3.ncr.api.client.dto.toContractHistoryDto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.repository.AssetRepository
@@ -21,11 +20,9 @@ import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.IBStatus
-import com.r3.ncr.cordapp.states.contract.ContractAssetRecord
 import com.r3.ncr.cordapp.states.contract.ContractIdentifier
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
-import com.r3.ncr.cordapp.util.Parties
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.Vault
@@ -502,31 +499,6 @@ class StubContractService(
                     .toSet()
         }
 
-        val contractHistoryDto = ContractHistoryDto(
-            historyStateId = UUID.randomUUID().toString(),
-            contractId = contractId,
-            contractModifier = contract.contractModifier!!,
-            contractNbr = contract.contractNbr!!,
-            services = contract.entitlements.map { it.serviceNbr!! },
-            addedServices = addedServices,
-            removedServices = removedServices,
-            assets = contract.assets.map {
-                ContractAssetRecord(
-                    assetId = it.assetId, itemInstanceNbr = it.itemInstanceNbr, endDate = it.endDate, status = it.status
-                )
-            },
-            actionOwner = Parties.NCR.getX500Name().toString(),
-            status = contract.status,
-            updatedAt = LocalDateTime.now(),
-            evolvedBy = contract.updatedBy,
-            customer = customer,
-            autoUpdated = contract.autoUpdated,
-            statusUpdated = statusUpdated,
-            serviceUpdated = serviceUpdated,
-            assetUpdated = assetUpdated
-        )
-
-        addToHistory(UUID.fromString(contractId), contractHistoryDto)
         contractRepository.save(contract.copy(id = contractId, ledgerId = contractId))
         updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
     }
