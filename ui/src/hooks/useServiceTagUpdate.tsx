@@ -5,22 +5,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import useAuth from './useAuth';
 import { UserRole } from '../auth/AuthProvider';
 import { ServiceTagZodValidation } from '../components/NCR/NCRAssetList/validations/ServiceTagZodValidation';
-import { NotificationType, updateServiceTagType } from '../utils/types';
+import { updateServiceTagType } from '../utils/types';
 import { useUpdateServiceTag } from './mutations/asset-list/useUpdateServiceTag';
 import { useValidateServiceTag } from './queries/asset-list/useValidateServiceTag';
 import { AssetType } from '../models/AssetType';
+import { useNotificationWithIcon } from './useNotificationWithIcon';
 
 const useServiceTagUpdate = (
   customerAssets: AssetType[],
   tableRefresh: () => void,
-  refetch: () => void,
-  openNotificationWithIcon: (
-    type: NotificationType,
-    title: string,
-    description: string,
-    duration?: number
-  ) => void
+  refetch: () => void
 ) => {
+  const { openNotificationWithIcon } = useNotificationWithIcon();
   const { auth } = useAuth();
   const queryClient = useQueryClient();
   const [serviceTagUpdate, setServiceTagUpdate] = useState<{

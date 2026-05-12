@@ -1,27 +1,26 @@
-/* eslint-disable react/jsx-props-no-spreading */
-import React from 'react';
-
 import { Row, Col, notification } from 'antd';
 
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
-
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
 
 const NCRCustomers = () => {
-  const [api, contextHolder] = notification.useNotification();
+  const { contextHolder } = useNotificationWithIcon();
 
   return (
-    <Row gutter={16}>
+    <>
       {contextHolder}
-      <Col span={24}>
-        <NCRClientTable
-          searchFields={[
-            { id: 'customerName', value: 'Customer Name' },
-            { id: 'customerNbr', value: 'Customer Number' },
-          ]}
-        />
-      </Col>
-    </Row>
+      <div className="flex flex-col mb-6 mt-4">
+        <h1 className="text-3xl w-auto">Customers</h1>
+        {/* <p>Explore customers and auto updated assets at a glance.</p> */}
+      </div>
+
+      <NCRClientTable
+        searchFields={[
+          { id: 'customerName', value: 'Customer Name' },
+          { id: 'customerNbr', value: 'Customer Number' },
+        ]}
+      />
+    </>
   );
 };
 

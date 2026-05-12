@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
-import { Button, notification } from 'antd';
+import { Button } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import UserServices from '../../APIServices/UserServices';
@@ -13,7 +13,7 @@ import {
   REQUIRED_ROLES,
 } from '../../utils/authConfig';
 import { setMsalProviderConfig } from '../../utils/helpers';
-import { NotificationType } from '../../utils/types';
+import { useNotificationWithIcon } from '../../hooks/useNotificationWithIcon';
 
 interface LoginResponse {
   accessToken: string;
@@ -21,7 +21,7 @@ interface LoginResponse {
 }
 
 const InternalAuth = () => {
-  const [api, contextHolder] = notification.useNotification();
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
   const navigate = useNavigate();
   const authData = useAuth();
   const { auth, setAuth } = authData || {};
@@ -30,17 +30,6 @@ const InternalAuth = () => {
   const [userInfoLoader, setUserInfoLoader] = React.useState(false);
   const urlParams = new URLSearchParams(window.location.search);
   const action = urlParams.get('action') || '';
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
 
   const { instance, inProgress } = useMsal();
 

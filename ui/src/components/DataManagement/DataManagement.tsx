@@ -1,39 +1,22 @@
-/* eslint-disable react/jsx-props-no-spreading */
-import React, { useState } from 'react';
+import { useState } from 'react';
 
-import {
-  Button,
-  Card,
-  Modal,
-  notification,
-  Tabs,
-  TabsProps,
-  Upload,
-} from 'antd';
+import { Button, Card, Modal, Tabs, TabsProps } from 'antd';
 
 import { resetDataSerivce } from '../../APIServices/ResetService';
-import { NotificationType } from '../../utils/types';
 import CSVUploads from '../CSVManagement/CSVUploads/CSVUploads';
 import Downloader from '../CSVManagement/Downloader/Downloader';
 import Reporting from '../CSVManagement/Reporting/Reporting';
 import SliamUploader from '../CSVManagement/SliamUploader/SliamUploader';
+import { useNotificationWithIcon } from '../../hooks/useNotificationWithIcon';
+import { GenericTabs } from '../comman/GenericTabs';
+import RequireAuth from '../../auth/RequireAuth';
+import PersistLogin from '../../auth/PersistLogin';
+import { UserRole } from '../../auth/AuthProvider';
 
-const { Dragger } = Upload;
-
-const CardHeader = () => {
+const DataManagementHeader = () => {
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [resetLoader, setResetLoader] = useState(false);
-  const [api, contextHolder] = notification.useNotification();
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
 
   const resetHandler = () => {
     setIsModalOpen(true);
@@ -74,7 +57,7 @@ const CardHeader = () => {
     <>
       {contextHolder}
       <Modal
-        title="Reset Data"
+        title={<span className="text-2xl font-normal">Reset Data</span>}
         open={isModalOpen}
         onOk={handleConfirm}
         onCancel={handleCancel}
@@ -88,60 +71,56 @@ const CardHeader = () => {
         </p>
       </Modal>
 
-      <div className="flex justify-between">
-        <h3 className="self-center mb-0">Data Management</h3>
-        <Button
-          type="default"
-          size="large"
-          className="self-center"
-          danger
-          onClick={resetHandler}
-        >
-          Reset Data
-        </Button>
-      </div>
+      <Button
+        type="default"
+        size="large"
+        className="self-center"
+        danger
+        onClick={resetHandler}
+      >
+        Reset Data
+      </Button>
     </>
   );
 };
 
 const DataManagement = () => {
-  const [current, setCurrent] = React.useState<string>('sliamUploader');
-
   const items: TabsProps['items'] = [
     {
       label: 'Uploader',
       key: 'sliamUploader',
-      children: <SliamUploader tab={current} />,
+      children: <SliamUploader />,
     },
 
     {
       label: 'Upload History',
       key: 'upload-history',
-      children: <CSVUploads tab={current} />,
+      children: <CSVUploads />,
     },
     {
       label: 'Downloads',
       key: 'downloader',
-      children: <Downloader tab={current} />,
+      children: <Downloader />,
     },
     {
       label: 'Reports',
       key: 'reports',
-      children: <Reporting tab={current} />,
+      children: <Reporting />,
     },
   ];
 
   return (
-    <Card title={<CardHeader />}>
-      <Tabs
-        defaultActiveKey="1"
-        size="small"
-        style={{ marginBottom: 32 }}
-        items={items}
-        type="line"
-        onChange={(key) => setCurrent(key)}
-      />
-    </Card>
+    <>
+      <PersistLogin>
+        <RequireAuth allowedRoles={[UserRole.admin]}>
+          <div className="flex mb-6 mt-4 justify-between items-center">
+            <h1 className="text-3xl w-auto">Data Management</h1>
+            <DataManagementHeader />
+          </div>
+          <GenericTabs tabs={items} defaultActiveKey="1" />
+        </RequireAuth>
+      </PersistLogin>
+    </>
   );
 };
 

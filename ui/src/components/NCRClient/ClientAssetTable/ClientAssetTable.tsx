@@ -2,11 +2,8 @@ import React, { useEffect, useState } from 'react';
 
 import {
   ExclamationCircleOutlined,
-  FileDoneOutlined,
   CloseCircleOutlined,
-  DollarCircleOutlined,
 } from '@ant-design/icons/lib/icons';
-import { useQuery } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -28,16 +25,9 @@ import { useNavigate } from 'react-router-dom';
 import ClientAssetsContractsTable from './ClientAssetContractsTable';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useClientAssets } from '../../../hooks/queries/asset-list/useClientAssets';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
-
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
 
 interface tableDataProps {
   columnParams?: ColumnsType<AssetType>;
@@ -49,7 +39,7 @@ interface tableDataProps {
   viewCustomer?: boolean;
 }
 
-const AssetTable: React.FC<tableDataProps> = ({
+const AssetTable = ({
   columnParams,
   tableTitle,
   tableAction,
@@ -57,23 +47,17 @@ const AssetTable: React.FC<tableDataProps> = ({
   isCustomer,
   tableFilter,
   tableData,
-}) => {
+}: tableDataProps) => {
   const { id: customerId } = useClient();
-  const [loadingTable, setLoadingTable] = useState(false);
-  const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
-  const [openActionModal, setOpenActionModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const [assetId, setAssetId] = useState('');
   const { Search } = Input;
-  const [searchField, setSearchField] = useState('Select Field');
-  const [openApprovalModal, setOpenApprovalModal] = useState(false);
   const { Option } = Select;
-  const [asset, setAsset] = useState({ ID: '', serial: '' });
-  const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
+  const [singleAsset, setSingleAsset] = useState<AssetType | null>(null);
+  const [openActionModal, setOpenActionModal] = useState(false);
+  const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
-  const [isSubField, setIsSubField] = useState(false);
-  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [actionAssetID, setActionAssetID] = useState({
@@ -81,23 +65,19 @@ const AssetTable: React.FC<tableDataProps> = ({
     customerId: '',
   });
 
-  const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(defaultPageSize);
-  useEffect(() => {
-    setSize(defaultPageSize);
-  }, [defaultPageSize]);
+
   const [filters, setFilters] = useState('');
-  const [dropdownItems, setDropdownItems] = useState([
+  const dropdownItems = [
     { id: 'Initialized', value: 'Active' },
     // { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
-  ]);
-
+  ];
   const searchFields = [
     { id: 'actionRequired=true', value: 'Action' },
     { id: 'autoUpdated=true', value: 'Auto Updated' },
@@ -115,33 +95,16 @@ const AssetTable: React.FC<tableDataProps> = ({
     setOpenContractsModal(true);
   };
 
-  const getAssetApproval = async (
-    ID: string,
-    serial: string,
-    customerID: string
-  ) => {
-    setAsset({ ID, serial });
-    setOpenApprovalModal(true);
-    setActionAssetID({ AssetId: ID, customerId: customerID });
-  };
-
-  const getAssetActions = async (
-    ID: string,
-    serial: string,
-    customerID: string
-  ) => {
-    axiosPrivate({
-      method: 'GET',
-      url: `/assets/${ID}`,
-    })
-      .then((response) => {
-        setSingleAsset(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-    setActionAssetID({ AssetId: ID, customerId: customerID });
+  const getAssetActions = async (id: string, customerID: string) => {
+    setSingleAsset({} as AssetType);
     setOpenActionModal(true);
+    const singleAssetIndex = assets?.data.findIndex(
+      (asset: AssetType) => asset.id === id
+    );
+    if (singleAssetIndex !== -1) {
+      setSingleAsset(assets?.data[singleAssetIndex] as AssetType);
+      setActionAssetID({ AssetId: id, customerId: customerID });
+    }
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -158,13 +121,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 color="orange"
                 key={record.id}
                 className="asset-approval-link"
-                onClick={() =>
-                  getAssetActions(
-                    record.id!,
-                    record.serialNbr!,
-                    record.customer.id!
-                  )
-                }
+                onClick={() => getAssetActions(record.id!, record.customer.id!)}
               >
                 Action Required <ExclamationCircleOutlined />
               </Tag>
@@ -190,13 +147,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 color="volcano"
                 key={record.id}
                 className="asset-approval-link"
-                onClick={() =>
-                  getAssetActions(
-                    record.id!,
-                    record.serialNbr!,
-                    record.customer.id!
-                  )
-                }
+                onClick={() => getAssetActions(record.id!, record.customer.id!)}
               >
                 Action Required <ExclamationCircleOutlined />
               </Tag>
@@ -229,7 +180,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
-      render: (text, record) => {
+      render: (_, record) => {
         // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
         if (record.contracts?.length! >= 1) {
           return (
@@ -344,8 +295,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       setFilters(value);
     }
     setSearchField(value);
-    setSelectSearchTerms(value);
-    setIsSubField(false);
     setSearchFieldSub('');
   };
 
@@ -355,32 +304,24 @@ const AssetTable: React.FC<tableDataProps> = ({
       searchField === 'actionRequired=true' ||
       searchField === 'autoUpdated=true'
     ) {
-      setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
       setSearchValue('');
       console.log(searchField, 'searchField');
     } else {
-      setIsSubField(false);
       setSearchFieldSub('Select Field');
-      setSelectSearchTerms('');
       setDisableSearch(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
 
-  const { data: assets, isLoading } = useQuery({
-    queryKey: ['clientAssets', page, size, filters, tableFilter, customerId],
-    queryFn: () =>
-      axiosPrivate({
-        method: 'GET',
-        url: `/assets?customerId=${customerId}&${filters || ''}`,
-        params: {
-          page,
-          size,
-        },
-      }),
-  });
+  const { data: assets, isLoading } = useClientAssets(
+    page,
+    size,
+    filters,
+    tableFilter,
+    customerId || undefined
+  );
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setSize(pagination.pageSize);
@@ -537,7 +478,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       {/*  <AssetPendingTasks assetId={asset.ID!} /> */}
       {/* </Modal> */}
       <Modal
-        title="Asset Contracts"
+        title={<span className="text-2xl font-normal">Asset Contracts</span>}
         open={openContractsModal}
         onCancel={() => setOpenContractsModal(false)}
         width="80%"

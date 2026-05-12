@@ -1,6 +1,6 @@
 import React, { useEffect, useReducer } from 'react';
 
-import { Row, Col } from 'antd';
+import { Row, Col, Tabs, TabsProps } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
@@ -9,6 +9,7 @@ import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
 
 import './NCRHome.scss';
+import { GenericTabs } from '../../comman/GenericTabs';
 
 const NCRHome = () => {
   const { pageSize } = useUserPreferences();
@@ -21,29 +22,41 @@ const NCRHome = () => {
   };
 
   return (
-    <>
-      <Row gutter={16}>
-        <Col span={24}>
-          <NCRClientTable
-            searchFields={[
-              { id: 'customerName', value: 'Customer Name' },
-              { id: 'customerNbr', value: 'Customer Number' },
-            ]}
-          />
-        </Col>
-      </Row>
-      <br />
-      <Row gutter={16} id="ncr-home-assets">
-        <Col span={24}>
-          <NCRAssetTable
-            tableTitle="Latest Updates"
-            tableFilter="autoUpdated=true"
-            tableAction={getSingleAssetView}
-            viewCustomer
-          />
-        </Col>
-      </Row>
-    </>
+    <div>
+      <div className="flex flex-col mb-6 mt-4">
+        <h1 className="text-3xl w-auto">Home</h1>
+        {/* <p>Explore customers and auto updated assets at a glance.</p> */}
+      </div>
+      <GenericTabs
+        tabs={[
+          {
+            key: 'customers',
+            label: 'Customers',
+            children: (
+              <NCRClientTable
+                searchFields={[
+                  { id: 'customerName', value: 'Customer Name' },
+                  { id: 'customerNbr', value: 'Customer Number' },
+                ]}
+              />
+            ),
+          },
+          {
+            key: 'assets',
+            label: 'Latest Updates',
+            children: (
+              <NCRAssetTable
+                tableTitle="Latest Updates"
+                tableFilter="autoUpdated=true"
+                tableAction={getSingleAssetView}
+                viewCustomer
+              />
+            ),
+          },
+        ]}
+        defaultActiveKey="customers"
+      />
+    </div>
   );
 };
 

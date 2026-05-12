@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
-import { notification } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { useTokenExchange } from './mutations/auth/useTokenExchange';
@@ -9,7 +8,7 @@ import useAuth from './useAuth';
 import UserServices from '../APIServices/UserServices';
 import { REQUIRED_ROLES } from '../utils/authConfig';
 import { generateLoginURL } from '../utils/helpers';
-import { NotificationType } from '../utils/types';
+import { useNotificationWithIcon } from './useNotificationWithIcon';
 
 interface LoginResponse {
   code: string;
@@ -17,7 +16,7 @@ interface LoginResponse {
 }
 
 const useAzureB2C = () => {
-  const [api, contextHolder] = notification.useNotification();
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
   const tokenExchange = useTokenExchange();
   const navigate = useNavigate();
   const authData = useAuth();
@@ -32,17 +31,6 @@ const useAzureB2C = () => {
   const code = urlParams.get('code');
 
   const path = window.location.pathname.split('/').pop();
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
 
   const {
     data: userInfo,

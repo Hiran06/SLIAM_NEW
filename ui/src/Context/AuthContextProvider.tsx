@@ -7,8 +7,7 @@ export type AuthContextType = {
 
 export const AuthContext = createContext<AuthContextType>({
   userIsAuthenticated: null,
-  setUserIsAuthenticated: (value) =>
-    console.log('User is not authenticated', value),
+  setUserIsAuthenticated: (value) => void 0,
 });
 
 export const useAuth = () => useContext(AuthContext);

@@ -1,12 +1,19 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { Button, Checkbox, Collapse, Spin } from 'antd';
 
+import { AxiosError } from 'axios';
 import { LogType } from '../../../models/LogType';
 import { SliamUploaderConstants } from '../../../utils/constants';
 import { convertDate } from '../../../utils/ConvertDate';
-import { lastUploadedFileSummary } from '../../../utils/helpers';
-import type { NotificationType, UploaderTabs } from '../../../utils/types';
+import {
+  fileDownloadErrorCodes,
+  lastUploadedFileSummary,
+  sliamUploaderFileType,
+} from '../../../utils/helpers';
+import type { UploaderTabs } from '../../../utils/types';
+import { useDownloadExtract } from '../../../hooks/mutations/data-management/useDownloadExtract';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
 
 type PROPS = {
   dragable: React.ReactNode;
@@ -15,12 +22,6 @@ type PROPS = {
   next: () => void;
   prev: () => void;
   uploadSuccess: boolean | null;
-  downloadSummaryFile: (log: LogType, fileName: string) => void;
-  openNotificationWithIcon: (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => void;
   latestUploads: LogType[];
   cmapCheckbox: boolean;
   setCmapCheckbox: React.Dispatch<React.SetStateAction<boolean>>;
@@ -77,27 +78,27 @@ const CollapsibleHeader = ({
   }
   if (!inProgress && uploadSuccess === null && activeTab === id) {
     return (
-      <span className="rounded-full h-6 w-6 text-xs bg-ncr-brand-dark-teal text-white p-1 text-center">
+      <span className="rounded-full h-6 w-6 bg-ncr-brand-dark-teal text-white p-0.5 text-center">
         {id}
       </span>
     );
   }
   if (!inProgress && !uploadSuccess && activeTab === id) {
     return (
-      <span className="rounded-full h-6 w-6 text-xs bg-red-500 text-white p-1 text-center">
+      <span className="rounded-full h-6 w-6 bg-red-500 text-white p-0.5 text-center">
         x
       </span>
     );
   }
   if (!inProgress && uploadSuccess && activeTab === id) {
     return (
-      <span className="rounded-full h-6 w-6 text-xs bg-ncr-brand-dark-teal text-white p-1 text-center">
+      <span className="rounded-full h-6 w-6 bg-ncr-brand-dark-teal text-white p-0.5 text-center">
         ✓
       </span>
     );
   }
   return (
-    <span className="rounded-full h-6 w-6 text-xs text-gray-300 border border-solid !border-gray-300 p-1 text-center">
+    <span className="rounded-full h-6 w-6 text-gray-300 border border-solid !border-gray-300 p-0.5 text-center">
       {id}
     </span>
   );
@@ -110,12 +111,12 @@ const Uploader = ({
   next,
   prev,
   uploadSuccess,
-  downloadSummaryFile,
-  openNotificationWithIcon,
   latestUploads,
   cmapCheckbox,
   setCmapCheckbox,
 }: PROPS) => {
+  const { openNotificationWithIcon } = useNotificationWithIcon();
+  const downloadExtract = useDownloadExtract();
   const [activeTab, setActiveTab] = React.useState(['1']);
 
   const handleNext = () => {
@@ -158,15 +159,47 @@ const Uploader = ({
     return false;
   };
 
-  const handleDownloadSummaryFile = (
-    log: LogType,
-    fileName: string | undefined
-  ) => {
+  const handleDownloadSummaryFile = (log: LogType) => {
     if (
       log.progressStatus === SliamUploaderConstants.STATUS.COMPLETED ||
       log.progressStatus === SliamUploaderConstants.STATUS.FAILED
     ) {
-      downloadSummaryFile(log, fileName as string);
+      downloadExtract.mutate(
+        {
+          logId: log.id,
+          fileName: log.summaryFile,
+          fileType: 'summaryfile',
+        },
+        {
+          onSuccess: () =>
+            openNotificationWithIcon(
+              'success',
+              'Success',
+              'Download successful.'
+            ),
+          onError: (error) => {
+            const errorResponse =
+              error instanceof AxiosError ? error.response?.data?.text() : null;
+            const fileType = sliamUploaderFileType(log.fileType);
+            if (errorResponse) {
+              const errorMessage = fileDownloadErrorCodes(
+                JSON.parse(errorResponse)?.code
+              );
+              openNotificationWithIcon(
+                'error',
+                `${fileType} summary file error`,
+                errorMessage
+              );
+            } else {
+              openNotificationWithIcon(
+                'error',
+                `${fileType} summary file error`,
+                'An error occurred while downloading the file.'
+              );
+            }
+          },
+        }
+      );
     }
     if (log.progressStatus === SliamUploaderConstants.STATUS.IN_PROGRESS) {
       openNotificationWithIcon(
@@ -190,7 +223,7 @@ const Uploader = ({
         ghost
         defaultActiveKey={activeTab}
         accordion
-        expandIconPosition="end"
+        expandIconPlacement="end"
         activeKey={activeTab}
         className="sliamuploader-collapse"
         items={tabs.map(({ title, fileType }, i) => {
@@ -202,7 +235,7 @@ const Uploader = ({
           return {
             key: id,
             label: (
-              <div className="flex justify-start space-x-2">
+              <div className="flex justify-start gap-2 w-full">
                 <CollapsibleHeader
                   activeTab={activeTab[0]}
                   id={id}
@@ -210,46 +243,38 @@ const Uploader = ({
                   uploadSuccess={uploadSuccess}
                 />
                 <div className="flex flex-col self-center">
-                  <span
-                    className={`self-start ${
-                      currentStep !== i && `text-black/25`
-                    }`}
-                  >
-                    {title}
-                  </span>
-                  <div className="self-start text-xs flex space-x-1">
+                  <div className="flex gap-1 justify-start items-center">
+                    <span
+                      className={`self-start ${
+                        currentStep !== i && `text-black/25`
+                      }`}
+                    >
+                      {title}
+                    </span>
+                    {fileSummary.summaryFile && fileSummary.uploadedAt && (
+                      <>
+                        {currentStep === i && (
+                          <Button
+                            type="link"
+                            color="primary"
+                            className="p-0 !h-0"
+                            disabled={currentStep !== i}
+                            onClick={() =>
+                              handleDownloadSummaryFile(fileRecord)
+                            }
+                          >
+                            - Download
+                          </Button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <div className="self-start flex gap-1">
                     {!fileSummary.summaryFile && !fileSummary.uploadedAt && (
                       <span className="text-black/25">No file uploaded</span>
                     )}
                     {fileSummary.summaryFile && fileSummary.uploadedAt && (
                       <>
-                        {currentStep === i && (
-                          <>
-                            <Button
-                              type="link"
-                              color="primary"
-                              className="self-center text-xs p-0"
-                              disabled={currentStep !== i}
-                              onClick={() =>
-                                handleDownloadSummaryFile(
-                                  fileRecord,
-                                  fileSummary.summaryFile as string
-                                )
-                              }
-                            >
-                              Download
-                            </Button>
-                            <span
-                              className={`rounded-full ${
-                                currentStep === i
-                                  ? `bg-ncr-brand-dark-teal`
-                                  : `bg-black/25`
-                              }  h-1 w-1 self-center`}
-                            >
-                              &nbsp;
-                            </span>
-                          </>
-                        )}
                         <span
                           className={`self-center ${
                             currentStep === i

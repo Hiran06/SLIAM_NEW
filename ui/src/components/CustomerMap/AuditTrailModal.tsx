@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
-import { Button, Card, Empty, Input, Modal, Select, Table } from 'antd';
+import { Button, Card, Empty, Input, Modal, Select, Space } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 
 import './AuditTrail.scss';
-import AuditTrailService from '../../APIServices/AuditTrailService';
-import { useUserPreferences } from '../../Context/UserPreferencesProvider';
+import { useAuditLog } from '../../hooks/queries/customer-map/useAuditLog';
+import { useTableState } from '../../hooks/useTableState';
 import { type AuditTrailType } from '../../models/AuditTrailMap';
 import { type CustomerMapType } from '../../models/CustomerMap';
 import { convertDate } from '../../utils/ConvertDate';
 import ClearFilter from '../ClearFilter';
+import GenericTable from '../comman/GenericTable';
 
 type AuditTrailModalProps = {
   setAuditTrail: React.Dispatch<React.SetStateAction<boolean>>;
@@ -27,59 +27,43 @@ const AuditTrailModal = ({
 }: AuditTrailModalProps) => {
   const [searchField, setSearchField] = useState<string>('Select Field');
   const [searchValue, setSearchValue] = useState<string>('');
-  // const [customerMapData, setCustomerMapData] = useState(customerMap);
   const { Search } = Input;
-  const { Option } = Select;
 
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const [page, setPage] = React.useState(0);
-  const [pageSize, setPageSize] = React.useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
+  const tableState = useTableState();
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
   const [filters, setFilters] = useState('');
 
   // fetch data
-  const { data: auditLog, isLoading } = useQuery({
-    queryKey: ['audit-log-customer-map', page, pageSize, auditRecord, filters],
-    queryFn: () =>
-      AuditTrailService.getAuditLog(page, pageSize, auditRecord, filters),
-  });
-
-  const selectBefore = (
-    <div>
-      <Select
-        defaultValue="Select Field"
-        placeholder="Select Field"
-        value={searchField}
-        onChange={(e) => setSearchField(e)}
-        style={{ width: 200 }}
-        getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {searchFields?.map((item: { id: string; value: string }) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
-        })}
-      </Select>
-    </div>
+  const { data: auditLog, isLoading } = useAuditLog(
+    page,
+    pageSize,
+    auditRecord,
+    filters
   );
 
-  const tableRefresh = () => {
-    setPage(0);
-    setPageSize(defaultPageSize);
-  };
+  const selectBefore = (
+    <Select
+      variant="filled"
+      defaultValue="Select Field"
+      placeholder="Select Field"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+      style={{ width: 200 }}
+      getPopupContainer={(trigger) => trigger.parentElement}
+      className="border-ncr-brand-light-teal text-center"
+      options={searchFields?.map((item: { id: string; value: string }) => {
+        return { value: item.id, label: item.value };
+      })}
+    />
+  );
 
   const handleSearch = (e: any) => {
-    tableRefresh();
+    tableState.tableRefresh();
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
   const clearFilters = () => {
-    tableRefresh();
+    tableState.tableRefresh();
     setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
@@ -157,22 +141,15 @@ const AuditTrailModal = ({
       title: 'Execution Summary',
       key: 'executionSummary',
       render: (record: AuditTrailType) => (
-        <div className="flex flex-col w-72 whitespace-pre-wrap">
+        <div className="flex flex-col whitespace-pre-wrap">
           <span>{record.executionSummary}</span>
         </div>
       ),
     },
   ];
-  const handleChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
-  };
+
   return (
     <Modal
-      title="Audit Trail"
       open={auditTrail}
       onCancel={() => setAuditTrail(false)}
       afterClose={() => clearFilters()}
@@ -184,10 +161,10 @@ const AuditTrailModal = ({
         </Button>,
       ]}
     >
-      <Card>
-        <div className="search-bar">
+      <Card title={<span className="text-2xl font-normal">Audit Trail</span>}>
+        <Space.Compact className="w-full">
+          {selectBefore}
           <Search
-            addonBefore={selectBefore}
             placeholder="Search for Coverage, Quote Number, Execution Status, Uploaded By, Uploaded At"
             size="large"
             enterButton="Search"
@@ -201,31 +178,27 @@ const AuditTrailModal = ({
             }
             onChange={(e) => setSearchValue(e.target.value)}
           />
-        </div>
-        <br />
-        <Table
-          rowHoverable={false}
+        </Space.Compact>
+
+        <GenericTable<AuditTrailType>
           columns={columns}
           rowKey={(record) => record.id!}
           id="audit-trail"
           loading={isLoading}
           dataSource={auditLog?.data}
+          totalCount={Number(auditLog?.headers['x-total-count'])}
+          page={page}
+          pageSize={pageSize}
+          defaultPageSize={defaultPageSize}
+          onPageChange={tableState.handlePageChange}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={tableState.handleSort}
           locale={{
             emptyText: <Empty description="No audit log data" />,
           }}
-          onChange={handleChange}
-          className="audit-log-table"
-          pagination={{
-            defaultPageSize,
-            current: page + 1,
-            pageSize,
-            total: Number(auditLog?.headers['x-total-count']),
-            pageSizeOptions: ['20', '50', '100'],
-            showSizeChanger: {
-              showSearch: false,
-            },
-            hideOnSinglePage: false,
-          }}
+          className="audit-log-table mt-8"
+          scroll={{ x: 'max-content' }}
         />
       </Card>
     </Modal>

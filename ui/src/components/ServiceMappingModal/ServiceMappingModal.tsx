@@ -1,10 +1,7 @@
-import React, { useEffect } from 'react';
-
-import { useQuery } from '@tanstack/react-query';
-import { Modal, Button, Table, Tag, Card, Empty } from 'antd';
+import { Modal, Button, Table, Empty } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 
-import AssetService from '../../APIServices/AssetService';
+import { useAssetServiceMapping } from '../../hooks/queries/asset-list/useAssetServiceMapping';
 import { ServiceMappingType } from '../../models/ServiceMappingType';
 
 interface ServiceMappingModalProps {
@@ -27,31 +24,17 @@ type ServiceMapping = {
   serviceDescription: string;
 };
 
-const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
+const ServiceMappingModal = ({
   setMappingModal,
   mappingModal,
   assetClass,
   customerNbr,
   productId,
-}) => {
-  const { data: serviceMapping, isLoading: isLoadingServiceMapping } = useQuery(
-    {
-      queryKey: ['serviceMapping', customerNbr, assetClass, productId],
-      queryFn: () =>
-        AssetService.getAssetServiceMapping(assetClass, customerNbr, productId),
-      retryOnMount: true,
-      staleTime: 0,
-      throwOnError: true,
-      enabled: mappingModal && !!customerNbr && !!assetClass && !!productId,
-    }
-  );
+}: ServiceMappingModalProps) => {
+  const { data: serviceMapping, isLoading: isLoadingServiceMapping } =
+    useAssetServiceMapping(assetClass, customerNbr, productId, mappingModal);
 
   const columns: ColumnsType<ServiceMappingType> = [
-    /* {
-      title: 'Asset Class',
-      dataIndex: 'assetClass',
-      key: 'assetClass',
-    }, */
     {
       title: 'Service ID',
       dataIndex: 'serviceId',
@@ -83,24 +66,15 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
       key: 'coverage',
       align: 'right',
     },
-
-    /* {
-      title: 'Status',
-      dataIndex: 'isactive',
-      key: 'isactive',
-      render: (text) => {
-        return (
-          <Tag color={text ? 'green' : 'red'}>
-            {text ? 'Active' : 'Inactive'}
-          </Tag>
-        );
-      },
-    }, */
   ];
 
   return (
     <Modal
-      title="Asset Service Contracts Mapping"
+      title={
+        <span className="text-2xl font-normal">
+          Asset Service Contracts Mapping
+        </span>
+      }
       open={mappingModal}
       onCancel={() => setMappingModal(false)}
       destroyOnHidden
@@ -111,24 +85,25 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
         </Button>,
       ]}
     >
-      <Card>
-        <Table
-          rowHoverable={false}
-          columns={columns}
-          id="recent-uploads"
-          rowKey={(record) => record.id!}
-          dataSource={serviceMapping?.data}
-          loading={isLoadingServiceMapping}
-          pagination={false}
-          locale={{
-            emptyText: (
-              <Empty
-                description={`No Service Contracts available for this asset class: ${assetClass} with a customer number: ${customerNbr}`}
-              />
-            ),
-          }}
-        />
-      </Card>
+      <Table
+        bordered
+        rowHoverable={false}
+        columns={columns}
+        id="recent-uploads"
+        rowKey={(record) => record.id!}
+        dataSource={serviceMapping?.data}
+        loading={isLoadingServiceMapping}
+        pagination={false}
+        locale={{
+          emptyText: (
+            <Empty
+              description={`No Service Contracts available for this asset class: ${assetClass} with a customer number: ${customerNbr}`}
+            />
+          ),
+        }}
+        className="my-4"
+        size="middle"
+      />
     </Modal>
   );
 };

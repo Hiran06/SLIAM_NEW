@@ -204,7 +204,10 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   return (
     <Row className="h-full">
       <Col span={24}>
-        <Card title="Contracts" className="h-full">
+        <Card
+          title={<span className="text-2xl font-normal">Contracts</span>}
+          className="h-full"
+        >
           <div className="search-bar">
             <Search
               addonBefore={selectBefore}

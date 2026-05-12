@@ -1,9 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-unsafe-optional-chaining */
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Button, Space } from 'antd';
 import { useNavigate } from 'react-router-dom';
@@ -16,35 +11,45 @@ import useAuth from '../../../hooks/useAuth';
 import Loader from '../../Loader/Loader';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 
+const assetActions = [
+  {
+    title: 'Auto Updates',
+    filter: 'autoUpdated=true',
+    color: '#096dd9',
+  },
+  {
+    title: 'Auto Moved',
+    filter: 'autoMoved=true',
+    color: '#389e0d',
+  },
+  {
+    title: 'Action Required',
+    filter: 'actionRequired=true',
+    color: '#d4b106',
+  },
+  {
+    title: 'Total',
+    filter: '',
+    color: '#616161',
+  },
+];
+
 const NCRClientHome = () => {
   const { auth } = useAuth();
   const { singleClient, id } = useClient();
-  const [activeTitle, setActiveTitle] = useState('Auto Updates');
-  const [tableFilter, setTableFilter] = useState('autoUpdated=true');
+  const [activeAction, setActiveAction] = useState(0);
   const navigate = useNavigate();
   const { location } = window;
-  const [tableTitle, setTableTitle] = useState('Auto Updates Assets');
-  // const [customerData, setCustomerData] = useState<CustomerType>();
+
   const lastSegment = location.pathname.split('/').pop();
 
-  // const fetchAssetByStatus = async (status: string) => {
-  //   axiosPrivate({
-  //     method: 'GET',
-  //     url: `assets?customerId=${id}&${status}`,
-  //   })
-  //     .then((response: any) => {
-  //       if (status === 'status=PendingApproval') {
-  //         setAssetPending(response.headers['x-total-count']);
-  //       }
-  //     })
-  //     .catch((error: any) => {
-  //       console.log(error);
-  //     });
-  // };
-  //
-  // useEffect(() => {
-  //   fetchAssetByStatus('status=PendingApproval');
-  // }, []);
+  const getAssetCount = (title: string) => {
+    if (title === 'Auto Updates') return singleClient?.autoUpdatedAssetCount;
+    if (title === 'Auto Moved') return singleClient?.autoMovedAssetCount;
+    if (title === 'Action Required')
+      return singleClient?.actionRequiredAssetCount;
+    return singleClient?.assetCount || 0;
+  };
 
   const getSingleAssetView = (assetID: string) => {
     if (auth?.roles.includes(UserRole.ncrUser) && lastSegment === 'overview') {
@@ -58,114 +63,45 @@ const NCRClientHome = () => {
     }
   };
 
-  const setTableFilterByStatus = (status: { value: string; name: string }) => {
-    setTableFilter(status.name);
-    setTableTitle(status.value);
-  };
-
-  if (!singleClient) {
-    return <Loader location="customer-overview" />;
-  }
-
   return (
-    <>
-      <div className="mt-4 mb-2 customer-overview flex justify-end">
+    <div className="bg-white p-4 rounded-xl">
+      <div className="mb-2 customer-overview flex justify-end">
         <Space.Compact>
-          <Button
-            size="large"
-            className={`flex justify-start align-middle !rounded-l-md ${
-              activeTitle === 'Auto Updates'
-                ? '!border !border-solid !border-[#096dd9]'
-                : ''
-            }`}
-            onClick={() => {
-              setTableFilterByStatus({
-                value: 'Auto Update Assets',
-                name: 'autoUpdated=true',
-              });
-              setActiveTitle('Auto Updates');
-            }}
-          >
-            <span className="self-center">Auto Updates </span>
-            <span className="self-center mx-2 text-ncr-brand-dark-teal px-3 py-1 text-md rounded-md bg-ncr-brand-light-teal text-center">
-              {singleClient?.autoUpdatedAssetCount === undefined
-                ? 0
-                : singleClient?.autoUpdatedAssetCount}
-            </span>
-          </Button>
-          <Button
-            size="large"
-            className={`flex justify-start align-middle !ml-0 ${
-              activeTitle === 'Auto Moved'
-                ? '!border !border-solid !border-[#389e0d]'
-                : ''
-            }`}
-            onClick={() => {
-              setTableFilterByStatus({
-                value: 'Auto Moved Assets',
-                name: 'autoMoved=true',
-              });
-              setActiveTitle('Auto Moved');
-            }}
-          >
-            <span className="self-center">Auto Moved </span>
-            <span className="self-center mx-2 text-ncr-brand-dark-teal px-3 py-1 text-md rounded-md bg-ncr-brand-light-teal text-center">
-              {singleClient?.autoMovedAssetCount === undefined
-                ? 0
-                : singleClient?.autoMovedAssetCount}
-            </span>
-          </Button>
-          <Button
-            size="large"
-            className={`flex justify-start align-middle !ml-0 ${
-              activeTitle === 'Action Required'
-                ? '!border !border-solid !border-[#d4b106]'
-                : ''
-            }`}
-            onClick={() => {
-              setTableFilterByStatus({
-                value: 'Action Required Assets',
-                name: 'actionRequired=true',
-              });
-              setActiveTitle('Action Required');
-            }}
-          >
-            <span className="self-center">Action Required </span>
-            <span className="self-center mx-2 text-ncr-brand-dark-teal px-3 py-1 text-md rounded-md bg-ncr-brand-light-teal text-center">
-              {singleClient?.actionRequiredAssetCount === undefined
-                ? 0
-                : singleClient?.actionRequiredAssetCount}
-            </span>
-          </Button>
-          <Button
-            size="large"
-            className={`flex justify-start align-middle !rounded-r-md !ml-0 ${
-              activeTitle === 'Total'
-                ? '!border !border-solid !border-ncr-brand-gray-700'
-                : ''
-            }`}
-            onClick={() => {
-              setTableFilterByStatus({
-                value: 'All Assets',
-                name: '',
-              });
-              setActiveTitle('Total');
-            }}
-          >
-            <span className="self-center">Total</span>
-            <span className="self-center mx-2 text-ncr-brand-dark-teal px-3 py-1 text-md rounded-md bg-ncr-brand-light-teal text-center">
-              {singleClient?.assetCount || 0}
-            </span>
-          </Button>
+          {assetActions.map((action, index) => (
+            <Button
+              key={action.title}
+              size="middle"
+              className={`flex justify-start align-middle ${
+                activeAction === index ? '!border !border-solid' : ''
+              } ${index === 0 ? '!rounded-l-md' : ''} ${
+                index === assetActions.length - 1 ? '!rounded-r-md' : ''
+              } !ml-0`}
+              style={
+                activeAction === index ? { borderColor: action.color } : {}
+              }
+              onClick={() => {
+                setActiveAction(index);
+              }}
+            >
+              <span className="self-center">{action.title} </span>
+              <span
+                className="self-center mx-2 text-center"
+                style={{ color: action.color }}
+              >
+                ({getAssetCount(action.title)})
+              </span>
+            </Button>
+          ))}
         </Space.Compact>
       </div>
       <NCRAssetTable
-        tableTitle={tableTitle}
+        tableTitle={assetActions[activeAction].title}
         tableAction={getSingleAssetView}
         isCustomer
-        tableFilter={tableFilter}
+        tableFilter={assetActions[activeAction].filter}
+        customerID={id}
       />
-    </>
+    </div>
   );
 };
 

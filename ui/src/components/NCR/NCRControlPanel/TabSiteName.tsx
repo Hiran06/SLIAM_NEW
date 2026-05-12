@@ -1,58 +1,33 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-nested-ternary */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { CloseCircleOutlined, SnippetsFilled } from '@ant-design/icons';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Button,
-  Card,
-  Col,
-  Empty,
-  Modal,
-  notification,
-  Tag,
-  Tooltip,
-} from 'antd';
-import Table, { ColumnsType } from 'antd/es/table';
+import { useQueryClient } from '@tanstack/react-query';
+import { Button, Modal, notification, Tag, Tooltip } from 'antd';
+import { ColumnsType } from 'antd/es/table';
 
 import ControlPanelStatusFilter from './ControlPanelStatusFilter';
 import { filterMapSiteName, statusFilterMap } from './FilterNameConstants';
 import SiteNameExport from './SiteNamExport';
 import TableSiteNameColFilter from './TableSiteNameColFilter';
-import {
-  getAllSiteNameRows,
-  getSiteNameStatusCount,
-} from '../../../APIServices/ControlPanelServices';
-import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
+import { useSiteNameRows } from '../../../hooks/queries/control-panel/useSiteNameRows';
+import { useSiteNameStatusCount } from '../../../hooks/queries/control-panel/useSiteNameStatusCount';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
+import { useTableState } from '../../../hooks/useTableState';
 import ControlPanelSiteName from '../../../models/ControlPanelSiteNameType';
 import { formatAddressString } from '../../../utils/helpers';
-import { NotificationType, StatusCountsType } from '../../../utils/types';
-import TableCustomSorter from '../../comman/TableCustomSorter';
-import Loader from '../../Loader/Loader';
+import { StatusCountsType } from '../../../utils/types';
+import GenericTable, { sortableTitle } from '../../comman/GenericTable';
 
 const TabSiteName = () => {
-  const [api, contextHolder] = notification.useNotification();
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-      duration: 20,
-    });
-  };
+  const [, contextHolder] = notification.useNotification();
+
   const queryClient = useQueryClient();
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
+  const tableState = useTableState({
+    defaultSortBy: 'updateRequestTimestamp',
+    defaultSortOrder: 'desc',
+  });
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
   const [statusFilter, setStatusFilter] = useState<
     | ''
     | 'Completed'
@@ -62,9 +37,6 @@ const TabSiteName = () => {
     | 'AssetDeleted'
     | 'SiteDeleted'
   >('');
-
-  const [sortBy, setSortBy] = useState<string>('updateRequestTimestamp');
-  const [sortOrder, setSortOrder] = useState<string>('desc');
 
   const [siteNameRowNote, setSiteNameRowNote] = useState<string>('');
 
@@ -78,49 +50,21 @@ const TabSiteName = () => {
   const {
     data: siteNameRows,
     refetch: siteNameRowsRefetch,
-    isPending: siteNameRowsPending,
-  } = useQuery({
-    queryKey: [
-      'site-name-rows',
-      page,
-      pageSize,
-      multipleFilters,
-      statusFilter,
-      sortBy,
-      sortOrder,
-    ],
-    queryFn: async () =>
-      getAllSiteNameRows(
-        page,
-        pageSize,
-        multipleFilters,
-        statusFilter,
-        sortBy,
-        sortOrder
-      ),
-  });
+    isLoading: siteNameRowsLoading,
+  } = useSiteNameRows(
+    page,
+    pageSize,
+    multipleFilters,
+    statusFilter,
+    sortBy,
+    sortOrder
+  );
 
-  const { data: siteNameStatusCount } = useQuery({
-    queryKey: ['site-name-status-count'],
-    queryFn: async () => getSiteNameStatusCount(),
-  });
-
-  const tableRefresh = () => {
-    setPage(0);
-    setPageSize(defaultPageSize);
-  };
-
-  const handleChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
-  };
+  const { data: siteNameStatusCount } = useSiteNameStatusCount();
 
   const clearFilters = () => {
     queryClient.invalidateQueries({ queryKey: ['site-name-rows'] });
-    tableRefresh();
+    tableState.tableRefresh();
     setMultipleFilters(null);
     siteNameRowsRefetch();
   };
@@ -130,44 +74,17 @@ const TabSiteName = () => {
   }, [statusFilter]);
 
   const handleSort = (column: string) => {
-    if (sortBy === column && sortOrder === '') {
-      setSortOrder('desc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'desc') {
-      setSortOrder('asc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'asc') {
-      setSortBy('updateRequestTimestamp');
-      setSortOrder('desc');
-      return;
-    }
-    if (sortBy !== column) {
-      setSortBy(column);
-      setSortOrder('desc');
-      return;
-    }
-    if (multipleFilters === null) {
-      tableRefresh();
-    }
+    tableState.handleSort(column);
   };
 
   const columns: ColumnsType<ControlPanelSiteName> = [
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('customerNbr')}
-        >
-          <TableCustomSorter
-            title="Customer No."
-            sortOrder={sortOrder}
-            column="customerNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Customer No.',
+        'customerNbr',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       dataIndex: 'customerNbr',
       key: 'customerNbr',
@@ -181,19 +98,12 @@ const TabSiteName = () => {
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('customerName')}
-        >
-          <TableCustomSorter
-            title="Customer Name"
-            sortOrder={sortOrder}
-            column="customerName"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Customer Name',
+        'customerName',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       dataIndex: 'customerName',
       key: 'customerName',
@@ -207,16 +117,7 @@ const TabSiteName = () => {
         ),
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('siteId')}>
-          <TableCustomSorter
-            title="Site ID"
-            sortOrder={sortOrder}
-            column="siteId"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: sortableTitle('Site ID', 'siteId', sortBy, sortOrder, handleSort),
       dataIndex: 'siteId',
       key: 'siteId',
       render: (_, record: ControlPanelSiteName) => {
@@ -232,15 +133,12 @@ const TabSiteName = () => {
         ),
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
-          <TableCustomSorter
-            title="Address, City, State"
-            sortOrder={sortOrder}
-            column="address"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Address, City, State',
+        'address',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       dataIndex: 'addressLine1',
       key: 'addressLine1',
@@ -262,19 +160,12 @@ const TabSiteName = () => {
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('oldSiteName')}
-        >
-          <TableCustomSorter
-            title="Current Site Name"
-            sortOrder={sortOrder}
-            column="oldSiteName"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Current Site Name',
+        'oldSiteName',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       dataIndex: 'oldSiteName',
       key: 'oldSiteName',
@@ -295,19 +186,12 @@ const TabSiteName = () => {
       },
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('newSiteName')}
-        >
-          <TableCustomSorter
-            title="Requested Site Name"
-            sortOrder={sortOrder}
-            column="newSiteName"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Requested Site Name',
+        'newSiteName',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       dataIndex: 'newSiteName',
       key: 'newSiteName',
@@ -328,19 +212,12 @@ const TabSiteName = () => {
       },
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('updateRequestTimestamp')}
-        >
-          <TableCustomSorter
-            title="Requested Date"
-            sortOrder={sortOrder}
-            column="updateRequestTimestamp"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Requested Date',
+        'updateRequestTimestamp',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       dataIndex: 'updateRequestTimestamp',
       key: 'updateRequestTimestamp',
@@ -354,19 +231,12 @@ const TabSiteName = () => {
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('updateRequestedBy')}
-        >
-          <TableCustomSorter
-            title="Requester"
-            sortOrder={sortOrder}
-            column="updateRequestedBy"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Requester',
+        'updateRequestedBy',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       dataIndex: 'updateRequestedBy',
       key: 'updateRequestedBy',
@@ -380,19 +250,12 @@ const TabSiteName = () => {
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('updateCompleteTimestamp')}
-        >
-          <TableCustomSorter
-            title="Completed Date"
-            sortOrder={sortOrder}
-            column="updateCompleteTimestamp"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Completed Date',
+        'updateCompleteTimestamp',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       dataIndex: 'updateCompleteTimestamp',
       key: 'updateCompleteTimestamp',
@@ -406,22 +269,12 @@ const TabSiteName = () => {
         ),
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('status')}>
-          <TableCustomSorter
-            title="Status"
-            sortOrder={sortOrder}
-            column="status"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: sortableTitle('Status', 'status', sortBy, sortOrder, handleSort),
       key: `status`,
       dataIndex: `status`,
       render: (_, record: ControlPanelSiteName) => (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           <Tag
-            bordered
             color={`${
               record.status === 'Completed'
                 ? 'green'
@@ -470,117 +323,68 @@ const TabSiteName = () => {
     },
   ];
 
-  if (siteNameRowsPending) {
-    return (
-      <div className="h-[calc(100vh-400px)]">
-        <Loader />
-      </div>
-    );
-  }
-
   return (
-    <>
+    <div className="bg-white p-4 rounded-xl">
       {contextHolder}
-      <Col span={24}>
-        <Card className="h-full service-tag-card">
-          <div className="flex flex-col gap-4">
-            <div className="flex justify-end">
-              <ControlPanelStatusFilter
-                statusFilter={statusFilter}
-                setStatusFilter={setStatusFilter}
-                statusCount={siteNameStatusCount?.data as StatusCountsType}
+      <div className="flex flex-col gap-4">
+        <div className="flex justify-end">
+          <ControlPanelStatusFilter
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            statusCount={siteNameStatusCount?.data as StatusCountsType}
+          />
+        </div>
+        <GenericTable<ControlPanelSiteName>
+          columns={columns}
+          dataSource={siteNameRows?.data}
+          rowKey={(record) => record.id!}
+          totalCount={Number(siteNameRows?.headers['x-total-count']) || 0}
+          loading={siteNameRowsLoading}
+          page={page}
+          pageSize={pageSize}
+          defaultPageSize={defaultPageSize}
+          onPageChange={tableState.handlePageChange}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={handleSort}
+          filterChips={{
+            multipleFilters,
+            onClearFilter: handleClearSingleFilter,
+            onClearAll: handleClearAll,
+            formatLabel: (key) => filterMapSiteName.get(key),
+            formatValue: (key, value) => {
+              if (value === 'PendingSync') return 'Pending Sync';
+              if (key === 'recentlyUpdated') return 'Recently Updated';
+              return value;
+            },
+          }}
+          footer={
+            Number(siteNameRows?.headers['x-total-count']) > 0 ? (
+              <SiteNameExport
+                multipleFilters={multipleFilters}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                status={statusFilter === '' ? undefined : statusFilter}
               />
-            </div>
-            <div className="flex justify-start items-center pt-1 gap-4 h-auto">
-              <div className="flex gap-2 justify-start items-center">
-                {multipleFilters &&
-                  multipleFilters.map((filter) => {
-                    return (
-                      <Button
-                        type="link"
-                        key={filter.searchKey}
-                        className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
-                      >
-                        <span className="capitalize text-sm">
-                          {filterMapSiteName.get(filter.searchKey)}:
-                        </span>
-                        <span className="pl-2 capitalize font-semibold">
-                          {filter.searchValue === 'PendingSync' &&
-                            'Pending Sync'}
-                          {filter.searchKey === 'recentlyUpdated' &&
-                            'Recently Updated'}
-                          {filter.searchKey !== 'recentlyUpdated' &&
-                            filter.searchValue !== 'PendingSync' &&
-                            filter.searchValue}
-                        </span>
-                        <CloseCircleOutlined
-                          onClick={() =>
-                            handleClearSingleFilter(filter.searchKey)
-                          }
-                        />
-                      </Button>
-                    );
-                  })}
-              </div>
-              <div className="flex gap-2 self-center">
-                {multipleFilters && multipleFilters.length > 1 && (
-                  <Button type="primary" onClick={handleClearAll}>
-                    <span className="capitalize font-semibold text-xs">
-                      Clear All
-                    </span>
-                    <CloseCircleOutlined onClick={() => handleClearAll()} />
-                  </Button>
-                )}
-              </div>
-            </div>
-            <div>
-              <Table
-                rowHoverable={false}
-                columns={columns}
-                rowKey={(record) => record.id!}
-                dataSource={siteNameRows?.data}
-                onChange={handleChange}
-                locale={{
-                  emptyText: <Empty description="No data" />,
-                }}
-                pagination={{
-                  defaultPageSize,
-                  current: page + 1,
-                  pageSize,
-                  total: Number(siteNameRows?.headers['x-total-count']) || 0,
-                  pageSizeOptions: ['20', '50', '100'],
-                  showSizeChanger: {
-                    showSearch: false,
-                  },
-                  hideOnSinglePage: false,
-                }}
-              />
-              {Number(siteNameRows?.headers['x-total-count']) > 0 && (
-                <SiteNameExport
-                  multipleFilters={multipleFilters}
-                  sortBy={sortBy}
-                  sortOrder={sortOrder}
-                  status={statusFilter === '' ? undefined : statusFilter}
-                />
-              )}
-            </div>
-          </div>
-        </Card>
-      </Col>
+            ) : undefined
+          }
+        />
+      </div>
+
       <Modal
-        title={<span className="text-base">Notes:</span>}
+        title={<span className="text-2xl font-normal">Notes</span>}
         open={!!siteNameRowNote}
         onCancel={() => setSiteNameRowNote('')}
         onOk={() => setSiteNameRowNote('')}
-        closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
         cancelButtonProps={{ style: { display: 'none' } }}
         keyboard={false}
-        maskClosable={false}
+        closeIcon={null}
+        mask={{ closable: true }}
         destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">{siteNameRowNote}</div>
       </Modal>
-    </>
+    </div>
   );
 };
 

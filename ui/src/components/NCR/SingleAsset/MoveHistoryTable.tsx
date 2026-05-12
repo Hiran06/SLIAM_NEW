@@ -11,6 +11,7 @@ import { FilterValue } from 'antd/lib/table/interface';
 import { AssetMoveHistoryType } from '../../../models/AssetMoveHistoryType';
 import { AssetType } from '../../../models/AssetType';
 import { SiteType } from '../../../models/SiteType';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -22,7 +23,6 @@ interface TableParams {
 interface tableDataProps {
   currentTableData?: AssetType;
   pastTableData: AssetMoveHistoryType[];
-  reconData: SiteType[];
   columnParams?: ColumnsType<SiteType>;
   isLoading?: boolean;
 }
@@ -30,16 +30,16 @@ interface tableDataProps {
 const MoveHistoryTable: React.FC<tableDataProps> = ({
   currentTableData,
   pastTableData,
-  reconData,
   columnParams,
   isLoading,
 }) => {
-  const [tableParams, setTableParams] = useState<TableParams>({
+  const { pageSize: defaultPageSize } = useUserPreferences();
+  const tableParams = {
     pagination: {
       current: 1,
-      pageSize: 10,
+      pageSize: defaultPageSize,
     },
-  });
+  };
 
   const getTableData = () => {
     const newTableData = [];
@@ -261,40 +261,44 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   ];
 
   return (
-    <Row>
-      <Col span={24}>
-        <div title="Current Site" className="p-4">
-          <h4 className="font-semibold my-2 text-xl">Current Site</h4>
-          <Table
-            rowHoverable={false}
-            columns={columnParams || columns}
-            rowKey={(record) => record.id}
-            dataSource={[currentTableData]}
-            pagination={false}
-            loading={isLoading}
-            locale={{
-              emptyText: <Empty description="No location data" />,
-            }}
-          />
-        </div>
-        <div title="Geotag History" className=" p-4">
-          <h4 className="font-semibold my-2 text-xl">Geotag History</h4>
-          <Table
-            rowHoverable={false}
-            columns={columnsHistory}
-            rowKey={(record) => record?.id}
-            dataSource={getTableData()}
-            pagination={tableParams.pagination}
-            loading={isLoading}
-            locale={{
-              emptyText: (
-                <Empty description="No history associated with this asset" />
-              ),
-            }}
-          />
-        </div>
-      </Col>
-    </Row>
+    <div className="py-4 flex flex-col gap-12">
+      <div title="Current Site">
+        <h4 className="text-lg font-normal">Current Site</h4>
+        <Table
+          size="middle"
+          bordered
+          rowHoverable={false}
+          columns={columnParams || columns}
+          rowKey={(record) => record.id}
+          dataSource={[currentTableData]}
+          pagination={false}
+          loading={isLoading}
+          locale={{
+            emptyText: <Empty description="No location data" />,
+          }}
+          className="mt-4"
+        />
+      </div>
+      <div title="Geotag History">
+        <h4 className="text-lg font-normal">Geotag History</h4>
+        <Table
+          size="middle"
+          bordered
+          rowHoverable={false}
+          columns={columnsHistory}
+          rowKey={(record) => record?.id}
+          dataSource={getTableData()}
+          pagination={tableParams.pagination}
+          loading={isLoading}
+          locale={{
+            emptyText: (
+              <Empty description="No history associated with this asset" />
+            ),
+          }}
+          className="mt-4"
+        />
+      </div>
+    </div>
   );
 };
 

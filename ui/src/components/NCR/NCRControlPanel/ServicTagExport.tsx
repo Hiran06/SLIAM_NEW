@@ -6,6 +6,7 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { formatDateToDdMmYyyyHhMmSs } from '../../../utils/ConvertDate';
 import { generateSearchQuery } from '../../../utils/helpers';
 import { MultiFilters } from '../../../utils/types';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
 
 interface ServiceTagExportProps {
   multipleFilters: MultiFilters[] | null; // Adjust type as needed
@@ -20,6 +21,7 @@ const ServiceTagExport = ({
   sortOrder,
   status,
 }: ServiceTagExportProps) => {
+  const { openNotificationWithIcon } = useNotificationWithIcon();
   const axiosPrivate = useAxiosPrivate();
   const downloadCSV = async () => {
     try {
@@ -55,7 +57,7 @@ const ServiceTagExport = ({
       link.click();
       document.body.removeChild(link);
     } catch (error) {
-      console.error('Error downloading CSV:', error);
+      openNotificationWithIcon('error', 'Error', 'Failed to download CSV');
     }
   };
   return (

@@ -12,11 +12,10 @@ export default class AssetService {
     sortOrder?: string
   ) {
     return axiosPrivate({
-      url: `/assets?${isCustomer ? `customerId=${customerId}&` : ''}${
-        filters ? `${filters}` : ''
-      }`,
+      url: `/assets?${filters ? `${filters}` : ''}`,
       method: 'GET',
       params: {
+        customerId: isCustomer ? customerId : '',
         page,
         size,
         sortBy,

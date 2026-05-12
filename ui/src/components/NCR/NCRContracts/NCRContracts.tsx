@@ -6,20 +6,22 @@ import './NCRContracts.scss';
 
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
-const ClientContracts: React.FC = () => {
+const NCRContracts: React.FC = () => {
   return (
-    <Row gutter={16}>
-      <Col span={24}>
-        <NCRContractsTable
-          searchFields={[
-            { id: 'contractModifier', value: 'Contract Modifier' },
-            { id: 'status', value: 'Status' },
-            { id: 'customerNbr', value: 'Customer Number' },
-          ]}
-        />
-      </Col>
-    </Row>
+    <>
+      <div className="flex flex-col mb-6 mt-4">
+        <h1 className="text-3xl w-auto">Contracts</h1>
+        {/* <p>Explore customers and auto updated assets at a glance.</p> */}
+      </div>
+      <NCRContractsTable
+        searchFields={[
+          { id: 'contractModifier', value: 'Contract Modifier' },
+          { id: 'status', value: 'Status' },
+          { id: 'customerNbr', value: 'Customer Number' },
+        ]}
+      />
+    </>
   );
 };
 
-export default ClientContracts;
+export default NCRContracts;

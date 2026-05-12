@@ -1,109 +1,60 @@
-import React, { useEffect, useState } from 'react';
-
 import {
   DownloadOutlined,
   FileTextOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Card,
-  Button,
-  Col,
-  Row,
-  Table,
-  Tag,
-  Tooltip,
-  notification,
-  Alert,
-  Empty,
-} from 'antd';
+import { Card, Button, Col, Row, Tag, Empty } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 
-import CSVService from '../../../APIServices/CSVService';
-import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { AxiosError } from 'axios';
 import { LogType } from '../../../models/LogType';
 import {
   convertDate,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
-import { AxiosError } from 'axios';
+import { useRequestExtractReport } from '../../../hooks/mutations/data-management/useRequestExtractReport';
+import { useDownloadExtract } from '../../../hooks/mutations/data-management/useDownloadExtract';
+import { useRecentReports } from '../../../hooks/queries/data-management/useRecentReports';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
+import { useTableState } from '../../../hooks/useTableState';
+import GenericTable from '../../comman/GenericTable';
 
-type recentDownloadsType = {
-  name: string;
-  fileData: any;
-};
-interface DownloaderProps {
-  tab?: string;
-}
+const Reporting = () => {
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
 
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+  const tableState = useTableState();
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
 
-const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const axiosPrivate = useAxiosPrivate();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
-  const [total, setTotal] = useState('0');
-  const [api, contextHolder] = notification.useNotification();
-  const [requestId, setRequestId] = useState<any>('');
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-      duration: 20,
-    });
-  };
+  const requestExtract = useRequestExtractReport();
+  const downloadExtract = useDownloadExtract();
 
   const {
     data: recentReports,
     isLoading,
     refetch: recallRecentReports,
-  } = useQuery({
-    queryKey: ['recentReports', page, pageSize],
-    queryFn: () =>
-      CSVService.getDownloadLogs(
-        page,
-        pageSize,
-        '&fileType=new_scan_site_report'
-      )
-        .then((response) => {
-          setTotal(response.headers['x-total-count']);
-          return response.data.filter((log: LogType) => {
-            return log.id !== requestId.logId;
-          });
-        })
-        .then((response) => {
-          return response;
-        }),
-  });
+    isPending,
+  } = useRecentReports(page, pageSize, 'new_scan_site_report');
 
-  const requestExtract = () => {
-    axiosPrivate({
-      method: 'GET',
-      url: `/impex/export/unknown-site-geo-scan-report`,
-    })
-      .then((response) => {
-        setRequestId(response.data.logId);
+  const requestSiteReport = () => {
+    const progressStatus = recentReports?.data[0]?.progressStatus;
+    if (progressStatus === 'InProgress' || progressStatus === 'NonStarted') {
+      openNotificationWithIcon(
+        'info',
+        'Info',
+        'A data extract is already in progress. Please wait for it to complete before requesting a new extract.'
+      );
+      return;
+    }
+    requestExtract.mutate(undefined, {
+      onSuccess: () => {
         recallRecentReports();
         openNotificationWithIcon(
           'success',
           'Success',
           'Site report requested successfully, extract may take a while to complete.'
         );
-        return response.data;
-      })
-      .catch((error) => {
+      },
+      onError: (error) => {
         if (
           error instanceof AxiosError &&
           error.response &&
@@ -113,38 +64,17 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
             'error',
             'Error',
             error.response.data.message ||
-            'Upload/ Automation in Progress. Please wait for it to complete.'
+              'Upload/ Automation in Progress. Please wait for it to complete.'
+          );
+        } else {
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            'An unexpected error occurred. Please try again.'
           );
         }
-      });
-  };
-
-  const downloadExtract = (logId: string, fileName: string) => {
-    axiosPrivate({
-      method: 'GET',
-      url: `/impex/import/logs/${logId}/srcfile`,
-      responseType: 'blob',
-    })
-      .then((response) => {
-        const downloadUrl = window.URL.createObjectURL(
-          new Blob([response.data])
-        );
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.setAttribute('download', fileName); // any other extension
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        openNotificationWithIcon('success', 'Success', 'Download successful.');
-      })
-      .catch((error) => {
-        openNotificationWithIcon(
-          'error',
-          'Error',
-          'Download failed, some files may be archived and not available for download anymore.'
-        );
-        console.log(error, 'error');
-      });
+      },
+    });
   };
 
   const columns: ColumnsType<LogType> = [
@@ -246,8 +176,29 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
           return (
             <Button
               onClick={() => {
-                downloadExtract(record.id, record.summaryFile);
+                downloadExtract.mutate(
+                  {
+                    logId: record.id,
+                    fileName: record.summaryFile,
+                    fileType: 'srcfile',
+                  },
+                  {
+                    onSuccess: () =>
+                      openNotificationWithIcon(
+                        'success',
+                        'Success',
+                        'Download successful.'
+                      ),
+                    onError: () =>
+                      openNotificationWithIcon(
+                        'error',
+                        'Error',
+                        'Download failed, some files may be archived and not available for download anymore.'
+                      ),
+                  }
+                );
               }}
+              disabled={!record.summaryFile && downloadExtract.isPending}
             >
               <DownloadOutlined />
             </Button>
@@ -258,27 +209,20 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
     },
   ];
 
-  const handleChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
-  };
-
   return (
-    <Row gutter={20}>
-      {contextHolder}
-      <Col lg={24} xl={6}>
-        <Card
-          title="Request Potential Site Report"
-          className="downloader-container"
-        >
-          <div>
+    <div className="bg-white rounded-xl p-4">
+      <Row gutter={20}>
+        {contextHolder}
+        <Col lg={24} xl={7}>
+          <Card
+            title="Request Potential Site Report"
+            className="downloader-container"
+          >
             <Button
-              onClick={() => requestExtract()}
+              onClick={() => requestSiteReport()}
               className="download-item"
               type="link"
+              disabled={requestExtract.isPending}
             >
               <div className="icon-box">
                 <FileTextOutlined />
@@ -290,43 +234,46 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
                 <SwapOutlined />
               </div>
             </Button>
-          </div>
-        </Card>
-      </Col>
-      <Col lg={24} xl={18}>
-        <Card
-          title="Reports"
-          style={{ marginBottom: 22 }}
-          extra={
-            <Button type="primary" onClick={() => recallRecentReports()}>
-              Refresh
-            </Button>
-          }
-        >
-          <Table
-            rowHoverable={false}
-            columns={columns}
-            loading={isLoading}
-            dataSource={recentReports}
-            rowKey={(record) => record.id!}
-            onChange={handleChange}
-            locale={{
-              emptyText: <Empty description="No Reports" />,
-            }}
-            pagination={{
-              defaultPageSize,
-              total: Number(total),
-              pageSize,
-              pageSizeOptions: ['20', '50', '100'],
-              showSizeChanger: {
-                showSearch: false,
-              },
-              hideOnSinglePage: false,
-            }}
-          />
-        </Card>
-      </Col>
-    </Row>
+          </Card>
+        </Col>
+        <Col lg={24} xl={17}>
+          <Card
+            title="Reports"
+            style={{ marginBottom: 22 }}
+            extra={
+              <Button
+                type="primary"
+                onClick={() => recallRecentReports()}
+                loading={isLoading}
+                disabled={isPending}
+              >
+                Refresh
+              </Button>
+            }
+          >
+            <GenericTable<LogType>
+              columns={columns}
+              loading={isLoading}
+              dataSource={recentReports?.data || []}
+              rowKey={(record) => record.id!}
+              totalCount={Number(
+                recentReports?.headers?.['x-total-count'] || 0
+              )}
+              page={page}
+              pageSize={pageSize}
+              defaultPageSize={defaultPageSize}
+              onPageChange={tableState.handlePageChange}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              onSort={tableState.handleSort}
+              locale={{
+                emptyText: <Empty description="No Reports" />,
+              }}
+            />
+          </Card>
+        </Col>
+      </Row>
+    </div>
   );
 };
 

@@ -1,8 +1,4 @@
-/* eslint-disable react/no-unused-prop-types */
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-import React, { useEffect, useState } from 'react';
-
-import { Button, Row, Col, Card, Table, Tag, Empty } from 'antd';
+import { Button, Row, Col, Table, Tag, Empty } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,28 +7,23 @@ import { ContractType } from '../../../models/ContractType';
 
 interface tableDataProps {
   tableData?: ContractType[];
-  searchFields?: { id: string; value: string }[];
   isCustomer?: boolean;
-  assetId?: string;
   customerId?: string;
 }
 
-const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
+const NCRAssetsContractsTable = ({
   tableData,
-  searchFields,
   isCustomer,
-  assetId,
   customerId,
-}) => {
-  const [data, setData] = useState<ContractType[]>(tableData!);
+}: tableDataProps) => {
   const { auth } = useAuth();
 
   const navigate = useNavigate();
 
   const getSingleContractView = (contractID: string) => {
-    if (isCustomer && auth.roles.includes('ncr-user')) {
+    if (isCustomer && auth.roles.includes('ncr-admin')) {
       localStorage.setItem('customer', customerId!);
-      navigate(`/ncr-user/customers/${customerId}/contracts/${contractID}`);
+      navigate(`/ncr/customers/${customerId}/contracts/${contractID}`);
     } else if (
       auth.roles.includes('ncr-admin') ||
       auth.roles.includes('ncr-user')
@@ -42,10 +33,6 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
       navigate(`/dashboard/contracts/${contractID}`);
     }
   };
-
-  useEffect(() => {
-    setData(tableData!);
-  }, [tableData, assetId]);
 
   const columns: ColumnsType<ContractType> = [
     {
@@ -64,7 +51,6 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
       dataIndex: 'category',
       key: 'category',
     },
-
     {
       title: 'Status',
       key: 'status',
@@ -109,18 +95,19 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   return (
     <Row className="h-full">
       <Col span={24}>
-        <Card title="Contracts" className="h-full">
-          <Table
-            rowHoverable={false}
-            columns={columns}
-            rowKey={(record) => record.id!}
-            dataSource={data}
-            pagination={false}
-            locale={{
-              emptyText: <Empty description="No assets" />,
-            }}
-          />
-        </Card>
+        <Table
+          bordered
+          rowHoverable={false}
+          columns={columns}
+          rowKey={(record) => record.id!}
+          dataSource={tableData || []}
+          pagination={false}
+          locale={{
+            emptyText: <Empty description="No assets" />,
+          }}
+          size="middle"
+          scroll={{ x: 'max-content' }}
+        />
       </Col>
     </Row>
   );

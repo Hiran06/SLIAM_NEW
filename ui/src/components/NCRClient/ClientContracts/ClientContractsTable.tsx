@@ -1,83 +1,49 @@
 /* eslint-disable react/no-unused-prop-types */
 import React, { useEffect, useState } from 'react';
 
-import { CloseCircleOutlined } from '@ant-design/icons/lib/icons';
-import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Row,
-  Col,
-  Card,
-  Table,
-  TablePaginationConfig,
-  Tag,
-  Select,
-  Input,
-  Empty,
-} from 'antd';
+import { Button, Row, Col, Card, Tag, Select, Input, Empty, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
-import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAuth from '../../../hooks/useAuth';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useClientContracts } from '../../../hooks/queries/contract/useClientContracts';
+import { useTableState } from '../../../hooks/useTableState';
 import { ContractType } from '../../../models/ContractType';
 import { convertDate } from '../../../utils/ConvertDate';
 import ClearFilter from '../../ClearFilter';
-import TableCustomSorter from '../../comman/TableCustomSorter';
-
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
+import GenericTable, { sortableTitle } from '../../comman/GenericTable';
 
 interface tableDataProps {
-  tableData?: ContractType[];
   searchFields?: { id: string; value: string }[];
   isCustomer?: boolean;
 }
 
 const ClientContractsTable: React.FC<tableDataProps> = ({
-  tableData,
   searchFields,
   isCustomer,
 }) => {
   const { id: customerId } = useClient();
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
-  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const { Search } = Input;
-  const { Option } = Select;
   const { id: clientID } = useClient();
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const { auth } = useAuth();
   const navigate = useNavigate();
-  const axiosPrivate = useAxiosPrivate();
-  const [dropdownItems, setDropdownItems] = useState([
+  const dropdownItems = [
     { id: 'ACTIVE', value: 'Active' },
     { id: 'EXPIRED', value: 'Expired' },
     { id: 'TERMINATED', value: 'Terminated' },
     { id: 'HOLD', value: 'Hold' },
-  ]);
+  ];
 
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
+  const tableState = useTableState();
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
   const [filters, setFilters] = useState('');
 
-  const [sortBy, setSortBy] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<string>('');
-
-  const getSingleContractView = (contractID: string, customerID: string) => {
+  const getSingleContractView = (contractID: string) => {
     if (
       isCustomer &&
       (auth.roles.includes('ncr-admin') || auth.roles.includes('ncr-user'))
@@ -93,69 +59,26 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     }
   };
 
-  const tableRefresh = () => {
-    setPage(0);
-    setPageSize(defaultPageSize);
-  };
-
-  const handleSort = (column: string) => {
-    if (sortBy === column && sortOrder === '') {
-      setSortOrder('desc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'desc') {
-      setSortOrder('asc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'asc') {
-      setSortBy('');
-      setSortOrder('');
-      return;
-    }
-    if (sortBy !== column) {
-      setSortBy(column);
-      setSortOrder('desc');
-      return;
-    }
-    if (filters === '') {
-      tableRefresh();
-    }
-  };
-
   const columns: ColumnsType<ContractType> = [
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('contractNbr')}
-        >
-          <TableCustomSorter
-            title="Contract Number"
-            sortOrder={sortOrder}
-            column="contractNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Contract Number',
+        'contractNbr',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'contractNbr',
       key: 'contractNbr',
       render: (text) => <p>{text}</p>,
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={1}
-          onClick={() => handleSort('contractModifier')}
-        >
-          <TableCustomSorter
-            title="Contract Modifier"
-            sortOrder={sortOrder}
-            column="contractModifier"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Contract Modifier',
+        'contractModifier',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'contractModifier',
       key: 'contractModifier',
@@ -174,7 +97,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
               color="blue"
               key={record.id}
               className="asset-approval-link"
-              onClick={() => getSingleContractView(record.id!, clientID!)}
+              onClick={() => getSingleContractView(record.id!)}
             >
               Auto Updates
             </Tag>
@@ -234,15 +157,12 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: (
-        <div role="button" tabIndex={5} onClick={() => handleSort('status')}>
-          <TableCustomSorter
-            title="Status"
-            sortOrder={sortOrder}
-            column="status"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Status',
+        'status',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       key: 'status',
       dataIndex: 'status',
@@ -269,15 +189,12 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: (
-        <div role="button" tabIndex={6} onClick={() => handleSort('updatedAt')}>
-          <TableCustomSorter
-            title="Last Updated"
-            sortOrder={sortOrder}
-            column="updatedAt"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Last Updated',
+        'updatedAt',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'updatedAt',
       key: 'updatedAt',
@@ -291,7 +208,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       render: (_, record: any) => (
         <Button
           type="primary"
-          onClick={() => getSingleContractView(record.id!, clientID!)}
+          onClick={() => getSingleContractView(record.id!)}
           size="small"
         >
           View
@@ -300,30 +217,14 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const { data: contracts, isLoading } = useQuery({
-    queryKey: [
-      'contracts',
-      page,
-      pageSize,
-      filters,
-      customerId,
-      sortBy,
-      sortOrder,
-    ],
-    queryFn: () =>
-      axiosPrivate({
-        method: 'GET',
-        url: `/contracts?customerId=${customerId}${
-          filters ? `&${filters}` : ''
-        }`,
-        params: {
-          page,
-          size: pageSize,
-          sortBy,
-          sortOrder,
-        },
-      }),
-  });
+  const { data: contracts, isLoading } = useClientContracts(
+    page,
+    pageSize,
+    customerId!,
+    filters,
+    sortBy,
+    sortOrder
+  );
 
   // const { data: contracts, isLoading } = useQuery(
   //   ['contracts', page, size, filters],
@@ -331,18 +232,13 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   // );
 
   const handleSearch = (e: any) => {
-    setPage(0);
-    setPageSize(defaultPageSize);
+    tableState.tableRefresh();
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
 
   const handleChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
+    tableState.handlePageChange(pagination);
   };
 
   const setSearchTerms = (value: string) => {
@@ -361,7 +257,6 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       setSearchValue('');
     } else {
       setSearchFieldSub('Select Field');
-      setSelectSearchTerms('');
       setDisableSearch(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -369,28 +264,25 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
 
   const setMainSearchTerms = (value: string) => {
     setSearchField(value);
-    setSelectSearchTerms(value);
     setSearchFieldSub('');
   };
 
   const selectBefore = (
-    <div>
+    <Space.Compact>
       <Select
+        variant="filled"
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
-        style={{ width: 200 }}
+        style={{ width: 200, backgroundColor: '#fafafa' }}
+        className="border-ncr-brand-light-teal text-center"
         getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {searchFields?.map((item) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
-        })}
-      </Select>
+        options={searchFields?.map((item) => ({
+          label: item.value,
+          value: item.id,
+        }))}
+      />
       {searchField === 'status' && (
         <>
           <Select
@@ -398,92 +290,66 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
             placeholder="Select Field"
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200 }}
+            style={{ width: 200, backgroundColor: '#fafafa' }}
+            className="border-ncr-brand-light-teal text-center"
             getPopupContainer={(trigger) => trigger.parentElement}
-          >
-            {dropdownItems?.map((item) => {
-              return (
-                <Option key={item.id} value={item.id}>
-                  {item.value}
-                </Option>
-              );
-            })}
-          </Select>
-          <Button
-            type="primary"
-            size="small"
-            className="clear-button"
-            onClick={() => {
-              setSearchValue('');
-              setFilters('');
-              setSearchField('Select Field');
-              setSearchFieldSub('Select Field');
-              setDisableSearch(false);
-              setPage(0);
-              setPageSize(defaultPageSize);
-            }}
-          >
-            Clear Filter
-            <CloseCircleOutlined />
-          </Button>
+            options={dropdownItems?.map((item) => ({
+              label: item.value,
+              value: item.id,
+            }))}
+          />
         </>
       )}
-    </div>
+    </Space.Compact>
   );
 
   const clearFilters = () => {
-    setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
+    setSearchField('Select Field');
+    setSearchFieldSub('Select Field');
+    setDisableSearch(false);
+    tableState.tableRefresh();
   };
 
   return (
-    <Row className="h-full">
-      <Col span={24}>
-        <Card title="Contracts" className="h-full">
-          <div className="search-bar">
-            <Search
-              addonBefore={selectBefore}
-              placeholder="Search"
-              value={searchValue}
-              className={`${disableSearch ? 'disabled' : ''}`}
-              enterButton="Search"
-              onChange={(e) => setSearchValue(e.target.value)}
-              size="large"
-              prefix={
-                searchField !== 'Select Field' && (
-                  <ClearFilter clearFilters={clearFilters} />
-                )
-              }
-              onSearch={(e) => handleSearch(e)}
-            />
-          </div>
-          <Table
-            rowHoverable={false}
-            columns={columns}
-            rowKey={(record) => record.id!}
-            dataSource={contracts?.data}
-            loading={isLoading}
-            onChange={handleChange}
-            locale={{
-              emptyText: <Empty description="No contracts" />,
-            }}
-            className="mt-8"
-            pagination={{
-              defaultPageSize,
-              current: page + 1,
-              pageSize,
-              total: Number(contracts?.headers['x-total-count']) || 0,
-              pageSizeOptions: ['20', '50', '100'],
-              showSizeChanger: {
-                showSearch: false,
-              },
-              hideOnSinglePage: false,
-            }}
-          />
-        </Card>
-      </Col>
-    </Row>
+    <div className="bg-white rounded-xl p-4">
+      <Space.Compact className="w-full">
+        {selectBefore}
+        <Search
+          placeholder="Search"
+          value={searchValue}
+          className={`${disableSearch ? 'disabled' : ''}`}
+          enterButton="Search"
+          onChange={(e) => setSearchValue(e.target.value)}
+          size="large"
+          prefix={
+            searchField !== 'Select Field' && (
+              <ClearFilter clearFilters={clearFilters} />
+            )
+          }
+          onSearch={(e) => handleSearch(e)}
+        />
+      </Space.Compact>
+      <GenericTable<ContractType>
+        columns={columns}
+        rowKey={(record) => record.id!}
+        dataSource={contracts?.data}
+        totalCount={Number(contracts?.headers['x-total-count']) || 0}
+        loading={isLoading}
+        page={page}
+        pageSize={pageSize}
+        defaultPageSize={defaultPageSize}
+        onPageChange={handleChange}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={tableState.handleSort}
+        locale={{
+          emptyText: <Empty description="No contracts" />,
+        }}
+        className="mt-8"
+      />
+    </div>
   );
 };
 
