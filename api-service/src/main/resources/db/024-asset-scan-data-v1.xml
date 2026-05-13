@@ -17,7 +17,7 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="end_data" type="TIMESTAMP" />
+            <column name="end_date" type="TIMESTAMP" />
             <column name="serial_nbr" type="VARCHAR2(30)" />
             <column name="pid" type="VARCHAR2(30)" />
             <column name="latitude" type="NUMERIC(10,6)" />
