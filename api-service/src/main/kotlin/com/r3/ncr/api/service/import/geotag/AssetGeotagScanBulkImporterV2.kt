@@ -63,7 +63,7 @@ class AssetGeotagScanBulkImporterV2(
     private val executionResultBuffer = mutableListOf<ExecutionResult?>()
     private var assetCache = mutableMapOf<String, Asset>()
     private val assetScanDataCache = mutableListOf<AssetScanData>()
-    private val assetBatch = mutableListOf<AssetWrapper>()
+    private val assetBatch = mutableMapOf<String, AssetWrapper>()
     private val scanDataMap = mutableMapOf<String, AssetScanData>()
 
     override fun processImportFile(
@@ -215,7 +215,7 @@ class AssetGeotagScanBulkImporterV2(
         val tracker = mutableMapOf<String?, Int>()
         val buckets = mutableMapOf<Int, MutableList<AssetWrapper>>()
 
-        for (assetWrapper in assetBatch) {
+        for (assetWrapper in assetBatch.values) {
             val itemInstance = assetWrapper.asset.itemInstance
 
             val index = tracker.getOrDefault(itemInstance, 0)
@@ -224,7 +224,7 @@ class AssetGeotagScanBulkImporterV2(
         }
 
         val assetDataList = prepareAssetDataForLedger(buckets.values.toList())
-        assetService.onLedgerAssetUpdateForMove(assetDataList, assetBatch.map { it.asset }.associateBy { it.itemInstance!! })
+        assetService.onLedgerAssetUpdateForMove(assetDataList, assetBatch.values.map { it.asset }.associateBy { it.itemInstance!! })
         assetBatch.clear()
     }
 
@@ -283,7 +283,7 @@ class AssetGeotagScanBulkImporterV2(
         assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String, scanTimeStamp: LocalDate,
         taskNbr: String, srNbr: String
     ): GeoTagScanProcessingStatus?{
-        val asset: Asset = assetRepository.findById(assetId).get()
+        val asset: Asset = assetBatch[assetId]?.asset?:assetRepository.findById(assetId).get()
 
         val processingStatus =
             if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
@@ -299,7 +299,7 @@ class AssetGeotagScanBulkImporterV2(
             )
             {
                 logger.debug("Scan Within Range of the Asset's existing site")
-                assetBatch.add(AssetWrapper(
+                assetBatch[asset.id!!] = AssetWrapper(
                     asset.copy(
                         updatedBy = modifiedBy,
                         lastScannedTimeStamp = scanTimeStamp,
@@ -311,14 +311,14 @@ class AssetGeotagScanBulkImporterV2(
                         previousCustomerNbr = asset.customer?.customerNbr
                     ),
                     taskNbr, srNbr
-                ))
+                )
                 GeoTagScanProcessingStatus.GeotagVerifiedSite
             } else {
                 val site = findCustomerSiteInScannedRange(
                     asset.customer!!, scannedLatitude, scannedLongitude
                 ) //Check if any matching site exist from existing Customer Site's
                 if (site != null) {
-                    assetBatch.add(AssetWrapper(
+                    assetBatch[asset.id!!] = AssetWrapper(
                         asset.copy(
                             autoMoved = true,
                             site = site,
@@ -332,7 +332,7 @@ class AssetGeotagScanBulkImporterV2(
                             previousCustomerNbr = asset.customer.customerNbr
                         ),
                         taskNbr, srNbr
-                    ))
+                    )
 
                     //Auto Moved to New Site
                     GeoTagScanProcessingStatus.AutoMoved
