@@ -350,6 +350,7 @@ class AssetGeotagScanBulkImporterV2(
         //Update first new unknown location scan if no new location scan already exists for this asset
         if (asset.scanLatitude.isNullOrBlank() || asset.scanLongitude.isNullOrBlank()) {
             assetRepository.updateScannedLatitudeLongitude(asset.id!!, scannedLatitude, scannedLongitude)
+            updateAssetBatch(asset, scannedLatitude, scannedLongitude, false)
         } else {
             //Check for 2nd unknown scan is in near-proximity or same to last Scanned location
             // if not then update new location scan as first new scan
@@ -357,13 +358,14 @@ class AssetGeotagScanBulkImporterV2(
             val diffDistance = haversineDistance(
                 scannedLatitude.toDouble(),
                 scannedLongitude.toDouble(),
-                asset.scanLatitude!!.toDouble(),
-                asset.scanLongitude!!.toDouble()
+                asset.scanLatitude.toDouble(),
+                asset.scanLongitude.toDouble()
             )
             if (diffDistance > validAddressRadius.toDouble()) {
                 // Since the 2nd unknown scan is away by more than the prescribed limit from the first Unknown scan,
                 // it will be treated as a New Unknown Scan
                 assetRepository.updateScannedLatitudeLongitude(asset.id!!, scannedLatitude, scannedLongitude)
+                updateAssetBatch(asset, scannedLatitude, scannedLongitude, false)
             } else {
                 assetRepository.setUnknownLocationScannedAndActionRequired(
                     assetId = asset.id!!,
@@ -371,6 +373,26 @@ class AssetGeotagScanBulkImporterV2(
                     scanLongitude = scannedLongitude,
                     newLocationScan = true,
                     actionRequired = true
+                )
+                updateAssetBatch(asset, scannedLatitude, scannedLongitude, true)
+            }
+        }
+
+    }
+
+    private fun updateAssetBatch(asset: Asset, scannedLatitude: String, scannedLongitude: String, newLocationScan: Boolean){
+        assetBatch[asset.id]?.let { wrappers ->
+            if (wrappers.isNotEmpty()) {
+                val lastWrapper = wrappers.last()
+                assetBatch[asset.id!!] = wrappers.dropLast(1) + AssetWrapper(
+                    lastWrapper.asset.copy(
+                        scanLatitude = scannedLatitude,
+                        scanLongitude = scannedLongitude,
+                        newLocationScan = if(newLocationScan) true else lastWrapper.asset.newLocationScan,
+                        actionRequired = if(newLocationScan) true else lastWrapper.asset.actionRequired,
+                    ),
+                    lastWrapper.taskNbr,
+                    lastWrapper.srNbr
                 )
             }
         }
