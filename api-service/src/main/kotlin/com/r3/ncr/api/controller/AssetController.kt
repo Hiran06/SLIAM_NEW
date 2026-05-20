@@ -123,7 +123,7 @@ class AssetController(
     }
 
     @GetMapping("/ledger/{itemInstance}")
-    fun getAssetFromLeger(@PathVariable itemInstance: String): ResponseEntity<Any?> {
+    fun getAssetFromLedger(@PathVariable itemInstance: String): ResponseEntity<Any?> {
         logger.info("getting asset state by itemInstance $itemInstance")
         return try {
             val asset = assetService.getAssetByFromLedger(itemInstance)
