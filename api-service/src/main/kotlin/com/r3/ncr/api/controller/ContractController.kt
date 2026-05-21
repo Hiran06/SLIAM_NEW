@@ -2,7 +2,9 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.TRY_AGAIN
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
@@ -46,6 +48,21 @@ class ContractController(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    @GetMapping("/ledger/{contractIdentifier}")
+    fun getContractFromLedger(@PathVariable contractIdentifier: String): ResponseEntity<Any?> {
+        logger.info("Getting contract state by contractIdentifier $contractIdentifier")
+        return try {
+            val asset = contractService.getContractFromLedger(contractIdentifier)
+            ResponseEntity(asset, HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
+                HttpStatus.NOT_FOUND
             )
         }
     }

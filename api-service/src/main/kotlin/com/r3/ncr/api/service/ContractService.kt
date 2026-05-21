@@ -48,6 +48,8 @@ interface ContractService {
 
     fun getContractFromOffLedgerById(contractId: String): Contract?
 
+    fun getContractFromLedger(contractIdentifier: String): ContractState
+
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
 
     fun onLedgerContractCreateUpdate(
@@ -77,6 +79,26 @@ class ContractServiceImpl(
 
     override fun getContractFromOffLedgerById(contractId: String): Contract? =
         contractRepository.findByContractId(contractId)
+
+    override fun getContractFromLedger(contractIdentifier: String): ContractState {
+        val parts = contractIdentifier.split("-")
+        val contractModifier = parts[0]
+        val contractNumber = parts[1]
+
+        val nodeRpcConnection = ncrRpcConnection
+        val flow: FlowHandle<FlowResult<ContractState?>> = nodeRpcConnection.proxy.startFlowDynamic(
+            ContractQueryFlows.GetContractByContractNbrAndModifier::class.java,
+            contractNumber, contractModifier
+        )
+        val flowResult = flow.returnValue.getOrThrow()
+        return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
+            flowResult.result!!
+        } else {
+            throw DataIntegrityViolationException(
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
+            )
+        }
+    }
 
     override fun getContractById(contractId: String): ContractDto {
         val nodeRpcConnection = ncrRpcConnection
@@ -463,6 +485,10 @@ class StubContractService(
 
     override fun getContractFromOffLedgerById(contractId: String): Contract? =
         contractRepository.findByContractId(contractId)
+
+    override fun getContractFromLedger(contractIdentifier: String): ContractState {
+        TODO("Not yet implemented")
+    }
 
     override fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto> {
         val contractPage =
