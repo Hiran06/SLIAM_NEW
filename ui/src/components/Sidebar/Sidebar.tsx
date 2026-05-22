@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useContext, useMemo, useState } from 'react';
 
 import {
   HomeOutlined,
@@ -11,11 +11,14 @@ import {
   UnorderedListOutlined,
   LogoutOutlined,
   QuestionCircleFilled,
+  RocketOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
 } from '@ant-design/icons';
 import { Popover, Tooltip } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
+
+import { TourContext } from '../../Context/TourContext';
 
 import './Sidebar.scss';
 import NCRLogoSmall from '../../assets/images/ncr-white-logo.svg';
@@ -25,6 +28,7 @@ import useLogout from '../../hooks/useLogout';
 import * as ROUTES from '../../Routes/Routes';
 import { RequiredHelp } from '../comman/RequiredHelp';
 import Footer from '../Footer/Footer';
+import { getLatestRelease } from '../../utils/releaseNotes';
 
 interface NavItem {
   key: string;
@@ -43,6 +47,16 @@ const Sidebar: React.FC = () => {
   const logout = useLogout();
   const location = useLocation();
   const navigate = useNavigate();
+  const tourContext = useContext(TourContext);
+
+  const setNavItemRef = useCallback(
+    (key: string, el: HTMLElement | null) => {
+      if (tourContext) {
+        tourContext.navItemRefs.current[key] = el;
+      }
+    },
+    [tourContext]
+  );
 
   const handleLogout = () => {
     logout();
@@ -148,6 +162,7 @@ const Sidebar: React.FC = () => {
     const button = (
       <button
         key={item.key}
+        ref={(el) => setNavItemRef(item.key, el)}
         type="button"
         onClick={() => navigate(item.path)}
         className={`sidebar-nav-item ${active ? 'active' : ''}`}
@@ -167,6 +182,8 @@ const Sidebar: React.FC = () => {
 
     return button;
   };
+
+  const latestRelease = useMemo(() => getLatestRelease(), []);
 
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : 'expanded'}`}>
@@ -216,6 +233,19 @@ const Sidebar: React.FC = () => {
             >
               <LogoutOutlined />
               {!collapsed && <span>Log out</span>}
+            </button>
+          </Tooltip>
+          <Tooltip
+            title={collapsed && `v${latestRelease?.version}`}
+            placement="right"
+          >
+            <button
+              type="button"
+              className="sidebar-footer-btn self-center text-xs"
+              onClick={() => tourContext?.startTour()}
+            >
+              <RocketOutlined />
+              {!collapsed && <span>v{latestRelease?.version}</span>}
             </button>
           </Tooltip>
         </div>

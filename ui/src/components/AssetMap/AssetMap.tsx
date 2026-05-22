@@ -1,12 +1,11 @@
-import { LatLngTuple } from 'leaflet';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
+import { useState } from 'react';
+import { Map, Marker, ZoomControl } from 'pigeon-maps';
 import { useNavigate } from 'react-router-dom';
 
-import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
+import { blueIconUrl, greenIconUrl, redIconUrl } from './PinMarkerIcons';
 import { useClient } from '../../Context/ClientContextProvider';
 import { AssetType } from '../../models/AssetType';
-import { samplePinDataObj } from '../../models/PinDataType';
+import { samplePinDataObj, LatLngCoords } from '../../models/PinDataType';
 import './AssetMap.scss';
 
 type Props = {
@@ -16,6 +15,14 @@ type Props = {
   siteData?: any[];
   height: number;
   currentSite?: any;
+};
+
+type MarkerData = {
+  pinData: samplePinDataObj;
+  iconUrl: string;
+  title: string;
+  popupContent: string;
+  navigateTo: string;
 };
 
 const AssetMap = ({
@@ -30,13 +37,17 @@ const AssetMap = ({
   const { singleClient } = useClient();
   const { pathname: origLocation } = window.location;
   const customerID = singleClient?.id;
+  const [activeMarkerIndex, setActiveMarkerIndex] = useState<number | null>(
+    null
+  );
 
-  const convertGeotagData = (geotagPoint: string[] = ['0', '0']) => {
-    const latLon: LatLngTuple = [
+  const convertGeotagData = (
+    geotagPoint: string[] = ['0', '0']
+  ): LatLngCoords => {
+    return [
       Number(geotagPoint[0] ? geotagPoint[0] : '0'),
       Number(geotagPoint[1] ? geotagPoint[1] : '0'),
     ];
-    return latLon;
   };
 
   const convertToPinObject = (sites: any) => {
@@ -173,65 +184,45 @@ const AssetMap = ({
   const greenDataPinObj = convertToPinObject(greenData);
   const siteDataPinObj = convertSiteToPinObject(siteData);
 
-  const dataCenter = (data: samplePinDataObj[]) => {
-    let sLat = 0;
-    let sLong = 0;
-    let cLat = 0;
-    let cLong = 0;
+  const allPins = redDataPinObj.concat(
+    blueDataPinObj,
+    greenDataPinObj,
+    siteDataPinObj
+  );
+
+  const dataCenter = (data: samplePinDataObj[]): LatLngCoords => {
     if (data.length !== 0) {
+      let sLat = 0;
+      let sLong = 0;
       for (let i = 0; i < data.length; i += 1) {
         sLat += data[i].coords[0];
         sLong += data[i].coords[1];
       }
-      cLat = sLat / data.length;
-      cLong = sLong / data.length;
-    } else {
-      cLat = 37.0902;
-      cLong = 95.7129;
+      return [sLat / data.length, sLong / data.length];
     }
-
-    const coords: LatLngTuple = [cLat, cLong];
-    return coords;
+    return [37.0902, -95.7129];
   };
 
   const dataZoom = (data: samplePinDataObj[]) => {
+    if (data.length === 0) return 4;
+    if (data.length === 1) return 18;
+
     const lats: number[] = [];
     const longs: number[] = [];
-    let zoomLat = 0;
-    let zoomLong = 0;
-    let absDiffLat;
-    let absDiffLong;
-    if (data.length !== 0) {
-      for (let i = 0; i < data.length; i += 1) {
-        lats.push(data[i].coords[0]);
-        longs.push(data[i].coords[1]);
-      }
-      absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
-      absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
-      zoomLat = Math.log2(360 / absDiffLat);
-      zoomLong = Math.log2(720 / absDiffLong);
-    }
-
-    return Math.min(zoomLat, zoomLong);
-  };
-  const ChangeView = () => {
-    const map = useMap();
-    map.setView(
-      dataCenter(
-        redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
-      ),
-      dataZoom(
-        redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
-      )
-    );
-    return null;
-  };
-  const getCoords = (data: samplePinDataObj[]) => {
-    const latlon: LatLngTuple[] = [];
     for (let i = 0; i < data.length; i += 1) {
-      latlon.push(data[i].coords);
+      lats.push(data[i].coords[0]);
+      longs.push(data[i].coords[1]);
     }
-    return latlon;
+    const absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
+    const absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
+
+    if (absDiffLat === 0 && absDiffLong === 0) return 18;
+
+    const zoomLat = absDiffLat > 0 ? Math.log2(360 / absDiffLat) : 20;
+    const zoomLong = absDiffLong > 0 ? Math.log2(720 / absDiffLong) : 20;
+    const calculatedZoom = Math.min(zoomLat, zoomLong);
+
+    return Math.max(1, Math.min(18, Math.floor(calculatedZoom)));
   };
 
   const getPath = () => {
@@ -247,326 +238,236 @@ const AssetMap = ({
     return location;
   };
 
+  const getRedTitle = (index: number) => {
+    if (redData[index]?.site?.siteStatus === 'UnVerified') {
+      return 'UNVERIFIED ADDRESS '.concat(
+        'Site Id: ',
+        redDataPinObj[index].siteId!,
+        '\n',
+        ' Address: ',
+        redDataPinObj[index].address!
+      );
+    }
+    if (redData[index]?.locationMismatched === true) {
+      return 'LOCATION MISMATCH '.concat(
+        'Site Id: ',
+        redDataPinObj[index].siteId!,
+        '\n',
+        ' Logged Address: ',
+        redDataPinObj[index].address!,
+        ' Logged Location: ',
+        redDataPinObj[index].coords!.toString()
+      );
+    }
+    return 'LOCATION MISMATCH '.concat(
+      'Site Id: ',
+      redDataPinObj[index].siteId!,
+      '\n',
+      '; Current Location: ',
+      redDataPinObj[index].coords!.toString()
+    );
+  };
+
+  const getRedPopup = (index: number) => {
+    if (redData[index]?.site?.siteStatus === 'UnVerified') {
+      return 'UNVERIFIED ADDRESS '.concat(
+        'Site Id: ',
+        redDataPinObj[index].siteId!,
+        '\n',
+        ' Address: ',
+        redDataPinObj[index].address!
+      );
+    }
+    if (redData[index]?.locationMismatched === true) {
+      return 'LOCATION MISMATCH '.concat(
+        'Site Id: ',
+        redDataPinObj[index].siteId!,
+        '\n',
+        ' Logged Address: ',
+        redDataPinObj[index].address!,
+        ' Logged Location: ',
+        redDataPinObj[index].coords!.toString()
+      );
+    }
+    return ''.concat(
+      'Site Id: ',
+      redDataPinObj[index].siteId!,
+      '\n',
+      '; Current Location: ',
+      redDataPinObj[index].coords!.toString()
+    );
+  };
+
+  const getSiteTitle = (index: number) => {
+    if (siteData[index]?.siteStatus === 'Verified') {
+      return 'Site Id.: '.concat(
+        siteDataPinObj[index].siteId!,
+        '\n',
+        'Address: ',
+        siteDataPinObj[index].address!
+      );
+    }
+    if (siteData[index]?.locationMismatched === true) {
+      return 'LOCATION MISMATCH '.concat(
+        'Site Id: ',
+        siteDataPinObj[index].siteId!,
+        '\n',
+        ' Logged Address: ',
+        siteDataPinObj[index].address!,
+        '; Current Location: ',
+        siteDataPinObj[index].coords!.toString()
+      );
+    }
+    return 'UNVERIFIED ADDRESS '.concat(
+      'Site Id: ',
+      siteDataPinObj[index].siteId!,
+      '\n',
+      ' Address: ',
+      siteDataPinObj[index].address!
+    );
+  };
+
+  const markers: MarkerData[] = [
+    ...redDataPinObj.map((pin, index) => ({
+      pinData: pin,
+      iconUrl: redIconUrl,
+      title: getRedTitle(index),
+      popupContent: getRedPopup(index),
+      navigateTo: getPath().concat('/assets/', redDataPinObj[index].id!),
+    })),
+    ...greenDataPinObj.map((pin) => ({
+      pinData: pin,
+      iconUrl: greenIconUrl,
+      title: 'Site Id: '.concat(pin.siteId!, '\n', 'Address: ', pin.address!),
+      popupContent: 'Site Id: '.concat(
+        pin.siteId!,
+        '\n',
+        'Address: ',
+        pin.address!
+      ),
+      navigateTo: getPath().concat('/assets/', pin.id!),
+    })),
+    ...blueDataPinObj.map((pin) => ({
+      pinData: pin,
+      iconUrl: blueIconUrl,
+      title: 'Site Id: '.concat(pin.siteId!, '\n', 'Address: ', pin.address!),
+      popupContent: 'Site Id: '.concat(
+        pin.siteId!,
+        '\n',
+        '\nAddress: ',
+        pin.address!
+      ),
+      navigateTo: getPath().concat('/assets/', pin.id!),
+    })),
+    ...siteDataPinObj.map((pin, index) => ({
+      pinData: pin,
+      iconUrl:
+        siteData[index]?.siteStatus === 'Verified' ? greenIconUrl : redIconUrl,
+      title: getSiteTitle(index),
+      popupContent: getSiteTitle(index),
+      navigateTo: getPath().concat('/sites/', siteData[index]?.id ?? ''),
+    })),
+  ];
+
+  if (currentSite?.locationVerificationStatus === 'Verified') {
+    const currentSiteCoords: LatLngCoords = [
+      Number(currentSite?.site?.geotag?.[0] ?? 0),
+      Number(currentSite?.site?.geotag?.[1] ?? 0),
+    ];
+    const currentTitle = 'Site Id.: '.concat(
+      currentSite?.site?.ncrSiteId!,
+      '\n',
+      'Address: ',
+      currentSite?.site?.address!
+    );
+    let currentPopup: string;
+    if (currentSite?.site?.siteStatus === 'Verified') {
+      currentPopup = 'Site Id.: '.concat(
+        currentSite?.site?.siteId!,
+        '\n',
+        'Address: ',
+        currentSite?.site?.address!
+      );
+    } else if (currentSite?.site?.locationMismatched === true) {
+      currentPopup = 'LOCATION MISMATCH '.concat(
+        'Site Id: ',
+        currentSite?.site?.siteId!,
+        '\n',
+        ' Logged Address: ',
+        currentSite?.site?.address!,
+        '; Current Location: ',
+        currentSiteCoords.toString()
+      );
+    } else {
+      currentPopup = 'UNVERIFIED ADDRESS '.concat(
+        'Site Id: ',
+        currentSite?.site?.siteId!,
+        '\n',
+        ' Address: ',
+        currentSite?.site?.address!
+      );
+    }
+    markers.push({
+      pinData: {
+        address: currentSite?.site?.address!,
+        siteId: currentSite?.site?.ncrSiteId!,
+        id: currentSite?.site?.id!,
+        coords: currentSiteCoords,
+      },
+      iconUrl: greenIconUrl,
+      title: currentTitle,
+      popupContent: currentPopup,
+      navigateTo: getPath().concat('/sites/', currentSite?.site?.id!),
+    });
+  }
+
+  const center = dataCenter(allPins);
+  const zoom = dataZoom(allPins);
+
   return (
     <div className="asset-map">
-      {redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
-        .length === 0 && (
+      {allPins.length === 0 && (
         <div className="no-map-data-container">
           <div className="no-map-data">
             <h1>No Asset Data</h1>
           </div>
         </div>
       )}
-      <MapContainer
-        center={dataCenter(
-          redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
-        )}
-        zoom={dataZoom(
-          redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
-        )}
-        style={{ width: '100%', height }}
-      >
-        <ChangeView />
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        {getCoords(redDataPinObj).map((coord, index) => (
+      <Map center={center} zoom={zoom} height={height}>
+        <ZoomControl />
+        {markers.map((marker, index) => (
           <Marker
             // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${index}`}
-            position={coord}
-            icon={redIcon}
-            title={
-              redData[index]?.site?.siteStatus === 'UnVerified'
-                ? 'UNVERIFIED ADDRESS '.concat(
-                    'Site Id: ',
-                    redDataPinObj[index].siteId!,
-                    '\n',
-                    ' Address: ',
-                    redDataPinObj[index].address!
-                  )
-                : redData[index]?.locationMismatched === true
-                ? 'LOCATION MISMATCH'.concat(
-                    'Site Id: ',
-                    redDataPinObj[index].siteId!,
-                    '\n',
-                    ' Logged Address: ',
-                    redDataPinObj[index].address!,
-                    ' Logged Location: ',
-                    redDataPinObj[index].coords!.toString()
-                  )
-                : 'LOCATION MISMATCH'.concat(
-                    'Site Id: ',
-                    redDataPinObj[index].siteId!,
-                    '\n',
-                    '; Current Location: ',
-                    redDataPinObj[index].coords!.toString()
-                  )
-            }
-            eventHandlers={{
-              click: (e) => {
-                navigate(
-                  getPath().concat('/assets/', redDataPinObj[index].id!)
-                );
-              },
-              mouseover: (e) => {
-                e.target.openPopup();
-              },
-              mouseout: (e) => {
-                e.target.closePopup();
-              },
-            }}
-          >
-            <Popup>
-              {redData[index]?.site?.siteStatus === 'UnVerified'
-                ? 'UNVERIFIED ADDRESS '.concat(
-                    'Site Id: ',
-                    redDataPinObj[index].siteId!,
-                    '\n',
-                    ' Address: ',
-                    redDataPinObj[index].address!
-                  )
-                : redData[index]?.locationMismatched === true
-                ? 'LOCATION MISMATCH'.concat(
-                    'Site Id: ',
-                    redDataPinObj[index].siteId!,
-                    '\n',
-                    ' Logged Address: ',
-                    redDataPinObj[index].address!,
-                    ' Logged Location: ',
-                    redDataPinObj[index].coords!.toString()
-                  )
-                : ''.concat(
-                    'Site Id: ',
-                    redDataPinObj[index].siteId!,
-                    '\n',
-                    '; Current Location: ',
-                    redDataPinObj[index].coords!.toString()
-                  )}
-            </Popup>
-          </Marker>
+            key={`marker-${index}`}
+            anchor={marker.pinData.coords}
+            width={50}
+            color="#e74c3c"
+            onMouseOver={() => setActiveMarkerIndex(index)}
+            onMouseOut={() => setActiveMarkerIndex(null)}
+            onClick={() => navigate(marker.navigateTo)}
+          />
         ))}
-        {getCoords(greenDataPinObj).map((coord, index) => (
-          <Marker
-            // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${index}`}
-            position={coord}
-            icon={greenIcon}
-            title={'Site Id: '.concat(
-              greenDataPinObj[index].siteId!,
-              '\n',
-              'Address: ',
-              greenDataPinObj[index].address!
-            )}
-            eventHandlers={{
-              click: (e) => {
-                navigate(
-                  getPath().concat('/assets/', greenDataPinObj[index].id!)
-                );
-              },
-              mouseover: (e) => {
-                e.target.openPopup();
-              },
-              mouseout: (e) => {
-                e.target.closePopup();
-              },
-            }}
-          >
-            <Popup>
-              {'Site Id: '.concat(
-                greenDataPinObj[index].siteId!,
-                '\n',
-                'Address: ',
-                greenDataPinObj[index].address!
-              )}
-            </Popup>
-          </Marker>
-        ))}
-        {getCoords(blueDataPinObj).map((coord, index) => (
-          <Marker
-            // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${index}`}
-            position={coord}
-            icon={blueIcon}
-            title={'Site Id: '.concat(
-              blueDataPinObj[index].siteId!,
-              '\n',
-              'Address: ',
-              blueDataPinObj[index].address!
-            )}
-            eventHandlers={{
-              click: (e) => {
-                navigate(
-                  getPath().concat('/assets/', blueDataPinObj[index].id!)
-                );
-              },
-              mouseover: (e) => {
-                e.target.openPopup();
-              },
-              mouseout: (e) => {
-                e.target.closePopup();
-              },
-            }}
-          >
-            <Popup>
-              {'Site Id: '.concat(
-                blueDataPinObj[index].siteId!,
-                '\n',
-                '\nAddress: ',
-                blueDataPinObj[index].address!
-              )}
-            </Popup>
-          </Marker>
-        ))}
-        {getCoords(siteDataPinObj).map((coord, index) => (
-          <Marker
-            // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${index}`}
-            position={coord}
-            icon={
-              siteData[index]?.siteStatus === 'Verified' ? greenIcon : redIcon
-            }
-            title={
-              siteData[index]?.siteStatus === 'Verified'
-                ? 'Site Id.: '.concat(
-                    siteDataPinObj[index].siteId!,
-                    '\n',
-                    'Address: ',
-                    siteDataPinObj[index].address!
-                  )
-                : siteData[index]?.locationMismatched === true
-                ? 'LOCATION MISMATCH '.concat(
-                    'Site Id: ',
-                    siteDataPinObj[index].siteId!,
-                    '\n',
-                    ' Logged Address: ',
-                    siteDataPinObj[index].address!,
-                    '; Current Location: ',
-                    siteDataPinObj[index].coords!.toString()
-                  )
-                : 'UNVERIFIED ADDRESS '.concat(
-                    'Site Id: ',
-                    siteDataPinObj[index].siteId!,
-                    '\n',
-                    ' Address: ',
-                    siteDataPinObj[index].address!
-                  )
-            }
-            eventHandlers={{
-              click: (e) => {
-                navigate(getPath().concat('/sites/', siteData[index].id!));
-              },
-              mouseover: (e) => {
-                e.target.openPopup();
-              },
-              mouseout: (e) => {
-                e.target.closePopup();
-              },
-            }}
-          >
-            <Popup>
-              {siteData[index]?.siteStatus === 'Verified'
-                ? 'Site Id.: '.concat(
-                    siteDataPinObj[index].siteId!,
-                    '\n',
-                    'Address: ',
-                    siteDataPinObj[index].address!
-                  )
-                : siteData[index]?.locationMismatched === true
-                ? 'LOCATION MISMATCH '.concat(
-                    'Site Id: ',
-                    siteDataPinObj[index].siteId!,
-                    '\n',
-                    ' Logged Address: ',
-                    siteDataPinObj[index].address!,
-                    '; Current Location: ',
-                    siteDataPinObj[index].coords!.toString()
-                  )
-                : 'UNVERIFIED ADDRESS '.concat(
-                    'Site Id: ',
-                    siteDataPinObj[index].siteId!,
-                    '\n',
-                    ' Address: ',
-                    siteDataPinObj[index].address!
-                  )}
-            </Popup>
-          </Marker>
-        ))}
-        {currentSite?.locationVerificationStatus === 'Verified' && (
-          <Marker
-            // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${currentSite?.site?.ncrSiteId}`}
-            position={currentSite?.site?.geotag}
-            icon={
-              currentSite?.locationVerificationStatus === 'Verified'
-                ? greenIcon
-                : redIcon
-            }
-            title={
-              currentSite?.locationVerificationStatus === 'Verified'
-                ? 'Site Id.: '.concat(
-                    currentSite?.site?.ncrSiteId!,
-                    '\n',
-                    'Address: ',
-                    currentSite?.site?.address!
-                  )
-                : currentSite?.site?.locationMismatched === true
-                ? 'LOCATION MISMATCH '.concat(
-                    'Site Id: ',
-                    currentSite?.site?.siteId!,
-                    '\n',
-                    ' Logged Address: ',
-                    currentSite?.site?.address!,
-                    '; Current Location: ',
-                    currentSite?.site?.coords!.toString()
-                  )
-                : 'UNVERIFIED ADDRESS '.concat(
-                    'Site Id: ',
-                    currentSite?.site?.siteId!,
-                    '\n',
-                    ' Address: ',
-                    currentSite?.site?.address!
-                  )
-            }
-            eventHandlers={{
-              click: (e) => {
-                navigate(getPath().concat('/sites/', currentSite?.site?.id!));
-              },
-              mouseover: (e) => {
-                e.target.openPopup();
-              },
-              mouseout: (e) => {
-                e.target.closePopup();
-              },
-            }}
-          >
-            <Popup>
-              {currentSite?.site?.siteStatus === 'Verified'
-                ? 'Site Id.: '.concat(
-                    currentSite?.site?.siteId!,
-                    '\n',
-                    'Address: ',
-                    currentSite?.site?.address!
-                  )
-                : currentSite?.site?.locationMismatched === true
-                ? 'LOCATION MISMATCH '.concat(
-                    'Site Id: ',
-                    currentSite?.site?.siteId!,
-                    '\n',
-                    ' Logged Address: ',
-                    currentSite?.site?.address!,
-                    '; Current Location: ',
-                    currentSite?.site?.coords!.toString()
-                  )
-                : 'UNVERIFIED ADDRESS '.concat(
-                    'Site Id: ',
-                    currentSite?.site?.siteId!,
-                    '\n',
-                    ' Address: ',
-                    currentSite?.site?.address!
-                  )}
-            </Popup>
-          </Marker>
-        )}
-      </MapContainer>
+      </Map>
+      {activeMarkerIndex !== null && markers[activeMarkerIndex] && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 10,
+            right: 10,
+            background: 'white',
+            padding: '10px 14px',
+            borderRadius: 6,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+            whiteSpace: 'pre-line',
+            minWidth: 180,
+            maxWidth: 300,
+            zIndex: 1000,
+            pointerEvents: 'none',
+          }}
+        >
+          {markers[activeMarkerIndex].popupContent}
+        </div>
+      )}
     </div>
   );
 };
