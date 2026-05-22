@@ -1,6 +1,7 @@
 package com.r3.ncr.cordapp.schema
 
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.contract.ContractIdentifier
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import net.corda.core.identity.Party
 import java.io.Serializable
@@ -29,7 +30,8 @@ object NcrSchemaV1 : MappedSchema(
     mappedTypes = listOf(
         PersistentAsset::class.java,
         PersistentContract::class.java,
-        PersistentContractAsset::class.java
+        PersistentContractAsset::class.java,
+        PersistentService::class.java
     )
 ) {
 
@@ -154,6 +156,54 @@ object NcrSchemaV1 : MappedSchema(
 
     @Entity
     @Table(
+        name = "service_states",
+        indexes = [Index(name = "service_nbr_idx", columnList = "service_nbr")]
+    )
+    class PersistentService(
+
+        @Column(name = "contract_identifier")
+        val contractIdentifier: String,
+
+        @Column(name = "serial_nbr")
+        val serialNbr: String,
+
+        @Column(name = "service_nbr")
+        val serviceNbr: String,
+
+        @Column(name = "sub_line_nbr")
+        val subLineNbr: String,
+
+        @Column(name = "coverage")
+        val coverage: String? = null,
+
+        @Column(name = "service_start_date")
+        val serviceStartDate: LocalDate,
+
+        @Column(name = "service_end_date")
+        val serviceEndDate: LocalDate,
+
+        @Column(name = "site_id")
+        val siteId: String? = null,
+
+        @Column(name = "unit_price")
+        val unitPrice: Float,
+
+        @Column(name = "currency")
+        val currency: String,
+
+        @Column(name = "service_status")
+        val serviceStatus: String,
+
+        @Column(name = "is_suggested")
+        val isSuggested: Boolean = false,
+
+        @Column(name = "suggested_action")
+        val suggestedAction: String? = null
+
+    ) : PersistentState(), Serializable
+
+    @Entity
+    @Table(
         name = "contract_states",
         indexes = [Index(name = "contract_nbr_modifier_idx", columnList = "contract_nbr, contract_modifier")]
     )
@@ -168,34 +218,34 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "contract_modifier")
         val contractModifier: String,
 
-        @Column(name = "customer_id")
-        val customerId: String?,
+//        @Column(name = "customer_id")
+//        val customerId: String?,
+//
+//        @Column(name = "status")
+//        val status: ContractStatus,
+//
+//        @Column(name = "auto_updated")
+//        val autoUpdated: Boolean?,
+//
+//        @Column(name = "asset_updated")
+//        val assetUpdated: Boolean?,
+//
+//        @Column(name = "service_updated")
+//        val serviceUpdated: Boolean?,
 
-        @Column(name = "status")
-        val status: ContractStatus,
+//        @OrderColumn
+//        @OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.PERSIST])
+//        @JoinColumns(
+//            JoinColumn(name = TXID, referencedColumnName = TXID),
+//            JoinColumn(name = OIDX, referencedColumnName = OIDX)
+//        )
+//        val assets: MutableSet<PersistentContractAsset> = mutableSetOf(),
 
-        @Column(name = "auto_updated")
-        val autoUpdated: Boolean?,
-
-        @Column(name = "asset_updated")
-        val assetUpdated: Boolean?,
-
-        @Column(name = "service_updated")
-        val serviceUpdated: Boolean?,
-
-        @OrderColumn
-        @OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.PERSIST])
-        @JoinColumns(
-            JoinColumn(name = TXID, referencedColumnName = TXID),
-            JoinColumn(name = OIDX, referencedColumnName = OIDX)
-        )
-        val assets: MutableSet<PersistentContractAsset> = mutableSetOf(),
-
-        @Column(name = "action_owner")
-        val actionOwner: Party,
-
-        @Column(name = "updated_at")
-        val updatedAt: LocalDateTime?
+//        @Column(name = "action_owner")
+//        val actionOwner: Party,
+//
+//        @Column(name = "updated_at")
+//        val updatedAt: LocalDateTime?
 
     ) : PersistentState(), Serializable
 

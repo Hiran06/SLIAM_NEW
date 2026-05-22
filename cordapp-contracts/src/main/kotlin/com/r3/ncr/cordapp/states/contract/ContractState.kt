@@ -17,21 +17,27 @@ import java.util.*
 
 @BelongsToContract(ContractContract::class)
 data class ContractState(
-    val status: ContractStatus,
+//    val status: ContractStatus,
     val contractId: UUID,
     val contractNbr: String,
     val contractModifier: String,
-    val category: ContractCategory,
-    val customerId: String,
+    val coverage: String,
+    val unitPrice: String,
+    val serviceStartDate: LocalDate,
+    val serviceEndDate: LocalDate,
+    val siteId: String,
+
+//    val category: ContractCategory,
+//    val customerId: String,
     val assets: List<ContractAssetRecord> = emptyList(),
     val services: List<EntitlementRecord> = emptyList(),
-    val actionOwner: Party,
-    val updatedAt: LocalDateTime = LocalDateTime.now(),
-    val autoUpdated: Boolean = false,
-    val assetUpdated: Boolean = false,
-    val serviceUpdated: Boolean = false,
-    val statusUpdated: Boolean = false,
-    val evolvedBy: String? = null,
+//    val actionOwner: Party,
+//    val updatedAt: LocalDateTime = LocalDateTime.now(),
+//    val autoUpdated: Boolean = false,
+//    val assetUpdated: Boolean = false,
+//    val serviceUpdated: Boolean = false,
+//    val statusUpdated: Boolean = false,
+//    val evolvedBy: String? = null,
 
     val ncr: Party,
     val client: Party,
@@ -46,13 +52,13 @@ data class ContractState(
                 id = contractId,
                 contractNbr = contractNbr,
                 contractModifier = contractModifier,
-                customerId = customerId,
-                status = status,
-                autoUpdated = autoUpdated,
-                assetUpdated = assetUpdated,
-                serviceUpdated = serviceUpdated,
-                actionOwner = actionOwner,
-                updatedAt = updatedAt
+//                customerId = customerId,
+//                status = status,
+//                autoUpdated = autoUpdated,
+//                assetUpdated = assetUpdated,
+//                serviceUpdated = serviceUpdated,
+//                actionOwner = actionOwner,
+//                updatedAt = updatedAt
             )
         } else
             throw IllegalArgumentException("Unsupported Schema")
@@ -120,5 +126,5 @@ data class ContractAssetRecord(
 @CordaSerializable
 data class EntitlementRecord(
     val serviceNbr: String? = null,
-    val subLineNbr: String? = null
+    val subLineNbr: String? = null,
 )
