@@ -56,4 +56,5 @@
   <include file="db/016_3-asset-services-raw.xml"/>
   <include file="db/024-suggested-entitlements-asset-id-is-active-idx.xml"/>
   <include file="db/024-asset-scan-data-v1.xml"/>
+  <include file="db/024-asset-scan-data-v2.xml"/>
 </databaseChangeLog>
