@@ -64,6 +64,7 @@ class AssetGeotagScanBulkImporterV2(
     private var assetCache = mutableMapOf<String, Asset>()
     private val assetScanDataCache = mutableListOf<AssetScanData>()
     private val assetBatch = mutableMapOf<String, List<AssetWrapper>>()
+    private val allAssetBatch = mutableListOf<Asset>()
     private val scanDataMap = mutableMapOf<String, AssetScanData>()
 
     override fun processImportFile(
@@ -73,46 +74,52 @@ class AssetGeotagScanBulkImporterV2(
         fileId: String,
         isFullUpload: Boolean
     ): ImportExecutionResponse? {
-        validateImportFileLocation(uploadDir, importFile)
+        try {
+            validateImportFileLocation(uploadDir, importFile)
 
-        val startTimeStamp = LocalDateTime.now()
-        var successCount = -1
-        var failedCount = -1
-        var isReset = false
-        cleanUp()
+            val startTimeStamp = LocalDateTime.now()
+            var successCount = -1
+            var failedCount = -1
+            var isReset = false
+            cleanUp()
 
-        importFile.bufferedReader().use { inBufferedReader ->
-            summaryFile.bufferedWriter().use { outBufferedWriter ->
-                prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
+            importFile.bufferedReader().use { inBufferedReader ->
+                summaryFile.bufferedWriter().use { outBufferedWriter ->
+                    prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
 
-                CSVParser(
-                    inBufferedReader, CSVFormat.Builder.create().setHeader(AssetGeoTagScanHeader::class.java).build()
-                ).use { csvParser ->
-                    CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
-                        val executionStats = processImport(csvParser, csvPrinter, fileId, modifiedBy, startTimeStamp)
-                        if(executionStats == null) isReset = true
-                        else{
-                            successCount = executionStats.successCount
-                            failedCount = executionStats.failedCount
+                    CSVParser(
+                        inBufferedReader,
+                        CSVFormat.Builder.create().setHeader(AssetGeoTagScanHeader::class.java).build()
+                    ).use { csvParser ->
+                        CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                            val executionStats =
+                                processImport(csvParser, csvPrinter, fileId, modifiedBy, startTimeStamp)
+                            if (executionStats == null) isReset = true
+                            else {
+                                successCount = executionStats.successCount
+                                failedCount = executionStats.failedCount
+                            }
                         }
                     }
                 }
             }
-        }
 
-        cleanUp()
-        return if(isReset){
-            null
-        }
-        else {
-            ImportExecutionResponse(
-                status = FileUploadStatus.Completed,
-                successCount = successCount,
-                failedCount = failedCount,
-                startTimestamp = startTimeStamp,
-                executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
-                description = FileUploadStatus.Completed.name
-            )
+            cleanUp()
+            return if (isReset) {
+                null
+            } else {
+                ImportExecutionResponse(
+                    status = FileUploadStatus.Completed,
+                    successCount = successCount,
+                    failedCount = failedCount,
+                    startTimestamp = startTimeStamp,
+                    executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
+                    description = FileUploadStatus.Completed.name
+                )
+            }
+        }catch (e: Exception){
+            logger.error("Error while processing Geo Tag import file: ${e.formatMessage()} ")
+            return null
         }
     }
 
@@ -126,41 +133,48 @@ class AssetGeotagScanBulkImporterV2(
     private fun processImport(
         csvParser: CSVParser, csvPrinter: CSVPrinter, fileId: String, modifiedBy: String, startTimeStamp: LocalDateTime
     ): ExecutionStats? {
-        var executionStats = ExecutionStats(0, 0, startTimeStamp)
-        val batch = mutableListOf<BatchRecord?>()
+        try {
+            var executionStats = ExecutionStats(0, 0, startTimeStamp)
+            val batch = mutableListOf<BatchRecord?>()
 
-        for (csvRecord in csvParser) {
-            try {
-                if (isResetRequested) {
-                    assetAuditService.waitForFlushAssets()
-                    return null
-                }
+            for (csvRecord in csvParser) {
+                try {
+                    if (isResetRequested) {
+                        assetAuditService.waitForFlushAssets()
+                        return null
+                    }
 
-                val assetScanRecord = createAssetScanRecord(csvRecord)
-                validateRecord(assetScanRecord)
-                batch.add(BatchRecord(csvRecord, assetScanRecord))
-                executionResultBuffer.add(null)
+                    val assetScanRecord = createAssetScanRecord(csvRecord)
+                    validateRecord(assetScanRecord)
+                    batch.add(BatchRecord(csvRecord, assetScanRecord))
+                    executionResultBuffer.add(null)
 
-            } catch (e: Exception) {
-                batch.add(null)
-                executionResultBuffer.add(
-                    ExecutionResult(
-                        ExecutionStatus.FAILED,
-                        StringBuilder("Cause: " + e.message + (e.cause?.let { " # " + it.toString() + (it.cause ?: "") }?: "")),
-                        csvRecord
+                } catch (e: Exception) {
+                    batch.add(null)
+                    executionResultBuffer.add(
+                        ExecutionResult(
+                            ExecutionStatus.FAILED,
+                            StringBuilder("Cause: " + e.message + (e.cause?.let {
+                                " # " + it.toString() + (it.cause ?: "")
+                            } ?: "")),
+                            csvRecord
+                        )
                     )
-                )
-                logger.info("Record failed: Cause: " + e.formatMessage())
+                    logger.info("Record failed: Cause: " + e.formatMessage())
+                }
+                if (batch.size == BATCH_SIZE) {
+                    executionStats = processBatch(batch, executionStats, fileId, modifiedBy, csvPrinter)
+                }
             }
-            if(batch.size == BATCH_SIZE){
+            if (batch.isNotEmpty()) {
                 executionStats = processBatch(batch, executionStats, fileId, modifiedBy, csvPrinter)
             }
-        }
-        if(batch.isNotEmpty()){
-            executionStats = processBatch(batch, executionStats, fileId, modifiedBy, csvPrinter)
-        }
 
-        return executionStats
+            return executionStats
+        }catch (e: Exception){
+            logger.error("Error while processing import file: ${e.formatMessage()} ")
+            return null
+        }
     }
 
     private fun processBatch(
@@ -199,6 +213,7 @@ class AssetGeotagScanBulkImporterV2(
         try {
             flushAssetScanData()
             updateLedger()
+            updateScannedTimeStamps()
             updateExecutionStats(fileId, executionStats.successCount, executionStats.failedCount, executionStats.startTimeStamp)
             flushExecutionSummary(executionResultBuffer, csvPrinter)
             executionResultBuffer.clear()
@@ -209,6 +224,20 @@ class AssetGeotagScanBulkImporterV2(
         }
 
         return executionStats
+    }
+
+    private fun updateScannedTimeStamps() {
+        val assetScanMap = mutableMapOf<LocalDate, MutableList<String>>()
+        allAssetBatch.forEach { asset ->
+            val scanDate = asset.lastScannedTimeStamp
+            if (scanDate != null && asset.id != null) {
+                assetScanMap.getOrPut(scanDate) { mutableListOf() }.add(asset.id)
+            }
+        }
+        assetScanMap.forEach { (scanDate, assetIds) ->
+            assetRepository.updateScannedTimeStampAndScanProcessRequired(assetIds, scanDate)
+        }
+        allAssetBatch.clear()
     }
 
     private fun updateLedger(){
@@ -286,6 +315,7 @@ class AssetGeotagScanBulkImporterV2(
         taskNbr: String, srNbr: String
     ): GeoTagScanProcessingStatus?{
         val asset: Asset = assetBatch[assetId]?.lastOrNull()?.asset?:assetRepository.findById(assetId).get()
+        allAssetBatch.add(asset)
 
         val processingStatus =
             if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
