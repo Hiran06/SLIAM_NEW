@@ -34,11 +34,31 @@ data class Entitlement(
     @Column(name = "service_desc")
     val serviceDesc: String? = null,
 
-    @Column(name = "contract_id")
-    val contractId: String? = null,
+    @ManyToOne
+    @JoinColumn(name = "contract_id", referencedColumnName = "id", nullable = false)
+    var contractId: Contract? = null,
 
-    @Column(name = "asset_id")
-    val assetId: String? = null,
+    @ManyToOne
+    @JoinColumn(name = "asset_id", referencedColumnName = "id", nullable = false)
+    val assetId: Asset? = null,
+
+    @Column(name = "coverage")
+    val coverage: String? = null,
+
+    @Column(name = "start_date")
+    val startDate: LocalDate? = null,
+
+    @Column(name = "end_date")
+    val endDate: LocalDate? = null,
+
+    @Column(name = "unit_price")
+    val unitPrice: Float? = null,
+
+    @Column(name = "currency")
+    val currency: String? = null,
+
+    @Column(name = "site_id")
+    val siteId: String? = null,
 
     @Column(name = "created_by")
     val createdBy: String = "0",
@@ -64,9 +84,6 @@ data class Entitlement(
     @Column(name = "termination_date")
     val terminationDate: LocalDate? = null,
 
-    @Column(name = "recent")
-    val recent: Boolean = false
-
     ) {
 
     override fun equals(other: Any?): Boolean {
@@ -75,7 +92,7 @@ data class Entitlement(
 
         other as Entitlement
 
-        if (contractId != other.contractId) return false
+        if (contractId?.id != other.contractId?.id) return false
         if (subLineNbr != other.subLineNbr) return false
         if (serviceNbr != other.serviceNbr) return false
         return true

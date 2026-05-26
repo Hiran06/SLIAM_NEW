@@ -302,7 +302,7 @@ open class AssetServiceImpl(
         val entitlement = contractIds
             .mapNotNull { entitlementRepository.findOneByContractAndServiceNbr(it, serviceNbr).orElse(null) }
             .firstOrNull()
-        val contract = entitlement?.contractId?.let { contractRepository.findByContractId(it) }
+        val contract = entitlement?.contractId?.let { contractRepository.findByContractId(it.id!!) }
         val category = entitlement?.serviceCategory
 
         return if (contract != null) {

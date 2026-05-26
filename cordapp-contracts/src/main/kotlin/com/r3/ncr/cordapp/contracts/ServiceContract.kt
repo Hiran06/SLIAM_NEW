@@ -37,7 +37,6 @@ class ServiceContract : Contract {
                             "Contract identifier must not be blank".using(serviceState.contractIdentifier.isNotBlank())
                             "Service number must not be blank".using(serviceState.serviceNbr.isNotBlank())
                             "Serial number must not be blank".using(serviceState.serialNbr.isNotBlank())
-                            "Unit price must not be negative".using(serviceState.unitPrice >= 0f)
                         }
                     }
                 }
@@ -58,10 +57,6 @@ class ServiceContract : Contract {
                     tx.outputsOfType<ServiceState>().forEach { serviceState ->
                         requireThat {
                             "Service number must not be blank".using(serviceState.serviceNbr.isNotBlank())
-                            "Service start date must be before or equal to end date".using(
-                                !serviceState.serviceStartDate.isAfter(serviceState.serviceEndDate)
-                            )
-                            "Unit price must not be negative".using(serviceState.unitPrice >= 0f)
                         }
                     }
                 }

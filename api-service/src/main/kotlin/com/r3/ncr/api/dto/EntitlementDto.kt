@@ -9,6 +9,8 @@ import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.contract.ContractCategory
+import com.r3.ncr.cordapp.states.service.ServiceData
+import com.r3.ncr.cordapp.states.service.ServiceStatus as CordaServiceStatus
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -49,8 +51,8 @@ fun EntitlementDto.toModel(createdBy: String, assetId: String? = null, contractI
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active,
     isdeleted = false,
-    assetId = assetId,
-    contractId = contractId
+    //assetId = assetId,
+    //contractId = contractId
 )
 
 fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
@@ -64,8 +66,8 @@ fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
     createdAt = createdAt,
     updatedAt = updatedAt,
     active = isactive,
-    assetId = assetId,
-    contractId = contractId
+    //assetId = assetId,
+    //contractId = contractId
 )
 
 fun AssetServicesRaw.toEntitlementDto(serviceDesc: String? = null, category: String?=null): EntitlementDto = EntitlementDto (
@@ -88,12 +90,11 @@ fun Entitlement.toSuggestedEntitlement(action: RecommendedEntitlementAction, nac
     serviceNbr = this.serviceNbr,
     serviceCategory = this.serviceCategory,
     serviceStatus = if (action==RecommendedEntitlementAction.REMOVE) this.serviceStatus else ServiceStatus.PROPOSED,
-    contractId = this.contractId,
-    assetId = this.assetId,
+    //contractId = this.contractId,
+    //assetId = this.assetId,
     createdBy = this.createdBy,
     updatedBy = this.updatedBy,
     autoUpdate = this.autoUpdate,
-    recent = this.recent,
     recommendedAction = action,
     nacFlag=nacFlag,
     activeInView = activeInView
@@ -112,3 +113,30 @@ fun SuggestedEntitlement.toArchivedSuggestedEntitlement(isActive: Boolean) = Sug
     isactive =isActive,
     recommendedAction = this.recommendedAction
 )
+
+fun Entitlement.toServiceData(): ServiceData {
+    val contract = this.contractId
+    val contractIdentifier = if (contract != null) {
+        "${contract.contractNbr}-${contract.contractModifier}"
+    } else ""
+
+    val serviceStatus = try {
+        CordaServiceStatus.valueOf(this.serviceStatus?.name ?: "OTHER")
+    } catch (e: IllegalArgumentException) {
+        CordaServiceStatus.OTHER
+    }
+
+    return ServiceData(
+        contractIdentifier = contractIdentifier,
+        serialNbr = this.assetId?.serialNbr?: "",
+        serviceNbr = this.serviceNbr!!,
+        subLineNbr = this.subLineNbr!!,
+        serviceStartDate = this.startDate,
+        serviceEndDate = this.endDate,
+        terminationDate = this.terminationDate,
+        unitPrice = this.unitPrice?:0f,
+        serviceStatus = serviceStatus,
+        siteId = this.siteId,
+        coverage = this.coverage
+    )
+}

@@ -88,6 +88,14 @@ open class CordaConfig {
     }
 
     @Bean
+    open fun entitlementService(
+        @Autowired nodeRPCConnection: NodeRPCConnection,
+        @Autowired entitlementRepository: EntitlementRepository
+    ): EntitlementService {
+        return EntitlementServiceImpl(entitlementRepository, nodeRPCConnection.ncrRpcConnection)
+    }
+
+    @Bean
     open fun macMoveBulkExporter(
         @Autowired nodeRPCConnection: NodeRPCConnection,
         @Autowired cachingService: CachingService,

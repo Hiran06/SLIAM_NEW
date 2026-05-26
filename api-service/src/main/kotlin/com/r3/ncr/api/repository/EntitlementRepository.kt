@@ -1,5 +1,6 @@
 package com.r3.ncr.api.repository
 
+import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Entitlement
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
@@ -60,4 +61,7 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
 
     @Query("select e from Entitlement e where e.assetId =:assetId")
     fun findServicesByAssetId(assetId: String): List<Entitlement>
+
+    @Query("select * from services where contract_id = :contractId", nativeQuery = true)
+    fun findServicesByContractId(contractId: String): List<Entitlement>
 }

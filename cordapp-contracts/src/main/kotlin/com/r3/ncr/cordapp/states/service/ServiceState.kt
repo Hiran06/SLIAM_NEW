@@ -10,6 +10,8 @@ import net.corda.core.schemas.MappedSchema
 import net.corda.core.schemas.PersistentState
 import net.corda.core.schemas.QueryableState
 import java.time.LocalDate
+import net.corda.core.serialization.CordaSerializable
+import java.util.UUID
 
 @BelongsToContract(ServiceContract::class)
 data class ServiceState(
@@ -18,11 +20,11 @@ data class ServiceState(
     val serviceNbr: String,
     val subLineNbr: String,
     val coverage: String?,
-    val serviceStartDate: LocalDate,
-    val serviceEndDate: LocalDate,
-    val siteId: String?,
-    val unitPrice: Float,
-    val currency: String,
+    val serviceStartDate: LocalDate? = null,
+    val serviceEndDate: LocalDate? = null,
+    val terminationDate: LocalDate? = null,
+    val siteId: String? = null,
+    val unitPrice: Float = 0.0f,
     val serviceStatus: ServiceStatus,
     val isSuggested: Boolean = false,
     val suggestedAction: SuggestedAction? = null,
@@ -44,7 +46,6 @@ data class ServiceState(
                 serviceEndDate = serviceEndDate,
                 siteId = siteId,
                 unitPrice = unitPrice,
-                currency = currency,
                 serviceStatus = serviceStatus.name,
                 isSuggested = isSuggested,
                 suggestedAction = suggestedAction?.name
@@ -58,6 +59,7 @@ data class ServiceState(
     }
 }
 
+@CordaSerializable
 enum class ServiceStatus {
     ACTIVE,
     EXPIRED,
@@ -68,7 +70,32 @@ enum class ServiceStatus {
     PROPOSED
 }
 
+@CordaSerializable
 enum class SuggestedAction {
     ADD,
     REMOVE
 }
+
+@CordaSerializable
+data class ServiceData(
+    val contractIdentifier: String,
+    val serialNbr: String,
+    val serviceNbr: String,
+    val subLineNbr: String,
+    val coverage: String? = null,
+    val serviceStartDate: LocalDate?,
+    val serviceEndDate: LocalDate?,
+    val terminationDate: LocalDate? = null,
+    val siteId: String? = null,
+    val unitPrice: Float,
+    val serviceStatus: ServiceStatus,
+    val isSuggested: Boolean = false,
+    val suggestedAction: SuggestedAction? = null
+)
+
+@CordaSerializable
+data class ServiceIdentifier(
+    val serviceNbr: String,
+    val subLineNbr: String,
+    val ledgerId: UUID
+)

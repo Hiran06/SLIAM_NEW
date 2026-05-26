@@ -177,22 +177,22 @@ object NcrSchemaV1 : MappedSchema(
         val coverage: String? = null,
 
         @Column(name = "service_start_date")
-        val serviceStartDate: LocalDate,
+        val serviceStartDate: LocalDate? = null,
 
         @Column(name = "service_end_date")
-        val serviceEndDate: LocalDate,
+        val serviceEndDate: LocalDate? = null,
 
         @Column(name = "site_id")
         val siteId: String? = null,
 
         @Column(name = "unit_price")
-        val unitPrice: Float,
+        val unitPrice: Float = 0f,
 
         @Column(name = "currency")
-        val currency: String,
+        val currency: String? = null,
 
         @Column(name = "service_status")
-        val serviceStatus: String,
+        val serviceStatus: String? = null,
 
         @Column(name = "is_suggested")
         val isSuggested: Boolean = false,
@@ -218,34 +218,34 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "contract_modifier")
         val contractModifier: String,
 
-//        @Column(name = "customer_id")
-//        val customerId: String?,
-//
-//        @Column(name = "status")
-//        val status: ContractStatus,
-//
-//        @Column(name = "auto_updated")
-//        val autoUpdated: Boolean?,
-//
-//        @Column(name = "asset_updated")
-//        val assetUpdated: Boolean?,
-//
-//        @Column(name = "service_updated")
-//        val serviceUpdated: Boolean?,
+        @Column(name = "customer_id")
+        val customerId: String?,
 
-//        @OrderColumn
-//        @OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.PERSIST])
-//        @JoinColumns(
-//            JoinColumn(name = TXID, referencedColumnName = TXID),
-//            JoinColumn(name = OIDX, referencedColumnName = OIDX)
-//        )
-//        val assets: MutableSet<PersistentContractAsset> = mutableSetOf(),
+        @Column(name = "status")
+        val status: ContractStatus,
 
-//        @Column(name = "action_owner")
-//        val actionOwner: Party,
-//
-//        @Column(name = "updated_at")
-//        val updatedAt: LocalDateTime?
+        @Column(name = "auto_updated")
+        val autoUpdated: Boolean?,
+
+        @Column(name = "asset_updated")
+        val assetUpdated: Boolean?,
+
+        @Column(name = "service_updated")
+        val serviceUpdated: Boolean?,
+
+        @OrderColumn
+        @OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.PERSIST])
+        @JoinColumns(
+            JoinColumn(name = TXID, referencedColumnName = TXID),
+            JoinColumn(name = OIDX, referencedColumnName = OIDX)
+        )
+        val assets: MutableSet<PersistentContractAsset> = mutableSetOf(),
+
+        @Column(name = "action_owner")
+        val actionOwner: Party,
+
+        @Column(name = "updated_at")
+        val updatedAt: LocalDateTime?
 
     ) : PersistentState(), Serializable
 

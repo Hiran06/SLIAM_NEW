@@ -166,8 +166,7 @@ open class McnExtractBulkImporter(
                                                 createdBy = modifiedBy,
                                                 updatedBy = modifiedBy,
                                                 terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
-                                                    .toLocalDate() else null,
-                                                recent = true
+                                                    .toLocalDate() else null
                                             )
 
                                             // Populate Asset Entitlements Map
@@ -521,12 +520,12 @@ open class McnExtractBulkImporter(
         }
 
 
-        logger.debug("Populate Contract Entitlements")
-        contract.entitlements.forEach{ ce ->
-            if(!contractEntitlements.contains(ce)){
-                contractEntitlements.add(ce)
-            }
-        }
+//        logger.debug("Populate Contract Entitlements")
+//        contract.entitlements.forEach{ ce ->
+//            if(!contractEntitlements.contains(ce)){
+//                contractEntitlements.add(ce)
+//            }
+//        }
 
         logger.debug("Populate Asset Entitlements")
         val skippedItemInstances = assetEntitlementsMap.keys - assetItemInstances
@@ -541,11 +540,11 @@ open class McnExtractBulkImporter(
             }
         }
 
-        contractService.onLedgerContractCreateUpdate(
-            listOf(contract.copy(
-                entitlements = contractEntitlements, assets = updatedContractAssets
-            )), assetEntitlementsMap
-        )
+//        contractService.onLedgerContractCreateUpdate(
+//            listOf(contract.copy(
+//                entitlements = contractEntitlements, assets = updatedContractAssets
+//            )), assetEntitlementsMap
+//        )
 
         val activeItemInstances = assetEntitlementsMap.filter {
             val activeServices =

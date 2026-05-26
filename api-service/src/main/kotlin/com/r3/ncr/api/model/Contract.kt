@@ -5,6 +5,7 @@ import com.r3.ncr.cordapp.states.contract.ContractCategory
 import java.time.LocalDate
 import java.time.LocalDateTime
 import jakarta.persistence.*
+import org.hibernate.annotations.GenericGenerator
 
 @Entity
 @Table(name = "contracts")
@@ -12,6 +13,8 @@ data class Contract(
 
     @Id
     @Column(name = "id")
+    @GeneratedValue(generator = "system-uuid")
+    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
     @Column(name = "contract_nbr")
@@ -37,6 +40,9 @@ data class Contract(
     @Column(name = "end_date")
     val endDate: LocalDate,
 
+    @Column(name = "currency")
+    val currency: String? = null,
+
     @Column(name = "created_by")
     val createdBy: String = "0",
 
@@ -59,13 +65,13 @@ data class Contract(
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
     val customer: Customer? = null,
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "contract_id")
-    val assets: MutableSet<ContractAssets> = mutableSetOf(),
-
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "contract_id")
-    val entitlements: MutableSet<Entitlement> = mutableSetOf(),
+//    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
+//    @JoinColumn(name = "contract_id")
+//    val assets: MutableSet<ContractAssets> = mutableSetOf(),
+//
+//    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
+//    @JoinColumn(name = "contract_id")
+//    val entitlements: MutableSet<Entitlement> = mutableSetOf(),
 
     @Column(name = "file_id")
     val fileId: String? = null,

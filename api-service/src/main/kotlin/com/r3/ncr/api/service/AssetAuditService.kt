@@ -201,7 +201,7 @@ class AssetAuditServiceImpl(
                             Entitlement(
                                 serviceNbr = serviceNbr,
                                 subLineNbr = e.get().subLineNbr,
-                                contractId = contractDto.id,
+                               // contractId = contractDto.id,
                                 serviceCategory = e.get().serviceCategory
                             )
                         } else {
@@ -225,7 +225,7 @@ class AssetAuditServiceImpl(
                         contractDto.toModel(
                         updatedBy = SYSTEM_USER, assets = updatedAssets
                     ).copy(
-                        entitlements = updatedEntitlements,
+                        //entitlements = updatedEntitlements,
                         customer = Customer(id = customerCache!!.id, customerNbr = customerCache.customerNbr),
                         autoUpdated = true
                     ))
@@ -446,7 +446,7 @@ class AssetAuditServiceImpl(
                         populateContractMap(it)
                     }
                 }
-                Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true, subLineNbr = warrantyService.subLineNbr)
+//                Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true, subLineNbr = warrantyService.subLineNbr)
             }.toMutableSet()
 
             asset = asset.copy(
@@ -454,7 +454,7 @@ class AssetAuditServiceImpl(
                 updatedBy = SYSTEM_USER,
                 updatedAt = LocalDateTime.now(),
                 autoUpdated = true,
-                entitlements = updatedEntitlements
+                //entitlements = updatedEntitlements
             )
         } else {
             var noAvailableContract = false
@@ -473,7 +473,7 @@ class AssetAuditServiceImpl(
                             populateContractMap(it)
                         }
                     }
-                    Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
+                    //Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
                 }.toMutableSet()
 
                 //Add Warranty Entitlements
@@ -486,9 +486,9 @@ class AssetAuditServiceImpl(
                                 populateContractMap(it)
                             }
                         }
-                        Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
+                        //Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
                     }.toMutableSet()
-                    mappedServices.addAll(updatedWarrantyEntitlements)
+                    //mappedServices.addAll(updatedWarrantyEntitlements)
                 }
                 mappedServices
             } else {
@@ -549,9 +549,9 @@ class AssetAuditServiceImpl(
                                     populateContractMap(it)
                                 }
                             }
-                            Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
+                            //Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
                         }.toMutableSet()
-                        entitlements.addAll(updatedWarrantyEntitlements)
+                        //entitlements.addAll(updatedWarrantyEntitlements)
                     }
                     entitlements
                 } else {
@@ -598,9 +598,9 @@ class AssetAuditServiceImpl(
                                         populateContractMap(it)
                                     }
                                 }
-                                Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
+                                //Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
                             }.toMutableSet()
-                            entitlements.addAll(updatedWarrantyEntitlements)
+                            //entitlements.addAll(updatedWarrantyEntitlements)
                         }
                         entitlements
                     } else {
@@ -609,11 +609,11 @@ class AssetAuditServiceImpl(
                     }
                 }
             }
-            logger.info("updatedEntitlements:${updatedEntitlements.map { it.serviceNbr }}")
+            //logger.info("updatedEntitlements:${updatedEntitlements.map { it.serviceNbr }}")
             logger.info("Current SuggestedEntitlements .. ${asset.suggestedEntitlements}")
             if (updatedEntitlements.isNotEmpty()) {
                if(asset.suggestedEntitlements.isNotEmpty()) suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
-                suggestedEntitlements = constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements)
+               // suggestedEntitlements = constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements)
             }
 
             val suggestedServicesToAdd = suggestedEntitlements
@@ -697,7 +697,7 @@ class AssetAuditServiceImpl(
                     )
                 )
                 contractMap[identifier] = newContract.copy(assets = updatedAssetList, assetUpdated = true)
-                entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
+                //entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
             }
         }
         return Pair(first = entitlements, second = contractIds)
@@ -795,7 +795,7 @@ class AssetAuditServiceImpl(
                             startDate = it.startDate,
                             endDate = it.endDate,
                             customer = it.customer?.toCustomerDto(),
-                            services = it.entitlements.map { entitlement ->  entitlement.toEntitlementDto() }
+                            //services = it.entitlements.map { entitlement ->  entitlement.toEntitlementDto() }
                         )
                     }
                     return asset.copy(contracts = contractDtos)

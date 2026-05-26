@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.services
 
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.service.ServiceState
 import net.corda.core.contracts.ContractState
 import net.corda.core.contracts.StateAndRef
 import net.corda.core.node.AppServiceHub
@@ -84,6 +85,26 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
 
         return results.associateBy {
             it.state.data.itemInstanceNbr
+        }
+    }
+
+    fun findServiceStatesBySubLineNbrs(
+        subLineNbrs: List<String>
+    ): Map<String, StateAndRef<ServiceState>> {
+        if (subLineNbrs.isEmpty()) return emptyMap()
+
+        val criteria = QueryCriteria.VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentService::subLineNbr.`in`(subLineNbrs)
+        ).and(
+            QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
+        )
+
+        val results = serviceHub.vaultService
+            .queryBy(ServiceState::class.java, criteria, paging = PageSpecification(1, subLineNbrs.size))
+            .states
+
+        return results.associateBy {
+            it.state.data.subLineNbr
         }
     }
 }

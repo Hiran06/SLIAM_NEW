@@ -1,7 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.AssetDataWrapper
-import com.r3.ncr.api.client.dto.toContractData
+//import com.r3.ncr.api.client.dto.toContractData
 import com.r3.ncr.api.client.dto.toContractDto
 import com.r3.ncr.api.client.dto.toContractHistoryDto
 import com.r3.ncr.api.dto.*
@@ -20,6 +20,7 @@ import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.IBStatus
+import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractIdentifier
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -287,7 +288,7 @@ class ContractServiceImpl(
         val startTimeStamp = LocalDateTime.now()
 
         val contractDataMap = contracts.associateBy { it.contractModifier + it.contractNbr }
-        val contractDataList = contracts.map { it.toContractData() }
+        val contractDataList = emptyList<ContractData>()//contracts.map { it.toContractData() }
 
         val flow: FlowHandle<List<FlowResult<ContractIdentifier>>> = ncrRpcConnection.proxy.startFlowDynamic(
             ContractIssueUpdateFlow.Initiator::class.java, contractDataList
@@ -458,29 +459,33 @@ class StubContractService(
     private val contractHistoryMap: MutableMap<UUID, MutableList<ContractHistoryDto>> = HashMap()
 
     override fun getContractById(contractId: String): ContractDto {
-        val contract = contractRepository.findContractAssetsServicesByContractId(contractId)
-        val assetIdItemInstanceMap =
-            assetRepository.findIdAndItemInstanceByIds(contract!!.assets.mapNotNull { it.assetId })
-                .associateBy({ it[0] as String }, { it[1] as String })
-        val updatedContractAssets = contract.assets.map { contractAssets ->
-            contractAssets.copy(
-                itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
-            )
-        }.toMutableSet()
-        return contract.copy(assets = updatedContractAssets).toContractDto()
+        //val contract = contractRepository.findContractAssetsServicesByContractId(contractId)
+        val contract = contractRepository.findByContractId(contractId)
+//        val assetIdItemInstanceMap =
+//            assetRepository.findIdAndItemInstanceByIds(contract!!.assets.mapNotNull { it.assetId })
+//                .associateBy({ it[0] as String }, { it[1] as String })
+//        val updatedContractAssets = contract.assets.map { contractAssets ->
+//            contractAssets.copy(
+//                itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
+//            )
+//        }.toMutableSet()
+//        return contract.copy(assets = updatedContractAssets).toContractDto()
+        return contract!!.toContractDto()
     }
 
     override fun getContractByIdForAudit(contract: ContractDto): ContractDto {
-        val contract = contractRepository.findContractAssetsServicesByContractId(contract.id!!)
-        val assetIdItemInstanceMap =
-            assetRepository.findIdAndItemInstanceByIds(contract!!.assets.mapNotNull { it.assetId })
-                .associateBy({ it[0] as String }, { it[1] as String })
-        val updatedContractAssets = contract.assets.map { contractAssets ->
-            contractAssets.copy(
-                itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
-            )
-        }.toMutableSet()
-        return contract.copy(assets = updatedContractAssets).toContractDto()
+//        val contract = contractRepository.findContractAssetsServicesByContractId(contract.id!!)
+        val contract = contractRepository.findByContractId(contract.id!!)
+//        val assetIdItemInstanceMap =
+//            assetRepository.findIdAndItemInstanceByIds(contract!!.assets.mapNotNull { it.assetId })
+//                .associateBy({ it[0] as String }, { it[1] as String })
+//        val updatedContractAssets = contract.assets.map { contractAssets ->
+//            contractAssets.copy(
+//                itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
+//            )
+//        }.toMutableSet()
+//        return contract.copy(assets = updatedContractAssets).toContractDto()
+        return contract!!.toContractDto()
     }
 
     override fun getContractFromOffLedgerById(contractId: String): Contract? =
@@ -501,32 +506,32 @@ class StubContractService(
     override fun onLedgerContractCreateUpdate(
         contracts: List<Contract>, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ) {
-        var assetUpdated = false
-        var serviceUpdated = false
-        var statusUpdated = false
-        var addedServices: List<String>? = null
-        var removedServices: List<String>? = null
-        val contract = contracts.first()
-        val customer: CustomerDto? = contract.customer?.toCustomerDto()
-
-        val contractId = contract.id ?: UUID.randomUUID().toString()
-
-        val oldContract = contractRepository.findContractAssetsServicesByContractId(contractId)
-        if (oldContract != null) {
-            statusUpdated = contract.status != oldContract.status
-            serviceUpdated =
-                !(contract.entitlements.map { it.serviceNbr } equalsIgnoreOrder oldContract.entitlements.map { it.serviceNbr })
-            assetUpdated = !(contract.assets.map { it.assetId } equalsIgnoreOrder oldContract.assets.map { it.assetId })
-            addedServices =
-                contract.entitlements.mapNotNull { it.serviceNbr } - oldContract.entitlements.mapNotNull { it.serviceNbr }
-                    .toSet()
-            removedServices =
-                oldContract.entitlements.mapNotNull { it.serviceNbr } - contract.entitlements.mapNotNull { it.serviceNbr }
-                    .toSet()
-        }
-
-        contractRepository.save(contract.copy(id = contractId, ledgerId = contractId))
-        updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
+//        var assetUpdated = false
+//        var serviceUpdated = false
+//        var statusUpdated = false
+//        var addedServices: List<String>? = null
+//        var removedServices: List<String>? = null
+//        val contract = contracts.first()
+//        val customer: CustomerDto? = contract.customer?.toCustomerDto()
+//
+//        val contractId = contract.id ?: UUID.randomUUID().toString()
+//
+//        val oldContract = contractRepository.findContractAssetsServicesByContractId(contractId)
+//        if (oldContract != null) {
+//            statusUpdated = contract.status != oldContract.status
+//            serviceUpdated =
+//                !(contract.entitlements.map { it.serviceNbr } equalsIgnoreOrder oldContract.entitlements.map { it.serviceNbr })
+//            assetUpdated = !(contract.assets.map { it.assetId } equalsIgnoreOrder oldContract.assets.map { it.assetId })
+//            addedServices =
+//                contract.entitlements.mapNotNull { it.serviceNbr } - oldContract.entitlements.mapNotNull { it.serviceNbr }
+//                    .toSet()
+//            removedServices =
+//                oldContract.entitlements.mapNotNull { it.serviceNbr } - contract.entitlements.mapNotNull { it.serviceNbr }
+//                    .toSet()
+//        }
+//
+//        contractRepository.save(contract.copy(id = contractId, ledgerId = contractId))
+//        updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
     }
 
     private fun updateOnLedgerAssetServiceContract(
