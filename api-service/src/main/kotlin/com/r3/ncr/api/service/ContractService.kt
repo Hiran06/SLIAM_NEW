@@ -379,7 +379,7 @@ class ContractServiceImpl(
             assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
                 var asset = assetRepository.findByItemInstanceNoCache(itemInstanceNbr)!!
                 asset = asset.copy(
-                    entitlements = entitlements,
+                    //entitlements = entitlements,
                     updatedBy = contract.updatedBy,
                     updatedAt = contract.updatedAt,
                     fileId = contract.fileId
@@ -542,21 +542,19 @@ class StubContractService(
         assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
             var asset = assetRepository.findAssetAndContractAssetsByItemInstance(itemInstanceNbr)!!
             asset = asset.copy(
-                entitlements = entitlements,
+                //entitlements = entitlements,
                 updatedBy = contract.updatedBy,
                 updatedAt = contract.updatedAt,
                 fileId = contract.fileId
             )
 
-//            if (contract.id != asset.latestActiveContract?.id) {
-            if (asset.contractAssets.firstOrNull { it.contractId ==  contract.id } == null) {
-//                logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
-                asset = asset.copy(
-                    requireContract = false,
-                    contractUpdated = true,
-                    updateFrozen = false
-                )
-            }
+//            if (asset.contractAssets.firstOrNull { it.contractId ==  contract.id } == null) {
+//                asset = asset.copy(
+//                    requireContract = false,
+//                    contractUpdated = true,
+//                    updateFrozen = false
+//                )
+//            }
 
             assetMap[asset.itemInstance!!] = AssetDataWrapper(
                 asset = asset, isServiceUpdate = true, isContractUpdate = true

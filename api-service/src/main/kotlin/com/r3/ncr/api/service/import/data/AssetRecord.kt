@@ -74,7 +74,7 @@ fun AssetRecord.toModel(
     installedTs = if(!installedTs.isNullOrBlank()) installedTs.toLocalDateTime() else null,
     previousCustomerNbr = previousCustomerNbr,
     previousSiteNbr = previousSiteNbr,
-    entitlements = entitlements ?: mutableSetOf(),
+    //entitlements = entitlements ?: mutableSetOf(),
     fileId = fileId,
     scanLatitude = scanLatitude,
     scanLongitude = scanLongitude

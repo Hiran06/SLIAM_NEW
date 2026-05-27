@@ -55,16 +55,17 @@ class AutomationRuleHelperServiceImpl(
         assetMap: MutableMap<String, AssetDataWrapper>
     ) {
         var asset = fetchAsset(assetId)
+        val currentActiveEntitlements = entitlementRepository.findServicesByAssetId(assetId)
 
         // Skip Asset if there are not active entitlements and asset not scanned
-        if(asset.entitlements.none { it.serviceStatus == ServiceStatus.ACTIVE }
+        if(currentActiveEntitlements.none { it.serviceStatus == ServiceStatus.ACTIVE }
             && !isAssetRecentlyScanned(asset)) {
             return
         }
 
         val customerNbr = fetchCustomerNbr(asset)
         val assetClass = fetchAssetClass(asset)
-        val existingActiveEntitlements = asset.entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.toMutableSet()
+        val existingActiveEntitlements = currentActiveEntitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.toMutableSet()
         val assetClassServiceMapList = getAssetClassServiceMap(customerNbr, assetClass, asset.productId!!)
 
         // Fetch entitlements and log details
@@ -104,7 +105,7 @@ class AutomationRuleHelperServiceImpl(
             updatedAt = LocalDateTime.now(),
             autoUpdated = true,
             //entitlements = updatedEntitlements
-            entitlements = existingActiveEntitlements, // Keep CFS entitlements(Active) unmodified
+            //entitlements = existingActiveEntitlements, // Keep CFS entitlements(Active) unmodified
             suggestedEntitlements = suggestedEntitlements, // Persist Suggested entitlements in new recommended_entitlements table
             suggestedServicesToAdd = suggestedServicesToAdd, //mapped to 'addedServices' column in on-ledger table asset_states
             suggestedServicesToRemove = suggestedServicesToRemove //mapped to 'removedServices' column in on-ledger table asset_states
@@ -174,7 +175,7 @@ class AutomationRuleHelperServiceImpl(
         logger.info("Current CFS entitlements: ${existingActiveEntitlements.mapNotNull { it.serviceNbr }}")
         logger.info("Current Suggested Entitlements: ${currentSuggestedEntitlements.mapNotNull { it.serviceNbr }}")
         logger.info("Updated Entitlements: ${updatedEntitlements.mapNotNull { it.serviceNbr }}")
-        logger.info("Final Contracts Assets: ${asset.contractAssets} and noAvailableContract: ${asset.noAvailableContract}")
+        //logger.info("Final Contracts Assets: ${asset.contractAssets} and noAvailableContract: ${asset.noAvailableContract}")
     }
 
 
@@ -317,7 +318,7 @@ class AutomationRuleHelperServiceImpl(
         }
 
         val existingContractAssets = gatherContractAssets(mappedServices, contracts, assetId, warrantyEntitlements.mapNotNull { it.serviceNbr })
-        val storeExisting = asset.entitlements.filter { mappedServices.contains(it.serviceNbr) }
+       // val storeExisting = asset.entitlements.filter { mappedServices.contains(it.serviceNbr) }
         val remainingServices = updatedCustomerMap.minus(mappedServices)
 
         val result = processAlternativeContracts(remainingServices,
@@ -334,13 +335,13 @@ class AutomationRuleHelperServiceImpl(
                 contractAsset.copy(id = null, assetId = null, itemInstanceNbr = null)
             }
             existingContractAssets.addAll(updatedContractAssets)
-            asset.contractAssets = existingContractAssets.toMutableSet()
+            //asset.contractAssets = existingContractAssets.toMutableSet()
         } else {
             logger.info("No alternative contracts found for remaining services")
             asset.noAvailableContract = true
         }
 
-        entitlements.addAll(storeExisting)
+        //entitlements.addAll(storeExisting)
         entitlements.addAll(addWarrantyEntitlements(warrantyEntitlements, contracts, assetId))
         return entitlements
     }
@@ -389,7 +390,7 @@ class AutomationRuleHelperServiceImpl(
                 val contractAsset = contractAssetsRepository.findContractAssetsByContractId(it).last()
                 contractAsset.copy(id = null, assetId = null, itemInstanceNbr = null)
             }.toMutableSet()
-            asset.contractAssets.addAll(updatedContractAssets)
+          //  asset.contractAssets.addAll(updatedContractAssets)
         }
 
         entitlements.addAll(addWarrantyEntitlements(warrantyEntitlements, contracts, assetId))

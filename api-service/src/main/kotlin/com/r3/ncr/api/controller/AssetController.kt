@@ -35,8 +35,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.web.bind.annotation.*
 import java.io.*
 import java.nio.file.Files
@@ -53,7 +51,6 @@ class AssetController(
     private val assetService: AssetService,
     private val contractService: ContractService,
     private val assetAuditService: AssetAuditService,
-    //private var userService: KeycloakManagementService,
     private var userInfoService: UserInfoService,
     private val fileUploadLogService: FileUploadLogService,
     private val asyncAssetService: AsyncAssetService
@@ -86,17 +83,18 @@ class AssetController(
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetPage.totalElements.toString())
             headers.add(HEADER_PAGINATION_PAGE_COUNT, assetPage.totalPages.toString())
             ResponseEntity(assetPage.content.map {
-                val contractDtos = it.contractAssets.map { ca ->
-                    val contract = contractService.getContractFromOffLedgerById(ca.contractId!!)
-                    ContractDto(
-                        id = contract!!.id,
-                        contractNbr = contract.contractNbr,
-                        contractModifier = contract.contractModifier,
-                        category = contract.category,
-                        status = contract.status
-                    )
-                }
-                it.toAssetDto().copy(contracts = contractDtos)
+                it.toAssetDto()
+//                val contractDtos = it.contractAssets.map { ca ->
+//                    val contract = contractService.getContractFromOffLedgerById(ca.contractId!!)
+//                    ContractDto(
+//                        id = contract!!.id,
+//                        contractNbr = contract.contractNbr,
+//                        contractModifier = contract.contractModifier,
+//                        category = contract.category,
+//                        status = contract.status
+//                    )
+//                }
+//                it.toAssetDto().copy(contracts = contractDtos)
             }, headers, HttpStatus.OK)
         } catch (e: Exception) {
             logger.error(e.formatMessage())

@@ -138,12 +138,12 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         site = site?.toSiteDto(),
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-        services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },
-        contracts = contractAssets.map {
-            ContractDto(
-                id = it.contractId
-            )
-        },
+//        services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },
+//        contracts = contractAssets.map {
+//            ContractDto(
+//                id = it.contractId
+//            )
+//        },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,
@@ -193,12 +193,12 @@ fun Asset.toAssetDtoWithServices(assetServiceStatus: AssetServiceStatus? = null)
         site = site?.toSiteDto(),
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-        services = entitlements.map { it.toEntitlementDto() },
-        contracts = contractAssets.map {
-            ContractDto(
-                id = it.contractId
-            )
-        },
+//        services = entitlements.map { it.toEntitlementDto() },
+//        contracts = contractAssets.map {
+//            ContractDto(
+//                id = it.contractId
+//            )
+//        },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,

@@ -234,10 +234,10 @@ open class AutomationRuleBase(
      * @return
      */
     protected fun fetchEntitlements(asset: Asset): Triple<List<Entitlement>, List<Entitlement>, List<String?>> {
-        val currentEntitlements =
-            asset.entitlements.filter { it.isactive && it.serviceCategory != ServiceCategory.WARRANTY }
-        val warrantyEntitlements =
-            asset.entitlements.filter { it.isactive && it.serviceCategory == ServiceCategory.WARRANTY }
+        val currentEntitlements = mutableListOf<Entitlement>()
+            //asset.entitlements.filter { it.isactive && it.serviceCategory != ServiceCategory.WARRANTY }
+        val warrantyEntitlements =  mutableListOf<Entitlement>()
+            //asset.entitlements.filter { it.isactive && it.serviceCategory == ServiceCategory.WARRANTY }
         val currentAssetServiceNbrs = currentEntitlements.map { it.serviceNbr }
         if (logger.isDebugEnabled) {
             logger.debug("Active Entitlements: $currentEntitlements")
@@ -283,7 +283,7 @@ open class AutomationRuleBase(
         addSuggestedEntitlementsToRemove(currentActiveEntitlements, servicesToRemove, suggestedEntitlements)
 
         // Add Suggestions for Auto-moved Asset
-        addSuggestedEntitlementForAutoMoved(asset.autoMoved, suggestedEntitlements, assetClassServiceMapList, asset.entitlements.toList(), warrantyEntitlements)
+        //addSuggestedEntitlementForAutoMoved(asset.autoMoved, suggestedEntitlements, assetClassServiceMapList, asset.entitlements.toList(), warrantyEntitlements)
         
         logger.info("Suggested Entitlements excluding NAC Services: ${suggestedEntitlements.mapNotNull { it.serviceNbr }}}")
 

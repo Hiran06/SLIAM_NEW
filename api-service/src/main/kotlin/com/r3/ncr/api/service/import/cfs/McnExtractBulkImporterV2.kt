@@ -66,55 +66,61 @@ open class McnExtractBulkImporterV2(
     private var servicesRawBuffer = mutableSetOf<AssetServicesRaw>()
     private val sublineBuffer = mutableSetOf<String>()
     private val entitlementBuffer = mutableListOf<Entitlement>()
+    private val customerBuffer = mutableSetOf<String>()
 
     private var isIncrementalLoad = false
 
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String, isFullUpload: Boolean
     ): ImportExecutionResponse? {
-        validateImportFileLocation(uploadDir, importFile)
+        try{
+            validateImportFileLocation(uploadDir, importFile)
 
-        val startTimeStamp = LocalDateTime.now()
-        var successCount = -1
-        var failedCount = -1
-        var isReset = false
-        cleanUp()
+            val startTimeStamp = LocalDateTime.now()
+            var successCount = -1
+            var failedCount = -1
+            var isReset = false
+            cleanUp()
 
-        coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
-        isIncrementalLoad = assetServicesRawRepository.count() > 0
+            coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
+            isIncrementalLoad = assetServicesRawRepository.count() > 0
 
-        importFile.bufferedReader().use { inBufferedReader ->
-            summaryFile.bufferedWriter().use { outBufferedWriter ->
-                prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
+            importFile.bufferedReader().use { inBufferedReader ->
+                summaryFile.bufferedWriter().use { outBufferedWriter ->
+                    prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
 
-                CSVParser(
-                    inBufferedReader, CSVFormat.Builder.create().setHeader(MCNHeaders::class.java).build()
-                ).use { csvParser ->
-                    CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
-                        val executionStats = processImport(csvParser, csvPrinter, fileId, modifiedBy, startTimeStamp)
-                        if(executionStats == null) isReset = true
-                        else{
-                            successCount = executionStats.successCount
-                            failedCount = executionStats.failedCount
+                    CSVParser(
+                        inBufferedReader, CSVFormat.Builder.create().setHeader(MCNHeaders::class.java).build()
+                    ).use { csvParser ->
+                        CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                            val executionStats = processImport(csvParser, csvPrinter, fileId, modifiedBy, startTimeStamp)
+                            if(executionStats == null) isReset = true
+                            else{
+                                successCount = executionStats.successCount
+                                failedCount = executionStats.failedCount
+                            }
                         }
                     }
                 }
             }
-        }
 
-        cleanUp()
-        return if(isReset){
-            null
-        }
-        else {
-            ImportExecutionResponse(
-                status = FileUploadStatus.Completed,
-                successCount = successCount,
-                failedCount = failedCount,
-                startTimestamp = startTimeStamp,
-                executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
-                description = FileUploadStatus.Completed.name
-            )
+            cleanUp()
+            return if(isReset){
+                null
+            }
+            else {
+                ImportExecutionResponse(
+                    status = FileUploadStatus.Completed,
+                    successCount = successCount,
+                    failedCount = failedCount,
+                    startTimestamp = startTimeStamp,
+                    executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
+                    description = FileUploadStatus.Completed.name
+                )
+            }
+        }catch (e: Exception){
+            logger.error("Error processing import file: ${e.formatMessage()}")
+            return null
         }
     }
 
@@ -238,9 +244,11 @@ open class McnExtractBulkImporterV2(
 
         entitlementService.onLedgerEntitlementCreateUpdate(entitlementBuffer)
 
+
         val assetIds = entitlementBuffer.map { it.assetId!!.id!! }.toSet()
         assetRepository.markScanProcessRequire(assetIds.toList())
         entitlementBuffer.clear()
+        customerBuffer.clear()
     }
 
     private fun loadBatchData(contractIdentifier: String, batchRecords: MutableList<BatchRecord?>){
@@ -347,6 +355,7 @@ open class McnExtractBulkImporterV2(
             saveRawData(contractRecord, contract!!.status, entitlementStatus)
             val entitlement  = createEntitlement(contractRecord, entitlementStatus, modifiedBy, asset)
             entitlementBuffer.add(entitlement)
+            customerBuffer.add(contractRecord.customerNbr!!)
         }
 
         val executionStatus = if (isNewLine) ExecutionStatus.INSERTED else ExecutionStatus.UPDATE

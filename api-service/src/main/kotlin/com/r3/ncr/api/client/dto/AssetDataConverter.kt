@@ -32,7 +32,7 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         locationVerificationStatus = locationVerificationStatus,
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-        services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.mapNotNull { it.serviceNbr },
+        //services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.mapNotNull { it.serviceNbr },
         suggestedServicesToAdd = suggestedServicesToAdd ?: emptyList(),
         suggestedServicesToRemove =suggestedServicesToRemove ?: emptyList(),
         evolvedBy = updatedBy,

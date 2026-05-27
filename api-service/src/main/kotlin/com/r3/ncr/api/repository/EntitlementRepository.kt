@@ -59,7 +59,7 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
         serviceNbr: String
     ): List<Array<Any>>
 
-    @Query("select e from Entitlement e where e.assetId =:assetId")
+    @Query("select * from services where asset_id =: assetId", nativeQuery = true)
     fun findServicesByAssetId(assetId: String): List<Entitlement>
 
     @Query("select * from services where contract_id = :contractId", nativeQuery = true)

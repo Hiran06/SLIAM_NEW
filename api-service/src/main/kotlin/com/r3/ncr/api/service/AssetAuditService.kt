@@ -415,7 +415,7 @@ class AssetAuditServiceImpl(
         assetId: String, contracts: List<ContractDto>
     ) {
         var asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
-        val existingActiveEntitlements = asset.entitlements
+        val existingActiveEntitlements = entitlementRepository.findServicesByAssetId(assetId)
         var suggestedEntitlements = mutableSetOf<SuggestedEntitlement>()
         val assetClassServiceMapList =
             getAssetClassServiceMap(asset.customer!!.customerNbr!!,asset.assetClass ?: asset.productId!!.split("-")[0], asset.productId!!)
@@ -424,8 +424,8 @@ class AssetAuditServiceImpl(
             slmServices.addAll(serviceTypeRepository.findSLMServices())
         }
 
-        val currentEntitlements = asset.entitlements.filter { it.isactive && it.serviceCategory != ServiceCategory.WARRANTY }
-        val warrantyEntitlements = asset.entitlements.filter { it.isactive && it.serviceCategory == ServiceCategory.WARRANTY}
+        val currentEntitlements = existingActiveEntitlements.filter { it.isactive && it.serviceCategory != ServiceCategory.WARRANTY }
+        val warrantyEntitlements = existingActiveEntitlements.filter { it.isactive && it.serviceCategory == ServiceCategory.WARRANTY}
         val currentAssetServiceNbrs = currentEntitlements.map { it.serviceNbr }
 
         if (logger.isDebugEnabled) {
@@ -446,7 +446,7 @@ class AssetAuditServiceImpl(
                         populateContractMap(it)
                     }
                 }
-//                Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true, subLineNbr = warrantyService.subLineNbr)
+                Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = asset, autoUpdate = true, subLineNbr = warrantyService.subLineNbr)
             }.toMutableSet()
 
             asset = asset.copy(
@@ -516,7 +516,7 @@ class AssetAuditServiceImpl(
                             }
                         }
                     }
-                    val storeExisting = asset.entitlements.filter { mappedServices.contains (it.serviceNbr) }
+                    //val storeExisting = asset.entitlements.filter { mappedServices.contains (it.serviceNbr) }
 
                     val result = processAlternativeContracts(
                         updatedCustomerMap.minus(mappedServices.mapNotNull { it }.toSet()),
@@ -535,9 +535,9 @@ class AssetAuditServiceImpl(
                             j.copy(id = null, assetId =null, itemInstanceNbr = null)
                         }
                         existingContractAssets.addAll(updatedContractAssets)
-                        asset = asset.copy(contractAssets = existingContractAssets.toMutableSet())
+                        //asset = asset.copy(contractAssets = existingContractAssets.toMutableSet())
                     }
-                    entitlements.addAll(storeExisting)
+                    //entitlements.addAll(storeExisting)
 
                     //Add Warranty Entitlements
                     if(warrantyEntitlements.isNotEmpty()){
@@ -584,7 +584,7 @@ class AssetAuditServiceImpl(
                                 val j = contractAssetsRepository.findContractAssetsByContractId(it).last()
                                 j.copy(id = null, assetId =null, itemInstanceNbr = null)
                             }.toMutableSet()
-                            asset = asset.copy(contractAssets = updatedContractAssets)
+                            //asset = asset.copy(contractAssets = updatedContractAssets)
                         }
                         val entitlements = result.first
 
@@ -633,7 +633,7 @@ class AssetAuditServiceImpl(
                 updatedAt = LocalDateTime.now(),
                 autoUpdated = true,
                 //entitlements = updatedEntitlements
-                entitlements = existingActiveEntitlements, // Keep CFS entitlements(Active) unmodified
+                //entitlements = existingActiveEntitlements, // Keep CFS entitlements(Active) unmodified
                 suggestedEntitlements = suggestedEntitlements, // Persist Suggested entitlements in new recommended_entitlements table
                 suggestedServicesToAdd = suggestedServicesToAdd,
                 suggestedServicesToRemove = suggestedServicesToRemove
@@ -707,14 +707,14 @@ class AssetAuditServiceImpl(
         assetId: String
     ) {
         var asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
-        val entitlements = asset.entitlements.filter { it.isactive && !it.isdeleted }
-        logger.info("Processing Warranty Contract: entitlements: $entitlements")
+        //val entitlements = asset.entitlements.filter { it.isactive && !it.isdeleted }
+        //logger.info("Processing Warranty Contract: entitlements: $entitlements")
 
         asset = asset.copy(
             requireContract = false,
             updatedBy = SYSTEM_USER,
             updatedAt = LocalDateTime.now(),
-            entitlements = entitlements.toMutableSet()
+           // entitlements = entitlements.toMutableSet()
         )
 
         assetMap[asset.itemInstance!!] = AssetDataWrapper(
