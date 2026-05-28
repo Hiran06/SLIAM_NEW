@@ -2,5 +2,8 @@
 	"cSpell.words": [
 		"Onmount"
 	],
-	"java.compile.nullAnalysis.mode": "disabled"
+	"java.compile.nullAnalysis.mode": "disabled",
+	"eslint.workingDirectories": [
+		"ui"
+	]
 }

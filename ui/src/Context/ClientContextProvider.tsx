@@ -10,8 +10,9 @@ export type ClientContextType = {
   setSingleClient: (value: CustomerType | undefined) => void;
   redirectHome: () => void;
   refetch: () => void;
-  setId: React.Dispatch<React.SetStateAction<string | null>>;
-  id: string | null;
+  setId: React.Dispatch<React.SetStateAction<string>>;
+  id: string;
+  isFetching: boolean;
 };
 
 export const ClientContext = createContext<ClientContextType | undefined>(
@@ -19,14 +20,18 @@ export const ClientContext = createContext<ClientContextType | undefined>(
 );
 
 export const ClientProvider = ({ children }: any) => {
-  const [id, setId] = useState<string | null>(null);
+  const [id, setId] = useState('');
 
   const [singleClient, setSingleClient] = useState<CustomerType>();
   const token = localStorage.getItem('accessToken');
 
   const axiosPrivate = useAxiosPrivate();
 
-  const { data: singleClientResponse, refetch } = useQuery({
+  const {
+    data: singleClientResponse,
+    refetch,
+    isFetching,
+  } = useQuery({
     queryKey: ['getClientById', id],
     queryFn: () => axiosPrivate.get(`/customers/${id}`),
     enabled: !!id && !!token,
@@ -42,6 +47,10 @@ export const ClientProvider = ({ children }: any) => {
     window.location.assign('/');
   };
 
+  const safeFetch = () => {
+    if (id) refetch();
+  };
+
   return (
     <ClientContext.Provider
       // eslint-disable-next-line react/jsx-no-constructed-context-values
@@ -49,9 +58,10 @@ export const ClientProvider = ({ children }: any) => {
         singleClient,
         setSingleClient,
         redirectHome,
-        refetch,
+        refetch: safeFetch,
         setId,
         id,
+        isFetching,
       }}
     >
       {children}

@@ -6,8 +6,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import TabServiceTag from './TabServiceTag';
 import TabSiteName from './TabSiteName';
+import { GenericTabs } from '../../comman/GenericTabs';
+import PersistLogin from '../../../auth/PersistLogin';
+import RequireAuth from '../../../auth/RequireAuth';
+import { UserRole } from '../../../auth/AuthProvider';
 
-const items: TabsProps['items'] = [
+const items = [
   {
     key: 'service-tag',
     label: 'Service Tag',
@@ -28,16 +32,21 @@ const NCRControlPanel = () => {
     navigate(`/ncr/control-panel/${key}`);
   };
   return (
-    <Card title="Control Panel">
-      <Tabs
-        defaultActiveKey={currentTab}
-        items={items}
-        onTabClick={(key) => handleTabChange(key)}
-        size="small"
-        type="line"
-        indicator={{ size: (origin) => origin - 20, align: 'center' }}
-      />
-    </Card>
+    <>
+      <PersistLogin>
+        <RequireAuth allowedRoles={[UserRole.admin]}>
+          <div className="flex flex-col mb-6 mt-4">
+            <h1 className="text-3xl w-auto">Control Panel</h1>
+            {/* <p>Explore customers and auto updated assets at a glance.</p> */}
+          </div>
+          <GenericTabs
+            tabs={items}
+            defaultActiveKey={currentTab}
+            onTabChange={handleTabChange}
+          />
+        </RequireAuth>
+      </PersistLogin>
+    </>
   );
 };
 

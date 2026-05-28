@@ -1,7 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { CloseCircleOutlined } from '@ant-design/icons';
-import { useQueryClient, useQuery } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -11,18 +9,13 @@ import {
   Table,
   Tag,
   Tooltip,
-  Input,
-  Select,
-  UploadProps,
-  message,
   Empty,
-  notification,
+  Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
-import CSVService from '../../../APIServices/CSVService';
+import { AxiosError } from 'axios';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
 import {
   convertDate,
@@ -33,40 +26,30 @@ import {
   sliamUploaderFileType,
 } from '../../../utils/helpers';
 import TableCustomSorter from '../../comman/TableCustomSorter';
+import SearchFilterDropDown from '../SliamUploader/SearchFilterDropDown';
+import { useDownloadExtract } from '../../../hooks/mutations/data-management/useDownloadExtract';
+import { useUploadLogs } from '../../../hooks/queries/data-management/useUploadLogs';
+import { SliamUploaderConstants } from '../../../utils/constants';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
 
-interface UploaderProps {
-  tab?: string;
+interface CSVUploadsProps {
+  cardTitle?: string;
+  view?: 'uploader' | 'history';
+  refetchLatestUploadsSummary?: () => void;
 }
 
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
-const openNotificationWithIcon = (
-  type: NotificationType,
-  title: string,
-  description: string
-) => {
-  notification[type]({
-    message: title,
-    description,
-    duration: 20,
-  });
-};
-
-const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
-  const [uploadFileType, setUploadFileType] = React.useState('Select Field');
-
+const CSVUploads = ({
+  cardTitle,
+  view,
+  refetchLatestUploadsSummary,
+}: CSVUploadsProps) => {
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
+  const { openNotificationWithIcon } = useNotificationWithIcon();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
 
-  const axiosPrivate = useAxiosPrivate();
-  const queryClient = useQueryClient();
-
-  const [currentUploads, setCurrentUploads] = useState<any>([]);
-  const [filters, setFilters] = useState<any>('');
+  const [filters, setFilters] = useState('');
 
   const [sortBy, setSortBy] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('');
@@ -74,172 +57,21 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
 
-  const [isSubField, setIsSubField] = useState(false);
-  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
-  const [disableSearch, setDisableSearch] = useState(false);
-  const [searchValue, setSearchValue] = useState('');
-  const { Search } = Input;
-  const { Option } = Select;
-
-  const downloadSummaryFile = (log: LogType, fileName: string) => {
-    axiosPrivate({
-      method: 'GET',
-      url: `/impex/import/logs/${log.id}/summaryfile`,
-      responseType: 'blob',
-    })
-      .then((response) => {
-        const downloadUrl = window.URL.createObjectURL(
-          new Blob([response.data])
-        );
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.setAttribute('download', fileName); // any other extension
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        openNotificationWithIcon('success', 'Success', 'Download successful.');
-      })
-      .catch(async (error) => {
-        const errorResponse = await error.response?.data?.text();
-        const fileType = sliamUploaderFileType(log.fileType);
-        if (errorResponse) {
-          const errorMessage = fileDownloadErrorCodes(
-            JSON.parse(errorResponse)?.code
-          );
-          openNotificationWithIcon(
-            'error',
-            `${fileType} summary file error`,
-            errorMessage
-          );
-        } else {
-          openNotificationWithIcon(
-            'error',
-            `${fileType} summary file error`,
-            'An error occurred while downloading the file.'
-          );
-        }
-      });
-  };
-
-  const searchFields = [
-    { id: 'progressStatus', value: 'Progress Status' },
-    { id: 'fileType', value: 'File Type' },
-    // { id: 'srcFile', value: 'File' },
-  ];
-
-  const [statusDropdowns, setStatusDropdowns] = useState([
-    { id: 'FilePersisted', value: 'Accepted' },
-    { id: 'NonStarted', value: 'Non Started' },
-    { id: 'InProgress', value: 'In Progress' },
-    { id: 'Completed', value: 'Completed' },
-    { id: 'Aborted', value: 'Aborted' },
-    { id: 'Paused', value: 'Paused' },
-  ]);
-
-  const [typeDropdowns, setTypeDropdowns] = useState([
-    { id: 'ServiceCoverage', value: 'Coverage Map' },
-    { id: 'PIDMaster', value: 'Product Id Map' },
-    { id: 'ServiceType', value: 'Service Type' },
-    { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
-    { id: 'customer_site', value: 'Customer Site' },
-    { id: 'asset_ib_extract', value: 'Asset IB Extract' },
-    { id: 'service_contract', value: 'Service Contract' },
-    { id: 'asset_geotag_scan', value: 'Asset GeoTag Scan' },
-  ]);
-
-  const props: UploadProps = {
-    name: 'file',
-    multiple: false,
-    accept: '.csv, .xlsx',
-    showUploadList: false,
-    // action: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
-    customRequest: (options: any) => {
-      const formData = new FormData();
-      formData.append('file', options.file);
-      axiosPrivate({
-        method: 'POST',
-        url: `${
-          import.meta.env.VITE_APP_API_URL
-        }impex/import/${uploadFileType}`,
-        data: formData,
-      })
-        .then((res) => {
-          options.onSuccess(res, options.file);
-        })
-        .catch((err) => {
-          options.onError(err, options.file);
-        });
-    },
-    onChange(info) {
-      const { status } = info.file;
-      if (status !== 'uploading') {
-        console.log(info.file, info.fileList, 'uploading');
-      }
-      if (status === 'done') {
-        message.success(`${info.file.name} file uploaded successfully.`);
-        queryClient.clear();
-        setCurrentUploads([
-          ...currentUploads,
-          { name: info.file.name, fileData: info.file.response.data },
-        ]);
-      } else if (status === 'error') {
-        message.error(`${info.file.name} file upload failed.`);
-      }
-    },
-    onDrop(e) {
-      console.log('Dropped files', e.dataTransfer.files);
-    },
-  };
-
   const {
     data: recentUploads,
     isLoading,
     refetch: recallRecentUploads,
-  } = useQuery({
-    queryKey: ['uploadHistory', page, pageSize, filters, sortBy, sortOrder],
-    queryFn: () =>
-      CSVService.getUploadLogs(page, pageSize, filters, sortBy, sortOrder),
-  });
+    isPending,
+  } = useUploadLogs(page, pageSize, filters, sortBy, sortOrder);
 
-  const downloadSourceFile = (log: LogType, fileName: string) => {
-    axiosPrivate({
-      method: 'GET',
-      url: `/impex/import/logs/${log.id}/srcfile`,
-      responseType: 'blob',
-    })
-      .then((response) => {
-        const downloadUrl = window.URL.createObjectURL(
-          new Blob([response.data])
-        );
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.setAttribute('download', fileName); // any other extension
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        openNotificationWithIcon('success', 'Success', 'Download successful.');
-      })
-      .catch(async (error) => {
-        const errorResponse = await error.response?.data?.text();
-        const fileType = sliamUploaderFileType(log.fileType);
-        if (errorResponse) {
-          const errorMessage = fileDownloadErrorCodes(
-            JSON.parse(errorResponse)?.code
-          );
-          openNotificationWithIcon(
-            'error',
-            `${fileType} source file error`,
-            errorMessage
-          );
-        } else {
-          openNotificationWithIcon(
-            'error',
-            `${fileType} source file error`,
-            'An error occurred while downloading the file.'
-          );
-        }
-      });
+  const refetchView = () => {
+    if (refetchLatestUploadsSummary) {
+      refetchLatestUploadsSummary();
+    }
+    recallRecentUploads();
   };
+
+  const downloadExtract = useDownloadExtract();
 
   const tableRefresh = () => {
     setPage(0);
@@ -277,6 +109,12 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
           role="button"
           tabIndex={0}
           onClick={() => handleSort('progressStatus')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('progressStatus');
+            }
+          }}
         >
           <TableCustomSorter
             title="Status"
@@ -290,46 +128,15 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       dataIndex: 'progressStatus',
       key: 'progressStatus',
       render: (_, record) => {
-        let color = 'green';
-        let text;
-        if (record.progressStatus === 'FilePersisted') {
-          color = 'slateBlue';
-          text = 'Accepted';
-        }
-        if (record.progressStatus === 'NonStarted') {
-          color = 'darkGray';
-          text = 'Not Started';
-        }
-        if (record.progressStatus === 'InProgress') {
-          color = 'gold';
-          text = 'In Progress';
-        }
-        if (record.progressStatus === 'InProcessQueue') {
-          color = 'blue';
-          text = 'In Queue';
-        }
-        if (record.progressStatus === 'Completed') {
-          color = 'green';
-          text = 'Completed';
-        }
-        if (record.progressStatus === 'Aborted') {
-          color = 'red';
-          text = 'Aborted';
-        }
-        if (record.progressStatus === 'Failed') {
-          color = 'red';
-          text = 'Failed';
-        }
-        if (record.progressStatus === 'Paused') {
-          color = 'orange';
-          text = 'Paused';
-        }
+        const statusInfo = SliamUploaderConstants.STATUS_DROPDOWNS.find(
+          (status) => status.id === record.progressStatus
+        );
         return (
           <>
             {' '}
-            <Tag color={color}>{text}</Tag>
+            <Tag color={statusInfo?.color}>{statusInfo?.value}</Tag>
             {record.failedCount > 0 && (
-              <Tag color="red">{text} with Errors</Tag>
+              <Tag color="red">{statusInfo?.value} with Errors</Tag>
             )}
           </>
         );
@@ -337,7 +144,17 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
     },
     {
       title: (
-        <div role="button" tabIndex={1} onClick={() => handleSort('srcFile')}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('srcFile')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('srcFile');
+            }
+          }}
+        >
           <TableCustomSorter
             title="File Name"
             sortOrder={sortOrder}
@@ -355,8 +172,14 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       title: (
         <div
           role="button"
-          tabIndex={2}
+          tabIndex={0}
           onClick={() => handleSort('successCount')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('successCount');
+            }
+          }}
         >
           <TableCustomSorter
             title="Success Count"
@@ -377,8 +200,14 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       title: (
         <div
           role="button"
-          tabIndex={3}
+          tabIndex={0}
           onClick={() => handleSort('failedCount')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('failedCount');
+            }
+          }}
         >
           <TableCustomSorter
             title="Failed Count"
@@ -403,8 +232,14 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       title: (
         <div
           role="button"
-          tabIndex={4}
+          tabIndex={0}
           onClick={() => handleSort('executionTime')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('executionTime');
+            }
+          }}
         >
           <TableCustomSorter
             title="Execution Time"
@@ -427,7 +262,41 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
     },
     {
       title: (
-        <div role="button" tabIndex={5} onClick={() => handleSort('fileType')}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('uploadedBy')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('uploadedBy');
+            }
+          }}
+        >
+          <TableCustomSorter
+            title="Uploaded By"
+            sortOrder={sortOrder}
+            column="uploadedBy"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      dataIndex: 'uploadedBy',
+      key: 'uploadedBy',
+    },
+    {
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('fileType')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('fileType');
+            }
+          }}
+        >
           <TableCustomSorter
             title="File Type"
             sortOrder={sortOrder}
@@ -439,53 +308,27 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       // title: 'File Type',
       dataIndex: 'fileType',
       key: 'fileType',
-      render: (fileType) => {
-        if (fileType === 'service_contract') {
-          return 'Service Contract';
-        }
-        if (fileType === 'asset_geotag_scan') {
-          return 'Asset Geotag Scan';
-        }
-        if (fileType === 'asset_ib_extract') {
-          return 'Asset IB Extract';
-        }
-        if (fileType === 'asset_ib_scan') {
-          return 'Asset IB Scan';
-        }
-        if (fileType === 'AssetClassServiceMap') {
-          return 'Asset Class Service Map';
-        }
-        if (fileType === 'customer_site') {
-          return 'Customer Site';
-        }
-        return fileType;
+      render: (_, { fileType }) => {
+        return (
+          <span className="whitespace-nowrap">
+            {sliamUploaderFileType(fileType)}
+          </span>
+        );
       },
     },
+
     {
       title: (
         <div
           role="button"
-          tabIndex={6}
-          onClick={() => handleSort('uploadedBy')}
-        >
-          <TableCustomSorter
-            title="Uploaded By"
-            sortOrder={sortOrder}
-            column="uploadedBy"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
-      //title: 'Uploaded By',
-      dataIndex: 'uploadedBy',
-      key: 'uploadedBy',
-    },
-    {
-      title: (
-        <div
-          role="button"
-          tabIndex={7}
+          tabIndex={0}
           onClick={() => handleSort('uploadedAt')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSort('uploadedAt');
+            }
+          }}
         >
           <TableCustomSorter
             title="Uploaded"
@@ -504,25 +347,6 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
     },
 
     {
-      title: 'Source File',
-      key: 'action',
-      render: (_, record) => {
-        if (record.progressStatus === 'Completed' && record.srcCheckSum) {
-          return (
-            <Button
-              size="small"
-              type="primary"
-              id={`download-source-file-${record.id}`}
-              onClick={() => downloadSourceFile(record!, record.srcFile)}
-            >
-              Download
-            </Button>
-          );
-        }
-        return <>Not Currently Available</>;
-      },
-    },
-    {
       title: 'Execution Summary',
       key: 'action',
       render: (_, record) => {
@@ -536,7 +360,46 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
               size="small"
               type="primary"
               id={`download-summary-file-${record.id}`}
-              onClick={() => downloadSummaryFile(record!, record.summaryFile)}
+              onClick={() =>
+                downloadExtract.mutate(
+                  {
+                    logId: record.id,
+                    fileName: record.summaryFile,
+                    fileType: 'summaryfile',
+                  },
+                  {
+                    onSuccess: () =>
+                      openNotificationWithIcon(
+                        'success',
+                        'Success',
+                        'Download successful.'
+                      ),
+                    onError: (error) => {
+                      const errorResponse =
+                        error instanceof AxiosError
+                          ? error.response?.data?.text()
+                          : null;
+                      const fileType = sliamUploaderFileType(record.fileType);
+                      if (errorResponse) {
+                        const errorMessage = fileDownloadErrorCodes(
+                          JSON.parse(errorResponse)?.code
+                        );
+                        openNotificationWithIcon(
+                          'error',
+                          `${fileType} summary file error`,
+                          errorMessage
+                        );
+                      } else {
+                        openNotificationWithIcon(
+                          'error',
+                          `${fileType} summary file error`,
+                          'An error occurred while downloading the file.'
+                        );
+                      }
+                    },
+                  }
+                )
+              }
             >
               Download
             </Button>
@@ -546,6 +409,67 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       },
     },
   ];
+
+  if (view !== 'uploader') {
+    columns.splice(8, 0, {
+      title: 'Source File',
+      key: 'action',
+      render: (_, record) => {
+        if (record.progressStatus === 'Completed' && record.srcCheckSum) {
+          return (
+            <Button
+              size="small"
+              type="primary"
+              id={`download-source-file-${record.id}`}
+              onClick={() =>
+                downloadExtract.mutate(
+                  {
+                    logId: record.id,
+                    fileName: record.srcFile,
+                    fileType: 'srcfile',
+                  },
+                  {
+                    onSuccess: () =>
+                      openNotificationWithIcon(
+                        'success',
+                        'Success',
+                        'Download successful.'
+                      ),
+                    onError: (error) => {
+                      const errorResponse =
+                        error instanceof AxiosError
+                          ? error.response?.data?.text()
+                          : null;
+                      const fileType = sliamUploaderFileType(record.fileType);
+                      if (errorResponse) {
+                        const errorMessage = fileDownloadErrorCodes(
+                          JSON.parse(errorResponse)?.code
+                        );
+                        openNotificationWithIcon(
+                          'error',
+                          `${fileType} source file error`,
+                          errorMessage
+                        );
+                      } else {
+                        openNotificationWithIcon(
+                          'error',
+                          `${fileType} source file error`,
+                          'An error occurred while downloading the file.'
+                        );
+                      }
+                    },
+                  }
+                )
+              }
+            >
+              Download
+            </Button>
+          );
+        }
+        return <>Not Currently Available</>;
+      },
+    });
+  }
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
@@ -569,139 +493,50 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       setFilters(value);
     }
     setSearchField(value);
-    setSelectSearchTerms(value);
-    setIsSubField(false);
-    setSearchFieldSub('');
+    setSearchFieldSub('Select Field');
   };
 
-  useEffect(() => {
-    if (searchField === 'progressStatus' || searchField === 'fileType') {
-      setIsSubField(true);
-      setSearchFieldSub('Select Field');
-      setDisableSearch(true);
-      setSearchValue('');
-    } else {
-      setIsSubField(false);
-      setSearchFieldSub('Select Field');
-      setSelectSearchTerms('');
-      setDisableSearch(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchField]);
-
-  const selectBefore = (
-    <div>
-      <Select
-        defaultValue="Select Field"
-        placeholder="Select Field"
-        value={searchField}
-        onChange={(e) => setMainSearchTerms(e)}
-        style={{ width: 200 }}
-        getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {searchFields?.map((item) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
-        })}
-      </Select>
-      {searchField === 'progressStatus' && (
-        <>
-          <Select
-            defaultValue="Select Field"
-            placeholder="Select Field"
-            value={searchFieldSub}
-            onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200 }}
-            getPopupContainer={(trigger) => trigger.parentElement}
-          >
-            {statusDropdowns?.map((item) => {
-              return (
-                <Option key={item.id} value={item.id}>
-                  {item.value}
-                </Option>
-              );
-            })}
-          </Select>
-        </>
-      )}
-      {searchField === 'fileType' && (
-        <>
-          <Select
-            defaultValue="Select Field"
-            placeholder="Select Field"
-            value={searchFieldSub}
-            onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200 }}
-            getPopupContainer={(trigger) => trigger.parentElement}
-          >
-            {typeDropdowns?.map((item) => {
-              return (
-                <Option key={item.id} value={item.id}>
-                  {item.value}
-                </Option>
-              );
-            })}
-          </Select>
-        </>
-      )}
-      {searchField === 'progressStatus' || searchField === 'fileType' ? (
-        <Button
-          type="primary"
-          size="small"
-          className="clear-button"
-          onClick={() => {
-            setSearchValue('');
-            setFilters('');
-            setSearchField('Select Field');
-            setSearchFieldSub('Select Field');
-            setDisableSearch(false);
-          }}
-        >
-          Clear Filter
-          <CloseCircleOutlined />
-        </Button>
-      ) : null}
-    </div>
-  );
-
-  const handleSearch = (e: any) => {
+  const clearSearchFilter = () => {
+    setFilters('');
+    setSearchField('Select Field');
+    setSearchFieldSub('Select Field');
     setPage(0);
     setPageSize(defaultPageSize);
-    queryClient.invalidateQueries({ queryKey: ['uploadHistory'] });
-    const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
   };
 
   return (
-    <>
+    <div className={`bg-white rounded-xl ${view === 'uploader' ? '' : 'p-4'}`}>
       <Row gutter={20}>
         <Col xl={24}>
           <Card
-            title="Uploads History"
+            title={cardTitle || 'Uploads History'}
             style={{ marginBottom: 22 }}
             extra={
-              <Button type="primary" onClick={() => recallRecentUploads()}>
+              <Button
+                type="primary"
+                onClick={() => refetchView()}
+                loading={isLoading}
+                disabled={isPending}
+              >
                 Refresh
               </Button>
             }
           >
-            <div className="search-bar">
-              <Search
-                addonBefore={selectBefore}
-                placeholder="Search"
-                enterButton="Search"
-                size="large"
-                allowClear
-                className={`${disableSearch ? 'disabled' : ''}`}
-                disabled={disableSearch}
-                onSearch={(e) => handleSearch(e)}
+            <Space.Compact className="w-full">
+              <span className="self-center px-2">
+                <Typography.Text>Search Filters:</Typography.Text>
+              </span>
+              <SearchFilterDropDown
+                searchField={searchField}
+                searchFieldSub={searchFieldSub}
+                setSearchTerms={setSearchTerms}
+                setMainSearchTerms={setMainSearchTerms}
+                clearSearchFilter={clearSearchFilter}
               />
-            </div>
+            </Space.Compact>
             <br />
             <Table
+              bordered
               rowHoverable={false}
               columns={columns}
               id="recent-uploads"
@@ -723,11 +558,14 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
                 },
                 hideOnSinglePage: false,
               }}
+              className="mt-8"
+              scroll={{ x: true }}
+              size="middle"
             />
           </Card>
         </Col>
       </Row>
-    </>
+    </div>
   );
 };
 

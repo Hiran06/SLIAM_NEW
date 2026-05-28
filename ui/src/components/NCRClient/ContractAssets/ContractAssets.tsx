@@ -17,21 +17,17 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
   const lastSegment = location.pathname.split('/')[3];
 
   return (
-    <Card title="Assets">
-      <ContractAssetsTable
-        tableData={assetData}
-        tableFilter={`contractId=${lastSegment}`}
-        isCustomer={isCustomer}
-        searchFields={[
-          { id: 'status', value: 'Status' },
-          { id: 'contractNbr', value: 'Contract Number' },
-          { id: 'serialNbr', value: 'Serial Number' },
-          { id: 'productId', value: 'Product ID' },
-        ]}
-      />
-
-      <br />
-    </Card>
+    <ContractAssetsTable
+      tableData={assetData}
+      tableFilter={`contractId=${lastSegment}`}
+      isCustomer={isCustomer}
+      searchFields={[
+        { id: 'status', value: 'Status' },
+        { id: 'contractNbr', value: 'Contract Number' },
+        { id: 'serialNbr', value: 'Serial Number' },
+        { id: 'productId', value: 'Product ID' },
+      ]}
+    />
   );
 };
 

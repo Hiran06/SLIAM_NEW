@@ -1,15 +1,13 @@
 .client-dashboard {
   .client-header {
-    @apply px-2 py-4 bg-ncr-brand-light-teal shadow-md rounded-md;
-    margin-bottom: 1rem;
+    @apply py-4;
     h1 {
-      @apply pl-5 text-ncr-brand-dark-teal font-medium;
       margin-bottom: 0;
       min-height: 33px;
       display: inline-block;
     }
     h2 {
-      @apply text-sm font-light text-ncr-brand-dark-teal;
+      @apply text-sm font-light;
       margin-bottom: 0;
       padding-left: 1rem;
       display: inline-block;
@@ -28,7 +26,6 @@
         }
       }
       a {
-        @apply text-ncr-brand-dark-teal;
         transition: color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
         &.active {
           &::after {

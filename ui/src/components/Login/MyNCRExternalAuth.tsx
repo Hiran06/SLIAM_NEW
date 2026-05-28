@@ -66,19 +66,19 @@ const MyNCRExternalAuth = () => {
           <div className="p-4 rounded-md">
             {authFetching.current && (
               <div className="flex items-center gap-4">
-                <Spin wrapperClassName="splash-screen" />
+                <Spin classNames={{ root: "splash-screen" }} />
                 <p>Authenticating...</p>
               </div>
             )}
             {userInfoFetching.current && (
               <div className="flex items-center gap-4">
-                <Spin wrapperClassName="splash-screen" />
+                <Spin classNames={{ root: "splash-screen" }} />
                 <p>Fetching User Info...</p>
               </div>
             )}
             {appRedirect.current && (
               <div className="flex items-center gap-4">
-                <Spin wrapperClassName="splash-screen" />
+                <Spin classNames={{ root: "splash-screen" }} />
                 <p>Redirecting...</p>
               </div>
             )}

@@ -1,75 +1,42 @@
-import React, { Children, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Card,
   Col,
   Collapse,
-  Divider,
   Empty,
-  List,
-  Modal,
-  Result,
   Row,
-  Spin,
+  Space,
   Table,
   Tag,
   Tooltip,
-  notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
-import AssetService from '../../APIServices/AssetService';
-import ContractService from '../../APIServices/ContractService';
 import { UserRole } from '../../auth/AuthProvider';
-import { useUserPreferences } from '../../Context/UserPreferencesProvider';
 import useAuth from '../../hooks/useAuth';
-import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
+import { useEntitlementsHistory } from '../../hooks/queries/asset-list/useEntitlementsHistory';
+import { useTableState } from '../../hooks/useTableState';
 import { AssetType } from '../../models/AssetType';
 import { ServiceType } from '../../models/ServiceType';
 import { convertDate } from '../../utils/ConvertDate';
 import ServiceMappingModal from '../ServiceMappingModal/ServiceMappingModal';
-
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+import { AssetHistoryType } from '../../models/HistoryAsset';
 
 interface ContractEntitlementsProps {
   singleAsset: AssetType;
 }
-const { Panel } = Collapse;
 
 const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
   singleAsset,
 }) => {
   const { auth } = useAuth();
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const tableState = useTableState();
+  const { page, pageSize } = tableState;
 
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
-
-  const [revertModal, setRevertModal] = useState(false);
-  const [revertModalData, setRevertModalData] = useState(false);
-  const [snapshotId, setSnapshotId] = useState('');
-  const [dateId, setDateId] = useState('');
-  const [filters, setFilters] = useState('serviceUpdated=true');
-  const [api, contextHolder] = notification.useNotification();
+  const filters = 'serviceUpdated=true';
   const [serviceMappingModal, setServiceMappingModal] = useState(false);
-  const queryClient = useQueryClient();
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
 
   const openServiceMapping = () => {
     setServiceMappingModal(true);
@@ -77,7 +44,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
 
   const columns: ColumnsType<ServiceType> = [
     {
-      title: 'SID Type',
+      title: 'Service Type',
       dataIndex: 'serviceType',
       key: 'serviceType',
       render: (_, record) => {
@@ -85,7 +52,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       },
     },
     {
-      title: 'SID Description',
+      title: 'Service Description',
       dataIndex: 'serviceDescription',
       key: 'serviceDescription',
       render: (_, record) => {
@@ -132,29 +99,6 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         return <Tag color="default">-</Tag>;
       },
     },
-    /* {
-      title: 'Added',
-      dataIndex: 'autoUpdate',
-      key: 'autoUpdate',
-      render: (_, record) => {
-        if (record.autoUpdate && record.added === true) {
-          return (
-            <Tag
-              color="blue"
-              className="tag-link"
-              onClick={() => openServiceMapping()}
-            >
-              Auto Added
-            </Tag>
-          );
-        }
-        if (!record.autoUpdate && record.added === true) {
-          return <Tag color="purple">Manually Added</Tag>;
-        }
-
-        return <Tag color="default">-</Tag>;
-      },
-    }, */
     {
       title: 'Recommended Action',
       dataIndex: 'recommendedAction',
@@ -172,29 +116,8 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
   ];
 
   // serviceUpdated flag
-
   const { data: entitlementsHistory, isLoading: isLoadingEntitlements } =
-    useQuery({
-      queryKey: [
-        'entitlementHistory',
-        singleAsset?.id,
-        page,
-        pageSize,
-        filters,
-      ],
-      queryFn: () =>
-        AssetService.getAssetHistory(singleAsset?.id, page, pageSize, filters),
-    });
-
-  const onChange = (key: string | string[]) => {
-    // console.log(key);
-  };
-
-  const handleRevert = (id: string, time: string) => {
-    setSnapshotId(id);
-    setDateId(time);
-    setRevertModal(true);
-  };
+    useEntitlementsHistory(singleAsset?.id, page, pageSize, filters);
 
   const filterRemovedServices = (services: [ServiceType]) => {
     const activeItems = services?.filter(
@@ -204,188 +127,35 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
     return activeItems;
   };
 
-  const setRevertSnapshot = useMutation({
-    mutationFn: () => ContractService.restoreSnapshot(snapshotId),
-    onSuccess: () => {
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Contract revert successful'
-      );
-      setRevertModal(false);
-      queryClient.invalidateQueries({
-        queryKey: ['contracts', 'singleContract'],
-      });
-    },
-    onError: () => {
-      openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
-    },
-  });
-
   return (
-    <Row>
-      <Col span={24}>
-        <Card
-          title="Current Service Contracts"
-          className=" snaps"
-          loading={isLoadingEntitlements}
-          extra={
-            !auth?.roles.includes(UserRole.ncrUser) && (
-              <Button
-                type="primary"
-                onClick={() => openServiceMapping()}
-                disabled={isLoadingEntitlements}
-              >
-                Asset Service Contract Mapping
-              </Button>
-            )
-          }
-        >
-          <Table
-            rowHoverable={false}
-            columns={columns}
-            rowKey={(record) => record.serviceNbr!}
-            dataSource={filterRemovedServices(singleAsset?.services)}
-            pagination={false}
-            locale={{
-              emptyText: (
-                <Empty description="No service contracts associated with this asset" />
-              ),
-            }}
-          />
-
-          <br />
-        </Card>
-        <br />
+    <div className="py-4 flex flex-col gap-4">
+      <div className="self-end">
         {!auth?.roles.includes(UserRole.ncrUser) && (
-          <Card title="Service Contracts History" className="snaps">
-            {entitlementsHistory?.data.length >= 1 ? (
-              <>
-                <List
-                  className="added-services"
-                  loading={isLoadingEntitlements}
-                  pagination={{
-                    defaultPageSize,
-                    pageSize,
-                    total: Number(
-                      entitlementsHistory?.headers['x-total-count']
-                    ),
-                    pageSizeOptions: ['20', '50', '100'],
-                    showSizeChanger: {
-                      showSearch: false,
-                    },
-                    onChange: (pageList: any, pageSizeList: any) => {
-                      setPage(pageList - 1);
-                      setPageSize(pageSizeList);
-                      if (pageSizeList !== pageSize) {
-                        setDefaultPageSize(pageSizeList);
-                      }
-                    },
-                    hideOnSinglePage: false,
-                  }}
-                >
-                  <Collapse
-                    onChange={onChange}
-                    items={entitlementsHistory?.data?.map(
-                      (entitlements: AssetMoveHistoryType) => {
-                        return {
-                          key:
-                            entitlements.historyStateId +
-                            entitlements.updatedAt,
-                          label: `Snapshot - ${convertDate(
-                            entitlements.updatedAt
-                          )}`,
-                          children: (
-                            <>
-                              <Row>
-                                <Col span={24}>
-                                  <ul className="flex  space-x-4">
-                                    <li>
-                                      <strong>Auto Updated:</strong>{' '}
-                                      {entitlements.autoUpdated ? (
-                                        <Tag color="green">Auto Updated</Tag>
-                                      ) : (
-                                        <Tag color="default">-</Tag>
-                                      )}
-                                    </li>
-                                    <li>
-                                      <strong>Service Contracts:</strong>{' '}
-                                      {entitlements.serviceUpdated ? (
-                                        <Tag color="green">
-                                          Service Contracts Updated
-                                        </Tag>
-                                      ) : (
-                                        <Tag color="default">-</Tag>
-                                      )}
-                                    </li>
-                                    <li>
-                                      <strong>Contract:</strong>{' '}
-                                      {entitlements.contractUpdated ? (
-                                        <Tag color="green">
-                                          Contract Updated
-                                        </Tag>
-                                      ) : (
-                                        <Tag color="default">-</Tag>
-                                      )}
-                                    </li>
-                                  </ul>
-                                </Col>
-                              </Row>
-                              <div className="service-history-lists">
-                                {entitlements.addedServices.length !== 0 && (
-                                  <div className="service-list">
-                                    <List
-                                      header={<div>Added</div>}
-                                      className="added-services"
-                                      bordered
-                                      dataSource={entitlements.addedServices}
-                                      renderItem={(item: any) => (
-                                        <List.Item>{item}</List.Item>
-                                      )}
-                                    />
-                                  </div>
-                                )}
-                                {entitlements.removedServices.length !== 0 && (
-                                  <div className="service-list">
-                                    <List
-                                      header={<div>Removed</div>}
-                                      className="removed-services"
-                                      bordered
-                                      dataSource={entitlements.removedServices}
-                                      renderItem={(item: any) => (
-                                        <List.Item>{item}</List.Item>
-                                      )}
-                                    />
-                                  </div>
-                                )}
-                                {entitlements.services.length !== 0 && (
-                                  <div className="service-list">
-                                    <List
-                                      header={<div>Active</div>}
-                                      className="current-services"
-                                      bordered
-                                      dataSource={entitlements.services}
-                                      renderItem={(item: any) => (
-                                        <List.Item>{item}</List.Item>
-                                      )}
-                                    />
-                                  </div>
-                                )}
-                              </div>
-                            </>
-                          ),
-                        };
-                      }
-                    )}
-                  />
-                </List>
-              </>
-            ) : (
-              <Empty description="No entitlements history associated with this asset" />
-            )}
-          </Card>
+          <Button
+            type="primary"
+            onClick={() => openServiceMapping()}
+            disabled={isLoadingEntitlements}
+          >
+            Asset Service Contracts Mapping
+          </Button>
         )}
-      </Col>
+      </div>
+      <Table
+        bordered
+        rowHoverable={false}
+        columns={columns}
+        rowKey={(record) => record.serviceNbr!}
+        dataSource={filterRemovedServices(singleAsset?.services)}
+        pagination={false}
+        locale={{
+          emptyText: (
+            <Empty description="No service contracts associated with this asset" />
+          ),
+        }}
+        size="middle"
+        scroll={{ x: 'max-content' }}
+      />
+
       <ServiceMappingModal
         setMappingModal={setServiceMappingModal}
         mappingModal={serviceMappingModal}
@@ -393,28 +163,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         customerNbr={singleAsset?.customer?.customerNbr}
         productId={singleAsset?.productId}
       />
-      <Modal
-        title={`Revert Contract to Snapshot: ${dateId}`}
-        open={revertModal}
-        onCancel={() => setRevertModal(false)}
-        footer={[
-          <Button key="back" size="large" onClick={() => setRevertModal(false)}>
-            Close
-          </Button>,
-          <Button
-            key="accept"
-            type="primary"
-            size="large"
-            onClick={() => setRevertSnapshot}
-          >
-            Accept
-          </Button>,
-        ]}
-      >
-        <p>Are you sure you want to revert this contract to this snapshot?</p>
-        {setRevertSnapshot.isPending && <Spin />}
-      </Modal>
-    </Row>
+    </div>
   );
 };
 

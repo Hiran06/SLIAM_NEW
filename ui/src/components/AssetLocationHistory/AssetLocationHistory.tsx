@@ -1,69 +1,32 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+import { Card, Col, Tabs, Row, type TabsProps } from 'antd';
 
-import React, { useEffect, useState } from 'react';
-
-import { useQuery } from '@tanstack/react-query';
-import { Card, Col, Tabs, Row, type TabsProps, notification } from 'antd';
-
-import AssetService from '../../APIServices/AssetService';
-import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import AssetMap from '../AssetMap/AssetMap';
 import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
 
 import './AssetLocationHistory.scss';
-
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+import { useUserPreferences } from '../../Context/UserPreferencesProvider';
+import { useMoveHistory } from '../../hooks/queries/asset-list/useMoveHistory';
+import { useNotificationWithIcon } from '../../hooks/useNotificationWithIcon';
+import { GenericTabs } from '../comman/GenericTabs';
 
 interface AssetHistoryProps {
   singleAsset?: any;
-  tab?: string;
 }
 
-const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
-  singleAsset,
-  tab,
-}) => {
-  const [showReconciliation, setShowReconciliation] = useState<boolean>(false);
-  const [page, setPage] = useState<number>(0);
-  const [pageSize, setPageSize] = useState<number>(10);
-  const axiosPrivate = useAxiosPrivate();
-  const [api, contextHolder] = notification.useNotification();
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
+const AssetLocationHistory = ({ singleAsset }: AssetHistoryProps) => {
+  const { openNotificationWithIcon } = useNotificationWithIcon();
+  const { pageSize: defaultPageSize } = useUserPreferences();
+  const page = 0;
+  const pageSize = defaultPageSize;
   const {
     data: moveHistory,
     isLoading,
-    refetch,
-  } = useQuery({
-    queryKey: ['assetHistory', page, pageSize, singleAsset],
-    queryFn: () =>
-      AssetService.getAssetHistory(
-        singleAsset?.id,
-        page,
-        pageSize,
-        'locationUpdated=true'
-      )
-        .then((res) => res.data)
-        .catch((err) => {
-          openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
-        }),
-  });
+    error,
+  } = useMoveHistory(singleAsset?.id, page, pageSize);
 
-  useEffect(() => {
-    refetch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  if (error) {
+    openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
+  }
 
   const moveHistoryItems: TabsProps['items'] = [
     {
@@ -72,8 +35,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       children: (
         <MoveHistoryTable
           isLoading={isLoading}
-          pastTableData={moveHistory}
-          reconData={[singleAsset!]}
+          pastTableData={moveHistory?.data}
           currentTableData={singleAsset!}
         />
       ),
@@ -82,33 +44,22 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       label: 'Map View',
       key: 'pending-tasks',
       children: (
-        <>
+        <div className="py-4">
           <AssetMap
             // eslint-disable-next-line
             redData={[singleAsset!]}
             currentSite={singleAsset}
-            blueData={moveHistory}
+            blueData={moveHistory?.data}
             height={721}
-            isLoading={isLoading}
           />
-        </>
+        </div>
       ),
     },
   ];
   return (
-    <Card title="Location History">
-      <Row gutter={10} className="h-full">
-        <Col span={24}>
-          <Tabs
-            defaultActiveKey="0"
-            items={moveHistoryItems}
-            size="small"
-            type="line"
-            indicator={{ size: (origin) => origin - 20, align: 'center' }}
-          />
-        </Col>
-      </Row>
-    </Card>
+    <div className="py-4">
+      <GenericTabs defaultActiveKey="0" tabs={moveHistoryItems} />
+    </div>
   );
 };
 

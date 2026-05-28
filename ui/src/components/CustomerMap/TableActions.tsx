@@ -6,18 +6,19 @@ import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import { CustomerMapType } from '../../models/CustomerMap';
 import { generateSearchQuery, isEmpty } from '../../utils/helpers';
 import { MultiFilters } from '../../utils/types';
+import { useNotificationWithIcon } from '../../hooks/useNotificationWithIcon';
 
 type ExportCSVProps = {
   fileName: string;
   multipleFilters: MultiFilters[] | null;
-  isDeleted: string;
+  isdeleted: boolean;
   sortBy?: string;
   sortOrder?: string;
 };
 
 type TableActionsProps = {
   multipleFilters: MultiFilters[] | null;
-  isDeleted: string;
+  isdeleted: boolean;
   handleNewRow: () => void;
   newRecord: CustomerMapType;
   entryCount: number;
@@ -29,10 +30,11 @@ type TableActionsProps = {
 const ExportCSV = ({
   fileName,
   multipleFilters,
-  isDeleted,
+  isdeleted,
   sortBy,
   sortOrder,
 }: ExportCSVProps) => {
+  const { openNotificationWithIcon } = useNotificationWithIcon();
   const axiosPrivate = useAxiosPrivate();
   const downloadCSV = async () => {
     try {
@@ -42,7 +44,7 @@ const ExportCSV = ({
       }
 
       const response = await axiosPrivate.get(
-        `/customer-map/export?isdeleted=${isDeleted}&${
+        `/customer-map/export?isdeleted=${isdeleted}&${
           filters ? `${filters}&` : ''
         }${sortBy ? `sortBy=${sortBy}` : ''}${
           sortOrder ? `&sortOrder=${sortOrder}` : ''
@@ -59,7 +61,11 @@ const ExportCSV = ({
       link.click();
       document.body.removeChild(link);
     } catch (error) {
-      console.error('Error downloading CSV:', error);
+      openNotificationWithIcon(
+        'error',
+        'Error',
+        'Failed to download CSV. Please try again.'
+      );
     }
   };
 
@@ -72,7 +78,7 @@ const ExportCSV = ({
 
 const TableActions = ({
   multipleFilters,
-  isDeleted,
+  isdeleted,
   handleNewRow,
   newRecord,
   entryCount,
@@ -81,11 +87,11 @@ const TableActions = ({
   sortOrder,
 }: TableActionsProps) => {
   return (
-    <div className="flex gap-3 justify-between">
+    <div className="flex gap-3 justify-end">
       <Button
         type="primary"
         className={`flex items-center justify-between gap-1 px-4 ${
-          isDeleted === 'true' ? 'hidden' : ''
+          isdeleted ? 'hidden' : ''
         }`}
         onClick={() => handleNewRow()}
         disabled={!isEmpty(newRecord)}
@@ -109,7 +115,7 @@ const TableActions = ({
       <ExportCSV
         fileName={`${new Date().getTime()}_customer_map`}
         multipleFilters={multipleFilters}
-        isDeleted={isDeleted}
+        isdeleted={isdeleted}
         sortBy={sortBy}
         sortOrder={sortOrder}
       />
@@ -130,7 +136,7 @@ const TableActions = ({
         <Button
           type="primary"
           className={`${entryCount === 0 ? '' : 'px-4'} ${
-            isDeleted === 'true' ? 'hidden' : ''
+            isdeleted ? 'hidden' : ''
           }`}
           // disabled={entryCount === 0}
         >

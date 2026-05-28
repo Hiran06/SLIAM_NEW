@@ -1,8 +1,7 @@
 import React, { createContext, useEffect, useState } from 'react';
 
-import { notification } from 'antd';
-
 import { ErrorHandler } from '../models/ErrorHandler';
+import { useNotificationWithIcon } from '../hooks/useNotificationWithIcon';
 
 export type ErrorContextType = {
   error: ErrorHandler;
@@ -14,24 +13,12 @@ export const ErrorHandlerContext = createContext<ErrorContextType | any>(
 type ErrorProps = {
   children: React.ReactNode;
 };
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 export const ErrorHandlerProvider: React.FC<ErrorProps> = ({ children }) => {
   const [error, setError] = useState<ErrorHandler>();
-  const [api, contextHolder] = notification.useNotification();
-
+  const { openNotificationWithIcon } = useNotificationWithIcon();
   const { message } = error?.response?.data?.error || {};
 
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
   useEffect(() => {
     if (error?.response?.data.error?.message !== undefined) {
       openNotificationWithIcon(
@@ -43,15 +30,12 @@ export const ErrorHandlerProvider: React.FC<ErrorProps> = ({ children }) => {
             : ''
         }`}`
       );
-      console.log(error, 'error');
     } else {
       openNotificationWithIcon(
         'error',
         'Failed',
         'Something went wrong, please try again later or contact support.'
       );
-
-      console.log(error, 'error');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);

@@ -1,14 +1,13 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
-  CloseCircleOutlined,
   DeleteFilled,
   EditFilled,
   ExclamationCircleFilled,
 } from '@ant-design/icons';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Card,
@@ -19,7 +18,6 @@ import {
   Popconfirm,
   Row,
   Space,
-  Table,
   AutoComplete,
   Modal,
 } from 'antd';
@@ -29,54 +27,43 @@ import { useBlocker } from 'react-router-dom';
 
 import AuditTrailModal from './AuditTrailModal';
 import { customerMapValidation } from './customerMapValidations';
-import DataFilters from './DataFilters';
 import TableActions from './TableActions';
 import TableCustomerMapColFilters from './TableCustomerMapColFilters';
-import CustomerMapService from '../../APIServices/CustomerMapService';
-import { useUserPreferences } from '../../Context/UserPreferencesProvider';
 import useAuth from '../../hooks/useAuth';
 import { useMultipleFilters } from '../../hooks/useMultipleFilters';
+import { useUpdateCustomerMap } from '../../hooks/mutations/customer-map/useUpdateCustomerMap';
+import { useDeleteCustomerMap } from '../../hooks/mutations/customer-map/useDeleteCustomerMap';
+import { useAddCustomerMap } from '../../hooks/mutations/customer-map/useAddCustomerMap';
+import { useSyncCustomerMap } from '../../hooks/mutations/customer-map/useSyncCustomerMap';
+import { useCustomerMap } from '../../hooks/queries/customer-map/useCustomerMap';
+import { useCustomerMapLookup } from '../../hooks/queries/customer-map/useCustomerMapLookup';
+import { useServiceRowLookup } from '../../hooks/queries/customer-map/useServiceRowLookup';
 import { type CustomerMapType } from '../../models/CustomerMap';
 import { isEmpty, setValidationErrors } from '../../utils/helpers';
-import TableCustomSorter from '../comman/TableCustomSorter';
-
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+import GenericTable, { sortableTitle } from '../comman/GenericTable';
+import { useTableState } from '../../hooks/useTableState';
+import { useNotificationWithIcon } from '../../hooks/useNotificationWithIcon';
 
 type CustomerMapTableProps = {
-  openNotificationWithIcon: (
-    type: NotificationType,
-    title: string,
-    description: React.ReactNode
-  ) => void;
+  isdeleted: boolean;
 };
 
-const CustomerMapTable = ({
-  openNotificationWithIcon,
-}: CustomerMapTableProps) => {
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
+const CustomerMapTable = ({ isdeleted }: CustomerMapTableProps) => {
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
+  const tableState = useTableState({
+    defaultSortBy: 'customerNbr',
+    defaultSortOrder: 'desc',
+  });
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
   const userDetails = useAuth();
 
   const queryClient = useQueryClient();
-  const updateMutation = useMutation({
-    mutationKey: ['customer-map-update'],
-    mutationFn: CustomerMapService.update,
-  });
-  const deleteMutation = useMutation({
-    mutationKey: ['customer-map-delete'],
-    mutationFn: CustomerMapService.delete,
-  });
-  const addMutation = useMutation({
-    mutationKey: ['customer-map-add'],
-    mutationFn: CustomerMapService.add,
-  });
-  const syncMutation = useMutation({
-    mutationKey: ['customer-map-sync'],
-    mutationFn: () => CustomerMapService.postAutomationRule(),
-  });
+  const updateMutation = useUpdateCustomerMap();
+  const deleteMutation = useDeleteCustomerMap();
+  const addMutation = useAddCustomerMap();
+  const syncMutation = useSyncCustomerMap();
   const [auditTrail, setAuditTrail] = useState(false);
   const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
-  const [isDeleted, setIsDeleted] = useState('false');
   const [newRecord, setNewRecord] = useState<CustomerMapType>(
     {} as CustomerMapType
   );
@@ -84,18 +71,11 @@ const CustomerMapTable = ({
   const [customerMapData, setCustomerMapData] = useState<CustomerMapType[]>(
     [] as CustomerMapType[]
   );
-  const [page, setPage] = React.useState(0);
-  const [pageSize, setPageSize] = React.useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
   // const [filters, setFilters] = useState('');
   const [validationsErr, setValidationErr] = useState<{
     [key: string]: string;
   }>();
   const [serviceNbr, setServiceNbr] = useState<string | undefined>();
-  const [sortBy, setSortBy] = useState<string>('customerNbr');
-  const [sortOrder, setSortOrder] = useState<string>('desc');
 
   const {
     multipleFilters,
@@ -109,7 +89,7 @@ const CustomerMapTable = ({
     ({ currentLocation, nextLocation }) =>
       entryCount > 0 && currentLocation.pathname !== nextLocation.pathname
   );
-  const [modal, contextHolder] = Modal.useModal();
+  const [modal] = Modal.useModal();
 
   const handleValidation = (formObjectValues: CustomerMapType) => {
     const invalidFields = setValidationErrors(
@@ -136,46 +116,26 @@ const CustomerMapTable = ({
     data: customerMap,
     isLoading,
     refetch,
-  } = useQuery({
-    queryKey: [
-      'customer-map',
-      page,
-      pageSize,
-      isDeleted,
-      multipleFilters,
-      sortBy,
-      sortOrder,
-    ],
-    queryFn: () =>
-      CustomerMapService.getCustomerMap(
-        page,
-        pageSize,
-        isDeleted,
-        multipleFilters,
-        sortBy,
-        sortOrder
-      ),
-  });
+  } = useCustomerMap(
+    page,
+    pageSize,
+    isdeleted,
+    multipleFilters,
+    sortBy,
+    sortOrder
+  );
 
   const {
     data: customerMapLookup,
     isFetching: customerMapLookupFetching,
     refetch: customerMapLookupRefetch,
-  } = useQuery({
-    queryKey: ['customer-map-lookup'],
-    queryFn: () => CustomerMapService.getCustomerMapLookup(),
-    staleTime: 0,
-  });
+  } = useCustomerMapLookup();
 
   const {
     data: serviceRowLookup,
     isFetching: serviceRowLookupFetching,
     // refetch: serviceRowLookupRefetch,
-  } = useQuery({
-    queryKey: ['service-row-lookup', serviceNbr],
-    queryFn: () => CustomerMapService.getServiceMapByServiceNbr(serviceNbr),
-    enabled: !!serviceNbr,
-  });
+  } = useServiceRowLookup(serviceNbr);
 
   useEffect(() => {
     if (customerMap?.data) {
@@ -195,11 +155,6 @@ const CustomerMapTable = ({
       });
     }
   }, [serviceNbr, serviceRowLookup]);
-
-  const tableRefresh = () => {
-    setPage(0);
-    setPageSize(defaultPageSize);
-  };
 
   const handleValueChange = async (value: string, key: string) => {
     const trimedValue = value.trim();
@@ -226,16 +181,12 @@ const CustomerMapTable = ({
   const handleChange = (pagination: any) => {
     setNewRecord({} as CustomerMapType);
     setValidationErr({});
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
+    tableState.handlePageChange(pagination);
   };
 
   const clearFilters = () => {
     queryClient.invalidateQueries({ queryKey: ['customer-map'] });
-    tableRefresh();
+    tableState.tableRefresh();
     setMultipleFilters(null);
     setNewRecord({} as CustomerMapType);
     setValidationErr({});
@@ -363,7 +314,7 @@ const CustomerMapTable = ({
     deleteMutation.mutate(record, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['customer-map'] });
-        tableRefresh();
+        tableState.tableRefresh();
         setEntryCount(entryCount + 1);
         openNotificationWithIcon(
           'success',
@@ -429,7 +380,7 @@ const CustomerMapTable = ({
   };
 
   useEffect(() => {
-    tableRefresh();
+    tableState.tableRefresh();
     setNewRecord({} as CustomerMapType);
     setValidationErr({});
   }, [multipleFilters]);
@@ -437,27 +388,7 @@ const CustomerMapTable = ({
   const handleSort = (column: string) => {
     setNewRecord({} as CustomerMapType);
     setValidationErr({});
-    if (sortBy === column && sortOrder === '') {
-      setSortOrder('desc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'desc') {
-      setSortOrder('asc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'asc') {
-      setSortBy('customerNbr');
-      setSortOrder('desc');
-      return;
-    }
-    if (sortBy !== column) {
-      setSortBy(column);
-      setSortOrder('desc');
-      return;
-    }
-    if (multipleFilters === null) {
-      tableRefresh();
-    }
+    tableState.handleSort(column);
   };
 
   const showConfirm = () => {
@@ -491,19 +422,12 @@ const CustomerMapTable = ({
   // columns for the table
   const columns: ColumnsType<CustomerMapType> = [
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('assetClass')}
-        >
-          <TableCustomSorter
-            title="Class (First 4 digit of Prod ID)"
-            sortOrder={sortOrder}
-            column="assetClass"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Class (First 4 digit of Prod ID)',
+        'assetClass',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'assetClass',
       filterDropdown: (props) =>
@@ -537,15 +461,12 @@ const CustomerMapTable = ({
       // ),
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('productId')}>
-          <TableCustomSorter
-            title="Product ID"
-            sortOrder={sortOrder}
-            column="productId"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Product ID',
+        'productId',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'productId',
       filterDropdown: (props) =>
@@ -569,7 +490,13 @@ const CustomerMapTable = ({
                 notFoundContent="No suggestions available"
                 placeholder="Enter Product ID"
                 defaultValue={newRecord.productId}
-                getPopupContainer={(trigger) => trigger.parentElement}
+                getPopupContainer={() =>
+                  document.querySelector(
+                    `.customer-map-table-wrapper-${
+                      isdeleted ? 'inactive' : 'active'
+                    }`
+                  ) as HTMLElement
+                }
                 onChange={(value) => handleValueChange(value, 'productId')}
               />
             ) : (
@@ -588,19 +515,12 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('serviceId.serviceNbr')}
-        >
-          <TableCustomSorter
-            title="Service ID"
-            sortOrder={sortOrder}
-            column="serviceId.serviceNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Service ID',
+        'serviceId.serviceNbr',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'serviceId',
       filterDropdown: (props) =>
@@ -616,7 +536,7 @@ const CustomerMapTable = ({
           <Form.Item style={{ margin: '-5px', width: 175 }}>
             {!customerMapLookupFetching ? (
               <AutoComplete
-                filterOption
+                showSearch={{ filterOption: true }}
                 notFoundContent="No suggestions available"
                 options={Array.from(
                   customerMapLookup?.data?.serviceNbrs || [],
@@ -624,7 +544,13 @@ const CustomerMapTable = ({
                 )}
                 placeholder="Enter Service ID"
                 defaultValue={newRecord?.serviceId?.serviceNbr}
-                getPopupContainer={(trigger) => trigger.parentElement}
+                getPopupContainer={() =>
+                  document.querySelector(
+                    `.customer-map-table-wrapper-${
+                      isdeleted ? 'inactive' : 'active'
+                    }`
+                  ) as HTMLElement
+                }
                 onChange={(value) => handleValueChange(value, 'serviceNbr')}
               />
             ) : (
@@ -643,19 +569,12 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('serviceId.serviceDescription')}
-        >
-          <TableCustomSorter
-            title="Service Description"
-            sortOrder={sortOrder}
-            column="serviceId.serviceDescription"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Service Description',
+        'serviceId.serviceDescription',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'serviceDescription',
       render: (record: CustomerMapType) =>
@@ -680,19 +599,12 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('annualRate')}
-        >
-          <TableCustomSorter
-            title="Annual Rate"
-            sortOrder={sortOrder}
-            column="annualRate"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Annual Rate',
+        'annualRate',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'annualRate',
       render: (record: CustomerMapType) =>
@@ -718,15 +630,12 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('coverage')}>
-          <TableCustomSorter
-            title="Coverage"
-            sortOrder={sortOrder}
-            column="coverage"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Coverage',
+        'coverage',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'coverage',
       filterDropdown: (props) =>
@@ -739,7 +648,9 @@ const CustomerMapTable = ({
         ),
       render: (record: CustomerMapType) =>
         !record.coverage || newRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 160 }}>
+          <Form.Item
+            style={{ margin: '-5px', width: 160, minWidth: 150, zIndex: 1 }}
+          >
             {!customerMapLookupFetching ? (
               <AutoComplete
                 status={validationsErr?.coverage ? 'error' : ''}
@@ -750,7 +661,13 @@ const CustomerMapTable = ({
                 )}
                 placeholder="Enter Coverage"
                 notFoundContent="No suggestions available"
-                getPopupContainer={(trigger) => trigger.parentElement}
+                getPopupContainer={() =>
+                  document.querySelector(
+                    `.customer-map-table-wrapper-${
+                      isdeleted ? 'inactive' : 'active'
+                    }`
+                  ) as HTMLElement
+                }
                 onChange={(value) => handleValueChange(value, 'coverage')}
                 defaultValue={newRecord.coverage}
               />
@@ -770,19 +687,12 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('customerNbr')}
-        >
-          <TableCustomSorter
-            title="Customer Nbr"
-            sortOrder={sortOrder}
-            column="customerNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Customer Nbr',
+        'customerNbr',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'customerNbr',
       filterDropdown: (props) =>
@@ -818,15 +728,12 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('quoteNbr')}>
-          <TableCustomSorter
-            title="Quote Nbr"
-            sortOrder={sortOrder}
-            column="quoteNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Quote Nbr',
+        'quoteNbr',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'quoteNbr',
       filterDropdown: (props) =>
@@ -857,19 +764,12 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('serviceId.serviceType')}
-        >
-          <TableCustomSorter
-            title="Service Type"
-            sortOrder={sortOrder}
-            column="serviceId.serviceType"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Service Type',
+        'serviceId.serviceType',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: 'serviceType',
       filterDropdown: (props) =>
@@ -979,112 +879,57 @@ const CustomerMapTable = ({
   ];
 
   return (
-    <>
+    <div className="bg-white p-4 rounded-xl">
       {contextHolder}
-      <Row className="h-full">
-        <Col span={24}>
-          <Card
-            title="Customer Map"
-            className="h-full"
-            extra={
-              <TableActions
-                multipleFilters={multipleFilters}
-                isDeleted={isDeleted}
-                newRecord={newRecord}
-                handleNewRow={handleNewRow}
-                entryCount={entryCount}
-                handleSyncConfirm={handleSyncConfirm}
-                sortBy={sortBy}
-                sortOrder={sortOrder}
-              />
-            }
-          >
-            <div className="flex justify-end">
-              <DataFilters
-                clearFilters={clearFilters}
-                setIsDeleted={setIsDeleted}
-              />
-            </div>
+      <div className="flex justify-end">
+        <TableActions
+          multipleFilters={multipleFilters}
+          isdeleted={isdeleted}
+          newRecord={newRecord}
+          handleNewRow={handleNewRow}
+          entryCount={entryCount}
+          handleSyncConfirm={handleSyncConfirm}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+        />
+      </div>
+      <GenericTable<CustomerMapType>
+        columns={columns}
+        dataSource={customerMapData}
+        rowKey={(record) => record.id!}
+        totalCount={Number(customerMap?.headers['x-total-count'])}
+        loading={isLoading}
+        page={page}
+        pageSize={pageSize}
+        defaultPageSize={defaultPageSize}
+        onPageChange={handleChange}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={handleSort}
+        locale={{
+          emptyText: <Empty description="No customer map data" />,
+        }}
+        className="customer-map-table"
+        id={`customer-map-table-${isdeleted ? 'inactive' : 'active'}`}
+        wrapperClassName={`customer-map-table-wrapper-${
+          isdeleted ? 'inactive' : 'active'
+        }`}
+        popupContainerSelector={`.customer-map-table-wrapper-${
+          isdeleted ? 'inactive' : 'active'
+        }`}
+        filterChips={{
+          multipleFilters,
+          onClearFilter: handleClearSingleFilter,
+          onClearAll: handleClearAll,
+          formatLabel: (key) => {
+            if (key === 'assetClass') return 'Class';
+            if (key === 'hasProductId') return 'ProductId';
+            return key;
+          },
+          formatValue: (_, value) => (value === 'false' ? 'Blank' : value),
+        }}
+      />
 
-            <div className="flex justify-start items-center pt-3 gap-4 h-auto">
-              <div className="flex gap-2 justify-start items-center">
-                {multipleFilters &&
-                  multipleFilters.map((filter) => {
-                    return (
-                      <Button
-                        type="link"
-                        key={filter.searchKey}
-                        className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
-                      >
-                        <span className="capitalize text-sm">
-                          {filter.searchKey === 'assetClass' && 'Class'}
-                          {filter.searchKey === 'hasProductId' && 'ProductId'}
-                          {filter.searchKey !== 'assetClass' &&
-                            filter.searchKey !== 'hasProductId' &&
-                            filter.searchKey}
-                          :
-                        </span>
-                        <span className="pl-2 capitalize font-semibold">
-                          {filter.searchValue === 'false'
-                            ? 'Blank'
-                            : filter.searchValue}
-                        </span>
-                        <CloseCircleOutlined
-                          onClick={() =>
-                            handleClearSingleFilter(filter.searchKey)
-                          }
-                        />
-                      </Button>
-                    );
-                  })}
-              </div>
-              <div className="flex gap-2 self-center">
-                {multipleFilters && multipleFilters.length > 1 && (
-                  <Button type="primary" onClick={handleClearAll}>
-                    <span className="capitalize font-semibold text-xs">
-                      Clear All
-                    </span>
-                    <CloseCircleOutlined onClick={() => handleClearAll()} />
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            <div className="customer-map-table-wrapper pt-3">
-              <Table
-                rowHoverable={false}
-                columns={columns}
-                rowKey={(record) => record.id!}
-                dataSource={customerMapData}
-                loading={isLoading}
-                onChange={handleChange}
-                locale={{
-                  emptyText: <Empty description="No customer map data" />,
-                }}
-                className="customer-map-table"
-                id="customer-map-table"
-                size="large"
-                pagination={{
-                  defaultPageSize,
-                  current: page + 1,
-                  pageSize,
-                  total: Number(customerMap?.headers['x-total-count']),
-                  pageSizeOptions: ['20', '50', '100'],
-                  showSizeChanger: {
-                    showSearch: false,
-                  },
-                  hideOnSinglePage: false,
-                }}
-                getPopupContainer={() =>
-                  document.querySelector(
-                    '.customer-map-table-wrapper'
-                  ) as HTMLElement
-                }
-              />
-            </div>
-          </Card>
-        </Col>
-      </Row>
       <AuditTrailModal
         auditTrail={auditTrail}
         setAuditTrail={setAuditTrail}
@@ -1097,7 +942,7 @@ const CustomerMapTable = ({
           { id: 'uploadedAt', value: 'Uploaded At' },
         ]}
       />
-    </>
+    </div>
   );
 };
 

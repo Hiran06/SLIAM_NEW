@@ -6,18 +6,14 @@ import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { formatDateToDdMmYyyyHhMmSs } from '../../../utils/ConvertDate';
 import { generateSearchQuery } from '../../../utils/helpers';
-import { MultiFilters, NotificationType } from '../../../utils/types';
+import { MultiFilters } from '../../../utils/types';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
 
 interface AssetMapExportProps {
   multipleFilters: MultiFilters[] | null;
   sortBy: string;
   sortOrder: string;
-  openNotificationWithIcon: (
-    type: NotificationType,
-    message: string,
-    description: string,
-    duration?: number
-  ) => void;
+  totalCount: number;
 }
 
 type RequestExportResponse = {
@@ -38,9 +34,10 @@ const AssetMapExport = ({
   multipleFilters,
   sortBy,
   sortOrder,
-  openNotificationWithIcon,
+  totalCount,
 }: AssetMapExportProps) => {
-  const { auth, setAuth } = useAuth();
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
+  const { auth } = useAuth();
   const [loading, setLoading] = React.useState(false);
   const [logId, setLogId] = React.useState<string | null>(null);
   const [showCustomerNbrFilterWarning, setShowCustomerNbrFilterWarning] =
@@ -179,7 +176,8 @@ const AssetMapExport = ({
 
   return (
     <div className="flex flex-col justify-start align-middle">
-      <div>
+      {contextHolder}
+      <div className="flex gap-1">
         <Button
           type="primary"
           className="px-4"
@@ -188,6 +186,9 @@ const AssetMapExport = ({
         >
           Export CSV
         </Button>
+        <span className="ml-4 text-sm text-ncr-brand-gray-900 self-center">
+          {`Total assets: ${totalCount}`}
+        </span>
       </div>
       <span className="text-red-600 text-sm">
         {showCustomerNbrFilterWarning &&

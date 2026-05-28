@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import {
   DownloadOutlined,
@@ -6,17 +6,13 @@ import {
   InfoCircleFilled,
   SwapOutlined,
 } from '@ant-design/icons';
-import { useQuery } from '@tanstack/react-query';
 import {
   Card,
   Button,
   Col,
   Row,
-  Table,
   Tag,
   Tooltip,
-  notification,
-  Alert,
   Empty,
   Input,
   RadioChangeEvent,
@@ -25,40 +21,23 @@ import {
 import './Downloader.scss';
 import { ColumnsType } from 'antd/lib/table';
 import { AxiosError } from 'axios';
-
-import CSVService from '../../../APIServices/CSVService';
-import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
 import {
   convertDate,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
-import { file } from 'zod/v4';
+import { useDownloadExtract } from '../../../hooks/mutations/data-management/useDownloadExtract';
+import { useRequestSystemExtract } from '../../../hooks/mutations/data-management/useRequestSystemExtract';
+import { useRecentReports } from '../../../hooks/queries/data-management/useRecentReports';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
+import { useTableState } from '../../../hooks/useTableState';
+import GenericTable from '../../comman/GenericTable';
 
-type recentDownloadsType = {
-  name: string;
-  fileData: any;
-};
-interface DownloaderProps {
-  tab?: string;
-}
+const Downloader = () => {
+  const tableState = useTableState();
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
 
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
-
-const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
-  const axiosPrivate = useAxiosPrivate();
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
-  const [total, setTotal] = useState('0');
-  const [api, contextHolder] = notification.useNotification();
-  const [requestId, setRequestId] = useState<any>('');
   const [customerNbr, setCustomerNbr] = useState<string>('');
   const [customerNbrValidation, setCustomerNbrValidation] =
     useState<string>('');
@@ -70,42 +49,31 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
     setExtractType(e.target.value);
   };
 
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-      duration: 20,
-    });
-  };
+  const downloadExtract = useDownloadExtract();
+  const requestSystemExtract = useRequestSystemExtract();
 
   const {
     data: recentDownloads,
     isLoading,
     refetch: recallRecentDownloads,
-  } = useQuery({
-    queryKey: ['recentDownloads', page, pageSize],
-    queryFn: () =>
-      CSVService.getDownloadLogs(
-        page,
-        pageSize,
-        'fileType=complete_extract,non_mac_complete_extract'
-      )
-        .then((response) => {
-          setTotal(response.headers['x-total-count']);
-          return response.data.filter((log: LogType) => {
-            return log.id !== requestId.logId;
-          });
-        })
-        .then((response) => {
-          return response;
-        }),
-  });
+    isPending,
+  } = useRecentReports(
+    page,
+    pageSize,
+    'complete_extract,non_mac_complete_extract'
+  );
 
   const requestExtract = () => {
+    const progressStatus = recentDownloads?.data[0]?.progressStatus;
+    if (progressStatus === 'InProgress' || progressStatus === 'NonStarted') {
+      openNotificationWithIcon(
+        'info',
+        'Info',
+        'A data extract is already in progress. Please wait for it to complete before requesting a new extract.'
+      );
+      return;
+    }
+
     const queryParams = new URLSearchParams();
     queryParams.append('fileType', extractType);
     setCustomerNbrValidation('');
@@ -124,25 +92,21 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       return;
     }
 
-    // if (extractType === 'MAC_FILES') {
     queryParams.append('customerNbr', customerNbr.replace(/\s/g, ''));
-    // }
 
-    axiosPrivate({
-      method: 'GET',
-      url: `/impex/export/complete-extract?${queryParams.toString()}`,
-    })
-      .then((response) => {
-        setRequestId(response.data.logId);
+    requestSystemExtract.mutate(queryParams, {
+      onSuccess: () => {
         recallRecentDownloads();
         openNotificationWithIcon(
           'success',
           'Success',
           'Data extract requested successfully, extract may take a while to complete.'
         );
-        return response.data;
-      })
-      .catch((error) => {
+        setCustomerNbr('');
+        setCustomerNbrValidation('');
+        setExtractType('');
+      },
+      onError: (error) => {
         if (
           error instanceof AxiosError &&
           error.response &&
@@ -154,45 +118,15 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
             error.response.data.message ||
               'Upload/ Automation in Progress. Please wait for it to complete.'
           );
+        } else {
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            'Data extract request failed, please try again or contact support.'
+          );
         }
-        /* openNotificationWithIcon(
-          'error',
-          'Error',
-          'Data extract request failed, please try again or contact support.'
-        ); */
-      })
-      .finally(() => {
-        setCustomerNbr('');
-        setCustomerNbrValidation('');
-      });
-  };
-
-  const downloadExtract = (logId: string, fileName: string) => {
-    axiosPrivate({
-      method: 'GET',
-      url: `/impex/import/logs/${logId}/srcfile`,
-      responseType: 'blob',
-    })
-      .then((response) => {
-        const downloadUrl = window.URL.createObjectURL(
-          new Blob([response.data])
-        );
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.setAttribute('download', fileName); // any other extension
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        openNotificationWithIcon('success', 'Success', 'Download successful.');
-      })
-      .catch((error) => {
-        openNotificationWithIcon(
-          'error',
-          'Error',
-          'Download failed, some files may be archived and not available for download anymore.'
-        );
-        console.log(error, 'error');
-      });
+      },
+    });
   };
 
   const columns: ColumnsType<LogType> = [
@@ -298,8 +232,29 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
           return (
             <Button
               onClick={() => {
-                downloadExtract(record.id, record.summaryFile);
+                downloadExtract.mutate(
+                  {
+                    logId: record.id,
+                    fileName: record.srcFile,
+                    fileType: 'srcfile',
+                  },
+                  {
+                    onSuccess: () =>
+                      openNotificationWithIcon(
+                        'success',
+                        'Success',
+                        'Download successful.'
+                      ),
+                    onError: () =>
+                      openNotificationWithIcon(
+                        'error',
+                        'Error',
+                        'Download failed, some files may be archived and not available for download anymore.'
+                      ),
+                  }
+                );
               }}
+              disabled={!record.summaryFile && downloadExtract.isPending}
             >
               <DownloadOutlined />
             </Button>
@@ -310,21 +265,13 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
     },
   ];
 
-  const handleChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
-  };
-
   return (
-    <Row gutter={20}>
-      {contextHolder}
-      <Col lg={24} xl={6}>
-        <Card title="Request Extract" className="downloader-container">
-          <div className="flex flex-col justify-between">
-            <div>
+    <div className="bg-white rounded-xl p-4">
+      <Row gutter={5}>
+        {contextHolder}
+        <Col lg={24} xl={7}>
+          <Card title="Request Extract" className="downloader-container">
+            <div className="flex flex-col justify-between">
               <div className="w-full flex flex-col mb-4 justify-start text-left gap-4">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="filesType">Select Extract Type</label>
@@ -355,68 +302,71 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
                   </div>
                 )}
               </div>
-            </div>
-            {extractType === 'MAC_FILES' && customerNbrValidation && (
-              <div className="mb-4 text-left text-xs">
-                <span className="text-red-600">{customerNbrValidation}</span>
-              </div>
-            )}
-            <Button
-              onClick={() => requestExtract()}
-              className="download-item flex gap-1"
-              type="link"
-              disabled={extractType === ''}
-            >
-              <div className="icon-box">
-                <FileTextOutlined />
-              </div>
-              <div className="icon-data">
-                <div className="flex flex-col gap-1 text-sm justify-start items-start w-48">
-                  <span>NCR Atleos</span>
-                  <span>IAM Data Extract</span>
+              {extractType === 'MAC_FILES' && customerNbrValidation && (
+                <div className="mb-4 text-left text-xs">
+                  <span className="text-red-600">{customerNbrValidation}</span>
                 </div>
-              </div>
-              <div className="icon-download">
-                <SwapOutlined />
-              </div>
-            </Button>
-          </div>
-        </Card>
-      </Col>
-      <Col lg={24} xl={18}>
-        <Card
-          title="Extracts"
-          style={{ marginBottom: 22 }}
-          extra={
-            <Button type="primary" onClick={() => recallRecentDownloads()}>
-              Refresh
-            </Button>
-          }
-        >
-          <Table
-            rowHoverable={false}
-            columns={columns}
-            loading={isLoading}
-            dataSource={recentDownloads}
-            rowKey={(record) => record.id!}
-            onChange={handleChange}
-            locale={{
-              emptyText: <Empty description="No Downloads" />,
-            }}
-            pagination={{
-              defaultPageSize,
-              total: Number(total),
-              pageSize,
-              pageSizeOptions: ['20', '50', '100'],
-              showSizeChanger: {
-                showSearch: false,
-              },
-              hideOnSinglePage: false,
-            }}
-          />
-        </Card>
-      </Col>
-    </Row>
+              )}
+              <Button
+                onClick={() => requestExtract()}
+                className="download-item flex gap-1"
+                type="link"
+                disabled={extractType === '' || requestSystemExtract.isPending}
+              >
+                <div className="icon-box">
+                  <FileTextOutlined />
+                </div>
+                <div className="icon-data">
+                  <div className="flex flex-col gap-1 justify-start items-start w-48">
+                    <span>NCR Atleos</span>
+                    <span>IAM Data Extract</span>
+                  </div>
+                </div>
+                <div className="icon-download">
+                  <SwapOutlined />
+                </div>
+              </Button>
+            </div>
+          </Card>
+        </Col>
+        <Col lg={24} xl={17}>
+          <Card
+            title="Extracts"
+            style={{ marginBottom: 22 }}
+            extra={
+              <Button
+                type="primary"
+                onClick={() => recallRecentDownloads()}
+                loading={isLoading}
+                disabled={isPending}
+              >
+                Refresh
+              </Button>
+            }
+          >
+            <GenericTable<LogType>
+              columns={columns}
+              loading={isLoading}
+              dataSource={recentDownloads?.data || []}
+              rowKey={(record) => record.id!}
+              totalCount={Number(
+                recentDownloads?.headers?.['x-total-count'] || 0
+              )}
+              page={page}
+              pageSize={pageSize}
+              defaultPageSize={defaultPageSize}
+              onPageChange={tableState.handlePageChange}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              onSort={tableState.handleSort}
+              locale={{
+                emptyText: <Empty description="No Downloads" />,
+              }}
+            />
+          </Card>
+        </Col>
+      </Row>
+    </div>
   );
 };
 

@@ -1,31 +1,39 @@
-import React from 'react';
-
-import { Col, Row, notification } from 'antd';
+import { TabsProps } from 'antd';
 
 import CustomerMapTable from './CustomerMapTable';
-
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+import RequireAuth from '../../auth/RequireAuth';
+import PersistLogin from '../../auth/PersistLogin';
+import { UserRole } from '../../auth/AuthProvider';
+import { GenericTabs } from '../comman/GenericTabs';
 
 const CustomerMap = () => {
-  const [api, contextHolder] = notification.useNotification();
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: React.ReactNode
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
+  const items: TabsProps['items'] = [
+    {
+      label: 'Active',
+      key: 'active-customer-map',
+      children: (
+        <CustomerMapTable isdeleted={false} key="active-customer-map" />
+      ),
+    },
+    {
+      label: 'Inactive',
+      key: 'deleted-customer-map',
+      children: <CustomerMapTable key="deleted-customer-map" isdeleted />,
+    },
+  ];
 
   return (
-    <Row gutter={16}>
-      {contextHolder}
-      <Col span={24}>
-        <CustomerMapTable openNotificationWithIcon={openNotificationWithIcon} />
-      </Col>
-    </Row>
+    <>
+      <PersistLogin>
+        <RequireAuth allowedRoles={[UserRole.admin]}>
+          <div className="flex flex-col mb-6 mt-4">
+            <h1 className="text-3xl w-auto">Customer Map</h1>
+            {/* <p>Explore customers and auto updated assets at a glance.</p> */}
+          </div>
+          <GenericTabs tabs={items} defaultActiveKey="active-customer-map" />
+        </RequireAuth>
+      </PersistLogin>
+    </>
   );
 };
 

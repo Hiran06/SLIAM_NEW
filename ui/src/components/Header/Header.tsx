@@ -6,7 +6,7 @@ import { Button, Popover } from 'antd';
 import { Link } from 'react-router-dom';
 
 import NCR from '../../assets/images/ncr_atleos_lg_rgb_pos.png';
-import { CustomerRole, UserRole } from '../../auth/AuthProvider';
+import { UserRole } from '../../auth/AuthProvider';
 import useAuth from '../../hooks/useAuth';
 import useLogout from '../../hooks/useLogout';
 import * as ROUTES from '../../Routes/Routes';
@@ -16,17 +16,10 @@ const MainHeader = () => {
   const { location } = window;
   const { auth } = useAuth();
   const logout = useLogout();
-  const [preferredUsername, setPreferredUsername] = useState<string | null>(
-    null
-  );
 
   const handleLogout = () => {
     logout();
   };
-
-  useEffect(() => {
-    setPreferredUsername(auth.username);
-  }, [auth]);
 
   const userLinks = [
     /* {
@@ -281,7 +274,7 @@ const MainHeader = () => {
         </div>
         <div className="flex items-center justify-end user-nav">
           {userLinks.map((item) => (
-            <div key={item.key} className="self-end">
+            <div key={item.key} className="self-center">
               {item.label}
             </div>
           ))}

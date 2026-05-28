@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import NCRAssetList from '../NCRAssetList/NCRAssetList';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
+import { GenericTabs } from '../../comman/GenericTabs';
 
 const items: TabsProps['items'] = [
   /* {
@@ -28,10 +29,13 @@ const NCRAssets = () => {
   };
 
   return (
-    <Card>
-      <Tabs
-        defaultActiveKey="asset-list"
-        items={[
+    <div className="w-full">
+      <div className="flex flex-col mb-6 mt-4">
+        <h1 className="text-3xl w-auto">Assets</h1>
+        {/* <p>Explore customers and auto updated assets at a glance.</p> */}
+      </div>
+      <GenericTabs
+        tabs={[
           {
             key: 'asset-list',
             label: 'Assets',
@@ -49,11 +53,9 @@ const NCRAssets = () => {
             children: <NCRAssetList />,
           },
         ]}
-        size="small"
-        type="line"
-        indicator={{ size: (origin) => origin - 20, align: 'center' }}
+        defaultActiveKey="asset-list"
       />
-    </Card>
+    </div>
   );
 };
 

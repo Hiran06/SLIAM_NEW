@@ -1,79 +1,35 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-import React, { useEffect, useState } from 'react';
-
-import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Card,
-  Col,
-  Row,
-  Tabs,
-  notification,
-  TabsProps,
-  Tag,
-  Tooltip,
-  Spin,
-  Skeleton,
-} from 'antd';
+import { Button, TabsProps, Tag, Tooltip, Skeleton } from 'antd';
 import './SingleContract.scss';
 import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
-import { ContractType } from '../../../models/ContractType';
+import { useSingleContract } from '../../../hooks/queries/contract/useSingleContract';
 import { convertDate } from '../../../utils/ConvertDate';
 import ContractEntitlements from '../../ContractEntitlements/ContractEntitlements';
 import ContractAssets from '../../NCRClient/ContractAssets/ContractAssets';
-
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
+import { GenericTabs } from '../../comman/GenericTabs';
 
 const SingleContract = () => {
   const { setId } = useClient();
   const contractID: string = window.location.pathname.split('/').pop() || '';
-  const [api, contextHolder] = notification.useNotification();
-  const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
 
   const {
-    data: singleContract,
-    isLoading,
-    refetch,
-  } = useQuery({
-    queryKey: ['singleContract', contractID],
-    queryFn: async () => {
-      try {
-        const response = await axiosPrivate({
-          method: 'GET',
-          url: `/contracts/${contractID}`,
-        });
-        return response.data;
-      } catch (error) {
-        openNotificationWithIcon(
-          'error',
-          'Failed to get single contract',
-          'Something went wrong please try again later or contact support'
-        );
-        throw error; // Rethrow to let React Query handle it
-      }
-    },
-  });
+    data: singleContractResponse,
+    isFetching,
+    error,
+  } = useSingleContract(contractID);
+  const singleContract = singleContractResponse?.data;
 
-  useEffect(() => {
-    refetch();
-  }, [contractID]);
+  if (error) {
+    openNotificationWithIcon(
+      'error',
+      'Failed to get single contract',
+      'Something went wrong please try again later or contact support'
+    );
+  }
 
   const items: TabsProps['items'] = [
     {
@@ -116,97 +72,119 @@ const SingleContract = () => {
   };
 
   return (
-    <Row
-      gutter={20}
-      className="h-full"
-      style={{ display: 'flex', flexWrap: 'wrap' }}
-    >
+    <>
       {contextHolder}
-      <Col xs={24} xl={5}>
-        <Card id="ContractProps" title="Contract Information">
-          {isLoading ? (
-            <Skeleton />
-          ) : (
-            <ul className="AssetPropsList">
-              <li>
-                <p>
-                  <span>Contract Status: </span>
-                  {contractStatus(singleContract?.status)}
-                </p>
-              </li>
-              <li>
-                <p>
-                  <span>Contract Number: </span> {singleContract?.contractNbr}
-                </p>
-              </li>
-              <li>
-                <p>
-                  <span>Contract Modifier: </span>{' '}
-                  {singleContract?.contractModifier}
-                </p>
-              </li>
-              <li className="view-customer">
-                <p>
-                  <span>Customer Number: </span>
-                  <Tooltip
-                    title={
-                      singleContract &&
-                      singleContract.customer &&
-                      singleContract.customer.customerName
-                    }
-                  >
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={() =>
-                        viewSingleCustomer(
-                          singleContract?.customer?.id!,
-                          singleContract?.id!
-                        )
+      <div className="flex flex-col mb-6 mt-4">
+        <h1 className="text-3xl w-auto">Contract Information</h1>
+      </div>
+      <div className="flex flex-col gap-1 w-full flex-1 p-4 bg-white rounded-xl">
+        <div className="grid grid-cols-[25%_1fr] gap-1 flex-1 py-2">
+          <div className="py-4 px-4 border-r border-ncr-brand-light-teal">
+            {isFetching ? (
+              <Skeleton />
+            ) : (
+              <div className="flex flex-col gap-4 !text-[11px] w-auto pb-8">
+                <div>
+                  <span className=" text-ncr-brand-dark-teal whitespace-nowrap self-start mt-3 mb-8 font-semibold">
+                    Contract Meta
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-gray-600 whitespace-nowrap self-start leading-3">
+                    Contract Status
+                  </span>
+                  <span className="self-start text-right font-semibold">
+                    {contractStatus(singleContract?.status)}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-gray-600 whitespace-nowrap self-start leading-3">
+                    Contract Number
+                  </span>
+                  <span className="self-start text-right font-semibold">
+                    {singleContract?.contractNbr}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-gray-600 whitespace-nowrap self-start leading-3">
+                    Contract Modifier
+                  </span>
+                  <span className="self-start text-right font-semibold">
+                    {singleContract?.contractModifier}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-gray-600 whitespace-nowrap self-start leading-3">
+                    Customer Number
+                  </span>
+                  <span className="self-start text-right font-semibold">
+                    <Tooltip
+                      title={
+                        singleContract &&
+                        singleContract.customer &&
+                        singleContract.customer.customerName
                       }
                     >
-                      {singleContract?.customer?.customerNbr}
-                    </Button>
-                  </Tooltip>
-                </p>
-              </li>
-              <li>
-                <p>
-                  <span>Category:</span> {singleContract?.category}
-                </p>
-              </li>
-              <li>
-                <p>
-                  <span>Start Date: </span>
-                  {singleContract?.startDate || ''}
-                </p>
-              </li>
-              <li>
-                <p>
-                  <span>End Date:</span> {singleContract?.endDate || ''}
-                </p>
-              </li>
+                      <Button
+                        type="link"
+                        size="small"
+                        onClick={() =>
+                          viewSingleCustomer(
+                            singleContract?.customer?.id!,
+                            singleContract?.id!
+                          )
+                        }
+                        styles={{}}
+                      >
+                        <span className="font-semibold -ml-2">
+                          {singleContract?.customer?.customerNbr}
+                        </span>
+                      </Button>
+                    </Tooltip>
+                  </span>
+                </div>
 
-              <li>
-                <p>
-                  <span>Last Updated:</span>{' '}
-                  {convertDate(singleContract?.updatedAt)}
-                </p>
-              </li>
-            </ul>
-          )}
-        </Card>
-      </Col>
-      <Col xs={24} xl={19}>
-        <Tabs
-          defaultActiveKey="1"
-          id="singleClientContractTabs"
-          className="custom-tabs"
-          items={items}
-        />
-        <br />
-      </Col>
-    </Row>
+                <div className="flex flex-col gap-1">
+                  <span className="text-gray-600 whitespace-nowrap self-start leading-3">
+                    Category
+                  </span>
+                  <span className="self-start text-right font-semibold">
+                    {singleContract?.category}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-gray-600 whitespace-nowrap self-start leading-3">
+                    Start Date
+                  </span>
+                  <span className="self-start text-right font-semibold">
+                    {singleContract?.startDate || 'N/A'}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-gray-600 whitespace-nowrap self-start leading-3">
+                    End Date
+                  </span>
+                  <span className="self-start text-right font-semibold">
+                    {singleContract?.endDate || 'N/A'}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-gray-600 whitespace-nowrap self-start leading-3">
+                    Last Updated
+                  </span>
+                  <span className="self-start text-right font-semibold">
+                    {convertDate(singleContract?.updatedAt)}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="py-4 px-4 min-w-0">
+            <GenericTabs defaultActiveKey="1" tabs={items} />
+          </div>
+        </div>
+      </div>
+    </>
   );
 };
 

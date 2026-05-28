@@ -51,7 +51,12 @@ const ServicesTable: React.FC<tableDataProps> = ({ tableData }) => {
   return (
     <Row>
       <Col span={24}>
-        <Card title="Service Contracts" className="h-full">
+        <Card
+          title={
+            <span className="text-2xl font-normal">Service Contracts</span>
+          }
+          className="h-full"
+        >
           <Table
             rowHoverable={false}
             columns={columns}

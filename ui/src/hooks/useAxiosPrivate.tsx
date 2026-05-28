@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 
 import useAuth from './useAuth';
 import { axiosPrivate } from '../api/axios';
-import { removeSession } from '../utils/helpers';
 
 const useAxiosPrivate = () => {
   const authData = useAuth();
@@ -10,36 +9,19 @@ const useAxiosPrivate = () => {
 
   useEffect(() => {
     const requestIntercept = axiosPrivate.interceptors.request.use(
-      (config: any) => {
-        if (!config.headers.Authorization) {
-          config.headers.Authorization = `Bearer ${auth?.accessToken}`;
-        }
-        return config;
-      },
+      (config: any) => ({
+        ...config,
+        headers: {
+          ...config.headers,
+          Authorization:
+            config.headers.Authorization ?? `Bearer ${auth?.accessToken}`,
+        },
+      }),
       (error: any) => Promise.reject(error)
-    );
-
-    const responseIntercept = axiosPrivate.interceptors.response.use(
-      (response: any) => response,
-      async (error: any) => {
-        const prevRequest = error?.config;
-
-        if (
-          error?.response?.status === 401 &&
-          prevRequest &&
-          !prevRequest.sent
-        ) {
-          removeSession();
-          window.location.reload();
-          return axiosPrivate(prevRequest);
-        }
-        return Promise.reject(error);
-      }
     );
 
     return () => {
       axiosPrivate.interceptors.request.eject(requestIntercept);
-      axiosPrivate.interceptors.response.eject(responseIntercept);
     };
   }, [auth]);
 

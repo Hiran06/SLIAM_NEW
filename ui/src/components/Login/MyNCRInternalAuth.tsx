@@ -1,25 +1,24 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { QuestionCircleFilled } from '@ant-design/icons';
 import { BrowserAuthError } from '@azure/msal-browser';
 import { useIsAuthenticated, useMsal } from '@azure/msal-react';
-import { useQuery } from '@tanstack/react-query';
-import { FloatButton, notification, Popover, Spin } from 'antd';
+import { FloatButton, Popover, Spin } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { axiosPrivate } from '../../api/axios';
-import UserServices from '../../APIServices/UserServices';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
 import useAuth from '../../hooks/useAuth';
+import { useUserInfo } from '../../hooks/queries/auth/useUserInfo';
 import {
   CustomIdTokenClaims,
   loginRequest,
   REQUIRED_ROLES,
 } from '../../utils/authConfig';
 import { removeSession } from '../../utils/helpers';
-import { NotificationType } from '../../utils/types';
 import { RequiredHelp } from '../comman/RequiredHelp';
+import { useNotificationWithIcon } from '../../hooks/useNotificationWithIcon';
 
 const MyNCRInternalAuth = () => {
   const navigate = useNavigate();
@@ -28,7 +27,7 @@ const MyNCRInternalAuth = () => {
   const authData = useAuth();
   const { setAuth } = authData || {}; // Handle null authData
 
-  const [api, contextHolder] = notification.useNotification();
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
 
   const authFetching = useRef(false);
   const userInfoFetching = useRef(false);
@@ -38,27 +37,11 @@ const MyNCRInternalAuth = () => {
   const urlParams = new URLSearchParams(window.location.search);
   const action = urlParams.get('action') || '';
 
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
-
   const {
     data: userInfo,
     refetch: refetchUserInfo,
     isFetching: isFetchingUserInfo,
-  } = useQuery({
-    queryKey: ['userInfo', localStorage.getItem('accessToken')],
-    queryFn: () =>
-      UserServices.getUser(localStorage.getItem('accessToken') || ''),
-    enabled: !!localStorage.getItem('accessToken'),
-  });
+  } = useUserInfo(localStorage.getItem('accessToken'));
 
   const fetchAuth = async () => {
     try {
@@ -232,19 +215,19 @@ const MyNCRInternalAuth = () => {
           <div className="p-4 rounded-md">
             {authFetching.current && (
               <div className="flex items-center gap-4">
-                <Spin wrapperClassName="splash-screen" />
+                <Spin classNames={{ root: "splash-screen" }} />
                 <p>Authenticating...</p>
               </div>
             )}
             {userInfoFetching.current && (
               <div className="flex items-center gap-4">
-                <Spin wrapperClassName="splash-screen" />
+                <Spin classNames={{ root: "splash-screen" }} />
                 <p>Fetching User Info...</p>
               </div>
             )}
             {appRedirect.current && (
               <div className="flex items-center gap-4">
-                <Spin wrapperClassName="splash-screen" />
+                <Spin classNames={{ root: "splash-screen" }} />
                 <p>Redirecting...</p>
               </div>
             )}

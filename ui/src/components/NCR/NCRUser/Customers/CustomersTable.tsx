@@ -1,27 +1,16 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable import/no-extraneous-dependencies */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Row,
-  Col,
-  Card,
-  Space,
-  Table,
-  Tag,
-  Input,
-  Select,
-  Empty,
-} from 'antd';
+import { Button, Row, Col, Card, Space, Input, Select, Empty } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
-import CustomerService from '../../../../APIServices/CustomerService';
 import { useClient } from '../../../../Context/ClientContextProvider';
-import { useUserPreferences } from '../../../../Context/UserPreferencesProvider';
+import { useCustomers } from '../../../../hooks/queries/customer/useCustomers';
+import { useTableState } from '../../../../hooks/useTableState';
 import { CustomerType } from '../../../../models/CustomerType';
+import GenericTable from '../../../comman/GenericTable';
 import ClearFilter from '../../../ClearFilter';
 
 interface tableData {
@@ -33,8 +22,9 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const [searchValue, setSearchValue] = useState<string>('');
   const { setId } = useClient();
   const { Search } = Input;
-  const { Option } = Select;
   const navigate = useNavigate();
+  const tableState = useTableState();
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
   const getSingleCustomerView = (
     customerId: string,
     customerNbr: string,
@@ -45,13 +35,7 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       state: { customerId, customerNbr, customerName },
     });
   };
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const [page, setPage] = React.useState(0);
-  const [pageSize, setPageSize] = React.useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
+
   const [filters, setFilters] = React.useState('');
 
   const columns: ColumnsType<CustomerType> = [
@@ -109,101 +93,80 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     },
   ];
 
-  const { data: customers, isLoading } = useQuery({
-    queryKey: ['customers', page, pageSize, filters],
-    queryFn: () => CustomerService.getCustomers(page, pageSize, filters),
-  });
+  const { data: customers, isLoading } = useCustomers(page, pageSize, filters);
 
   const handleSearch = (e: any) => {
-    setPage(0);
-    setPageSize(defaultPageSize);
+    tableState.tableRefresh();
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
 
-  const handleChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
-  };
-
   const selectBefore = (
-    <div>
-      <Select
-        defaultValue="Select Field"
-        placeholder="Select Field"
-        value={searchField}
-        onChange={(e) => setSearchField(e)}
-        style={{ width: 200 }}
-        getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {searchFields?.map((item: { id: string; value: string }) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
-        })}
-      </Select>
-    </div>
+    <Select
+      variant="filled"
+      defaultValue="Select Field"
+      placeholder="Select Field"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+      style={{ width: 200, backgroundColor: '#fafafa' }}
+      getPopupContainer={(trigger) => trigger.parentElement}
+      className="border-ncr-brand-light-teal text-center"
+      options={searchFields?.map((item) => {
+        return { value: item.id, label: item.value };
+      })}
+    />
   );
 
   const clearFilters = () => {
     setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
-    setPage(0);
-    setPageSize(defaultPageSize);
+    tableState.tableRefresh();
   };
 
   return (
-    <Row className="h-full">
-      <Col span={24}>
-        <Card title="Customers" className="h-full">
-          <div className="search-bar">
-            <Search
-              addonBefore={selectBefore}
-              placeholder="Search"
-              enterButton="Search"
-              size="large"
-              onSearch={(e) => handleSearch(e)}
-              value={searchValue}
-              prefix={
-                searchField !== 'Select Field' && (
-                  <ClearFilter clearFilters={clearFilters} />
-                )
-              }
-              onChange={(e) => setSearchValue(e.target.value)}
-            />
-          </div>
-          <Table
-            rowHoverable={false}
-            columns={columns}
-            rowKey={(record) => record.customerNbr!}
-            dataSource={customers?.data}
-            loading={isLoading}
-            onChange={handleChange}
-            locale={{
-              emptyText: <Empty description="No customers" />,
-            }}
-            className="customer-table mt-8"
-            pagination={{
-              defaultPageSize,
-              current: page + 1,
-              pageSize,
-              total: Number(customers?.headers['x-total-count']),
-              pageSizeOptions: ['20', '50', '100'],
-              showSizeChanger: {
-                showSearch: false,
-              },
-              hideOnSinglePage: false,
-            }}
+    <>
+      <div className="flex flex-col mb-6 mt-4">
+        <h1 className="text-3xl w-auto">Customers</h1>
+        {/* <p>Explore customers and auto updated assets at a glance.</p> */}
+      </div>
+      <div className="bg-white p-4 rounded-xl">
+        <Space.Compact className="w-full">
+          {selectBefore}
+          <Search
+            placeholder="Search"
+            enterButton="Search"
+            size="large"
+            onSearch={(e) => handleSearch(e)}
+            value={searchValue}
+            prefix={
+              searchField !== 'Select Field' && (
+                <ClearFilter clearFilters={clearFilters} />
+              )
+            }
+            onChange={(e) => setSearchValue(e.target.value)}
           />
-        </Card>
-      </Col>
-    </Row>
+        </Space.Compact>
+        <GenericTable<CustomerType>
+          columns={columns}
+          dataSource={customers?.data}
+          rowKey={(record) => record.customerNbr!}
+          totalCount={Number(customers?.headers['x-total-count'])}
+          loading={isLoading}
+          page={page}
+          pageSize={pageSize}
+          defaultPageSize={defaultPageSize}
+          onPageChange={tableState.handlePageChange}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={tableState.handleSort}
+          className="customer-table mt-8"
+          locale={{
+            emptyText: <Empty description="No customers" />,
+          }}
+        />
+      </div>
+    </>
   );
 };
 

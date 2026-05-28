@@ -20,7 +20,8 @@
       "jsx": true
     },
     "ecmaVersion": "latest",
-    "sourceType": "module"
+    "sourceType": "module",
+    "project": "./tsconfig.json"
   },
   "plugins": [
     "react",
@@ -43,6 +44,7 @@
     }
   },
   "rules": {
+    "react/react-in-jsx-scope": "off",
     "import/no-cycle": "off",
     "react/prop-types": [
       0,
@@ -74,6 +76,9 @@
     "react/require-default-props": "off",
     "array-callback-return": "off",
     "@typescript-eslint/no-non-null-assertion": "off",
+    "@typescript-eslint/no-non-null-asserted-optional-chain": "off",
+    "@typescript-eslint/no-explicit-any": "off",
+    "@typescript-eslint/ban-ts-comment": "off",
     "react-hooks/exhaustive-deps": "off",
     "react/function-component-definition": [
       2,
@@ -125,12 +130,14 @@
         "optionalDependencies": false,
         "peerDependencies": false
       }
-    ]
-  },
-  "prettier/prettier": [
-    "error",
-    {
-      "endOfLine": "auto"
-    }
-  ]
+    ],
+    "prettier/prettier": [
+      "error",
+      {
+        "endOfLine": "auto"
+      }
+    ],
+    "spaced-comment": "off",
+    "react/no-array-index-key": "off"
+  }
 }

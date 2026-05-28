@@ -1,19 +1,13 @@
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import {
-  CloseCircleOutlined,
-  ExclamationCircleOutlined,
-} from '@ant-design/icons/lib/icons';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ExclamationCircleOutlined } from '@ant-design/icons/lib/icons';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Row,
   Col,
   Card,
   Space,
-  Table,
-  TablePaginationConfig,
   Tag,
   Modal,
   Input,
@@ -21,27 +15,17 @@ import {
   Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
-import AssetService from '../../../APIServices/AssetService';
 import { useClient } from '../../../Context/ClientContextProvider';
-import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
-import useAuth from '../../../hooks/useAuth';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useAssets } from '../../../hooks/queries/asset-list/useAssets';
+import { useTableState } from '../../../hooks/useTableState';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import AssetActions from '../../AssetActions/AssetActions';
 import ClearFilter from '../../ClearFilter';
-import TableCustomSorter from '../../comman/TableCustomSorter';
-
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
+import GenericTable, { sortableTitle } from '../../comman/GenericTable';
 
 interface tableDataProps {
   columnParams?: ColumnsType<AssetType>;
@@ -49,39 +33,30 @@ interface tableDataProps {
   tableAction: (actionRoute: string, actionID: string) => void;
   isCustomer?: boolean;
   tableFilter?: string;
-  tableData?: AssetType[];
   viewCustomer?: boolean;
+  customerID?: string;
 }
 
-const AssetTable: React.FC<tableDataProps> = ({
+const AssetTable = ({
   columnParams,
   tableTitle,
   tableAction,
   viewCustomer,
   isCustomer,
   tableFilter,
-  tableData,
-}) => {
-  const { auth } = useAuth();
+  customerID,
+}: tableDataProps) => {
+  const assetsRef = useRef(null);
   const { setId } = useClient();
-  const [loadingTable, setLoadingTable] = useState(false);
-  const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [openActionModal, setOpenActionModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const [assetId, setAssetId] = useState('');
   const { Search } = Input;
   const [searchField, setSearchField] = useState('Select Field');
-  const [openApprovalModal, setOpenApprovalModal] = useState(false);
-  const { Option } = Select;
   const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
-  const [isSubField, setIsSubField] = useState(false);
-  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
-  const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const { id: customerId } = useClient();
-  const [singleAssetLoading, setSingleAssetLoading] = useState(false);
   const [actionAssetID, setActionAssetID] = useState({
     AssetId: '',
     customerId: '',
@@ -89,28 +64,14 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const queryClient = useQueryClient();
 
-  const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
+  const tableState = useTableState();
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
 
   const [filters, setFilters] = useState('');
-  const [sortBy, setSortBy] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<string>('');
 
   const [contractCustomer, setContractCustomer] = useState('');
-  const [dropdownItems, setDropdownItems] = useState([
-    { id: 'Initialized', value: 'Initialized' },
-    // { id: 'PendingApproval', value: 'Pending Approval' },
-    { id: 'Updated', value: 'Updated' },
-  ]);
 
   const searchFields = [
     { id: 'requireContract=true', value: 'Require New Contract' },
@@ -142,58 +103,103 @@ const AssetTable: React.FC<tableDataProps> = ({
     setOpenContractsModal(false);
   };
 
-  const getAssetActions = async (
-    ID: string,
-    serial: string,
-    customerID: string
-  ) => {
-    setSingleAssetLoading(true);
-    axiosPrivate({
-      method: 'GET',
-      url: `/assets/${ID}`,
-    })
-      .then((response) => {
-        setSingleAsset(response.data);
-        setSingleAssetLoading(false);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-    setActionAssetID({ AssetId: ID, customerId: customerID });
-    setOpenActionModal(true);
-  };
-
   const viewSingleSite = (customer: string, site: string) => {
     setId(customer);
     navigate(`/ncr/customers/${customer}/sites/${site}`);
   };
 
-  const tableRefresh = () => {
-    setPage(0);
-    setPageSize(defaultPageSize);
+  const setSearchTerms = (value: string) => {
+    setSearchFieldSub(value);
+    if (searchField === 'status') {
+      setFilters(`${searchField}=${value}`);
+    } else {
+      setFilters(``);
+    }
   };
 
-  const handleSort = (column: string) => {
-    if (sortBy === column && sortOrder === '') {
-      setSortOrder('desc');
-      return;
+  const setMainSearchTerms = (value: string) => {
+    if (
+      value === 'actionRequired=true' ||
+      value === 'autoUpdated=true' ||
+      value === 'requireContract=true'
+    ) {
+      setFilters(value);
     }
-    if (sortBy === column && sortOrder === 'desc') {
-      setSortOrder('asc');
-      return;
+    setSearchField(value);
+    setSearchFieldSub('');
+  };
+
+  useEffect(() => {
+    if (
+      searchField === 'status' ||
+      searchField === 'actionRequired=true' ||
+      searchField === 'autoUpdated=true' ||
+      searchField === 'requireContract=true'
+    ) {
+      setSearchFieldSub('Select Field');
+      setSearchValue('');
+    } else {
+      setSearchFieldSub('Select Field');
     }
-    if (sortBy === column && sortOrder === 'asc') {
-      setSortBy('');
-      setSortOrder('');
-      return;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchField]);
+
+  const invalidateAssets = () => {
+    queryClient.invalidateQueries({ queryKey: ['assets'] });
+  };
+
+  useEffect(() => {
+    setSearchFieldSub('Select Field');
+    setSearchField('Select Field');
+    invalidateAssets();
+  }, [tableFilter]);
+
+  useEffect(() => {
+    invalidateAssets();
+  }, [filters]);
+
+  const { data: assets, isLoading } = useAssets(
+    page,
+    pageSize,
+    filters || tableFilter,
+    customerID!,
+    isCustomer,
+    sortBy,
+    sortOrder
+  );
+
+  const getAssetActions = async (id: string, custID: string) => {
+    setSingleAsset({} as AssetType);
+    setOpenActionModal(true);
+    const singleAssetIndex = assets?.data.findIndex(
+      (asset: AssetType) => asset.id === id
+    );
+    if (singleAssetIndex !== -1) {
+      setSingleAsset(assets?.data[singleAssetIndex] as AssetType);
+      setActionAssetID({ AssetId: id, customerId: custID });
     }
-    if (sortBy !== column) {
-      setSortBy(column);
-      setSortOrder('desc');
-      return;
-    }
-    if (filters === '') {
-      tableRefresh();
+  };
+
+  const handleChange = (pagination: any) => {
+    tableState.handlePageChange(pagination);
+    //@ts-expect-error
+    assetsRef.current?.scrollIntoView({ behaviour: 'smooth' });
+  };
+
+  const handleSearch = (e: any) => {
+    tableState.tableRefresh();
+    const encodedValue = encodeURIComponent(e.trim());
+    setFilters(`${searchField}=${encodedValue}`);
+  };
+
+  const getAssetView = () => {
+    if (isCustomer) {
+      localStorage.setItem('customer', actionAssetID.customerId);
+      navigate(
+        `/ncr/customers/${actionAssetID.customerId}/assets/${actionAssetID.AssetId}`
+      );
+    } else {
+      navigate(`/ncr/assets/${actionAssetID.AssetId}`);
     }
   };
 
@@ -207,23 +213,19 @@ const AssetTable: React.FC<tableDataProps> = ({
 
         if (actionRequired && autoUpdated) {
           return (
-            <>
+            <Space orientation="vertical">
               <Tag
                 color="orange"
                 key={record.id}
-                className="asset-approval-link"
+                className="cursor-pointer"
                 onClick={() =>
-                  getAssetActions(
-                    record?.id!,
-                    record?.serialNbr!,
-                    record?.customer?.id!
-                  )
+                  getAssetActions(record?.id!, record?.customer?.id!)
                 }
               >
                 Action Required <ExclamationCircleOutlined />
               </Tag>
               <Tag color="blue">Auto Updates</Tag>
-            </>
+            </Space>
           );
         }
 
@@ -237,13 +239,9 @@ const AssetTable: React.FC<tableDataProps> = ({
               <Tag
                 color="volcano"
                 key={record.id}
-                className="asset-approval-link"
+                className="cursor-pointer"
                 onClick={() =>
-                  getAssetActions(
-                    record?.id!,
-                    record?.serialNbr!,
-                    record?.customer?.id!
-                  )
+                  getAssetActions(record?.id!, record?.customer?.id!)
                 }
               >
                 Action Required <ExclamationCircleOutlined />
@@ -256,65 +254,45 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('itemInstance')}
-        >
-          <TableCustomSorter
-            title="Item Instance"
-            sortOrder={sortOrder}
-            column="itemInstance"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Item Instance',
+        'itemInstance',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'itemInstance',
       key: 'itemInstance',
     },
     {
-      title: (
-        <div role="button" tabIndex={1} onClick={() => handleSort('productId')}>
-          <TableCustomSorter
-            title="Product ID"
-            sortOrder={sortOrder}
-            column="productId"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Product ID',
+        'productId',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'productId',
       key: 'productId',
     },
     {
-      title: (
-        <div role="button" tabIndex={2} onClick={() => handleSort('serialNbr')}>
-          <TableCustomSorter
-            title="Serial Num"
-            sortOrder={sortOrder}
-            column="serialNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Serial Num',
+        'serialNbr',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'serialNbr',
       key: 'serialNbr',
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={3}
-          onClick={() => handleSort('customerNbr')}
-        >
-          <TableCustomSorter
-            title="Customer Num"
-            sortOrder={sortOrder}
-            column="customerNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Customer Num',
+        'customerNbr',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'customerNbr',
       key: 'customerNbr',
@@ -340,19 +318,12 @@ const AssetTable: React.FC<tableDataProps> = ({
           },
         }
       : {
-          title: (
-            <div
-              role="button"
-              tabIndex={4}
-              onClick={() => handleSort('customerName')}
-            >
-              <TableCustomSorter
-                title="Customer Name"
-                sortOrder={sortOrder}
-                column="customerName"
-                sortBy={sortBy}
-              />
-            </div>
+          title: sortableTitle(
+            'Customer Name',
+            'customerName',
+            sortBy,
+            sortOrder,
+            tableState.handleSort
           ),
           dataIndex: 'customerName',
           key: 'customerName',
@@ -367,7 +338,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
-      render: (text, record) => {
+      render: (_, record) => {
         if (record?.contracts?.length > 0) {
           return (
             <Button
@@ -390,15 +361,12 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
     isCustomer
       ? {
-          title: (
-            <div role="button" tabIndex={5} onClick={() => handleSort('name')}>
-              <TableCustomSorter
-                title="NCR Site"
-                sortOrder={sortOrder}
-                column="name"
-                sortBy={sortBy}
-              />
-            </div>
+          title: sortableTitle(
+            'NCR Site',
+            'name',
+            sortBy,
+            sortOrder,
+            tableState.handleSort
           ),
           dataIndex: 'name',
           key: 'name',
@@ -409,7 +377,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             if (record?.site && record?.site?.name === undefined) {
               return (
                 <Button
-                  color="default"
+                  color="primary"
                   type="link"
                   size="small"
                   onClick={() =>
@@ -422,6 +390,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             }
             return (
               <Button
+                color="primary"
                 type="link"
                 size="small"
                 onClick={() =>
@@ -434,19 +403,12 @@ const AssetTable: React.FC<tableDataProps> = ({
           },
         }
       : {
-          title: (
-            <div
-              role="button"
-              tabIndex={5}
-              onClick={() => handleSort('ncrSiteId')}
-            >
-              <TableCustomSorter
-                title="NCR Site ID"
-                sortOrder={sortOrder}
-                column="ncrSiteId"
-                sortBy={sortBy}
-              />
-            </div>
+          title: sortableTitle(
+            'NCR Site ID',
+            'ncrSiteId',
+            sortBy,
+            sortOrder,
+            tableState.handleSort
           ),
           dataIndex: 'ncrSiteId',
           key: 'ncrSiteId',
@@ -458,15 +420,12 @@ const AssetTable: React.FC<tableDataProps> = ({
           },
         },
     {
-      title: (
-        <div role="button" tabIndex={6} onClick={() => handleSort('status')}>
-          <TableCustomSorter
-            title="Status"
-            sortOrder={sortOrder}
-            column="status"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Status',
+        'status',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       key: 'status',
       dataIndex: 'status',
@@ -516,177 +475,43 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const setSearchTerms = (value: string) => {
-    setSearchFieldSub(value);
-    if (searchField === 'status') {
-      setFilters(`${searchField}=${value}`);
-    } else {
-      setFilters(``);
-    }
-  };
-
-  const setMainSearchTerms = (value: string) => {
-    if (
-      value === 'actionRequired=true' ||
-      value === 'autoUpdated=true' ||
-      value === 'requireContract=true'
-    ) {
-      setFilters(value);
-    }
-    setSearchField(value);
-    setSelectSearchTerms(value);
-    setIsSubField(false);
-    setSearchFieldSub('');
-  };
-
-  useEffect(() => {
-    if (
-      searchField === 'status' ||
-      searchField === 'actionRequired=true' ||
-      searchField === 'autoUpdated=true' ||
-      searchField === 'requireContract=true'
-    ) {
-      setIsSubField(true);
-      setSearchFieldSub('Select Field');
-
-      setSearchValue('');
-    } else {
-      setIsSubField(false);
-      setSearchFieldSub('Select Field');
-      setSelectSearchTerms('');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchField]);
-
-  const invalidateAssets = () => {
-    queryClient.invalidateQueries({ queryKey: ['assets'] });
-  };
-
-  useEffect(() => {
-    setIsSubField(false);
-    setSearchFieldSub('Select Field');
-    setSearchField('Select Field');
-    setSelectSearchTerms('');
-    invalidateAssets();
-  }, [tableFilter]);
-
-  useEffect(() => {
-    invalidateAssets();
-  }, [filters]);
-
-  const { data: assets, isLoading } = useQuery({
-    queryKey: [
-      'assets',
-      page,
-      pageSize,
-      filters,
-      tableFilter,
-      customerId,
-      sortBy,
-      sortOrder,
-    ],
-    queryFn: () =>
-      AssetService.getAssets(
-        page,
-        pageSize,
-        filters || tableFilter,
-        customerId!,
-        isCustomer,
-        sortBy,
-        sortOrder
-      ),
-  });
-
-  const handleChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
-  };
-
-  const handleSearch = (e: any) => {
-    setPage(0);
-    setPageSize(defaultPageSize);
-    const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
-  };
-
-  const getAssetView = () => {
-    if (isCustomer) {
-      localStorage.setItem('customer', actionAssetID.customerId);
-      navigate(
-        `/ncr/customers/${actionAssetID.customerId}/assets/${actionAssetID.AssetId}`
-      );
-    } else {
-      navigate(`${actionAssetID.AssetId}`);
-    }
-  };
-
   const selectBefore = (
-    <div>
+    <Space.Compact>
       <Select
+        variant="filled"
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
-        style={{ width: 200 }}
+        style={{ width: 200, backgroundColor: '#fafafa' }}
+        className="border-ncr-brand-light-teal text-center"
         getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {searchFields?.map((item) => {
+        options={searchFields?.flatMap((item) => {
           if (isCustomer && item.id === 'customerNbr') {
-            return null;
+            return [];
           }
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
+          return { value: item.id, label: item.value };
         })}
-      </Select>
+      />
       {searchField === 'status' && (
         <>
           <Select
+            variant="filled"
             defaultValue="Select Field"
             placeholder="Select Field"
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200 }}
+            style={{ width: 200, backgroundColor: '#fafafa' }}
+            className="border-ncr-brand-light-teal text-center"
             getPopupContainer={(trigger) => trigger.parentElement}
-          >
-            {dropdownItems?.map((item) => {
-              return (
-                <Option key={item.id} value={item.id}>
-                  {item.value}
-                </Option>
-              );
-            })}
-          </Select>
+            options={[
+              { value: 'Initialized', label: 'Initialized' },
+              { value: 'Updated', label: 'Updated' },
+            ]}
+          />
         </>
       )}
-      {/* {searchField === 'status' ||
-      searchField === 'autoUpdated=true' ||
-      searchField === 'requireContract=true' ||
-      searchField === 'actionRequired=true' ? (
-        <Button
-          type="primary"
-          size="small"
-          className="clear-button"
-          onClick={() => {
-            setSearchValue('');
-            setFilters('');
-            setSearchField('Select Field');
-            setSearchFieldSub('Select Field');
-            setDisableSearch(false);
-            setPage(0);
-            setPageSize(10);
-          }}
-        >
-          Clear Filter
-          <CloseCircleOutlined />
-        </Button>
-      ) : null} */}
-    </div>
+    </Space.Compact>
   );
 
   const clearFilters = () => {
@@ -694,120 +519,91 @@ const AssetTable: React.FC<tableDataProps> = ({
     setFilters('');
     setSearchField('Select Field');
     setSearchFieldSub('Select Field');
-    setPage(0);
-    setPageSize(defaultPageSize);
+    tableState.tableRefresh();
   };
 
   return (
-    <Row>
-      <Col span={24}>
-        <Card title={tableTitle !== '' ? tableTitle : ''} className="h-full">
-          <div className="search-bar">
-            <Search
-              addonBefore={selectBefore}
-              placeholder="Search"
-              enterButton="Search"
-              size="large"
-              onSearch={(e) => handleSearch(e)}
-              value={searchValue}
-              prefix={
-                searchField !== 'Select Field' && (
-                  <ClearFilter clearFilters={clearFilters} />
-                )
-              }
-              onChange={(e) => setSearchValue(e.target.value)}
-            />
-          </div>
-          <Table
-            rowHoverable={false}
-            columns={
-              columnParams || isCustomer
-                ? columns.filter((col) => col.key !== 'customerNbr')
-                : columns
-            }
-            rowKey={(record) => record.id!}
-            dataSource={assets?.data}
-            loading={isLoading}
-            onChange={handleChange}
-            locale={{
-              emptyText: <Empty description="No assets" />,
-            }}
-            className="mt-8"
-            pagination={{
-              defaultPageSize,
-              current: page + 1,
-              pageSize,
-              total: Number(assets?.headers['x-total-count']),
-              pageSizeOptions: ['20', '50', '100'],
-              showSizeChanger: {
-                showSearch: false,
-              },
-              hideOnSinglePage: false,
-            }}
-          />
-        </Card>
-      </Col>
+    <div
+      ref={assetsRef}
+      className={`bg-white rounded-xl ${customerID ? `mt-4` : `p-4`}`}
+    >
+      <Space.Compact className="w-full">
+        {selectBefore}
+        <Search
+          placeholder="Search"
+          enterButton="Search"
+          size="large"
+          onSearch={(e) => handleSearch(e)}
+          value={searchValue}
+          prefix={
+            searchField !== 'Select Field' && (
+              <ClearFilter clearFilters={clearFilters} />
+            )
+          }
+          onChange={(e) => setSearchValue(e.target.value)}
+        />
+      </Space.Compact>
+      <GenericTable<AssetType>
+        columns={
+          columnParams || isCustomer
+            ? columns.filter((col) => col.key !== 'customerNbr')
+            : columns
+        }
+        rowKey={(record) => record.id!}
+        dataSource={assets?.data}
+        totalCount={Number(assets?.headers['x-total-count'])}
+        loading={isLoading}
+        page={page}
+        pageSize={pageSize}
+        defaultPageSize={defaultPageSize}
+        onPageChange={handleChange}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={tableState.handleSort}
+        locale={{
+          emptyText: <Empty description="No assets" />,
+        }}
+        className="mt-8"
+      />
+
       <Modal
-        title={`Action Required - Asset Item Instance Number: ${
-          singleAsset && singleAsset.itemInstance
-        }`}
+        title={
+          <span className="text-2xl font-normal">{`Action Required - Asset Item Instance Number: ${
+            singleAsset?.itemInstance || 'N/A'
+          }`}</span>
+        }
+        destroyOnHidden
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
-        width="80%"
-        footer={[
-          <>
-            <Button
-              key="back"
-              size="large"
-              onClick={() => setOpenActionModal(false)}
-            >
-              Close
-            </Button>
-            <Button
-              onClick={() => getAssetView()}
-              size="large"
-              type="primary"
-              disabled={isLoading}
-            >
-              View
-            </Button>
-          </>,
-        ]}
+        footer={
+          <Button
+            onClick={() => getAssetView()}
+            size="large"
+            type="primary"
+            disabled={isLoading}
+          >
+            View
+          </Button>
+        }
+        width="60%"
       >
-        <AssetActions
-          assetID={singleAsset?.id || ''}
-          singleAsset={singleAsset || ({} as AssetType)}
-          isLoading={singleAssetLoading}
-        />
+        <div
+          className="min-h-[150px] flex items-center justify-center w-full py-5 outline-none"
+          tabIndex={-1}
+        >
+          {singleAsset?.id && (
+            <AssetActions
+              key={singleAsset.id}
+              singleAsset={singleAsset || ({} as AssetType)}
+            />
+          )}
+        </div>
       </Modal>
-      {/* <Modal */}
-      {/*  title={`Asset: Serial Number ${asset?.serial}`} */}
-      {/*  open={openApprovalModal} */}
-      {/*  onCancel={() => setOpenApprovalModal(false)} */}
-      {/*  width="80%" */}
-      {/*  footer={[ */}
-      {/*    <> */}
-      {/*      <Button */}
-      {/*        key="back" */}
-      {/*        size="large" */}
-      {/*        onClick={() => setOpenApprovalModal(false)} */}
-      {/*      > */}
-      {/*        Close */}
-      {/*      </Button> */}
-
-      {/*      <Button onClick={() => getAssetView()} size="large" type="primary"> */}
-      {/*        View */}
-      {/*      </Button> */}
-      {/*    </>, */}
-      {/*  ]} */}
-      {/* > */}
-      {/*  <AssetPendingTasks assetId={asset.ID!} /> */}
-      {/* </Modal> */}
       <Modal
-        title="Asset Contracts"
+        title={<span className="text-2xl font-normal">Asset Contracts</span>}
         open={openContractsModal}
         onCancel={() => closeContractsModal()}
-        width="80%"
+        width="50%"
         footer={[
           <Button key="back" size="large" onClick={() => closeContractsModal()}>
             Close
@@ -815,17 +611,13 @@ const AssetTable: React.FC<tableDataProps> = ({
         ]}
       >
         <NCRAssetsContractsTable
-          assetId={assetId}
+          key={assetId}
           tableData={assetContracts}
           isCustomer={isCustomer}
           customerId={contractCustomer}
-          searchFields={[
-            { id: 'status', value: 'Status' },
-            { id: 'customerNbr', value: 'Customer Number' },
-          ]}
         />
       </Modal>
-    </Row>
+    </div>
   );
 };
 

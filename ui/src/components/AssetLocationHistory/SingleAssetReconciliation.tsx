@@ -1,18 +1,6 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+import { useState } from 'react';
 
-import React, { useEffect, useState } from 'react';
-
-import {
-  Button,
-  Card,
-  Input,
-  Radio,
-  RadioChangeEvent,
-  Select,
-  Space,
-} from 'antd';
+import { Card, Input, Radio, RadioChangeEvent, Select, Space } from 'antd';
 
 import states from '../../assets/dataStates';
 import './SingleAssetReconciliation.scss';
@@ -21,15 +9,15 @@ interface ReconciliationProps {
   reconAddress: string[];
 }
 
-const SingleAssetReconciliation: React.FC<ReconciliationProps> = ({
-  reconAddress,
-}) => {
+const SingleAssetReconciliation = ({ reconAddress }: ReconciliationProps) => {
   const [value, setValue] = useState(1);
   const onRadioChange = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
   return (
-    <Card title="Reconcile Assets">
+    <Card
+      title={<span className="text-2xl font-normal">Reconcile Assets</span>}
+    >
       <ul className="recon-props-list">
         <li>
           <p>

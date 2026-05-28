@@ -7,7 +7,7 @@ export default class CustomerMapService {
   static async getCustomerMap(
     page: number,
     size: number,
-    isDeleted: string,
+    isdeleted: boolean,
     multipleFilters: MultiFilters[] | null,
     sortBy?: string,
     sortOrder?: string
@@ -22,7 +22,7 @@ export default class CustomerMapService {
       params: {
         page,
         size,
-        isdeleted: isDeleted,
+        isdeleted,
         sortBy: sortBy || 'customerNbr',
         sortOrder: sortOrder || 'desc',
       },

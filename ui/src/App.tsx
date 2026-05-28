@@ -11,6 +11,7 @@ import {
   createRoutesFromElements,
   Route,
   RouterProvider,
+  useRouteError,
 } from 'react-router-dom';
 
 // import Login from './components/Login/Login';
@@ -32,6 +33,19 @@ import {
 } from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';
 import { msalConfig } from './utils/authConfig';
+import ErrorFallback from './components/ErrorFallback/ErrorFallback';
+
+const RouteErrorFallback = () => {
+  const error = useRouteError();
+  return (
+    <ErrorFallback
+      error={error instanceof Error ? error : new Error(String(error))}
+      resetErrorBoundary={() => {
+        window.location.href = '/';
+      }}
+    />
+  );
+};
 
 const msalInstance = new PublicClientApplication(msalConfig.internal);
 const authType =
@@ -46,7 +60,11 @@ const router = createBrowserRouter(
       <Route path="/auth/internal" element={<MyNCRInternalAuth />} />
       <Route path="/auth/external" element={<MyNCRExternalAuth />} />
       <Route path="*" element={<NotFoundPage />} />
-      <Route path="/ncr" element={<DashboardNCR />}>
+      <Route
+        path="/ncr"
+        element={<DashboardNCR />}
+        errorElement={<RouteErrorFallback />}
+      >
         {NCRRoutes.map((route) => {
           if (
             Array.isArray(route.routeType) &&
@@ -141,15 +159,24 @@ const App = () => {
                 token: {
                   // Seed Token
                   colorPrimary: '#004E42',
+                  colorInfo: '#004E42',
+                  colorInfoBg: '#e5e7eb',
                   colorLink: '#004E42',
                   fontFamily: 'Sora, sans-serif',
-                  fontSize: 14,
+                  fontFamilyCode: 'Sora, sans-serif',
+                  fontSize: 11,
                   colorLinkHover: '#004E42',
                 },
                 components: {
                   Tag: {
                     defaultBg: '#e5e7eb',
                     defaultColor: '#6b7280',
+                  },
+                  Button: {
+                    primaryShadow: 'none',
+                  },
+                  Table: {
+                    headerBg: '#D1E0D7',
                   },
                 },
               }}
@@ -177,15 +204,21 @@ const App = () => {
             token: {
               // Seed Token
               colorPrimary: '#004E42',
+              colorInfo: '#004E42',
+              colorInfoBg: '#e5e7eb',
               colorLink: '#004E42',
               fontFamily: 'Sora, sans-serif',
-              fontSize: 14,
+              fontSize: 11,
               colorLinkHover: '#004E42',
+              colorIconHover: '#004E42',
             },
             components: {
               Tag: {
                 defaultBg: '#e5e7eb',
                 defaultColor: '#6b7280',
+              },
+              Button: {
+                primaryShadow: 'none',
               },
             },
           }}

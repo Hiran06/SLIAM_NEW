@@ -4,23 +4,19 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { UserRole } from '../auth/AuthProvider';
 import { AssetType } from '../models/AssetType';
-import { NotificationType, updateSiteNameType } from '../utils/types';
+import { updateSiteNameType } from '../utils/types';
 import { useUpdateSiteName } from './mutations/asset-list/useUpdateSiteName';
 import { useValidateSiteName } from './queries/asset-list/useValidateSiteName';
 import useAuth from './useAuth';
 import { SiteNameZodValidation } from '../components/NCR/NCRAssetList/validations/SiteNameZodValidation';
+import { useNotificationWithIcon } from './useNotificationWithIcon';
 
 const useSiteNameUpdate = (
   customerAssets: AssetType[],
   tableRefresh: () => void,
-  refetch: () => void,
-  openNotificationWithIcon: (
-    type: NotificationType,
-    title: string,
-    description: string,
-    duration?: number
-  ) => void
+  refetch: () => void
 ) => {
+  const { openNotificationWithIcon } = useNotificationWithIcon();
   const { auth } = useAuth();
   const queryClient = useQueryClient();
   const [siteNameUpdate, setSiteNameUpdate] = useState<{

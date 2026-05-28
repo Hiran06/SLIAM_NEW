@@ -9,6 +9,7 @@ import * as ROUTES from '../../Routes/Routes';
 import MainHeader from '../Header/Header';
 
 import './NotFoundPage.style.scss';
+import Sidebar from '../Sidebar/Sidebar';
 
 const NotFoundPage: React.FC = () => {
   const { auth } = useAuth();
@@ -27,7 +28,6 @@ const NotFoundPage: React.FC = () => {
       <Header>
         <Row>
           <Col span={24}>
-            <MainHeader />
             <Result
               status="404"
               title="404"
@@ -54,7 +54,7 @@ const NotFoundPage: React.FC = () => {
                       )
                     }
                     type="primary"
-                    size="small"
+                    size="large"
                   >
                     Back to Home
                   </Button>

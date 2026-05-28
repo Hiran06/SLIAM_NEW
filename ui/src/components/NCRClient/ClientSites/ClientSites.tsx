@@ -1,5 +1,3 @@
-import React from 'react';
-
 import ClientSitesTable from '../ClientSitesTable/ClientSitesTable';
 
 const ClientSites = () => {

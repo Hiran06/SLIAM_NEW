@@ -28,11 +28,6 @@ body,
   overflow-x: auto;
 }
 
-main {
-  display: flex;
-  flex-grow: 1;
-}
-
 ul {
   list-style: none;
 }
@@ -41,8 +36,9 @@ ul {
   display: flex;
   flex: auto;
   flex-direction: column;
-  min-height: 0;
-  background: #f4f4f4;
+  height: 100%;
+  min-width: 0;
+  background: #d1e0d7 !important;
 }
 
 section {
@@ -62,9 +58,9 @@ section {
   margin-top: -1rem;
 }
 
-.clear-button {
+/* .clear-button {
   margin-left: 10px;
-}
+} */
 
 /* Designing for scroll-bar */
 ::-webkit-scrollbar {

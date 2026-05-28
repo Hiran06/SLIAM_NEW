@@ -22,6 +22,7 @@ import ClientHome from '../components/NCRClient/ClientHome/ClientHome';
 import ClientSingleSite from '../components/NCRClient/ClientSingleSite/ClientSingleSite';
 import ClientSites from '../components/NCRClient/ClientSites/ClientSites';
 import SingleClientContract from '../components/NCRClient/SingleClientContract/SingleClientContract';
+import NCRClientAssets from '../components/NCRClient/NCRClientAssets';
 
 export const routeType = {
   ncr: 'ncr-admin',
@@ -32,7 +33,7 @@ export const routeType = {
 
 type Routes = {
   path: string;
-  element: JSX.Element;
+  element: React.JSX.Element;
   routeType: string | string[];
 };
 
@@ -172,7 +173,7 @@ export const NCRClientRoutes: Routes[] = [
   },
   {
     path: ROUTES.ASSET_LIST,
-    element: <NCRAssetList />,
+    element: <NCRClientAssets />,
     routeType: routeType.ncrClient,
   },
 ];

@@ -1,74 +1,35 @@
-/* eslint-disable react/no-array-index-key */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable no-underscore-dangle */
-import React, { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import {
   CheckCircleFilled,
   CloseCircleFilled,
-  CloseCircleOutlined,
   ExclamationCircleFilled,
   FormOutlined,
   InfoCircleFilled,
 } from '@ant-design/icons';
-import {
-  Col,
-  Button,
-  Table,
-  Card,
-  notification,
-  Form,
-  Input,
-  Modal,
-  Spin,
-  Alert,
-  Tooltip,
-} from 'antd';
+import { Card, Form, Input, Modal, Spin, Alert, Tooltip, Space } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
 
 import { filterMap, filterValue } from './AssetListFilterNameConstants';
 import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
-import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
 import useAuth from '../../../hooks/useAuth';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import useServiceTagUpdate from '../../../hooks/useServiceTagUpdate';
 import useSiteNameUpdate from '../../../hooks/useSiteNameUpdate';
 import { AssetType } from '../../../models/AssetType';
-import './NCRAssetList.scss';
-import { EntitlementType, NotificationType } from '../../../utils/types';
-import TableCustomSorter from '../../comman/TableCustomSorter';
-import Loader from '../../Loader/Loader';
-
-const AssetListCardTitle = (customerName: string) => {
-  return (
-    <div className="flex justify-between items-center">
-      <h2>Asset List</h2>
-      <h2>{customerName}</h2>
-    </div>
-  );
-};
+import { EntitlementType } from '../../../utils/types';
+import GenericTable, { sortableTitle } from '../../comman/GenericTable';
+import { useTableState } from '../../../hooks/useTableState';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
 
 const NCRAssetList = () => {
-  const { auth, setAuth } = useAuth();
+  const { auth } = useAuth();
 
-  const [api, contextHolder] = notification.useNotification();
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
 
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string,
-    duration?: number
-  ) => {
-    api[type]({
-      message: title,
-      description,
-      duration: duration || 20,
-    });
-  };
   const {
     multipleFilters,
     setMultipleFilters,
@@ -76,31 +37,16 @@ const NCRAssetList = () => {
     handleClearSingleFilter,
   } = useMultipleFilters();
 
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
-
-  const [sortBy, setSortBy] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<string>('');
-
-  const user = JSON.parse(localStorage.getItem('user') as string);
+  const tableState = useTableState();
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
 
   const {
     data: customerAssets,
-    isPending,
+    isLoading,
     refetch,
     status: customerAssetsStatus,
     error: customerAssetsError,
   } = useGetAllAssets(page, pageSize, multipleFilters, sortBy, sortOrder);
-
-  const tableRefresh = () => {
-    setPage(0);
-    setPageSize(defaultPageSize);
-  };
 
   const {
     handleServiceTageEdit,
@@ -118,9 +64,8 @@ const NCRAssetList = () => {
     serviceTagNoteError,
   } = useServiceTagUpdate(
     customerAssets?.data,
-    tableRefresh,
-    refetch,
-    openNotificationWithIcon
+    tableState.tableRefresh,
+    refetch
   );
 
   const {
@@ -137,21 +82,12 @@ const NCRAssetList = () => {
     updateSiteNameMutation,
     siteNameError,
     siteNameNoteError,
-  } = useSiteNameUpdate(
-    customerAssets?.data,
-    tableRefresh,
-    refetch,
-    openNotificationWithIcon
-  );
+  } = useSiteNameUpdate(customerAssets?.data, tableState.tableRefresh, refetch);
 
   const handlePageChange = (pagination: any) => {
     resetServiceTag();
     resetSiteName();
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
+    tableState.handlePageChange(pagination);
   };
 
   useEffect(() => {
@@ -161,40 +97,17 @@ const NCRAssetList = () => {
   }, [multipleFilters]);
 
   const handleSort = (column: string) => {
-    if (sortBy === column && sortOrder === '') {
-      setSortOrder('desc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'desc') {
-      setSortOrder('asc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'asc') {
-      setSortBy('');
-      setSortOrder('');
-      return;
-    }
-    if (sortBy !== column) {
-      setSortBy(column);
-      setSortOrder('desc');
-      return;
-    }
-    if (multipleFilters === null) {
-      tableRefresh();
-    }
+    tableState.handleSort(column);
   };
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
-          <TableCustomSorter
-            title="Address Line 1"
-            sortOrder={sortOrder}
-            column="address"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Address Line 1',
+        'address',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: `address`,
       dataIndex: `addressLine1`,
@@ -207,22 +120,11 @@ const NCRAssetList = () => {
           multipleFilters
         ),
       render: (text, record) => (
-        <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
-          {text}
-        </div>
+        <div style={{ whiteSpace: 'nowrap' }}>{text}</div>
       ),
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('city')}>
-          <TableCustomSorter
-            title="City"
-            sortOrder={sortOrder}
-            column="city"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: sortableTitle('City', 'city', sortBy, sortOrder, handleSort),
       key: `city`,
       dataIndex: `city`,
       filterDropdown: (props) =>
@@ -233,18 +135,10 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (text) => <div style={{ whiteSpace: 'nowrap' }}>{text}</div>,
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('state')}>
-          <TableCustomSorter
-            title="State"
-            sortOrder={sortOrder}
-            column="state"
-            sortBy={sortBy}
-          />
-        </div>
-      ),
+      title: sortableTitle('State', 'state', sortBy, sortOrder, handleSort),
       key: `state`,
       dataIndex: `state`,
       filterDropdown: (props) =>
@@ -257,15 +151,12 @@ const NCRAssetList = () => {
         ),
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('siteName')}>
-          <TableCustomSorter
-            title="Site Name"
-            sortOrder={sortOrder}
-            column="siteName"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Site Name',
+        'siteName',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: `siteName`,
       dataIndex: `siteName`,
@@ -277,10 +168,12 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
-      width: '20%',
       render: (_, record: AssetType) => {
         return record.assetId !== siteNameUpdate?.assetId ? (
-          <div className="flex items-center justify-between gap-2 w-full whitespace-pre">
+          <div
+            className="flex items-center justify-between gap-2 w-full"
+            style={{ whiteSpace: 'nowrap' }}
+          >
             <span className="text-sm self-center w-3/4">{record.siteName}</span>
             <Tooltip
               title="Click here to edit Site Name"
@@ -294,22 +187,22 @@ const NCRAssetList = () => {
             </Tooltip>
           </div>
         ) : (
-          <span className="text-sm self-center w-3/4 whitespace-pre">
+          <span
+            className="text-sm self-center w-3/4"
+            style={{ whiteSpace: 'nowrap' }}
+          >
             {record.siteName}
           </span>
         );
       },
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('serialNbr')}>
-          <TableCustomSorter
-            title="Serial Number"
-            sortOrder={sortOrder}
-            column="serialNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Serial Number',
+        'serialNbr',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: `serialNbr`,
       dataIndex: `serialNbr`,
@@ -323,19 +216,12 @@ const NCRAssetList = () => {
         ),
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('serviceTag')}
-        >
-          <TableCustomSorter
-            title="Service Tag"
-            sortOrder={sortOrder}
-            column="serviceTag"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Service Tag',
+        'serviceTag',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: `serviceTag`,
       dataIndex: `serviceTag`,
@@ -347,10 +233,12 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
-      width: '12%',
       render: (_, record: AssetType) => {
         return record.assetId !== serviceTagUpdate?.assetId ? (
-          <div className="flex items-center justify-between gap-2 w-full whitespace-pre">
+          <div
+            className="flex items-center justify-between gap-2"
+            style={{ whiteSpace: 'nowrap' }}
+          >
             <span className="text-sm self-center w-3/4">
               {record.serviceTag}
             </span>
@@ -362,22 +250,22 @@ const NCRAssetList = () => {
             </Tooltip>
           </div>
         ) : (
-          <span className="text-sm self-center w-3/4 whitespace-pre">
+          <span
+            className="text-sm self-center"
+            style={{ whiteSpace: 'nowrap' }}
+          >
             {record.serviceTag}
           </span>
         );
       },
     },
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('productId')}>
-          <TableCustomSorter
-            title="PID / Model"
-            sortOrder={sortOrder}
-            column="productId"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'PID / Model',
+        'productId',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: `productId`,
       dataIndex: `productId`,
@@ -389,21 +277,15 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (text) => <div style={{ whiteSpace: 'nowrap' }}>{text}</div>,
     },
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('installedTs')}
-        >
-          <TableCustomSorter
-            title="Install Date"
-            sortOrder={sortOrder}
-            column="installedTs"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Install Date',
+        'installedTs',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: `installedTs`,
       dataIndex: `installedTs`,
@@ -456,7 +338,7 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
-      render: (text, record) => {
+      render: (_, record) => {
         return (
           <>
             {record.entitlement === EntitlementType.ENTITLED && (
@@ -496,19 +378,12 @@ const NCRAssetList = () => {
       1,
       0,
       {
-        title: (
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => handleSort('addressLine2')}
-          >
-            <TableCustomSorter
-              title="Address Line 2"
-              sortOrder={sortOrder}
-              column="addressLine2"
-              sortBy={sortBy}
-            />
-          </div>
+        title: sortableTitle(
+          'Address Line 2',
+          'addressLine2',
+          sortBy,
+          sortOrder,
+          handleSort
         ),
         key: `addressLine2`,
         dataIndex: `addressLine2`,
@@ -520,26 +395,15 @@ const NCRAssetList = () => {
             setMultipleFilters,
             multipleFilters
           ),
-        render: (text, record) => (
-          <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
-            {text}
-          </div>
-        ),
+        render: (text) => <div style={{ whiteSpace: 'nowrap' }}>{text}</div>,
       },
       {
-        title: (
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => handleSort('ncrSiteId')}
-          >
-            <TableCustomSorter
-              title="Site Number"
-              sortOrder={sortOrder}
-              column="ncrSiteId"
-              sortBy={sortBy}
-            />
-          </div>
+        title: sortableTitle(
+          'Site Number',
+          'ncrSiteId',
+          sortBy,
+          sortOrder,
+          handleSort
         ),
         key: `ncrSiteId`,
         dataIndex: `ncrSiteId`,
@@ -551,7 +415,7 @@ const NCRAssetList = () => {
             setMultipleFilters,
             multipleFilters
           ),
-        render: (text, record) => (
+        render: (text) => (
           <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
             {text}
           </div>
@@ -559,19 +423,12 @@ const NCRAssetList = () => {
       }
     );
     columns.splice(6, 0, {
-      title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('customerNbr')}
-        >
-          <TableCustomSorter
-            title="Customer Nbr"
-            sortOrder={sortOrder}
-            column="customerNbr"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Customer Nbr',
+        'customerNbr',
+        sortBy,
+        sortOrder,
+        handleSort
       ),
       key: `customerNbr`,
       dataIndex: `customerNbr`,
@@ -602,94 +459,46 @@ const NCRAssetList = () => {
   }, [customerAssetsStatus]);
 
   return (
-    <>
+    <div className="bg-white px-4 py-2 rounded-xl">
       {contextHolder}
-      <Col span={24}>
-        <Card
-          title={AssetListCardTitle(user.name)}
-          className="h-full asset-list-card"
-        >
-          <div className="flex justify-start items-center pt-3 gap-4 h-auto">
-            <div className="flex gap-2 justify-start items-center">
-              {multipleFilters &&
-                multipleFilters.map((filter) => {
-                  return (
-                    <Button
-                      type="link"
-                      key={filter.searchKey}
-                      className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
-                    >
-                      <span className="capitalize text-sm">
-                        {filterMap.get(filter.searchKey)}:
-                      </span>
-                      <span className="pl-2 capitalize font-semibold">
-                        {filterValue(filter.searchKey, filter.searchValue)}
-                      </span>
-                      <CloseCircleOutlined
-                        onClick={() =>
-                          handleClearSingleFilter(filter.searchKey)
-                        }
-                      />
-                    </Button>
-                  );
-                })}
-            </div>
-            <div className="flex gap-2 self-center">
-              {multipleFilters && multipleFilters.length > 1 && (
-                <Button type="primary" onClick={handleClearAll}>
-                  <span className="capitalize font-semibold text-xs">
-                    Clear All
-                  </span>
-                  <CloseCircleOutlined onClick={() => handleClearAll()} />
-                </Button>
-              )}
-            </div>
-          </div>
-          <br />
-          <div className="asset-list-map-table-wrapper pt-3">
-            <Table
-              rowHoverable={false}
-              columns={columns}
-              rowKey={(record) => record.assetId!}
-              dataSource={
-                customerAssetsStatus === 'error' ? [] : customerAssets?.data
-              }
-              onChange={handlePageChange}
-              loading={{ indicator: <Loader />, spinning: isPending }}
-              size="large"
-              pagination={{
-                defaultPageSize,
-                current: page + 1,
-                pageSize,
-                total: Number(customerAssets?.headers['x-total-count']),
-                pageSizeOptions: ['20', '50', '100'],
-                showSizeChanger: {
-                  showSearch: false,
-                },
-                hideOnSinglePage: false,
-              }}
-              getPopupContainer={() =>
-                document.querySelector(
-                  '.asset-list-map-table-wrapper'
-                ) as HTMLElement
-              }
-            />
-          </div>
-          {customerAssets?.headers['x-total-count'] && (
-            <>
+      <GenericTable<AssetType>
+        columns={columns}
+        dataSource={
+          customerAssetsStatus === 'error' ? [] : customerAssets?.data
+        }
+        rowKey={(record) => record.assetId!}
+        totalCount={Number(customerAssets?.headers['x-total-count'])}
+        loading={isLoading}
+        page={page}
+        pageSize={pageSize}
+        defaultPageSize={defaultPageSize}
+        onPageChange={handlePageChange}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={handleSort}
+        popupContainerSelector=".asset-list-map-table-wrapper"
+        wrapperClassName="asset-list-map-table-wrapper"
+        filterChips={{
+          multipleFilters,
+          onClearFilter: handleClearSingleFilter,
+          onClearAll: handleClearAll,
+          formatLabel: (key) => filterMap.get(key),
+          formatValue: filterValue,
+        }}
+        footer={
+          customerAssets?.headers['x-total-count'] ? (
+            <Space orientation="vertical">
               <AssetMapExport
                 multipleFilters={multipleFilters}
                 sortBy={sortBy}
                 sortOrder={sortOrder}
-                openNotificationWithIcon={openNotificationWithIcon}
+                totalCount={Number(customerAssets?.headers['x-total-count'])}
               />
-              <p className="results-counter">
-                Total: {customerAssets?.headers['x-total-count']} assets
-              </p>
-            </>
-          )}
-        </Card>
-      </Col>
+            </Space>
+          ) : undefined
+        }
+      />
+
       <Modal
         key={serviceTagUpdate?.assetId}
         title={<span className="text-base">Service Tag Update</span>}
@@ -707,7 +516,7 @@ const NCRAssetList = () => {
         onCancel={() => handleCancelServiceTag()}
         keyboard={false}
         closeIcon={false}
-        maskClosable={false}
+        mask={{ closable: false }}
         destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">
@@ -799,12 +608,12 @@ const NCRAssetList = () => {
         onCancel={() => handleCancelSiteName()}
         keyboard={false}
         closeIcon={false}
-        maskClosable={false}
+        mask={{ closable: false }}
         destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">
           <Alert
-            message="Site Name for all assets with the same Site Id will be updated if you confirm this action"
+            title="Site Name for all assets with the same Site Id will be updated if you confirm this action"
             type="info"
             showIcon
             banner
@@ -875,7 +684,7 @@ const NCRAssetList = () => {
           )}
         </div>
       </Modal>
-    </>
+    </div>
   );
 };
 

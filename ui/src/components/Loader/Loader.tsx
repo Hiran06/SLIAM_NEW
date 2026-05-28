@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Alert, Space, Spin } from 'antd';
+import { Spin } from 'antd';
 import './Loader.scss';
 
 interface LoaderProps {
@@ -10,7 +10,7 @@ interface LoaderProps {
 const Loader: React.FC<LoaderProps> = ({ location }) => {
   return (
     <div className={`loader ${location}`}>
-      <Spin tip="Loading" size="large" className="spinner">
+      <Spin description="Loading" size="large" className="spinner">
         <div className="content" />
       </Spin>
     </div>

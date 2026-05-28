@@ -1,8 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-/* eslint-disable react/jsx-props-no-spreading */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -13,24 +9,21 @@ import {
   Modal,
   Form,
   Input,
-  Radio,
   Select,
   Drawer,
   Tabs,
   TabsProps,
-  notification,
   Tag,
   Skeleton,
 } from 'antd';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Controller, useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import './SingleAssetClient.scss';
 import AssetService from '../../../APIServices/AssetService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { useTagsWithColors } from '../../../hooks/useFlags';
-import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
@@ -39,12 +32,10 @@ import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
-import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../../NCR/NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 import ClientSitesTable from '../ClientSitesTable/ClientSitesTable';
-
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
+import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
 
 const SingleAssetClient = () => {
   const [current, setCurrent] = useState('action-required');
@@ -56,7 +47,7 @@ const SingleAssetClient = () => {
   const [errorAlert, setErrorAlert] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
-  const [api, contextHolder] = notification.useNotification();
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
@@ -83,17 +74,6 @@ const SingleAssetClient = () => {
     setOpenContractsModal(true);
   };
 
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
-
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
@@ -114,7 +94,6 @@ const SingleAssetClient = () => {
             'Failed to get single asset',
             'Something went wrong please try again later or contact support'
           );
-          console.log(error);
         }),
   });
   const tags = useTagsWithColors(singleAsset);
@@ -137,40 +116,14 @@ const SingleAssetClient = () => {
     {
       label: 'Asset History',
       key: 'asset-history',
-      children: <AssetActionHistory singleAsset={singleAsset!} tab={current} />,
+      children: <AssetActionHistory singleAsset={singleAsset!} />,
     },
     {
       label: 'Location History',
       key: 'location-history',
-      children: (
-        <AssetLocationHistory singleAsset={singleAsset!} tab={current} />
-      ),
+      children: <AssetLocationHistory singleAsset={singleAsset!} />,
     },
   ];
-
-  const deleteAsset = async () => {
-    setLoadingDelete(true);
-    try {
-      axiosPrivate({
-        method: 'DELETE',
-        url: `/assets/${assetID}`,
-      }).then((response) => {
-        setTimeout(() => {
-          navigate(`/ncr/assets/`);
-          setLoadingDelete(false);
-        }, 3000);
-        openNotificationWithIcon(
-          'success',
-          'Success',
-          'Asset deletion successful'
-        );
-      });
-    } catch (error) {
-      setLoadingDelete(false);
-      openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
-      console.log(error);
-    }
-  };
 
   const onUpdateAsset = async (data: any) => {
     try {
@@ -242,7 +195,11 @@ const SingleAssetClient = () => {
         </div>
       </Col>
       <Col span={4}>
-        <Card title="Asset Information">
+        <Card
+          title={
+            <span className="text-2xl font-normal">Asset Information</span>
+          }
+        >
           {isLoading ? (
             <Skeleton />
           ) : (
@@ -348,219 +305,9 @@ const SingleAssetClient = () => {
         />
         <br />
       </Col>
-      <Drawer
-        title="Update Asset"
-        open={openUpdateAssetModal}
-        placement="right"
-        size="large"
-        closable
-        onClose={() => setOpenUpdateAssetModal(false)}
-        footer={[
-          <Button
-            key="back"
-            size="large"
-            onClick={() => setOpenUpdateAssetModal(false)}
-          >
-            Cancel
-          </Button>,
-          <Button
-            style={{ marginLeft: '10px' }}
-            key="submit"
-            type="primary"
-            size="large"
-            htmlType="submit"
-            form="updateAsset"
-          >
-            Update Asset
-          </Button>,
-        ]}
-      >
-        <form id="updateAsset" onSubmit={handleSubmit(onUpdateAsset)}>
-          <Form.Item label="Item Instance">
-            <Controller
-              name="itemInstance"
-              control={control}
-              defaultValue={singleAsset?.itemInstance}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Enter item instance"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.itemInstance?.type === 'required' && (
-              <p role="alert">Item Instance is required</p>
-            )}
-          </Form.Item>
-          <Form.Item label="Asset Type">
-            <Controller
-              name="assetType"
-              control={control}
-              defaultValue={singleAsset?.assetType}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Select {...field} placeholder="Select Asset Type">
-                  <Select.Option value="ATM">ATM</Select.Option>
-                </Select>
-              )}
-            />
-            {errors.assetType?.type === 'required' && (
-              <p role="alert">Asset Type is required</p>
-            )}
-          </Form.Item>
 
-          <Form.Item label="Software Key ID">
-            <Controller
-              name="softwareKeyId"
-              control={control}
-              defaultValue={singleAsset?.softwareKeyId}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Enter Software Key ID"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.softwareKeyId?.type === 'required' && (
-              <p role="alert">Software Key ID is required</p>
-            )}
-          </Form.Item>
-          <Form.Item label="Retired" hidden>
-            <Input
-              value={singleAsset?.retired === false ? 'false' : 'true'}
-              hidden
-            />
-          </Form.Item>
-          <Form.Item label="Product ID">
-            <Controller
-              name="productId"
-              control={control}
-              defaultValue={singleAsset?.productId}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  disabled
-                  placeholder="Enter Product ID"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.productId?.type === 'required' && (
-              <p role="alert">Product ID is required</p>
-            )}
-          </Form.Item>
-          <Form.Item label="Serial Number">
-            <Controller
-              name="serialNbr"
-              control={control}
-              defaultValue={singleAsset?.serialNbr}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  disabled
-                  placeholder="Enter Serial Number"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.serialNbr?.type === 'required' && (
-              <p role="alert">Serial Number is required</p>
-            )}
-          </Form.Item>
-          <Form.Item label="Status">
-            <Controller
-              name="status"
-              defaultValue={singleAsset?.status}
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input {...field} disabled placeholder="Enter Status" />
-              )}
-            />
-            {errors.status?.type === 'required' && (
-              <p role="alert">Status is required</p>
-            )}
-          </Form.Item>
-          <Form.Item label="Asset Active">
-            <Controller
-              name="active"
-              defaultValue={singleAsset?.active!.toString()}
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Select {...field} placeholder="Select Active">
-                  <Select.Option value="true">True</Select.Option>
-                  <Select.Option value="false">False</Select.Option>
-                </Select>
-              )}
-            />
-            {errors.active?.type === 'required' && (
-              <p role="alert">Active is required</p>
-            )}
-          </Form.Item>
-          <Form.Item label="Site ID">
-            <Controller
-              name="site.id"
-              control={control}
-              defaultValue={singleAsset?.site?.id}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <div className="search-field">
-                  <Input
-                    {...field}
-                    placeholder="Enter Site Number"
-                    onClick={() => setSiteModal(true)}
-                  />
-                  <Button
-                    size="large"
-                    type="primary"
-                    onClick={() => setSiteModal(true)}
-                  >
-                    Search
-                  </Button>
-                </div>
-              )}
-            />
-          </Form.Item>
-        </form>
-      </Drawer>
       <Modal
-        title="Retire Asset"
-        open={openRetireAssetModal}
-        onCancel={() => setOpenRetireAssetModal(false)}
-        footer={[
-          <Button
-            key="back"
-            size="large"
-            onClick={() => setOpenRetireAssetModal(false)}
-          >
-            Cancel
-          </Button>,
-          <Button
-            key="submit"
-            type="primary"
-            size="large"
-            danger
-            loading={loadingDelete}
-            onClick={() => deleteAsset()}
-          >
-            Retire Asset
-          </Button>,
-        ]}
-      >
-        Are you sure you want to Remove these ATM(s)? This action will remove
-        the selected ATMs and all associated information from the ledger. If you
-        wish to Retire any ATMs, select Update ATM and set Retired to True. This
-        action cannot be undone!
-      </Modal>{' '}
-      <Modal
-        title="Asset Contracts"
+        title={<span className="text-2xl font-normal">Asset Contracts</span>}
         open={openContractsModal}
         onCancel={() => setOpenContractsModal(false)}
         width="80%"

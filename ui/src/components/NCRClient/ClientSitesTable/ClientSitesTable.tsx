@@ -1,41 +1,18 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-/* eslint-disable no-nested-ternary */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Row,
-  Col,
-  Card,
-  Space,
-  Table,
-  TablePaginationConfig,
-  Select,
-  Input,
-  Empty,
-} from 'antd';
+import { Button, Row, Col, Card, Space, Select, Input, Empty } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import SiteService from '../../../APIServices/SiteService';
 import { useClient } from '../../../Context/ClientContextProvider';
-import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
+import { useTableState } from '../../../hooks/useTableState';
 import { SiteType } from '../../../models/SiteType';
 import ClearFilter from '../../ClearFilter';
-import TableCustomSorter from '../../comman/TableCustomSorter';
+import GenericTable, { sortableTitle } from '../../comman/GenericTable';
 
 import { convertDate } from '../../../utils/ConvertDate';
-
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
 
 interface tableDataProps {
   columnParams?: ColumnsType<SiteType>;
@@ -49,144 +26,86 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   tableAction,
 }) => {
   const [searchField, setSearchField] = useState('Select Field');
-  const { Option } = Select;
   const { Search } = Input;
   const { id: customerId } = useClient();
   const dropdownItems = [
     { id: 'ncrSiteId', value: 'NCR Site ID' },
     { id: 'branchNo', value: 'Branch Number' },
   ];
-  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
-    useUserPreferences();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  useEffect(() => {
-    setPageSize(defaultPageSize);
-  }, [defaultPageSize]);
+  const tableState = useTableState();
+  const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
+
   const [filters, setFilters] = useState('');
-  const [sortBy, setSortBy] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<string>('');
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
   const getSingleSiteView = (siteID: string) => {
     navigate(`${siteID}`);
   };
 
-  const tableRefresh = () => {
-    setPage(0);
-    setPageSize(defaultPageSize);
-  };
-
-  const handleSort = (column: string) => {
-    if (sortBy === column && sortOrder === '') {
-      setSortOrder('desc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'desc') {
-      setSortOrder('asc');
-      return;
-    }
-    if (sortBy === column && sortOrder === 'asc') {
-      setSortBy('');
-      setSortOrder('');
-      return;
-    }
-    if (sortBy !== column) {
-      setSortBy(column);
-      setSortOrder('desc');
-      return;
-    }
-    if (filters === '') {
-      tableRefresh();
-    }
-  };
-
   const columns: ColumnsType<SiteType> = [
     {
-      title: (
-        <div role="button" tabIndex={0} onClick={() => handleSort('ncrSiteId')}>
-          <TableCustomSorter
-            title="NCR Site ID"
-            sortOrder={sortOrder}
-            column="ncrSiteId"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'NCR Site ID',
+        'ncrSiteId',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
     },
     {
-      title: (
-        <div role="button" tabIndex={1} onClick={() => handleSort('name')}>
-          <TableCustomSorter
-            title="Name"
-            sortOrder={sortOrder}
-            column="name"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Name',
+        'name',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'name',
       key: 'name',
     },
     {
-      title: (
-        <div role="button" tabIndex={2} onClick={() => handleSort('branchNo')}>
-          <TableCustomSorter
-            title="Branch No."
-            sortOrder={sortOrder}
-            column="branchNo"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Branch No.',
+        'branchNo',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'branchNo',
       key: 'branchNo',
     },
 
     {
-      title: (
-        <div
-          role="button"
-          tabIndex={3}
-          onClick={() => handleSort('addressLine1')}
-        >
-          <TableCustomSorter
-            title="Address Line 1"
-            sortOrder={sortOrder}
-            column="addressLine1"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Address Line 1',
+        'addressLine1',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'addressLine1',
       key: 'addressLine1',
     },
     {
-      title: (
-        <div role="button" tabIndex={4} onClick={() => handleSort('city')}>
-          <TableCustomSorter
-            title="City"
-            sortOrder={sortOrder}
-            column="city"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'City',
+        'city',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'city',
       key: 'city',
     },
     {
-      title: (
-        <div role="button" tabIndex={5} onClick={() => handleSort('state')}>
-          <TableCustomSorter
-            title="State"
-            sortOrder={sortOrder}
-            column="state"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'State',
+        'state',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'state',
       key: 'state',
@@ -196,19 +115,16 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       dataIndex: 'geotag',
       key: 'geotag',
       render: (record) => {
-        return record[0].concat(', ', record[1]);
+        return record[0] && record[1] ? record[0].concat(', ', record[1]) : '-';
       },
     },
     {
-      title: (
-        <div role="button" tabIndex={7} onClick={() => handleSort('updatedAt')}>
-          <TableCustomSorter
-            title="Updated At"
-            sortOrder={sortOrder}
-            column="updatedAt"
-            sortBy={sortBy}
-          />
-        </div>
+      title: sortableTitle(
+        'Updated At',
+        'updatedAt',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
       ),
       dataIndex: 'updatedAt',
       key: 'updatedAt',
@@ -252,8 +168,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
 
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
-    setPage(0);
-    setPageSize(defaultPageSize);
+    tableState.tableRefresh();
     setFilters(`${searchField}=${encodedValue}`);
   };
 
@@ -279,92 +194,70 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   });
 
   const handleChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-    if (pagination.pageSize !== pageSize) {
-      setDefaultPageSize(pagination.pageSize);
-    }
+    tableState.handlePageChange(pagination);
   };
 
   const selectBefore = (
-    <div>
-      <Select
-        defaultValue="Select Field"
-        placeholder="Select Field"
-        value={searchField}
-        onChange={(e) => setSearchField(e)}
-        style={{ width: 200 }}
-        getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {dropdownItems?.map((item: any) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
-        })}
-      </Select>
-    </div>
+    <Select
+      variant="filled"
+      defaultValue="Select Field"
+      placeholder="Select Field"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+      style={{ width: 200, backgroundColor: '#fafafa' }}
+      className="border-ncr-brand-light-teal text-center"
+      getPopupContainer={(trigger) => trigger.parentElement}
+      options={dropdownItems?.map((item: any) => ({
+        value: item.id,
+        label: item.value,
+      }))}
+    />
   );
 
   const clearFilters = () => {
     setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
-    setPage(0);
-    setPageSize(defaultPageSize);
+    tableState.tableRefresh();
   };
 
-  if (isLoading) {
-    return <Empty description="Loading sites..." />;
-  }
-
   return (
-    <Row>
-      <Col span={24}>
-        <Card title="Sites" className="h-full">
-          <div className="search-bar">
-            <Search
-              addonBefore={selectBefore}
-              placeholder="Search"
-              enterButton="Search"
-              value={searchValue}
-              size="large"
-              prefix={
-                searchField !== 'Select Field' && (
-                  <ClearFilter clearFilters={clearFilters} />
-                )
-              }
-              onChange={(e) => setSearchValue(e.target.value)}
-              onSearch={(e) => handleSearch(e)}
-            />
-          </div>
-          <Table
-            rowHoverable={false}
-            columns={columnParams || columns}
-            rowKey={(record) => record.id!}
-            dataSource={clientSites?.data}
-            loading={isLoading}
-            onChange={handleChange}
-            locale={{
-              emptyText: <Empty description="No sites" />,
-            }}
-            className="mt-8"
-            pagination={{
-              defaultPageSize,
-              current: page + 1,
-              pageSize: pageSize,
-              total: Number(clientSites?.headers['x-total-count']),
-              pageSizeOptions: ['20', '50', '100'],
-              showSizeChanger: {
-                showSearch: false,
-              },
-              hideOnSinglePage: false,
-            }}
-          />
-        </Card>
-      </Col>
-    </Row>
+    <div className="bg-white rounded-xl p-4">
+      <Space.Compact className="w-full">
+        {selectBefore}
+        <Search
+          placeholder="Search"
+          enterButton="Search"
+          value={searchValue}
+          size="large"
+          prefix={
+            searchField !== 'Select Field' && (
+              <ClearFilter clearFilters={clearFilters} />
+            )
+          }
+          onChange={(e) => setSearchValue(e.target.value)}
+          onSearch={(e) => handleSearch(e)}
+        />
+      </Space.Compact>
+      <GenericTable<SiteType>
+        columns={columnParams || columns}
+        rowKey={(record) => record.id!}
+        dataSource={clientSites?.data}
+        totalCount={Number(clientSites?.headers['x-total-count'])}
+        loading={isLoading}
+        page={page}
+        pageSize={pageSize}
+        defaultPageSize={defaultPageSize}
+        onPageChange={handleChange}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={tableState.handleSort}
+        locale={{
+          emptyText: <Empty description="No sites" />,
+        }}
+        className="mt-8"
+      />
+    </div>
   );
 };
 

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { CloseCircleOutlined } from '@ant-design/icons';
-import { Button, Select } from 'antd';
+import { Button, Select, Space } from 'antd';
 
 import { SliamUploaderConstants } from '../../../utils/constants';
 
@@ -20,70 +20,55 @@ const SearchFilterDropDown = ({
   setSearchTerms,
   clearSearchFilter,
 }: Props) => {
-  const { Option } = Select;
   return (
-    <div>
+    <Space.Compact>
       <Select
+        variant="filled"
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
         getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {SliamUploaderConstants.SEARCH_FIELDS?.map((item) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
+        className="border-ncr-brand-light-teal text-center"
+        options={SliamUploaderConstants.SEARCH_FIELDS?.map((item) => {
+          return { value: item.id, label: item.value };
         })}
-      </Select>
+      />
       {searchField === SliamUploaderConstants.PROGRESS_STATUS && (
-        <>
-          <Select
-            defaultValue="Select Field"
-            placeholder="Select Field"
-            value={searchFieldSub}
-            onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200 }}
-            getPopupContainer={(trigger) => trigger.parentElement}
-          >
-            {SliamUploaderConstants.STATUS_DROPDOWNS?.map((item) => {
-              return (
-                <Option key={item.id} value={item.id}>
-                  {item.value}
-                </Option>
-              );
-            })}
-          </Select>
-        </>
+        <Select
+          variant="filled"
+          defaultValue="Select Field"
+          placeholder="Select Field"
+          value={searchFieldSub}
+          onChange={(e) => setSearchTerms(e)}
+          style={{ width: 200 }}
+          getPopupContainer={(trigger) => trigger.parentElement}
+          className="border-ncr-brand-light-teal text-center"
+          options={SliamUploaderConstants.STATUS_DROPDOWNS?.map((item) => {
+            return { value: item.id, label: item.value };
+          })}
+        />
       )}
       {searchField === SliamUploaderConstants.FILE_TYPE && (
-        <>
-          <Select
-            defaultValue="Select Field"
-            placeholder="Select Field"
-            value={searchFieldSub}
-            onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200 }}
-            getPopupContainer={(trigger) => trigger.parentElement}
-          >
-            {SliamUploaderConstants.TYPE_DROPDOWNS?.map((item) => {
-              return (
-                <Option key={item.id} value={item.id}>
-                  {item.value}
-                </Option>
-              );
-            })}
-          </Select>
-        </>
+        <Select
+          variant="filled"
+          defaultValue="Select Field"
+          placeholder="Select Field"
+          value={searchFieldSub}
+          onChange={(e) => setSearchTerms(e)}
+          style={{ width: 200 }}
+          getPopupContainer={(trigger) => trigger.parentElement}
+          className="border-ncr-brand-light-teal text-center"
+          options={SliamUploaderConstants.TYPE_DROPDOWNS?.map((item) => {
+            return { value: item.id, label: item.value };
+          })}
+        />
       )}
       {searchField === SliamUploaderConstants.PROGRESS_STATUS ||
       searchField === SliamUploaderConstants.FILE_TYPE ? (
         <Button
           type="primary"
-          size="small"
           className="clear-button"
           onClick={clearSearchFilter}
         >
@@ -91,7 +76,7 @@ const SearchFilterDropDown = ({
           <CloseCircleOutlined />
         </Button>
       ) : null}
-    </div>
+    </Space.Compact>
   );
 };
 
