@@ -16,7 +16,8 @@ const useServiceTagUpdate = (
   tableRefresh: () => void,
   refetch: () => void
 ) => {
-  const { openNotificationWithIcon } = useNotificationWithIcon();
+  const { openNotificationWithIcon, contextHolder: serviceTagContextHolder } =
+    useNotificationWithIcon();
   const { auth } = useAuth();
   const queryClient = useQueryClient();
   const [serviceTagUpdate, setServiceTagUpdate] = useState<{
@@ -205,6 +206,7 @@ const useServiceTagUpdate = (
     updateServiceTagMutation,
     serviceTagError,
     serviceTagNoteError,
+    serviceTagContextHolder,
   };
 };
 

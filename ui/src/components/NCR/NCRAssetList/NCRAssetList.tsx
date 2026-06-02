@@ -62,6 +62,7 @@ const NCRAssetList = () => {
     updateServiceTagMutation,
     serviceTagError,
     serviceTagNoteError,
+    serviceTagContextHolder,
   } = useServiceTagUpdate(
     customerAssets?.data,
     tableState.tableRefresh,
@@ -82,6 +83,7 @@ const NCRAssetList = () => {
     updateSiteNameMutation,
     siteNameError,
     siteNameNoteError,
+    siteNameContextHolder,
   } = useSiteNameUpdate(customerAssets?.data, tableState.tableRefresh, refetch);
 
   const handlePageChange = (pagination: any) => {
@@ -461,6 +463,8 @@ const NCRAssetList = () => {
   return (
     <div className="bg-white px-4 py-2 rounded-xl">
       {contextHolder}
+      {serviceTagContextHolder}
+      {siteNameContextHolder}
       <GenericTable<AssetType>
         columns={columns}
         dataSource={

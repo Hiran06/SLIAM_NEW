@@ -123,6 +123,7 @@ const NCRUserAssets = () => {
     updateServiceTagMutation,
     serviceTagError,
     serviceTagNoteError,
+    serviceTagContextHolder,
   } = useServiceTagUpdate(
     customerAssets?.data,
     tableState.tableRefresh,
@@ -143,6 +144,7 @@ const NCRUserAssets = () => {
     updateSiteNameMutation,
     siteNameError,
     siteNameNoteError,
+    siteNameContextHolder,
   } = useSiteNameUpdate(customerAssets?.data, tableState.tableRefresh, refetch);
 
   const handlePageChange = (pagination: any) => {
@@ -505,6 +507,8 @@ const NCRUserAssets = () => {
   return (
     <>
       {contextHolder}
+      {serviceTagContextHolder}
+      {siteNameContextHolder}
       <div className="flex flex-col mb-6 mt-4">
         {AssetListCardTitle(customerName, customerNbr)}
       </div>
