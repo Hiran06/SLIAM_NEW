@@ -179,7 +179,7 @@ const TabSiteName = () => {
         ),
       render: (_, record: ControlPanelSiteName) => {
         return (
-          <span className="text-sm self-center w-3/4 whitespace-pre">
+          <span className="text-xs self-center w-3/4 whitespace-pre">
             {record.oldSiteName}
           </span>
         );
@@ -205,7 +205,7 @@ const TabSiteName = () => {
         ),
       render: (_, record: ControlPanelSiteName) => {
         return (
-          <span className="text-sm self-center w-3/4 whitespace-pre">
+          <span className="text-xs self-center w-3/4 whitespace-pre">
             {record.newSiteName}
           </span>
         );

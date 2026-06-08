@@ -174,7 +174,7 @@ const TabServiceTag = () => {
         ),
       render: (_, record: ControlPanelServiceTagType) => {
         return (
-          <span className="text-sm self-center w-3/4 whitespace-pre">
+          <span className="text-xs self-center w-3/4 whitespace-pre">
             {record.oldServiceTag}
           </span>
         );
@@ -200,7 +200,7 @@ const TabServiceTag = () => {
         ),
       render: (_, record: ControlPanelServiceTagType) => {
         return (
-          <span className="text-sm self-center w-3/4 whitespace-pre">
+          <span className="text-xs self-center w-3/4 whitespace-pre">
             {record.newServiceTag}
           </span>
         );
