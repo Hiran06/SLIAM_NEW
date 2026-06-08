@@ -128,10 +128,9 @@ jobs:
       - name: Deploy Cordapp JAR
         env:
           ENVIRONMENT: ${{ github.event.inputs.environment }}
-          VERSION: ${{ github.event.inputs.api_version }}
+          VERSION: ${{ github.event.inputs.cordapp_version }}
         if: ${{ github.event.inputs.deploy_cordapp == 'true' }}
         run: |
-          VERSION=${{ github.event.inputs.cordapp_version }}
           echo "🧭 Environment Name: ${ENVIRONMENT}"
           echo "🧭 Corda environment ${{ vars.CORDA_ENV }}"
           echo "🔖 Deploy Cordapp version: ${VERSION:-latest}"
@@ -181,9 +180,11 @@ jobs:
 
       - name: Verify Downloaded UI Artifacts
         if: ${{ github.event.inputs.deploy_ui == 'true' }}
+        env:
+          ENVIRONMENT: ${{ github.event.inputs.environment }}
         run: |
-          ls -Rlth ./ui-${{ github.event.inputs.environment }}.tar.gz
-          tar xvzf ./ui-${{ github.event.inputs.environment }}.tar.gz
+          ls -Rlth ./ui-${{ env.ENVIRONMENT }}.tar.gz
+          tar xvzf ./ui-${{ env.ENVIRONMENT }}.tar.gz
           ls -l ./ui-*
 
       - name: Deploy Frontend UI
