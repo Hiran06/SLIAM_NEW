@@ -725,7 +725,7 @@ const CustomerMapTable = forwardRef<CustomerMapTableRef, CustomerMapTableProps>(
               )}
             </Form.Item>
           ) : (
-            <div className="text-right">{record.coverage}</div>
+            <span>{record.coverage}</span>
           ),
       },
       {
@@ -768,7 +768,7 @@ const CustomerMapTable = forwardRef<CustomerMapTableRef, CustomerMapTableProps>(
               )}
             </Form.Item>
           ) : (
-            <div className="text-right">{record.customerNbr}</div>
+            <span>{record.customerNbr}</span>
           ),
       },
       {
@@ -804,9 +804,7 @@ const CustomerMapTable = forwardRef<CustomerMapTableRef, CustomerMapTableProps>(
               )}
             </Form.Item>
           ) : (
-            <div className="text-right whitespace-nowrap">
-              {record.quoteNbr}
-            </div>
+            <div className="whitespace-nowrap">{record.quoteNbr}</div>
           ),
       },
       {
@@ -842,7 +840,7 @@ const CustomerMapTable = forwardRef<CustomerMapTableRef, CustomerMapTableProps>(
               )}
             </Form.Item>
           ) : (
-            <div className="text-right">{record.serviceId.serviceType}</div>
+            <span>{record.serviceId.serviceType}</span>
           ),
       },
       {
