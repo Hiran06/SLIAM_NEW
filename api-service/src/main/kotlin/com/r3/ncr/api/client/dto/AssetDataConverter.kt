@@ -32,7 +32,6 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         locationVerificationStatus = locationVerificationStatus,
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-        //services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.mapNotNull { it.serviceNbr },
         suggestedServicesToAdd = suggestedServicesToAdd ?: emptyList(),
         suggestedServicesToRemove =suggestedServicesToRemove ?: emptyList(),
         evolvedBy = updatedBy,
@@ -40,65 +39,6 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         serviceTag = serviceTag,
         serviceTagUpdateRequestId = serviceTagUpdateReqId
     )
-
-fun AssetState.toAssetDto(inactiveSuggestions: List<String> = emptyList()): AssetDto {
-    val addedServicesInView = addedServices - inactiveSuggestions
-    val removedServicesInView = removedServices - inactiveSuggestions
-    return AssetDto(
-        id = assetId.toString(),
-        itemInstance = itemInstanceNbr,
-        manufacturer = null,
-        productId = productId,
-        serialNbr = serialNbr,
-        softwareKeyId = softwareKeyId,
-        retired = retired,
-        active = true,
-        status = status,
-        assetServiceStatus = assetServiceStatus,
-        endDate = endDate,
-        atDestination = atDestination,
-        site = siteId?.map { SiteDto(ncrSiteId = siteId) }?.firstOrNull(),
-        customer = customerId?.map { CustomerDto(customerNbr = customerId) }?.firstOrNull(),
-        services = services.map {
-            EntitlementDto(
-                serviceNbr = it,
-                autoUpdate = autoUpdated,
-                added = addedServicesInView.contains(it),
-                removed = removedServicesInView.contains(it)
-            )
-        } + addedServicesInView.map {
-            EntitlementDto(
-                serviceNbr = it,
-                autoUpdate = autoUpdated,
-                recommendedAction = RecommendedEntitlementAction.ADD.toString()
-            )
-        } + removedServicesInView.map {
-            EntitlementDto(
-                serviceNbr = it,
-                autoUpdate = autoUpdated,
-                recommendedAction = RecommendedEntitlementAction.REMOVE.toString()
-            )
-        },
-        addedServices = addedServicesInView,
-        removedServices = removedServicesInView,
-        contracts = contracts.map { ContractDto(contractNbr = it.contractNbr, contractModifier = it.contractModifier) },
-        autoMoved = autoMoved,
-        autoUpdated = autoUpdated,
-        assetClass = assetClass,
-        previousCustomerNbr = previousCustomerNbr,
-        previousSiteNbr = previousSiteNbr,
-        locationUpdated = locationUpdated,
-        serviceUpdated = serviceUpdated,
-        contractUpdated = contractUpdated,
-        ownerUpdated = ownerUpdated,
-        updatedAt = updatedAt,
-        lastScannedTimeStamp = lastScannedTimeStamp,
-        locationVerificationStatus = locationVerificationStatus,
-        scanLatitude = scanLatitude,
-        scanLongitude = scanLongitude,
-        updatedBy = evolvedBy
-    )
-}
 
 fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDto? = null, previousSite: SiteDto? = null): AssetHistoryDto =
     AssetHistoryDto(

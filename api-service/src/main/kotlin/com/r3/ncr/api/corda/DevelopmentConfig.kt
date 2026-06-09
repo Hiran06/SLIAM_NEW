@@ -3,7 +3,8 @@ package com.r3.ncr.api.corda
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
-import com.r3.ncr.api.service.export.macadd.StubMacAddBulkExporterImpl
+import com.r3.ncr.api.service.export.macadd.MacAddBulkExporterV2
+import com.r3.ncr.api.service.export.macterminate.MacTerminateBulkExporterV2
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.service.support.DataResetService
 import com.r3.ncr.api.service.support.StubDataResetService
@@ -58,16 +59,32 @@ open class DevelopmentConfig {
 
     @Bean
     open fun macAddBulkExporter(
-        @Autowired entityManager: EntityManager
-    ): StubMacAddBulkExporterImpl {
-        return StubMacAddBulkExporterImpl(entityManager)
+        @Autowired entityManager: EntityManager,
+        @Autowired serviceCoverageRepository: ServiceCoverageRepository,
+        @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository,
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository,
+        @Autowired fileUploadLogService: FileUploadLogService
+    ): MacAddBulkExporterV2 {
+        return MacAddBulkExporterV2(
+            entityManager,
+            serviceCoverageRepository,
+            assetClassServiceMapRepository,
+            assetServicesRawRepository,
+            fileUploadLogService
+        )
     }
 
     @Bean
     open fun macTerminateBulkExporter(
-        @Autowired assetServicesRawRepository: AssetServicesRawRepository
-    ): StubMacTerminateBulkExporterImpl {
-        return StubMacTerminateBulkExporterImpl(assetServicesRawRepository)
+        @Autowired entityManager: EntityManager,
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository,
+        @Autowired fileUploadLogService: FileUploadLogService
+    ): MacTerminateBulkExporterV2 {
+        return MacTerminateBulkExporterV2(
+            entityManager,
+            assetServicesRawRepository,
+            fileUploadLogService
+        )
     }
 
     @Bean

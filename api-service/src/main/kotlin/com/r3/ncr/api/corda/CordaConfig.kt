@@ -4,9 +4,14 @@ import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
 import com.r3.ncr.api.service.export.macadd.MacAddBulkExporterImpl
+import com.r3.ncr.api.service.export.macadd.MacAddBulkExporterV2
+import com.r3.ncr.api.service.export.macterminate.MacTerminateBulkExporter
+import com.r3.ncr.api.service.export.macterminate.MacTerminateBulkExporterImpl
+import com.r3.ncr.api.service.export.macterminate.MacTerminateBulkExporterV2
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.service.support.DataResetService
 import com.r3.ncr.api.service.support.DataResetServiceImpl
+import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
@@ -108,16 +113,16 @@ open class CordaConfig {
         )
     }
 
-    @Bean
-    open fun macTerminateBulkExporter(
-        @Autowired nodeRPCConnection: NodeRPCConnection,
-        @Autowired assetServicesRawRepository: AssetServicesRawRepository,
-        @Autowired fileUploadLogService: FileUploadLogService
-    ): MacTerminateBulkExporter {
-        return MacTerminateBulkExporterImpl(
-            assetServicesRawRepository, nodeRPCConnection.ncrRpcConnection, fileUploadLogService
-        )
-    }
+//    @Bean
+//    open fun macTerminateBulkExporter(
+//        @Autowired nodeRPCConnection: NodeRPCConnection,
+//        @Autowired assetServicesRawRepository: AssetServicesRawRepository,
+//        @Autowired fileUploadLogService: FileUploadLogService
+//    ): MacTerminateBulkExporter {
+//        return MacTerminateBulkExporterImpl(
+//            assetServicesRawRepository, nodeRPCConnection.ncrRpcConnection, fileUploadLogService
+//        )
+//    }
 
     @Bean
     open fun skippedAssetsExporter(
@@ -137,19 +142,49 @@ open class CordaConfig {
         )
     }
 
+//    @Bean
+//    open fun macAddBulkExporter(
+//        @Autowired nodeRPCConnection: NodeRPCConnection,
+//        @Autowired cachingService: CachingService,
+//        @Autowired serviceCoverageRepository: ServiceCoverageRepository,
+//        @Autowired contractRepository: ContractRepository,
+//        @Autowired assetServicesRawRepository: AssetServicesRawRepository,
+//        @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository,
+//        @Autowired fileUploadLogService: FileUploadLogService
+//    ): MacAddBulkExporterImpl {
+//        return MacAddBulkExporterImpl(
+//            nodeRPCConnection.ncrRpcConnection, cachingService, serviceCoverageRepository, contractRepository,
+//            assetServicesRawRepository, suggestedEntitlementRepository, fileUploadLogService
+//        )
+//    }
+
     @Bean
     open fun macAddBulkExporter(
-        @Autowired nodeRPCConnection: NodeRPCConnection,
-        @Autowired cachingService: CachingService,
+        @Autowired entityManager: EntityManager,
         @Autowired serviceCoverageRepository: ServiceCoverageRepository,
-        @Autowired contractRepository: ContractRepository,
+        @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository,
         @Autowired assetServicesRawRepository: AssetServicesRawRepository,
-        @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository,
         @Autowired fileUploadLogService: FileUploadLogService
-    ): MacAddBulkExporterImpl {
-        return MacAddBulkExporterImpl(
-            nodeRPCConnection.ncrRpcConnection, cachingService, serviceCoverageRepository, contractRepository,
-            assetServicesRawRepository, suggestedEntitlementRepository, fileUploadLogService
+    ): MacAddBulkExporterV2 {
+        return MacAddBulkExporterV2(
+            entityManager,
+            serviceCoverageRepository,
+            assetClassServiceMapRepository,
+            assetServicesRawRepository,
+            fileUploadLogService
+        )
+    }
+
+    @Bean
+    open fun macTerminateBulkExporter(
+        @Autowired entityManager: EntityManager,
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository,
+        @Autowired fileUploadLogService: FileUploadLogService
+    ): MacTerminateBulkExporterV2 {
+        return MacTerminateBulkExporterV2(
+            entityManager,
+            assetServicesRawRepository,
+            fileUploadLogService
         )
     }
 
