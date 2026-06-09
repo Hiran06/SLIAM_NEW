@@ -107,4 +107,16 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
             it.state.data.subLineNbr
         }
     }
+
+    fun findServiceStatesBySerialNbr(serialNbr: String): List<StateAndRef<ServiceState>> {
+        val criteria = QueryCriteria.VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentService::serialNbr.equal(serialNbr)
+        ).and(
+            QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
+        )
+
+        return serviceHub.vaultService
+            .queryBy(ServiceState::class.java, criteria)
+            .states
+    }
 }

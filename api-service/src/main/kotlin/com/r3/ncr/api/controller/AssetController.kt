@@ -53,7 +53,7 @@ class AssetController(
     private val assetAuditService: AssetAuditService,
     private var userInfoService: UserInfoService,
     private val fileUploadLogService: FileUploadLogService,
-    private val asyncAssetService: AsyncAssetService
+    private val asyncAssetService: AsyncAssetService,
 ) {
 
     @Value("\${uploads-dir}")
@@ -74,27 +74,24 @@ class AssetController(
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
 
-            /*if (isCustomerUser()) {
-                paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
-            }*/
             val assetPage = assetService.listAsset(paramMap, pageable)
 
             val headers = HttpHeaders()
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetPage.totalElements.toString())
             headers.add(HEADER_PAGINATION_PAGE_COUNT, assetPage.totalPages.toString())
             ResponseEntity(assetPage.content.map {
-                it.toAssetDto()
-//                val contractDtos = it.contractAssets.map { ca ->
-//                    val contract = contractService.getContractFromOffLedgerById(ca.contractId!!)
-//                    ContractDto(
-//                        id = contract!!.id,
-//                        contractNbr = contract.contractNbr,
-//                        contractModifier = contract.contractModifier,
-//                        category = contract.category,
-//                        status = contract.status
-//                    )
-//                }
-//                it.toAssetDto().copy(contracts = contractDtos)
+                it.id
+                val contracts = contractService.getContractsForAsset(it.id!!)
+                val contractDtos = contracts.map { contract ->
+                    ContractDto(
+                        id = contract.id,
+                        contractNbr = contract.contractNbr,
+                        contractModifier = contract.contractModifier,
+                        category = contract.category,
+                        status = contract.status
+                    )
+                }
+                it.toAssetDto().copy(contracts = contractDtos)
             }, headers, HttpStatus.OK)
         } catch (e: Exception) {
             logger.error(e.formatMessage())

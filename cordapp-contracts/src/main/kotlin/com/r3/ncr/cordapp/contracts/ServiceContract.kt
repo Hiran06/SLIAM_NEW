@@ -34,7 +34,6 @@ class ServiceContract : Contract {
 
                     tx.outputsOfType<ServiceState>().forEach { serviceState ->
                         requireThat {
-                            "Contract identifier must not be blank".using(serviceState.contractIdentifier.isNotBlank())
                             "Service number must not be blank".using(serviceState.serviceNbr.isNotBlank())
                             "Serial number must not be blank".using(serviceState.serialNbr.isNotBlank())
                         }

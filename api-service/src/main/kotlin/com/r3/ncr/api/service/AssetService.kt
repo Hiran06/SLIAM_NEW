@@ -174,88 +174,70 @@ open class AssetServiceImpl(
         val asset = assetRepository.findById(assetId).orElseThrow {
             DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
         }
-        val nodeRpcConnection = getNodeRpcConnection()
-        val flow: FlowHandle<FlowResult<AssetState?>> = nodeRpcConnection.proxy.startFlowDynamic(
-            AssetQueryFlows.GetAssetByItemInstance::class.java, asset.itemInstance
-        )
+            val combinedServices = entitlementRepository.findCombinedServicesForAsset(assetId)
+            val contracts = contractRepository.findContractForAsset(assetId)
 
-        val flowResult = flow.returnValue.getOrThrow()
-        return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
-            val inactiveSuggestionForView =
-                suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).filter { !it.activeInView }
-                    .mapNotNull {
-                        it.serviceNbr
-                    }
-            var assetDto = flowResult.result!!.toAssetDto(inactiveSuggestionForView)
-            val site = flowResult.result!!.siteId?.let { siteId ->
-                siteRepository.findByNcrSiteId(siteId)
-            }
-
-            val customer = flowResult.result!!.customerId?.let { customerId ->
-                customerRepository.findByCustomerNbr(customerId)
-            }
-
-            val contract = flowResult.result!!.contracts.firstOrNull()?.let { contract ->
-                getContractByContractNbrAndModifier(contract.contractNbr, contract.contractModifier)
-            }
-            val contracts = flowResult.result!!.contracts.map {
-                getContractByContractNbrAndModifier(it.contractNbr, it.contractModifier)
-            }
-            val endDate = contract?.assets?.lastOrNull { it.itemInstance == assetDto.itemInstance }?.endDate
-            val assetOpt = assetRepository.findById(assetId)
-            val itemInstancesWithDuplicateServices =
-                assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
-
-            val updatedServices = if (itemInstancesWithDuplicateServices.contains(assetDto.itemInstance)) {
-                assetDto = assetDto.copy(isAutomationSkipped = true)
-                val services = assetServicesRawRepository.findByItemInstance(assetDto.itemInstance ?: "")
-                services.map {
-                    val serviceType = serviceTypeRepository.findByServiceNbr(it.serviceNbr?:"")
-                    it.toEntitlementDto(serviceType?.serviceDescription, serviceType?.serviceType)
-                }
-            } else {
-                assetDto.services.map {
-                    getUpdatedEntitlement(
-                        it.serviceNbr!!,
-                        assetId,
-                        it,
-                        assetDto.addedServices,
-                        flowResult.result!!.contracts
-                    )
-                }
-            }
-
-            if (assetOpt.isPresent) {
-                val asset = assetOpt.get()
-
-                assetDto.copy(
-                    customer = customer?.toCustomerDto(),
-                    site = site?.toSiteDto(),
-                    updateFrozen = asset.updateFrozen,
-                    serviceTag = asset.serviceTag,
-                    assetDescription = asset.assetDescription,
-                    externalRefNbr = asset.externalRefNbr,
-                    requireContract = contract == null,
-                    noAvailableContract = asset.noAvailableContract,
-                    actionRequired = asset.actionRequired,
-                    mismatchedContractNos = asset.mismatchedContractNbrs?.split(","),
-                    missingAttributes = asset.missingAttributes?.split(","),
-                    newLocationScan = asset.newLocationScan,
-                    lastScannedTimeStamp = asset.lastScannedTimeStamp,
-                    serviceMismatched = asset.serviceMismatched,
-                    scanLatitude = asset.scanLatitude,
-                    scanLongitude = asset.scanLongitude,
-                    assetServiceStatus = contract?.assets?.lastOrNull { it.itemInstance == asset.itemInstance }?.assetServiceStatus,
-                    contracts = contracts,
-                    endDate = endDate,
-                    services = updatedServices
-                )
-            } else assetDto.copy(services = updatedServices)
-        } else {
-            throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
+            val assetDto = asset.toAssetDto()
+            return assetDto.copy(
+                allServices = combinedServices.map { it.toDto() },
+                contracts = contracts.map { it.toContractDto() }
             )
-        }
+
+
+//            val contract = flowResult.result!!.contracts.firstOrNull()?.let { contract ->
+//                getContractByContractNbrAndModifier(contract.contractNbr, contract.contractModifier)
+//            }
+//            val contracts = flowResult.result!!.contracts.map {
+//                getContractByContractNbrAndModifier(it.contractNbr, it.contractModifier)
+//            }
+//            val endDate = contract?.assets?.lastOrNull { it.itemInstance == assetDto.itemInstance }?.endDate
+//            val assetOpt = assetRepository.findById(assetId)
+//            val itemInstancesWithDuplicateServices =
+//                assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
+//
+//            val updatedServices = if (itemInstancesWithDuplicateServices.contains(assetDto.itemInstance)) {
+//                assetDto = assetDto.copy(isAutomationSkipped = true)
+//                val services = assetServicesRawRepository.findByItemInstance(assetDto.itemInstance ?: "")
+//                services.map {
+//                    val serviceType = serviceTypeRepository.findByServiceNbr(it.serviceNbr?:"")
+//                    it.toEntitlementDto(serviceType?.serviceDescription, serviceType?.serviceType)
+//                }
+//            } else {
+//                assetDto.services.map {
+//                    getUpdatedEntitlement(
+//                        it.serviceNbr!!,
+//                        assetId,
+//                        it,
+//                        assetDto.addedServices,
+//                        flowResult.result!!.contracts
+//                    )
+//                }
+//            }
+
+//            if (assetOpt.isPresent) {
+//                val asset = assetOpt.get()
+
+//                assetDto.copy(
+//                    serviceTag = asset.serviceTag,
+//                    assetDescription = asset.assetDescription,
+//                    externalRefNbr = asset.externalRefNbr,
+//                    //requireContract = contract == null,
+//                    noAvailableContract = asset.noAvailableContract,
+//                    actionRequired = asset.actionRequired,
+//                    mismatchedContractNos = asset.mismatchedContractNbrs?.split(","),
+//                    missingAttributes = asset.missingAttributes?.split(","),
+//                    newLocationScan = asset.newLocationScan,
+//                    lastScannedTimeStamp = asset.lastScannedTimeStamp,
+//                    serviceMismatched = asset.serviceMismatched,
+//                    scanLatitude = asset.scanLatitude,
+//                    scanLongitude = asset.scanLongitude,
+//                    //assetServiceStatus = contract?.assets?.lastOrNull { it.itemInstance == asset.itemInstance }?.assetServiceStatus,
+////                    contracts = contracts,
+////                    endDate = endDate,
+////                    services = updatedServices
+//                )
+//            } else assetDto.copy(services = updatedServices)
+        return assetDto
     }
 
     override fun getAssetByFromLedger(itemInstance: String): AssetState {

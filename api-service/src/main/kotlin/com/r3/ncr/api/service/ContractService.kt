@@ -49,6 +49,8 @@ interface ContractService {
 
     fun getContractFromOffLedgerById(contractId: String): Contract?
 
+    fun getContractsForAsset(assetId: String): List<Contract>
+
     fun getContractFromLedger(contractIdentifier: String): ContractState
 
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
@@ -81,6 +83,10 @@ class ContractServiceImpl(
     override fun getContractFromOffLedgerById(contractId: String): Contract? =
         contractRepository.findByContractId(contractId)
 
+    override fun getContractsForAsset(assetId: String): List<Contract> {
+        return contractRepository.findContractForAsset(assetId)
+    }
+
     override fun getContractFromLedger(contractIdentifier: String): ContractState {
         val parts = contractIdentifier.split("-")
         val contractModifier = parts[0]
@@ -102,47 +108,20 @@ class ContractServiceImpl(
     }
 
     override fun getContractById(contractId: String): ContractDto {
-        val nodeRpcConnection = ncrRpcConnection
-        val flow: FlowHandle<FlowResult<ContractState?>> = nodeRpcConnection.proxy.startFlowDynamic(
-            ContractQueryFlows.GetContractById::class.java, contractId
-        )
+        val contract = contractRepository.findByContractId(contractId)
+        val services = entitlementRepository.findServicesByContractId(contractId)
+        val assets = services.mapNotNull { it.assetId }.toSet()
+        
+        val contractIdentifier = "${contract?.contractNbr}-${contract?.contractModifier}"
 
-        val flowResult = flow.returnValue.getOrThrow()
-        return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
-
-            val customerDto = flowResult.result!!.customerId.let { customerNbr ->
-                customerRepository.findByCustomerNbr(customerNbr)?.toCustomerDto()
-            }
-
-            var contractDto = flowResult.result!!.toContractDto().copy(customer = customerDto)
-            // Filter Inactive assets
-            val assetItemInstances = contractDto.assets.mapNotNull { it.itemInstance }
-            val activeAssets =  assetRepository.findByItemInstances(assetItemInstances).filter { it.ibStatus != IBStatus.D }.map { it.id }
-            contractDto = contractDto.copy(
-                assets = contractDto.assets.filter { activeAssets.contains(it.id) }
-            )
-
-            val contractIdentifier = "${contractDto.contractNbr}-${contractDto.contractModifier}"
-            val updatedServices = contractDto.services.map {
-                val opt = entitlementRepository.findOneByContractAndServiceNbr(contractId, it.serviceNbr!!)
-                val category = if (opt.isPresent) opt.get().serviceCategory else null
-                it.copy (contractIdentifier = contractIdentifier,
-                    serviceCategory = category)
-            }
-            contractRepository.findByContractNbrAndContractModifier(
-                contractDto.contractNbr!!, contractDto.contractModifier!!
-            )?.let { contract ->
-                contractDto.copy(
-                    category = contract.category,
-                    ncrId = contract.ncrId,
-                    startDate = contract.startDate,
-                    endDate = contract.endDate,
-                    services = updatedServices
-                )
-            } ?: contractDto.copy (services = updatedServices)
-        } else {
+        if(contract == null){
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
+                " Message- Contract does not exists"
+            )
+        }else{
+            return contract.toContractDto().copy(
+                services = services.map { it.toEntitlementDto().copy(contractIdentifier = contractIdentifier) },
+                assets = assets.map { it.toAssetDto() }
             )
         }
     }
@@ -174,25 +153,15 @@ class ContractServiceImpl(
     }
 
     override fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto> {
-        val sortCriteria = if(!paramMap["sortBy"].isNullOrBlank()){
-            Pair(paramMap["sortBy"], paramMap["sortOrder"])
-        }else{
-            null
-        }
-        val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractQueryFlows.ListContractsByFilters::class.java,
-            paramMap,
-            PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize),
-            sortCriteria
+        val contractPage = contractRepository.findAll(
+            CriteriaSpecBuilderUtil.buildContractSpecification(paramMap), 
+            pageable
         )
-        // Wait for the flow to complete
-        val flowResult = flow.returnValue.getOrThrow()
-        return if (flowResult.code == StatusCode.SUCCESS.code) {
-            val results = flowResult.result?.states?.map { it.state.data.toContractDto() } ?: emptyList()
-            PageImpl<ContractDto>(results, pageable, flowResult.result?.totalStatesAvailable ?: 0L)
-        } else {
-            throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg + " " + flowResult.e?.formatMessage())
-        }
+        return PageImpl<ContractDto>(
+            contractPage.content.map { it.toContractDto() }, 
+            pageable, 
+            contractPage.totalElements
+        )
     }
 
    /* override fun onLedgerContractCreateUpdate(
@@ -490,6 +459,10 @@ class StubContractService(
 
     override fun getContractFromOffLedgerById(contractId: String): Contract? =
         contractRepository.findByContractId(contractId)
+
+    override fun getContractsForAsset(assetId: String): List<Contract> {
+        return contractRepository.findContractForAsset(assetId)
+    }
 
     override fun getContractFromLedger(contractIdentifier: String): ContractState {
         TODO("Not yet implemented")

@@ -40,7 +40,7 @@ object UpdateServiceFlow {
                 val inputState = inputStateAndRef.state.data
 
                 val outputState = inputState.copy(
-                    contractIdentifier = serviceData.contractIdentifier,
+                    contractIdentifier = serviceData.contractIdentifier?:"",
                     serialNbr = serviceData.serialNbr,
                     serviceNbr = serviceData.serviceNbr,
                     coverage = serviceData.coverage,
@@ -48,7 +48,7 @@ object UpdateServiceFlow {
                     serviceEndDate = serviceData.serviceEndDate,
                     terminationDate = serviceData.terminationDate,
                     siteId = serviceData.siteId,
-                    unitPrice = serviceData.unitPrice,
+                    unitPrice = serviceData.unitPrice?:0f,
                     serviceStatus = serviceData.serviceStatus,
                     isSuggested = serviceData.isSuggested,
                     suggestedAction = serviceData.suggestedAction
@@ -56,8 +56,8 @@ object UpdateServiceFlow {
 
                 inputStateRefs.add(inputStateAndRef)
                 outputStates.add(outputState)
-                responseMap[serviceData.subLineNbr] = FlowResult.Success(
-                    ServiceIdentifier(serviceData.serviceNbr, serviceData.subLineNbr, inputState.linearId.id)
+                responseMap[serviceData.subLineNbr?:""] = FlowResult.Success(
+                    ServiceIdentifier(serviceData.serviceNbr, serviceData.subLineNbr?:"", inputState.linearId.id)
                 )
             }
 

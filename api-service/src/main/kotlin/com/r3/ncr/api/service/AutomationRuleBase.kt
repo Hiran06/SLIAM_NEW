@@ -8,6 +8,7 @@ import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.SuggestedEntitlement
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.repository.ServiceTypeRepository
 import com.r3.ncr.api.service.support.CachingService
@@ -23,7 +24,8 @@ open class AutomationRuleBase(
     private val contractService: ContractService,
     private val assetRepository: AssetRepository,
     private val entitlementRepository: EntitlementRepository,
-    private val serviceTypeRepository: ServiceTypeRepository
+    private val serviceTypeRepository: ServiceTypeRepository,
+    private val contractRepository: ContractRepository
 ) {
 
     companion object {
@@ -88,12 +90,11 @@ open class AutomationRuleBase(
 
     protected fun processAlternativeContracts(
         assetClassServiceMapList: List<String>,
-        assetId: String,
+        asset: Asset,
         customerNbr: String,
-        assetItemInstance: String,
         assetClass: String
     ): Pair<MutableSet<Entitlement>, MutableSet<String>> {
-        logger.info("Processing alternative contracts for asset: $assetId and customerNbr: $customerNbr")
+        logger.info("Processing alternative contracts for asset: ${asset.id} and customerNbr: $customerNbr")
 
         val entitlements = mutableSetOf<Entitlement>()
         val contractIds = mutableSetOf<String>()
@@ -101,18 +102,20 @@ open class AutomationRuleBase(
         assetClassServiceMapList.forEach { serviceNbr ->
             logger.info("Evaluating service number $serviceNbr for asset class $assetClass")
 
-            val contracts = findAlternativeContracts(assetId,
+            val contracts = findAlternativeContracts(asset.id!!,
                 customerNbr,
                 serviceNbr,
                 assetClass).map { createPotentialContract(it) }
 
-            determinePotentialContract(contracts)?.let { contract ->
-                contractIds.add(contract.id)
-                val identifier = "${contract.contractNumber}-${contract.contractModifier}"
+            val potentialContract = determinePotentialContract(contracts)
+            if(potentialContract!=null){
+                contractIds.add(potentialContract.id)
+                val identifier = "${potentialContract.contractNumber}-${potentialContract.contractModifier}"
                 logger.info("Contract Identifier: $identifier")
-                val updatedContract = updateContractWithAsset(identifier, contract, assetId, assetItemInstance)
-                contractMap[identifier] = updatedContract
-                //entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true, contractId = contract.id))
+                val pContract = contractRepository.getReferenceById(potentialContract.id)
+                entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = asset, autoUpdate = true, contractId = pContract))
+            }else{
+                entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = asset, autoUpdate = true, contractId = null))
             }
         }
 
@@ -210,20 +213,13 @@ open class AutomationRuleBase(
         asset: Asset,
         currentEntitlements: List<Entitlement>,
         warrantyEntitlements: List<Entitlement>,
-        currentAssetServiceNbrs: List<String>,
         assetClassServiceMapList: List<String>
     ) {
         logger.info("Sync Asset Entitlements & Contract by Asset Class:(ProductId, SerialNbr): (${asset.productId}, ${asset.serialNbr})")
         logger.info("Active Entitlements: ${currentEntitlements.map { it.serviceNbr }}")
         logger.info("Active Warranty Entitlements: ${warrantyEntitlements.map { it.serviceNbr }}")
         logger.info("Current Customer map services: $assetClassServiceMapList")
-        logger.info("Current CFS services: $currentAssetServiceNbrs")
-        /* if (logger.isDebugEnabled) {
-             logger.debug("Active Entitlements: $currentEntitlements")
-             logger.debug("Active Warranty Entitlements: $warrantyEntitlements")
-             logger.debug("Current Customer map services: $assetClassServiceMapList")
-             logger.debug("Current CFS services: $currentAssetServiceNbrs")
-         }*/
+        logger.info("Current CFS services: ${currentEntitlements.map { it.serviceNbr }}")
     }
 
 
@@ -233,18 +229,36 @@ open class AutomationRuleBase(
      * @param asset
      * @return
      */
-    protected fun fetchEntitlements(asset: Asset): Triple<List<Entitlement>, List<Entitlement>, List<String?>> {
-        val currentEntitlements = mutableListOf<Entitlement>()
-            //asset.entitlements.filter { it.isactive && it.serviceCategory != ServiceCategory.WARRANTY }
-        val warrantyEntitlements =  mutableListOf<Entitlement>()
-            //asset.entitlements.filter { it.isactive && it.serviceCategory == ServiceCategory.WARRANTY }
-        val currentAssetServiceNbrs = currentEntitlements.map { it.serviceNbr }
+    protected fun fetchEntitlements(activeEntitlements: Set<Entitlement>): Pair<List<Entitlement>, List<Entitlement>> {
+        val currentEntitlements =
+            activeEntitlements.filter { it.isactive && it.serviceCategory != ServiceCategory.WARRANTY }
+        val warrantyEntitlements =
+            activeEntitlements.filter { it.isactive && it.serviceCategory == ServiceCategory.WARRANTY }
         if (logger.isDebugEnabled) {
             logger.debug("Active Entitlements: $currentEntitlements")
             logger.debug("Active Warranty Entitlements: $warrantyEntitlements")
-            logger.debug("Incoming map services: $currentAssetServiceNbrs")
         }
-        return Triple(currentEntitlements, warrantyEntitlements, currentAssetServiceNbrs)
+        return Pair(currentEntitlements, warrantyEntitlements)
+    }
+
+    protected fun buildSuggestedEntitlementsForAsset(
+        addEntitlements: List<Entitlement>,
+        removeEntitlements: List<Entitlement>,
+        autoMoved: Boolean = false,
+        assetClassServiceMapList: List<String>,
+        currentEntitlements: List<Entitlement>,
+        warrantyEntitlements: List<Entitlement>
+    ): MutableList<SuggestedEntitlement> {
+        val suggestedEntitlements = mutableListOf<SuggestedEntitlement>()
+
+        addEntitlements.mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD, false) }
+        removeEntitlements.mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false) }
+
+        if (autoMoved) {
+            addSuggestedEntitlementForAutoMoved(autoMoved, suggestedEntitlements, assetClassServiceMapList, currentEntitlements, warrantyEntitlements)
+        }
+
+        return suggestedEntitlements
     }
 
     /**
@@ -385,7 +399,7 @@ open class AutomationRuleBase(
 
     private fun addSuggestedEntitlementForAutoMoved(
         autoMoved: Boolean,
-        suggestedEntitlements: MutableSet<SuggestedEntitlement>,
+        suggestedEntitlements: MutableList<SuggestedEntitlement>,
         assetClassServiceMapList: List<String>,
         currentEntitlements: List<Entitlement>,
         warrantyEntitlements: List<Entitlement>

@@ -2,6 +2,7 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.config.SYSTEM_USER
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.AssetServicesRaw
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.SuggestedEntitlement
@@ -10,6 +11,7 @@ import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.service.ServiceData
+import com.r3.ncr.cordapp.states.service.SuggestedAction
 import com.r3.ncr.cordapp.states.service.ServiceStatus as CordaServiceStatus
 import java.time.LocalDateTime
 
@@ -90,8 +92,8 @@ fun Entitlement.toSuggestedEntitlement(action: RecommendedEntitlementAction, nac
     serviceNbr = this.serviceNbr,
     serviceCategory = this.serviceCategory,
     serviceStatus = if (action==RecommendedEntitlementAction.REMOVE) this.serviceStatus else ServiceStatus.PROPOSED,
-    //contractId = this.contractId,
-    //assetId = this.assetId,
+    contractId = this.contractId?.id,
+    assetId = this.assetId!!.id,
     createdBy = this.createdBy,
     updatedBy = this.updatedBy,
     autoUpdate = this.autoUpdate,
@@ -114,7 +116,7 @@ fun SuggestedEntitlement.toArchivedSuggestedEntitlement(isActive: Boolean) = Sug
     recommendedAction = this.recommendedAction
 )
 
-fun Entitlement.toServiceData(): ServiceData {
+fun Entitlement.toServiceData(isSuggested: Boolean = false, suggestedAction: SuggestedAction? = null): ServiceData {
     val contract = this.contractId
     val contractIdentifier = if (contract != null) {
         "${contract.contractNbr}-${contract.contractModifier}"
@@ -130,13 +132,15 @@ fun Entitlement.toServiceData(): ServiceData {
         contractIdentifier = contractIdentifier,
         serialNbr = this.assetId?.serialNbr?: "",
         serviceNbr = this.serviceNbr!!,
-        subLineNbr = this.subLineNbr!!,
+        subLineNbr = this.subLineNbr,
         serviceStartDate = this.startDate,
         serviceEndDate = this.endDate,
         terminationDate = this.terminationDate,
         unitPrice = this.unitPrice?:0f,
         serviceStatus = serviceStatus,
         siteId = this.siteId,
-        coverage = this.coverage
+        coverage = this.coverage,
+        isSuggested = isSuggested,
+        suggestedAction = suggestedAction
     )
 }

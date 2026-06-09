@@ -7,15 +7,15 @@ import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.service.AssetServiceImpl.Companion.logger
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.asset.AssetIssueUpdateFlow
 import com.r3.ncr.cordapp.flows.service.ServiceIssueUpdateFlow
-import com.r3.ncr.cordapp.states.asset.SingleAssetFlowResponse
+import com.r3.ncr.cordapp.flows.service.ServicesAutomationUpdateFlow
+import com.r3.ncr.cordapp.states.service.EntitlementWrapper
 import com.r3.ncr.cordapp.states.service.ServiceIdentifier
+import com.r3.ncr.cordapp.states.service.SuggestedAction
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.stereotype.Service
 import java.time.Duration
 import java.time.LocalDateTime
 
@@ -30,6 +30,8 @@ interface EntitlementService {
         modifiedEntitlement: Entitlement
     ): Entitlement
     fun onLedgerEntitlementCreateUpdate(entitlements: List<Entitlement>)
+
+    fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>)
 }
 
 
@@ -104,13 +106,40 @@ open class EntitlementServiceImpl (
                 entitlementRepository.flush()
 
                 val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-                logger.debug("onLedgerAssetCreateUpdate() successful, took $executionTime ms")
+                logger.debug("onLedgerEntitlementCreateUpdate() successful, took $executionTime ms")
             } else {
                 logger.error("Something went wrong: ${flowResult.msg}")
             }
         }catch(e:Exception){
             e.printStackTrace()
             logger.error("Error while calling onLedgerEntitlementCreateUpdate: ${e.message}")
+        }
+    }
+
+    override fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>) {
+        try {
+            logger.info("Inside onLedgerEntitlementSuggestionCreateUpdate()")
+            val startTimeStamp = LocalDateTime.now()
+
+            val flow: FlowHandle<FlowResult<List<ServiceIdentifier>>> =
+                ncrRpcConnection.proxy.startFlowDynamic(
+                    ServicesAutomationUpdateFlow.Initiator::class.java,
+                    entitlements
+                )
+
+            val flowResult = flow.returnValue.get()
+            logger.info("onLedgerEntitlementSuggestionCreateUpdate Flow Completed")
+
+            val serviceResponseList = flowResult.result
+            if (!serviceResponseList.isNullOrEmpty()) {
+                val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+                logger.debug("onLedgerEntitlementSuggestionCreateUpdate() successful, took $executionTime ms")
+            } else {
+                logger.error("Something went wrong Automation: ${flowResult.msg}")
+            }
+        }catch(e:Exception){
+            e.printStackTrace()
+            logger.error("Error while calling onLedgerEntitlementSuggestionCreateUpdate: ${e.message}")
         }
     }
 

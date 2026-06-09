@@ -29,32 +29,8 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="COVERAGE" type="VARCHAR2(50)">
-                <constraints nullable="true"/>
-            </column>
-
-            <column name="SERVICE_START_DATE" type="DATE">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SERVICE_END_DATE" type="DATE">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SITE_ID" type="VARCHAR2(36)">
-                <constraints nullable="true"/>
-            </column>
-
-            <column name="UNIT_PRICE" type="FLOAT">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="CURRENCY" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
-            </column>
-
             <column name="SERVICE_STATUS" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="IS_SUGGESTED" type="BOOLEAN" defaultValueBoolean="false">

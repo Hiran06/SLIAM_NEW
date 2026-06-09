@@ -173,24 +173,6 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "sub_line_nbr")
         val subLineNbr: String,
 
-        @Column(name = "coverage")
-        val coverage: String? = null,
-
-        @Column(name = "service_start_date")
-        val serviceStartDate: LocalDate? = null,
-
-        @Column(name = "service_end_date")
-        val serviceEndDate: LocalDate? = null,
-
-        @Column(name = "site_id")
-        val siteId: String? = null,
-
-        @Column(name = "unit_price")
-        val unitPrice: Float = 0f,
-
-        @Column(name = "currency")
-        val currency: String? = null,
-
         @Column(name = "service_status")
         val serviceStatus: String? = null,
 

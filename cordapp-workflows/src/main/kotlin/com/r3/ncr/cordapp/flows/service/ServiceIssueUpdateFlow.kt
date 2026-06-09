@@ -30,7 +30,7 @@ object ServiceIssueUpdateFlow {
             val serviceFlowResponse = mutableListOf<ServiceIdentifier>()
 
             serviceDataList.chunked(BATCH_SIZE).forEach { batch ->
-                val subLineNbrs = batch.map { it.subLineNbr }
+                val subLineNbrs = batch.mapNotNull { it.subLineNbr }
                 val existingStatesMap = ledgerRepository.findServiceStatesBySubLineNbrs(subLineNbrs)
                 logger.debug("existingStatesMap size => ${existingStatesMap.size}")
 

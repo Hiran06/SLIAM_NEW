@@ -19,6 +19,7 @@ data class ServiceState(
     val serialNbr: String,
     val serviceNbr: String,
     val subLineNbr: String,
+
     val coverage: String?,
     val serviceStartDate: LocalDate? = null,
     val serviceEndDate: LocalDate? = null,
@@ -41,11 +42,6 @@ data class ServiceState(
                 serialNbr = serialNbr,
                 serviceNbr = serviceNbr,
                 subLineNbr = subLineNbr,
-                coverage = coverage,
-                serviceStartDate = serviceStartDate,
-                serviceEndDate = serviceEndDate,
-                siteId = siteId,
-                unitPrice = unitPrice,
                 serviceStatus = serviceStatus.name,
                 isSuggested = isSuggested,
                 suggestedAction = suggestedAction?.name
@@ -78,20 +74,30 @@ enum class SuggestedAction {
 
 @CordaSerializable
 data class ServiceData(
-    val contractIdentifier: String,
+    val contractIdentifier: String?,
     val serialNbr: String,
     val serviceNbr: String,
-    val subLineNbr: String,
+    val subLineNbr: String?,
     val coverage: String? = null,
     val serviceStartDate: LocalDate?,
     val serviceEndDate: LocalDate?,
     val terminationDate: LocalDate? = null,
     val siteId: String? = null,
-    val unitPrice: Float,
+    val unitPrice: Float?=0f,
     val serviceStatus: ServiceStatus,
     val isSuggested: Boolean = false,
     val suggestedAction: SuggestedAction? = null
 )
+
+@CordaSerializable
+data class EntitlementWrapper(
+    val serialNbr: String,
+    val addedServices: List<ServiceData> = emptyList(),
+    val removedServices: List<ServiceData> = emptyList()
+) {
+    fun allServices(): List<ServiceData> = addedServices + removedServices
+}
+
 
 @CordaSerializable
 data class ServiceIdentifier(

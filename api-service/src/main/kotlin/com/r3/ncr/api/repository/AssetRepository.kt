@@ -208,13 +208,16 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("from Asset where itemInstance in (:itemInstances)")
     fun findAssetsByItemInstances(itemInstances: List<String>): List<Asset>
 
-    @Query
-    fun findAssetByCustomerNumberWithNoEntitlement(customerNbrs: List<String>): List<Asset>
+//    @Query
+//    fun findAssetByCustomerNumberWithNoEntitlement(customerNbrs: List<String>): List<Asset>
 
     @Modifying
     @Transactional
     @Query("update assets set auto_updated = false where id in (:assetIds)", nativeQuery = true)
     fun resetAutoUpdated(assetIds: List<String>)
+
+    @Query("from Asset u where u.id in (:assetIds)")
+    fun findAllAssetByIds(assetIds: List<String>): List<Asset>
 
     /**
      * Force-exits all assets still pending in the audit queue.

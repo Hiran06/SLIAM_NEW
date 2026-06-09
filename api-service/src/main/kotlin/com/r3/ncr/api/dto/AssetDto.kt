@@ -39,6 +39,8 @@ data class AssetDto(
     @JsonInclude(Include.NON_EMPTY)
     val services: List<EntitlementDto> = emptyList(),
     @JsonInclude(Include.NON_EMPTY)
+    val allServices: List<CombinedServiceDto> = emptyList(),
+    @JsonInclude(Include.NON_EMPTY)
     val addedServices: List<String> = emptyList(),
     @JsonInclude(Include.NON_EMPTY)
     val removedServices: List<String> = emptyList(),
@@ -128,6 +130,8 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
+        serviceTag = serviceTag,
+        assetDescription = assetDescription,
         customer = customer?.let {
             CustomerDto(
                 id = customer.id!!,

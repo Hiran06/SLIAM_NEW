@@ -35,16 +35,16 @@ object IssueServiceFlow {
 
             serviceDataList.forEach { serviceData ->
                 val serviceState = ServiceState(
-                    contractIdentifier = serviceData.contractIdentifier,
+                    contractIdentifier = serviceData.contractIdentifier?:"",
                     serialNbr = serviceData.serialNbr,
                     serviceNbr = serviceData.serviceNbr,
-                    subLineNbr = serviceData.subLineNbr,
+                    subLineNbr = serviceData.subLineNbr?:"",
                     coverage = serviceData.coverage,
                     serviceStartDate = serviceData.serviceStartDate,
                     serviceEndDate = serviceData.serviceEndDate,
                     terminationDate = serviceData.terminationDate,
                     siteId = serviceData.siteId,
-                    unitPrice = serviceData.unitPrice,
+                    unitPrice = serviceData.unitPrice?:0f,
                     serviceStatus = serviceData.serviceStatus,
                     isSuggested = serviceData.isSuggested,
                     suggestedAction = serviceData.suggestedAction,

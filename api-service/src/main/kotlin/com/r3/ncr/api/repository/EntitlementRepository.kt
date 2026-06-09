@@ -2,6 +2,7 @@ package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.repository.projections.CombinedServiceProjection
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Modifying
@@ -28,8 +29,8 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
     fun findServiceNbrByAssetIds(assetIds: List<String>): List<String>
 
     @Query(
-        "select c.contract_nbr, c.contract_modifier, c.id, count(*) from services s, contracts c, contract_assets ca, assets a, customers cust" +
-                " where s.contract_id = c.id and c.id = ca.contract_id and ca.asset_id = a.id and c.category = 'SERVICE'" +
+        "select c.contract_nbr, c.contract_modifier, c.id, count(*) from services s, contracts c, assets a, customers cust" +
+                " where s.contract_id = c.id and s.asset_id = a.id and c.category = 'SERVICE'" +
                 " and a.customer_id = cust.id and a.asset_class = :assetClass and s.service_nbr = :serviceNbr and s.is_active = true" +
                 " and a.id != :assetId and cust.customer_nbr = :customerNbr group by c.contract_nbr, c.contract_modifier, c.id",
         nativeQuery = true
@@ -59,9 +60,62 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
         serviceNbr: String
     ): List<Array<Any>>
 
-    @Query("select * from services where asset_id =: assetId", nativeQuery = true)
+    @Query("select * from services where asset_id = :assetId and is_active = true", nativeQuery = true)
     fun findServicesByAssetId(assetId: String): List<Entitlement>
 
-    @Query("select * from services where contract_id = :contractId", nativeQuery = true)
+    @Query("select * from services where contract_id = :contractId and is_active = true", nativeQuery = true)
     fun findServicesByContractId(contractId: String): List<Entitlement>
+
+    @Query(
+        value = """
+        SELECT
+            st.service_type                              AS serviceType,
+            st.service_description                       AS serviceDescription,
+            s.service_nbr                                AS serviceNbr,
+            c.contract_modifier                          AS contractModifier,
+            c.contract_nbr                               AS contractNbr,
+            CAST(s.service_status AS VARCHAR)            AS serviceStatus,
+            CAST(se.recommended_action AS VARCHAR)       AS recommendedAction
+        FROM services s
+        LEFT JOIN service_types st ON st.service_nbr = s.service_nbr
+        LEFT JOIN contracts c ON c.id = s.contract_id
+        LEFT JOIN suggested_entitlements se ON se.service_nbr = s.service_nbr 
+            AND se.asset_id = s.asset_id 
+            AND se.is_active = true 
+            AND se.active_in_view = true
+        WHERE s.asset_id = :assetId
+          AND s.is_active = true
+          AND s.is_deleted = false
+
+        UNION ALL
+
+        SELECT
+            st.service_type                              AS serviceType,
+            st.service_description                       AS serviceDescription,
+            se.service_nbr                               AS serviceNbr,
+            c.contract_modifier                          AS contractModifier,
+            c.contract_nbr                               AS contractNbr,
+            CASE
+                WHEN se.recommended_action = 'ADD' THEN 'PROPOSED'
+                ELSE CAST(se.service_status AS VARCHAR)
+            END                                          AS serviceStatus,
+            CAST(se.recommended_action AS VARCHAR)       AS recommendedAction
+        FROM suggested_entitlements se
+        LEFT JOIN service_types st ON st.service_nbr = se.service_nbr
+        LEFT JOIN contracts c ON c.id = se.contract_id
+        WHERE se.asset_id = :assetId
+          AND se.is_active = true
+          AND se.active_in_view = true
+          AND NOT EXISTS (
+              SELECT 1 FROM services s2 
+              WHERE s2.service_nbr = se.service_nbr 
+                AND s2.asset_id = se.asset_id
+                AND s2.is_active = true
+                AND s2.is_deleted = false
+          )
+    """,
+        nativeQuery = true
+    )
+    fun findCombinedServicesForAsset(assetId: String): List<CombinedServiceProjection>
+    
 }

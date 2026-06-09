@@ -18,6 +18,7 @@ import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.states.service.EntitlementWrapper
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -58,6 +59,7 @@ enum class GeoTagScanProcessingStatus {
 @Service
 class AssetAuditServiceImpl(
     private val contractService: ContractService,
+    private val entitlementService: EntitlementService,
     private val contractAssetsRepository: ContractAssetsRepository,
     private val assetRepository: AssetRepository,
     private val siteRepository: SiteRepository,
@@ -79,6 +81,7 @@ class AssetAuditServiceImpl(
     private var isResetRequested = false
 
     private val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
+    private val servicesList = mutableListOf<EntitlementWrapper>()
     private val flushAssetsMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
     private val contractMap: MutableMap<String, ContractDto> = mutableMapOf()
     private val customerServicesMap: MutableMap<String, Boolean> = mutableMapOf()
@@ -167,7 +170,7 @@ class AssetAuditServiceImpl(
             if(isResetRequested){
                 return
             }
-            processOnLedgerAssetAndContractUpdate(forceContractFlow = true)
+            processOnLedgerAssetAndContractUpdate()
             auditLogExecutionStats(
                 logId = auditLogId,
                 progressStatus = FileUploadStatus.Completed,
@@ -181,62 +184,10 @@ class AssetAuditServiceImpl(
 
     private fun processOnLedgerAssetAndContractUpdate(forceContractFlow: Boolean = false) {
         try {
-            val startTimeStamp = LocalDateTime.now()
-            if (assetMap.isNotEmpty()) {
-                assetService.onLedgerAssetCreateUpdate(assetMap, false)
-            }
 
-            if (contractMap.isNotEmpty() && (forceContractFlow || contractMap.size >= 25)) {
-                logger.info("No's of contract to process ${contractMap.size}")
-                val contractToFlushList = mutableListOf<Contract>()
-                contractMap.values.forEach { contractDto ->
-                    val services = if(useOnledgerAssetQueryCall)
-                        assetService.getConsolidatedServicesByAssetItemInstances(contractDto.assets.map { it.itemInstance!! })
-                    else
-                        entitlementRepository.findServiceNbrByAssetIds(contractDto.assets.map { it.id!! })
-
-                    val updatedEntitlements = services.mapNotNull { serviceNbr ->
-                        val e = entitlementRepository.findOneByContractAndServiceNbr(contractDto.id!!, serviceNbr)
-                        if (e.isPresent) {
-                            Entitlement(
-                                serviceNbr = serviceNbr,
-                                subLineNbr = e.get().subLineNbr,
-                               // contractId = contractDto.id,
-                                serviceCategory = e.get().serviceCategory
-                            )
-                        } else {
-                            null
-                        }
-                    }.toMutableSet()
-
-                    val updatedAssets = contractDto.assets.map { asset ->
-                        ContractAssets(
-                            contractId = contractDto.id,
-                            assetId = asset.id,
-                            itemInstanceNbr = asset.itemInstance,
-                            endDate = asset.endDate,
-                            status = asset.assetServiceStatus
-                        )
-                    }.toMutableSet()
-
-                    val customerCache = cachingService.getCustomerCache(contractDto.customer!!.customerNbr!!)
-
-                    contractToFlushList.add(
-                        contractDto.toModel(
-                        updatedBy = SYSTEM_USER, assets = updatedAssets
-                    ).copy(
-                        //entitlements = updatedEntitlements,
-                        customer = Customer(id = customerCache!!.id, customerNbr = customerCache.customerNbr),
-                        autoUpdated = true
-                    ))
-                }
-                contractService.onLedgerContractCreateUpdate(
-                    contractToFlushList
-                )
-
-                contractMap.clear()
-                val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-                logger.debug("Contracts processed successfully, took $executionTime ms")
+            if(servicesList.isNotEmpty()){
+                entitlementService.onLedgerEntitlementSuggestionCreateUpdate(servicesList)
+                servicesList.clear()
             }
         } catch (e: Exception) {
             logger.error("Asset Auditing failed for Asset[ItemInstanceNbr]: ${assetMap.keys}", e)
@@ -277,7 +228,7 @@ class AssetAuditServiceImpl(
             logger.error("Something went wrong with Asset Id: $assetId", e)
             return "ERROR: ASSET_ID: $assetId"
         } finally {
-            performActionRequiredAudit(assetId)
+            //performActionRequiredAudit(assetId)
         }
         return "SUCCESS AUDIT: ASSET_ID: $assetId"
     }
@@ -372,12 +323,10 @@ class AssetAuditServiceImpl(
     }
 
     private fun executeActiveStatusRule(asset: AssetDto, contracts: List<ContractDto>) {
-       /*   prepareAssetByAssetClassServicesAndContract(
-            asset.id!!, contracts
-        )*/
        automationRuleHelperService.prepareAssetByAssetClassServicesAndContract(
-            asset.id!!, contracts, assetMap
+            asset.id!!, contracts, servicesList
         )
+        logger.debug("Automation executed")
     }
 
     private fun executeExpiredStatusRule(asset: AssetDto, contracts: List<ContractDto>) {
