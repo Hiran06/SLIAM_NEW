@@ -21,7 +21,7 @@ import java.time.LocalDateTime
 object UpdateServiceFlow {
     @InitiatingFlow
     @StartableByService
-    class Initiator(private val serviceInputs: List<Pair<ServiceData, StateAndRef<ServiceState>>>) :
+    class Initiator(private val serviceInputs: List<Pair<ServiceData?, StateAndRef<ServiceState>>>) :
         FlowLogic<List<FlowResult<ServiceIdentifier>>>() {
         override val progressTracker = ProgressTracker()
 
@@ -39,26 +39,27 @@ object UpdateServiceFlow {
             serviceInputs.forEach { (serviceData, inputStateAndRef) ->
                 val inputState = inputStateAndRef.state.data
 
-                val outputState = inputState.copy(
-                    contractIdentifier = serviceData.contractIdentifier?:"",
-                    serialNbr = serviceData.serialNbr,
-                    serviceNbr = serviceData.serviceNbr,
-                    coverage = serviceData.coverage,
-                    serviceStartDate = serviceData.serviceStartDate,
-                    serviceEndDate = serviceData.serviceEndDate,
-                    terminationDate = serviceData.terminationDate,
-                    siteId = serviceData.siteId,
-                    unitPrice = serviceData.unitPrice?:0f,
-                    serviceStatus = serviceData.serviceStatus,
-                    isSuggested = serviceData.isSuggested,
-                    suggestedAction = serviceData.suggestedAction
-                )
-
+                if(serviceData != null) {
+                    val outputState = inputState.copy(
+                        contractIdentifier = serviceData.contractIdentifier ?: "",
+                        serialNbr = serviceData.serialNbr,
+                        serviceNbr = serviceData.serviceNbr,
+                        coverage = serviceData.coverage,
+                        serviceStartDate = serviceData.serviceStartDate,
+                        serviceEndDate = serviceData.serviceEndDate,
+                        terminationDate = serviceData.terminationDate,
+                        siteId = serviceData.siteId,
+                        unitPrice = serviceData.unitPrice ?: 0f,
+                        serviceStatus = serviceData.serviceStatus,
+                        isSuggested = serviceData.isSuggested,
+                        suggestedAction = serviceData.suggestedAction
+                    )
+                    outputStates.add(outputState)
+                    responseMap[serviceData.subLineNbr?:""] = FlowResult.Success(
+                        ServiceIdentifier(serviceData.serviceNbr, serviceData.subLineNbr?:"", inputState.linearId.id)
+                    )
+                }
                 inputStateRefs.add(inputStateAndRef)
-                outputStates.add(outputState)
-                responseMap[serviceData.subLineNbr?:""] = FlowResult.Success(
-                    ServiceIdentifier(serviceData.serviceNbr, serviceData.subLineNbr?:"", inputState.linearId.id)
-                )
             }
 
             if (outputStates.isEmpty()) {

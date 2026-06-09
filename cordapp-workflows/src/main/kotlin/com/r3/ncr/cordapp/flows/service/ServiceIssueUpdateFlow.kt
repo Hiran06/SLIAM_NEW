@@ -32,13 +32,14 @@ object ServiceIssueUpdateFlow {
             serviceDataList.chunked(BATCH_SIZE).forEach { batch ->
                 val subLineNbrs = batch.mapNotNull { it.subLineNbr }
                 val existingStatesMap = ledgerRepository.findServiceStatesBySubLineNbrs(subLineNbrs)
+                    .associateBy { it.state.data.contractIdentifier + "_" + it.state.data.subLineNbr }
                 logger.debug("existingStatesMap size => ${existingStatesMap.size}")
 
                 val existingServices = mutableListOf<Pair<ServiceData, StateAndRef<ServiceState>>>()
                 val nonExistingServices = mutableListOf<ServiceData>()
 
                 batch.forEach { serviceData ->
-                    val stateAndRef = existingStatesMap[serviceData.subLineNbr]
+                    val stateAndRef = existingStatesMap[serviceData.contractIdentifier + "_" + serviceData.subLineNbr]
                     if (stateAndRef != null) {
                         existingServices.add(serviceData to stateAndRef)
                     } else {

@@ -7,6 +7,7 @@ import com.r3.ncr.cordapp.states.service.EntitlementWrapper
 import com.r3.ncr.cordapp.states.service.ServiceData
 import com.r3.ncr.cordapp.states.service.ServiceIdentifier
 import com.r3.ncr.cordapp.states.service.ServiceState
+import com.r3.ncr.cordapp.states.service.SuggestedAction
 import net.corda.core.contracts.StateAndRef
 import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.InitiatingFlow
@@ -32,7 +33,7 @@ object ServicesAutomationUpdateFlow {
 			val serviceFlowResponse = mutableListOf<ServiceIdentifier>()
 
 			// Batch accumulators
-			var updateInputsBatch = mutableListOf<Pair<ServiceData, StateAndRef<ServiceState>>>()
+			var updateInputsBatch = mutableListOf<Pair<ServiceData?, StateAndRef<ServiceState>>>()
 			var issueInputsBatch = mutableListOf<ServiceData>()
 			var currentBatchCount = 0
 
@@ -41,7 +42,7 @@ object ServicesAutomationUpdateFlow {
                 val serialServices = it.addedServices + it.removedServices
 				logger.info("Processing services for serial $serialNbr, count=${serialServices.size}")
 
-				val updateInputs = mutableMapOf<String, Pair<ServiceData, StateAndRef<ServiceState>>>()
+				val updateInputs = mutableMapOf<String, Pair<ServiceData?, StateAndRef<ServiceState>>>()
 				val issueInputs = mutableListOf<ServiceData>()
 
 				val existingStateRefs = ledgerRepository.findServiceStatesBySerialNbr(serialNbr)
@@ -52,8 +53,11 @@ object ServicesAutomationUpdateFlow {
                             it.contractIdentifier == state.contractIdentifier &&
                             it.subLineNbr == state.subLineNbr &&
                             it.serviceNbr == state.serviceNbr
-                        }?.let { serviceData ->
-                            updateInputs[serviceData.contractIdentifier + "_" + serviceData.subLineNbr + "_" + serviceData.serviceNbr] = serviceData to stateRef
+                        }.let { serviceData ->
+                            if(serviceData == null && state.suggestedAction == SuggestedAction.ADD) {
+                                updateInputs[state.contractIdentifier + "_" + state.subLineNbr + "_" + state.serviceNbr] =
+                                    null to stateRef
+                            }
                         }
                     }
                 }

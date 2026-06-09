@@ -45,12 +45,6 @@ class ServiceContract : Contract {
                         "This transaction should have at least one input ServiceState".using(
                             tx.inputsOfType<ServiceState>().isNotEmpty()
                         )
-                        "This transaction should output at least one ServiceState".using(
-                            tx.outputsOfType<ServiceState>().isNotEmpty()
-                        )
-                        "This transaction should have same input & output ServiceState size".using(
-                            tx.inputsOfType<ServiceState>().size == tx.outputsOfType<ServiceState>().size
-                        )
                     }
 
                     tx.outputsOfType<ServiceState>().forEach { serviceState ->

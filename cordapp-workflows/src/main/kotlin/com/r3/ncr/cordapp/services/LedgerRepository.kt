@@ -90,8 +90,8 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
 
     fun findServiceStatesBySubLineNbrs(
         subLineNbrs: List<String>
-    ): Map<String, StateAndRef<ServiceState>> {
-        if (subLineNbrs.isEmpty()) return emptyMap()
+    ): List<StateAndRef<ServiceState>> {
+        if (subLineNbrs.isEmpty()) return emptyList()
 
         val criteria = QueryCriteria.VaultCustomQueryCriteria(
             NcrSchemaV1.PersistentService::subLineNbr.`in`(subLineNbrs)
@@ -103,8 +103,28 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
             .queryBy(ServiceState::class.java, criteria, paging = PageSpecification(1, subLineNbrs.size))
             .states
 
+        return results
+    }
+
+    fun findServiceStatesByContractAndSubLineNbrs(
+        serviceKeys: List<Pair<String, String>>
+    ): Map<Pair<String, String>, StateAndRef<ServiceState>> {
+        if (serviceKeys.isEmpty()) return emptyMap()
+
+        val subLineNbrs = serviceKeys.map { it.second }.distinct()
+        
+        val criteria = QueryCriteria.VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentService::subLineNbr.`in`(subLineNbrs)
+        ).and(
+            QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
+        )
+
+        val results = serviceHub.vaultService
+            .queryBy(ServiceState::class.java, criteria, paging = PageSpecification(1, subLineNbrs.size * 2))
+            .states
+
         return results.associateBy {
-            it.state.data.subLineNbr
+            Pair(it.state.data.contractIdentifier, it.state.data.subLineNbr)
         }
     }
 
