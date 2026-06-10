@@ -50,6 +50,7 @@ import java.time.format.DateTimeFormatter
 class AssetController(
     private val assetService: AssetService,
     private val contractService: ContractService,
+    private val entitlementService: EntitlementService,
     private val assetAuditService: AssetAuditService,
     private var userInfoService: UserInfoService,
     private val fileUploadLogService: FileUploadLogService,
@@ -157,6 +158,23 @@ class AssetController(
         }
     }
 
+    @GetMapping("/services/{serialNbr}")
+    fun listServicesForAssetFromLedger(
+        @PathVariable serialNbr: String
+    ): ResponseEntity<Any?>{
+        logger.info("getting services for asset with serialNbr $serialNbr")
+        return try {
+            val services = entitlementService.listServicesForAssetFromLedger(serialNbr)
+            ResponseEntity(services, HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
+                HttpStatus.NOT_FOUND
+            )
+        }
+    }
+
     @GetMapping("/perform-audit")
     fun performAudit(): ResponseEntity<Any?> {
         logger.info("perform Audit of all the Asset")
@@ -203,10 +221,6 @@ class AssetController(
         logger.info("getting active customer map for asset")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-
-            /*if (isCustomerUser()) {
-                paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
-            }*/
             paramMap["isdeleted"] = "false"
             val assetClassServices = assetService.listAssetClassServices(paramMap, pageable)
 
@@ -666,4 +680,5 @@ class AssetController(
                 ), HttpStatus.BAD_REQUEST
             )
         }
-    }}
+    }
+}

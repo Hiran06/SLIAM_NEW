@@ -66,6 +66,7 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
     @Query("select * from services where contract_id = :contractId and is_active = true", nativeQuery = true)
     fun findServicesByContractId(contractId: String): List<Entitlement>
 
+
     @Query(
         value = """
         SELECT

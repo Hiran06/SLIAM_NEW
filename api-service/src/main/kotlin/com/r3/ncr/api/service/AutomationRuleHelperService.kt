@@ -163,36 +163,6 @@ class AutomationRuleHelperServiceImpl(
         }
     }
 
-
-    private fun filterSuggestedServices(
-        suggestedEntitlements: Set<SuggestedEntitlement>,
-        action: RecommendedEntitlementAction
-    ): List<String> {
-        return suggestedEntitlements.filter { it.isactive && it.recommendedAction == action }
-            .mapNotNull { it.serviceNbr }
-    }
-
-    /**
-     * Populate Warranty Entitlements
-     *
-     * @param warrantyEntitlements
-     * @param contracts
-     * @param assetId
-     * @return
-     */
-    private fun addWarrantyEntitlements(
-        warrantyEntitlements: List<Entitlement>, contracts: List<ContractDto>, assetId: String
-    ): MutableSet<Entitlement> {
-        return warrantyEntitlements.map { warrantyService ->
-            contracts.forEach { contract ->
-                if (contract.services.any { it.serviceNbr == warrantyService.serviceNbr }) {
-                    populateContractMap(contract)
-                }
-            }
-            Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr) //, assetId = assetId, autoUpdate = true)
-        }.toMutableSet()
-    }
-
     /**
      * RULE 2 - All CFS Entitlements matches with CustomerMap Entitlements
      *
@@ -373,35 +343,4 @@ class AutomationRuleHelperServiceImpl(
         return asset.lastScannedTimeStamp != null && asset.lastScannedTimeStamp.isAfter(LocalDate.now()
             .minusDays(assetScannedIntheLastNdays))
     }
-
-    /**
-     * fetch the contract Assets
-     *
-     * @param mappedServices
-     * @param contracts
-     * @param assetId
-     * @return
-     */
-    private fun gatherContractAssets(
-        mappedServices: Set<String>,
-        contracts: List<ContractDto>,
-        assetId: String,
-        warrantyServices: List<String> = emptyList()
-    ): MutableList<ContractAssets> {
-        val existingContractAssets = mutableListOf<ContractAssets>()
-        val allServices = mappedServices + warrantyServices
-        allServices.forEach { serviceNbr ->
-            contracts.forEach { contract ->
-                val contractServices = contract.services.filter { it.serviceNbr == serviceNbr && it.serviceStatus == ServiceStatus.ACTIVE}
-                if (contractServices.isNotEmpty()) {
-                    populateContractMap(contract)
-                    val contractAssets =
-                        contractAssetsRepository.findContractAssetsByContractIdAndAssetId(contract.id!!, assetId)
-                    existingContractAssets.addAll(contractAssets)
-                }
-            }
-        }
-        return existingContractAssets
-    }
-
 }

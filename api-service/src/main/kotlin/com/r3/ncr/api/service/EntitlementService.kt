@@ -7,13 +7,21 @@ import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.service.AssetServiceImpl.Companion.logger
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
+import com.r3.ncr.cordapp.flows.query.ServiceQueryFlows
 import com.r3.ncr.cordapp.flows.service.ServiceIssueUpdateFlow
 import com.r3.ncr.cordapp.flows.service.ServicesAutomationUpdateFlow
+import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.service.EntitlementWrapper
 import com.r3.ncr.cordapp.states.service.ServiceIdentifier
+import com.r3.ncr.cordapp.states.service.ServiceState
 import com.r3.ncr.cordapp.states.service.SuggestedAction
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
+import net.corda.core.node.services.Vault
+import net.corda.core.utilities.getOrThrow
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import java.time.Duration
@@ -21,14 +29,9 @@ import java.time.LocalDateTime
 
 interface EntitlementService {
 
-    fun createEntitlement(entitlement: Entitlement): String
     fun getEntitlementById(serviceId: String): Entitlement
     fun listEntitlement(paramMap: Map<String, String>, pageable: Pageable): Page<Entitlement>
-    fun deleteEntitlement(serviceId: String)
-    fun updateEntitlement(
-        entitlementId: String,
-        modifiedEntitlement: Entitlement
-    ): Entitlement
+    fun listServicesForAssetFromLedger(serialNbr: String):List<ServiceState>
     fun onLedgerEntitlementCreateUpdate(entitlements: List<Entitlement>)
 
     fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>)
@@ -40,49 +43,25 @@ open class EntitlementServiceImpl (
     private val ncrRpcConnection: CordaRPCConnection
 ) : EntitlementService {
 
-    override fun createEntitlement(entitlement: Entitlement): String {
-        var savedEntitlement : Entitlement? = null
-        var isPresent = false
-        if(entitlement.serviceNbr != null){
-            if(entitlement.assetId != null){
-                isPresent = entitlementRepository.findOneByAssetAndServiceNbr(entitlement.assetId.id!!, entitlement.serviceNbr).isPresent
-            }
-
-            if(entitlement.contractId != null){
-                //isPresent = entitlementRepository.findOneByContractAndServiceNbr(entitlement.contractId.id!!, entitlement.serviceNbr).isPresent
-            }
-
-            if(!isPresent){
-                savedEntitlement = entitlementRepository.save(entitlement)
-            }
-        }
-
-        return savedEntitlement?.id.toString()
-    }
-
     override fun getEntitlementById(serviceId: String): Entitlement = entitlementRepository.findById(serviceId).get()
 
     override fun listEntitlement(paramMap: Map<String, String>, pageable: Pageable): Page<Entitlement> {
         return entitlementRepository.findAll(CriteriaSpecBuilderUtil.buildEntitlementSpecification(paramMap), pageable)
     }
 
-    override fun updateEntitlement(
-        entitlementId: String,
-        modifiedEntitlement: Entitlement
-    ): Entitlement {
-        val service = entitlementRepository.getReferenceById(entitlementId)
-
-        return entitlementRepository.save(
-            service.copy(
-                serviceCategory = modifiedEntitlement.serviceCategory?: service.serviceCategory,
-                serviceNbr = modifiedEntitlement.serviceNbr?: service.serviceNbr,
-                serviceDesc = modifiedEntitlement.serviceDesc?: service.serviceDesc,
-                contractId = modifiedEntitlement.contractId?: service.contractId,
-                assetId = modifiedEntitlement.assetId?: service.assetId,
-                updatedBy = modifiedEntitlement.updatedBy,
-                updatedAt = LocalDateTime.now()
-            )
+    override fun listServicesForAssetFromLedger(serialNbr: String): List<ServiceState> {
+        val flow: FlowHandle<FlowResult<Vault.Page<ServiceState>>> = ncrRpcConnection.proxy.startFlowDynamic(
+            ServiceQueryFlows.ListServicesStatesForAsset::class.java, serialNbr
         )
+
+        val flowResult = flow.returnValue.getOrThrow()
+        return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
+            flowResult.result!!.states.map { it.state.data }
+        } else {
+            throw DataIntegrityViolationException(
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
+            )
+        }
     }
 
     override fun onLedgerEntitlementCreateUpdate(entitlements: List<Entitlement>) {
@@ -141,13 +120,6 @@ open class EntitlementServiceImpl (
             e.printStackTrace()
             logger.error("Error while calling onLedgerEntitlementSuggestionCreateUpdate: ${e.message}")
         }
-    }
-
-    override fun deleteEntitlement(serviceId: String) {
-        entitlementRepository.findById(serviceId).orElseThrow {
-            error("Service Id:$serviceId  does not exist")
-        }
-        entitlementRepository.deleteAssetContractEntitlement(serviceId)
     }
 
 }

@@ -90,6 +90,7 @@ fun AssetServicesRaw.toEntitlementDto(serviceDesc: String? = null, category: Str
  */
 fun Entitlement.toSuggestedEntitlement(action: RecommendedEntitlementAction, nacFlag:Boolean, activeInView: Boolean = true) = SuggestedEntitlement(
     serviceNbr = this.serviceNbr,
+    subLineNbr = this.subLineNbr,
     serviceCategory = this.serviceCategory,
     serviceStatus = if (action==RecommendedEntitlementAction.REMOVE) this.serviceStatus else ServiceStatus.PROPOSED,
     contractId = this.contractId?.id,

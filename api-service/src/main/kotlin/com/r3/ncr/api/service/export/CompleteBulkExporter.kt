@@ -3,9 +3,7 @@ package com.r3.ncr.api.service.export
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.exception.UnsupportedExportFileTypeException
 import com.r3.ncr.api.extensions.ZipManager
-import com.r3.ncr.api.service.export.macadd.MacAddBulkExporter
 import com.r3.ncr.api.service.export.macadd.MacAddBulkExporterV2
-import com.r3.ncr.api.service.export.macterminate.MacTerminateBulkExporter
 import com.r3.ncr.api.service.export.macterminate.MacTerminateBulkExporterV2
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory

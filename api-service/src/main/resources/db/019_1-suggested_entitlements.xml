@@ -12,6 +12,10 @@
                 <constraints nullable="true"/>
             </column>
 
+            <column name="SUBLINE_NBR" type="VARCHAR2(20)">
+                <constraints nullable="true"/>
+            </column>
+
             <column name="SERVICE_CATEGORY" type="VARCHAR2(20)" />
 
             <column name="SERVICE_DESC" type="VARCHAR2(80)"/>
