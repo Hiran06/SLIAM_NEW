@@ -37,8 +37,6 @@ interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificatio
             WHERE s.asset_id = :assetId
               AND s.is_active = true
               AND s.is_deleted = false
-              AND c.is_active = true
-              AND c.is_deleted = false
         """,
         nativeQuery = true
     )

@@ -36,10 +36,8 @@ import java.util.*
 @Component
 open class McnExtractBulkImporterV2(
     private val fileUploadLogRepository: FileUploadLogRepository,
-    private val contractService: ContractService,
     private val contractRepository: ContractRepository,
     private val customerRepository: CustomerRepository,
-    private val contractAssetsRepository: ContractAssetsRepository,
     private val assetRepository: AssetRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
     private val cachingService: CachingService,
@@ -244,8 +242,13 @@ open class McnExtractBulkImporterV2(
 
         entitlementService.onLedgerEntitlementCreateUpdate(entitlementBuffer)
 
-
         val assetIds = entitlementBuffer.map { it.assetId!!.id!! }.toSet()
+        if(isIncrementalLoad){
+            // Required to reset Suggested Contract For Add Suggestions.
+            val serviceNumbers = entitlementBuffer.mapNotNull { it.serviceNbr }.toSet()
+            val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
+            if(assetIds.isNotEmpty()) assetRepository.markScanProcessRequire(assetIds)
+        }
         assetRepository.markScanProcessRequire(assetIds.toList())
         entitlementBuffer.clear()
         customerBuffer.clear()
@@ -340,7 +343,6 @@ open class McnExtractBulkImporterV2(
         }
 
         val asset = findAsset(contractRecord, isNewLine)
-        //itemInstancesToProcess.add(asset.itemInstance!!)
 
         if (asset.site?.ncrSiteId != contractRecord.subLineInstalledSiteNbr) {
             executionSummary.append(" Info: Asset[${contractRecord.subLineItemInstanceNbr}]] existing InstalledSite(${asset.site?.ncrSiteId}) differs ${contractRecord.subLineInstalledSiteNbr}")
@@ -421,7 +423,6 @@ open class McnExtractBulkImporterV2(
     }
 
     private fun flushDbUpdates(){
-        // assetRepository.resetAutoUpdated(itemInstancesToProcess.toList())
         assetServicesRawRepository.saveAll(servicesRawBuffer)
         assetServicesRawRepository.flush()
 
