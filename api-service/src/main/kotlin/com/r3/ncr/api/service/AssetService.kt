@@ -195,7 +195,7 @@ open class AssetServiceImpl(
                     CombinedServiceDto(
                         serviceType = serviceType?.serviceType,
                         serviceDescription = serviceType?.serviceDescription,
-                        serviceNbr = serviceType?.serviceNbr,
+                        serviceNbr = it.serviceNbr,
                         sublineNbr = it.subLineNbr,
                         contractModifier = contractsById?.get(it.contractId)?.contractModifier,
                         contractNbr = contractsById?.get(it.contractId)?.contractNbr,
@@ -211,7 +211,7 @@ open class AssetServiceImpl(
                     CombinedServiceDto(
                         serviceType = serviceType?.serviceType,
                         serviceDescription = serviceType?.serviceDescription,
-                        serviceNbr = serviceType?.serviceNbr,
+                        serviceNbr = it.serviceNbr,
                         sublineNbr = it.subLineNbr,
                         contractModifier = it.contractId?.contractModifier,
                         contractNbr = it.contractId?.contractNbr,

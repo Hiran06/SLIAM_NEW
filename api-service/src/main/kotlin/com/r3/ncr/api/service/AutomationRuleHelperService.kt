@@ -96,21 +96,34 @@ class AutomationRuleHelperServiceImpl(
             warrantyEntitlements
         )
 
-        //Delete old suggested entitlements (iactive=false)
-        if (asset.suggestedEntitlements.isNotEmpty()) {
-            suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
-        }
-        suggestedEntitlementRepository.saveAll(suggestedEntitlements)
-        logger.info("New Consolidated Suggested Entitlements- ${suggestedEntitlements.map { it.serviceNbr + " - " + it.recommendedAction }}")
+        val existing = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
+        if(hasSuggestionsUpdated(existing, suggestedEntitlements)) {
+            assetRepository.save(asset)
 
-        servicesList.add(
-            EntitlementWrapper(
-                asset.serialNbr!!,
-                updatedEntitlements.first.map { it.toServiceData(true, SuggestedAction.ADD) },
-                updatedEntitlements.second.map { it.toServiceData(true, SuggestedAction.REMOVE) }
+            //Delete old suggested entitlements (iactive=false)
+            if (asset.suggestedEntitlements.isNotEmpty()) {
+                suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
+            }
+            suggestedEntitlementRepository.saveAll(suggestedEntitlements)
+            logger.info("New Consolidated Suggested Entitlements- ${suggestedEntitlements.map { it.serviceNbr + " - " + it.recommendedAction }}")
+
+            servicesList.add(
+                EntitlementWrapper(
+                    asset.serialNbr!!,
+                    updatedEntitlements.first.map { it.toServiceData(true, SuggestedAction.ADD) },
+                    updatedEntitlements.second.map { it.toServiceData(true, SuggestedAction.REMOVE) }
+                )
             )
-        )
+        }
+    }
 
+    private fun hasSuggestionsUpdated(existing: List<SuggestedEntitlement>, new: List<SuggestedEntitlement>): Boolean {
+        if(existing.size != new.size) {
+            return true
+        }
+        val existingSet = existing.map { it.contractId + it.serviceNbr + it.recommendedAction }.toSet()
+        val newSet = new.map { it.contractId + it.serviceNbr + it.recommendedAction }.toSet()
+        return !existingSet.containsAll(newSet)
     }
 
     /**
