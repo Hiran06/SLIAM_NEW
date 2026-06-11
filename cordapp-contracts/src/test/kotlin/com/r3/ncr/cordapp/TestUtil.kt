@@ -234,23 +234,4 @@ data class ContractStateBuilder (
         this.actionOwner = actionOwner
         return this
     }
-
-    fun build(): ContractState {
-        return ContractState (
-            status = status,
-            customerId = customerId,
-            services= services,
-            assets = assets,
-            serviceUpdated = serviceUpdated,
-            actionOwner = actionOwner,
-            updatedAt = updatedAt,
-            ncr = ncr,
-            client = client,
-            contractId = contractId,
-            contractNbr = contractNbr,
-            contractModifier = contractModifier,
-            evolvedBy = evolvedBy,
-            category = ContractCategory.SERVICE
-        )
-    }
 }
