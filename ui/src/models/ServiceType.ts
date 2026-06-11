@@ -1,8 +1,8 @@
 export type ServiceType = {
   id: string;
   serviceNbr: string;
-  serviceCategory: string;
-  serviceDesc: string;
+  serviceType: string;
+  serviceDescription: string;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -13,4 +13,6 @@ export type ServiceType = {
   removed: boolean;
   recommendedAction: string;
   category: string;
+  contractModifier: string;
+  contractNbr: string;
 };

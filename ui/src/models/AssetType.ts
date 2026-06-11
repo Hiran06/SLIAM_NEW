@@ -29,7 +29,7 @@ export type AssetType = {
   isdeleted: boolean;
   retired: boolean;
   customer: CustomerType;
-  services: [ServiceType];
+  allServices: [ServiceType];
   site?: SiteType;
   actionRequired: boolean;
   mismatchedContractNos: string[];
