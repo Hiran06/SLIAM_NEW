@@ -54,9 +54,6 @@ data class Entitlement(
     @Column(name = "unit_price")
     val unitPrice: Float? = null,
 
-    @Column(name = "currency")
-    val currency: String? = null,
-
     @Column(name = "site_id")
     val siteId: String? = null,
 

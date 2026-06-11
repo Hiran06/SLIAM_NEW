@@ -75,4 +75,23 @@
                                  referencedColumnNames="ID"
                                  referencedTableName="ASSETS"/>
     </changeSet>
+
+    <changeSet author="AM" id="services-add-missing-columns">
+        <addColumn tableName="SERVICES">
+            <column name="COVERAGE" type="VARCHAR2(100)"/>
+        </addColumn>
+        <addColumn tableName="SERVICES">
+            <column name="START_DATE" type="DATE"/>
+        </addColumn>
+        <addColumn tableName="SERVICES">
+            <column name="END_DATE" type="DATE"/>
+        </addColumn>
+        <addColumn tableName="SERVICES">
+            <column name="UNIT_PRICE" type="FLOAT"/>
+        </addColumn>
+        <addColumn tableName="SERVICES">
+            <column name="SITE_ID" type="VARCHAR2(36)"/>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>
