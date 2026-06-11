@@ -16,6 +16,10 @@
                 <constraints nullable="false"/>
             </column>
 
+            <column name="CURRENCY" type="VARCHAR2(10)">
+                <constraints nullable="true"/>
+            </column>
+
             <column name="CUSTOMER_ID" type="VARCHAR2(36)"  />
 
             <column name="NCR_ID" type="VARCHAR2(20)">
