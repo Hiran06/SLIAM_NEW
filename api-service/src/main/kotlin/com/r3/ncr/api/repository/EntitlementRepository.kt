@@ -66,57 +66,15 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
     @Query("select * from services where contract_id = :contractId and is_active = true", nativeQuery = true)
     fun findServicesByContractId(contractId: String): List<Entitlement>
 
-
     @Query(
         value = """
-        SELECT
-            st.service_type                              AS serviceType,
-            st.service_description                       AS serviceDescription,
-            s.service_nbr                                AS serviceNbr,
-            c.contract_modifier                          AS contractModifier,
-            c.contract_nbr                               AS contractNbr,
-            CAST(s.service_status AS VARCHAR)            AS serviceStatus,
-            CAST(se.recommended_action AS VARCHAR)       AS recommendedAction
-        FROM services s
-        LEFT JOIN service_types st ON st.service_nbr = s.service_nbr
-        LEFT JOIN contracts c ON c.id = s.contract_id
-        LEFT JOIN suggested_entitlements se ON se.service_nbr = s.service_nbr 
-            AND se.asset_id = s.asset_id 
-            AND se.is_active = true 
-            AND se.active_in_view = true
-        WHERE s.asset_id = :assetId
-          AND s.is_active = true
-          AND s.is_deleted = false
-
-        UNION ALL
-
-        SELECT
-            st.service_type                              AS serviceType,
-            st.service_description                       AS serviceDescription,
-            se.service_nbr                               AS serviceNbr,
-            c.contract_modifier                          AS contractModifier,
-            c.contract_nbr                               AS contractNbr,
-            CASE
-                WHEN se.recommended_action = 'ADD' THEN 'PROPOSED'
-                ELSE CAST(se.service_status AS VARCHAR)
-            END                                          AS serviceStatus,
-            CAST(se.recommended_action AS VARCHAR)       AS recommendedAction
-        FROM suggested_entitlements se
-        LEFT JOIN service_types st ON st.service_nbr = se.service_nbr
-        LEFT JOIN contracts c ON c.id = se.contract_id
-        WHERE se.asset_id = :assetId
-          AND se.is_active = true
-          AND se.active_in_view = true
-          AND NOT EXISTS (
-              SELECT 1 FROM services s2 
-              WHERE s2.service_nbr = se.service_nbr 
-                AND s2.asset_id = se.asset_id
-                AND s2.is_active = true
-                AND s2.is_deleted = false
-          )
-    """,
+            SELECT DISTINCT ON (service_nbr) *
+            FROM services
+            WHERE contract_id = :contractId
+              AND is_active = true
+            ORDER BY service_nbr, updated_at DESC
+        """,
         nativeQuery = true
     )
-    fun findCombinedServicesForAsset(assetId: String): List<CombinedServiceProjection>
-    
+    fun findDistinctServicesByContractId(contractId: String): List<Entitlement>
 }

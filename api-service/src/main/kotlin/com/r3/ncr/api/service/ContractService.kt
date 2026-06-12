@@ -109,7 +109,7 @@ class ContractServiceImpl(
 
     override fun getContractById(contractId: String): ContractDto {
         val contract = contractRepository.findByContractId(contractId)
-        val services = entitlementRepository.findServicesByContractId(contractId)
+        val services = entitlementRepository.findDistinctServicesByContractId(contractId)
         val assets = services.mapNotNull { it.assetId }.toSet()
         
         val contractIdentifier = "${contract?.contractNbr}-${contract?.contractModifier}"
