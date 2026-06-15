@@ -86,13 +86,13 @@ const SingleAsset = () => {
         <AssetEntitlements key={singleAsset?.id} singleAsset={singleAsset} />
       ),
     },
-    {
+    /* {
       label: 'Action Required',
       key: 'action-required',
       children: (
         <AssetActions key={singleAsset?.id} singleAsset={singleAsset} />
       ),
-    },
+    }, */
     {
       label: 'Asset History',
       key: 'asset-history',
@@ -108,10 +108,6 @@ const SingleAsset = () => {
       ),
     },
   ];
-
-  const onChange = (tabID: any) => {
-    setCurrent(tabID);
-  };
 
   const openViewContracts = (contractData: [ContractType]) => {
     setAssetContracts(contractData);
@@ -180,14 +176,14 @@ const SingleAsset = () => {
                       {convertDate(singleAsset?.updatedAt)}
                     </span>
                   </div>
-                  <div className="flex flex-col gap-1">
+                  {/* <div className="flex flex-col gap-1">
                     <span className=" text-gray-600 whitespace-nowrap self-start leading-3">
                       Asset Status
                     </span>
                     <span className=" self-start text-right ">
                       {statusUtil(singleAsset?.status!)}
                     </span>
-                  </div>
+                  </div> */}
                   {tags.length > 0 && (
                     <div className="flex flex-col gap-1">
                       <span className=" text-gray-600 whitespace-nowrap self-start leading-3">

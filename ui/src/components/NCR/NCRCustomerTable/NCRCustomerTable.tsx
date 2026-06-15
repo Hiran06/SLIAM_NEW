@@ -72,25 +72,6 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
       render: (text) => <span className=" whitespace-nowrap">{text}</span>,
     },
     {
-      title: 'Action Required',
-      dataIndex: 'actionRequiredAssetCount',
-      key: 'actionRequiredAssetCount',
-      render: (_, record: any) => {
-        if (record.actionRequiredAssetCount >= 1) {
-          return (
-            <Tag color="volcano" key={record.actionRequired}>
-              {record.actionRequiredAssetCount} <ExclamationCircleOutlined />
-            </Tag>
-          );
-        }
-        return (
-          <Tag color="green" key={record.actionRequired}>
-            0
-          </Tag>
-        );
-      },
-    },
-    {
       title: 'Auto Moved',
       dataIndex: 'autoMovedAssetCount',
       key: 'autoMovedAssetCount',
@@ -107,52 +88,6 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
         }
         return (
           <Tag color="green" key={record.autoMoved}>
-            0
-          </Tag>
-        );
-      },
-    },
-
-    {
-      title: 'Require Contract',
-      dataIndex: 'requireContractAssetCount',
-      key: 'requireContractAssetCount',
-      render: (_, record: any) => {
-        if (record.requireContractAssetCount >= 1) {
-          return (
-            <Tag
-              color="volcano"
-              key={`${record.requireContractAssetCount}-requireContractAssetCount`}
-            >
-              {record.requireContractAssetCount} <FileExclamationOutlined />
-            </Tag>
-          );
-        }
-        return (
-          <Tag
-            color="green"
-            key={`${record.requireContractAssetCount}-requireContractAssetCount`}
-          >
-            0
-          </Tag>
-        );
-      },
-    },
-
-    {
-      title: 'Updated Asset',
-      dataIndex: 'autoUpdatedAssetCount',
-      key: 'autoUpdatedAssetCount',
-      render: (_, record: any) => {
-        if (record.autoUpdatedAssetCount >= 1) {
-          return (
-            <Tag color="blue" key={record.autoUpdatedAssetCount}>
-              {record.autoUpdatedAssetCount} <RedoOutlined />
-            </Tag>
-          );
-        }
-        return (
-          <Tag color="green" key={record.autoUpdatedAssetCount}>
             0
           </Tag>
         );

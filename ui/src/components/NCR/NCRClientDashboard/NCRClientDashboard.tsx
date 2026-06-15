@@ -18,7 +18,6 @@ const NCRClientDashboard = () => {
   const { singleClient, id: customerID, setId, setSingleClient } = useClient();
 
   const activeKey = useMemo(() => {
-    if (location.pathname.includes('assets')) return 'client-assets';
     if (location.pathname.includes('contracts')) return 'client-contracts';
     if (location.pathname.includes('sites')) return 'client-sites';
     return 'client-overview';
@@ -27,7 +26,6 @@ const NCRClientDashboard = () => {
   const handleTabChange = (key: string) => {
     const routeMap: Record<string, string> = {
       'client-overview': ROUTES.CLIENT_OVERVIEW,
-      'client-assets': ROUTES.CLIENT_PROFILE_ASSETS,
       'client-contracts': ROUTES.CLIENT_PROFILE_CONTRACTS,
       'client-sites': ROUTES.CLIENT_SITES,
     };
@@ -73,11 +71,6 @@ const NCRClientDashboard = () => {
               tabs={[
                 {
                   key: 'client-overview',
-                  label: 'Client Home',
-                  children: <Outlet />,
-                },
-                {
-                  key: 'client-assets',
                   label: 'Client Assets',
                   children: <Outlet />,
                 },

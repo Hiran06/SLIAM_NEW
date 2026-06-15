@@ -75,14 +75,12 @@ const AssetTable = ({
 
   const searchFields = [
     { id: 'requireContract=true', value: 'Require New Contract' },
-    { id: 'actionRequired=true', value: 'Action Required' },
     { id: 'autoUpdated=true', value: 'Auto Updated' },
     { id: 'itemInstance', value: 'Item Instance' },
     { id: 'productId', value: 'Product ID' },
     { id: 'serialNbr', value: 'Serial Number' },
     { id: 'customerNbr', value: 'Customer Number' },
     { id: 'contractNbr', value: 'Contract Number' },
-    { id: 'status', value: 'Status' },
   ];
 
   const openViewContracts = (
@@ -204,55 +202,6 @@ const AssetTable = ({
   };
 
   const columns: ColumnsType<AssetType> = [
-    {
-      title: `Action`,
-      key: 'autoUpdated',
-      dataIndex: 'autoUpdated',
-      render: (_, record: AssetType) => {
-        const { actionRequired, autoUpdated } = record;
-
-        if (actionRequired && autoUpdated) {
-          return (
-            <Space orientation="vertical">
-              <Tag
-                color="orange"
-                key={record.id}
-                className="cursor-pointer"
-                onClick={() =>
-                  getAssetActions(record?.id!, record?.customer?.id!)
-                }
-              >
-                Action Required <ExclamationCircleOutlined />
-              </Tag>
-              <Tag color="blue">Auto Updates</Tag>
-            </Space>
-          );
-        }
-
-        if (autoUpdated) {
-          return <Tag color="blue">Auto Updates</Tag>;
-        }
-
-        if (actionRequired) {
-          return (
-            <>
-              <Tag
-                color="volcano"
-                key={record.id}
-                className="cursor-pointer"
-                onClick={() =>
-                  getAssetActions(record?.id!, record?.customer?.id!)
-                }
-              >
-                Action Required <ExclamationCircleOutlined />
-              </Tag>
-            </>
-          );
-        }
-
-        return <Tag color="default">-</Tag>;
-      },
-    },
     {
       title: sortableTitle(
         'Item Instance',
@@ -419,30 +368,6 @@ const AssetTable = ({
             return <span>{record.site?.ncrSiteId}</span>;
           },
         },
-    {
-      title: sortableTitle(
-        'Status',
-        'status',
-        sortBy,
-        sortOrder,
-        tableState.handleSort
-      ),
-      key: 'status',
-      dataIndex: 'status',
-      render: (text, record: AssetType) => {
-        let color = 'green';
-        text = 'Other';
-        if (record.status === 'Initialized') {
-          color = 'green';
-          text = 'Initialized';
-        }
-        if (record.status === 'Updated') {
-          color = 'blue';
-          text = 'Updated';
-        }
-        return <Tag color={color}>{text}</Tag>;
-      },
-    },
     {
       title: 'Action',
       key: 'action',
