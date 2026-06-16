@@ -93,13 +93,13 @@ const SingleAsset = () => {
         <AssetActions key={singleAsset?.id} singleAsset={singleAsset} />
       ),
     }, */
-    {
+    /* {
       label: 'Asset History',
       key: 'asset-history',
       children: (
         <AssetActionHistory key={singleAsset?.id} singleAsset={singleAsset} />
       ),
-    },
+    }, */
     {
       label: 'Location History',
       key: 'location-history',
