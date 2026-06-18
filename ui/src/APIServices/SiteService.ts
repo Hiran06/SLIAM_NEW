@@ -1,15 +1,21 @@
 import { axiosPrivate } from '../api/axios';
 import { SiteType } from '../models/SiteType';
+import { generateSearchQuery } from '../utils/helpers';
+import { MultiFilters } from '../utils/types';
 
 export default class SiteService {
   static async getSites(
     page: number,
     size: number,
-    filters?: string,
+    multipleFilters: MultiFilters[] | null,
     customerId?: string,
     sortBy?: string,
     sortOrder?: string
   ) {
+    let filters = '';
+    if (multipleFilters && multipleFilters.length > 0) {
+      filters = generateSearchQuery(multipleFilters);
+    }
     return axiosPrivate({
       url: `/sites?customerId=${customerId}${filters ? `&${filters}` : ''}`,
       method: 'GET',

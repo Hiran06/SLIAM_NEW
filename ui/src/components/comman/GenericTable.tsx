@@ -84,7 +84,7 @@ const FilterChipBar = ({
               key={filter.searchKey}
               className="border border-ncr-brand-dark-teal rounded-lg hover:!border-ncr-brand-dark-teal"
             >
-              <span className="capitalize text-sm">{label}:</span>
+              <span className="capitalize text-xs">{label}:</span>
               <span className="pl-2 capitalize font-semibold">{value}</span>
               <CloseCircleOutlined
                 onClick={() => onClearFilter(filter.searchKey)}

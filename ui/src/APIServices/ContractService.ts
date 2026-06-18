@@ -1,13 +1,17 @@
 import { axiosPrivate } from '../api/axios';
+import { generateSearchQuery } from '../utils/helpers';
+import { MultiFilters } from '../utils/types';
 
 export default class ContractService {
   static async getContracts(
     page: number,
     size: number,
-    filters?: string,
+    multipleFilters?: MultiFilters[] | null,
     sortBy?: string,
     sortOrder?: string
   ) {
+    let filters = '';
+    filters = multipleFilters ? generateSearchQuery(multipleFilters) : '';
     return axiosPrivate({
       url: `/contracts${filters ? `?${filters}` : ''}`,
       method: 'GET',
