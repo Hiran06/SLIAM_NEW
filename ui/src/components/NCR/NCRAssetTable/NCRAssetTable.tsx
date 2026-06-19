@@ -1,19 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { ExclamationCircleOutlined } from '@ant-design/icons/lib/icons';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Button,
-  Row,
-  Col,
-  Card,
-  Space,
-  Tag,
-  Modal,
-  Input,
-  Select,
-  Empty,
-} from 'antd';
+import { Button, Space, Tag, Modal, Input, Select, Empty } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
@@ -26,10 +14,12 @@ import { ContractType } from '../../../models/ContractType';
 import AssetActions from '../../AssetActions/AssetActions';
 import ClearFilter from '../../ClearFilter';
 import GenericTable, { sortableTitle } from '../../comman/GenericTable';
+import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
+import TableAssetsColFilters from './TableAssetsColFilters';
+import { filterMapAssets } from './FitlerAssetConstants';
 
 interface tableDataProps {
   columnParams?: ColumnsType<AssetType>;
-  tableTitle?: string;
   tableAction: (actionRoute: string, actionID: string) => void;
   isCustomer?: boolean;
   tableFilter?: string;
@@ -39,7 +29,6 @@ interface tableDataProps {
 
 const AssetTable = ({
   columnParams,
-  tableTitle,
   tableAction,
   viewCustomer,
   isCustomer,
@@ -70,18 +59,14 @@ const AssetTable = ({
   const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
 
   const [filters, setFilters] = useState('');
+  const {
+    multipleFilters,
+    setMultipleFilters,
+    handleClearAll,
+    handleClearSingleFilter,
+  } = useMultipleFilters();
 
   const [contractCustomer, setContractCustomer] = useState('');
-
-  const searchFields = [
-    { id: 'requireContract=true', value: 'Require New Contract' },
-    { id: 'autoUpdated=true', value: 'Auto Updated' },
-    { id: 'itemInstance', value: 'Item Instance' },
-    { id: 'productId', value: 'Product ID' },
-    { id: 'serialNbr', value: 'Serial Number' },
-    { id: 'customerNbr', value: 'Customer Number' },
-    { id: 'contractNbr', value: 'Contract Number' },
-  ];
 
   const openViewContracts = (
     contractData: [ContractType],
@@ -104,27 +89,6 @@ const AssetTable = ({
   const viewSingleSite = (customer: string, site: string) => {
     setId(customer);
     navigate(`/ncr/customers/${customer}/sites/${site}`);
-  };
-
-  const setSearchTerms = (value: string) => {
-    setSearchFieldSub(value);
-    if (searchField === 'status') {
-      setFilters(`${searchField}=${value}`);
-    } else {
-      setFilters(``);
-    }
-  };
-
-  const setMainSearchTerms = (value: string) => {
-    if (
-      value === 'actionRequired=true' ||
-      value === 'autoUpdated=true' ||
-      value === 'requireContract=true'
-    ) {
-      setFilters(value);
-    }
-    setSearchField(value);
-    setSearchFieldSub('');
   };
 
   useEffect(() => {
@@ -159,35 +123,17 @@ const AssetTable = ({
   const { data: assets, isLoading } = useAssets(
     page,
     pageSize,
-    filters || tableFilter,
+    multipleFilters || tableFilter,
     customerID!,
     isCustomer,
     sortBy,
     sortOrder
   );
 
-  const getAssetActions = async (id: string, custID: string) => {
-    setSingleAsset({} as AssetType);
-    setOpenActionModal(true);
-    const singleAssetIndex = assets?.data.findIndex(
-      (asset: AssetType) => asset.id === id
-    );
-    if (singleAssetIndex !== -1) {
-      setSingleAsset(assets?.data[singleAssetIndex] as AssetType);
-      setActionAssetID({ AssetId: id, customerId: custID });
-    }
-  };
-
   const handleChange = (pagination: any) => {
     tableState.handlePageChange(pagination);
     //@ts-expect-error
     assetsRef.current?.scrollIntoView({ behaviour: 'smooth' });
-  };
-
-  const handleSearch = (e: any) => {
-    tableState.tableRefresh();
-    const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
   };
 
   const getAssetView = () => {
@@ -212,6 +158,14 @@ const AssetTable = ({
       ),
       dataIndex: 'itemInstance',
       key: 'itemInstance',
+      filterDropdown: (props) =>
+        TableAssetsColFilters(
+          props,
+          'itemInstance',
+          'Item Instance',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: sortableTitle(
@@ -223,6 +177,14 @@ const AssetTable = ({
       ),
       dataIndex: 'productId',
       key: 'productId',
+      filterDropdown: (props) =>
+        TableAssetsColFilters(
+          props,
+          'productId',
+          'Product ID',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: sortableTitle(
@@ -234,6 +196,14 @@ const AssetTable = ({
       ),
       dataIndex: 'serialNbr',
       key: 'serialNbr',
+      filterDropdown: (props) =>
+        TableAssetsColFilters(
+          props,
+          'serialNbr',
+          'Serial Number',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: sortableTitle(
@@ -251,6 +221,14 @@ const AssetTable = ({
         }
         return <span>{customer?.customerNbr}</span>;
       },
+      filterDropdown: (props) =>
+        TableAssetsColFilters(
+          props,
+          'customerNbr',
+          'Customer No',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
 
     isCustomer
@@ -400,74 +378,11 @@ const AssetTable = ({
     },
   ];
 
-  const selectBefore = (
-    <Space.Compact>
-      <Select
-        variant="filled"
-        defaultValue="Select Field"
-        placeholder="Select Field"
-        value={searchField}
-        onChange={(e) => setMainSearchTerms(e)}
-        style={{ width: 200, backgroundColor: '#fafafa' }}
-        className="border-ncr-brand-light-teal text-center"
-        getPopupContainer={(trigger) => trigger.parentElement}
-        options={searchFields?.flatMap((item) => {
-          if (isCustomer && item.id === 'customerNbr') {
-            return [];
-          }
-          return { value: item.id, label: item.value };
-        })}
-      />
-      {searchField === 'status' && (
-        <>
-          <Select
-            variant="filled"
-            defaultValue="Select Field"
-            placeholder="Select Field"
-            value={searchFieldSub}
-            onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200, backgroundColor: '#fafafa' }}
-            className="border-ncr-brand-light-teal text-center"
-            getPopupContainer={(trigger) => trigger.parentElement}
-            options={[
-              { value: 'Initialized', label: 'Initialized' },
-              { value: 'Updated', label: 'Updated' },
-            ]}
-          />
-        </>
-      )}
-    </Space.Compact>
-  );
-
-  const clearFilters = () => {
-    setSearchValue('');
-    setFilters('');
-    setSearchField('Select Field');
-    setSearchFieldSub('Select Field');
-    tableState.tableRefresh();
-  };
-
   return (
     <div
       ref={assetsRef}
       className={`bg-white rounded-xl ${customerID ? `mt-4` : `p-4`}`}
     >
-      <Space.Compact className="w-full">
-        {selectBefore}
-        <Search
-          placeholder="Search"
-          enterButton="Search"
-          size="large"
-          onSearch={(e) => handleSearch(e)}
-          value={searchValue}
-          prefix={
-            searchField !== 'Select Field' && (
-              <ClearFilter clearFilters={clearFilters} />
-            )
-          }
-          onChange={(e) => setSearchValue(e.target.value)}
-        />
-      </Space.Compact>
       <GenericTable<AssetType>
         columns={
           columnParams || isCustomer
@@ -489,6 +404,12 @@ const AssetTable = ({
           emptyText: <Empty description="No assets" />,
         }}
         className="mt-8"
+        filterChips={{
+          multipleFilters,
+          onClearFilter: handleClearSingleFilter,
+          onClearAll: handleClearAll,
+          formatLabel: (key) => filterMapAssets.get(key),
+        }}
       />
 
       <Modal

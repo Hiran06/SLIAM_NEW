@@ -39,7 +39,6 @@ const NCRHome = () => {
             label: 'Latest Updates',
             children: (
               <NCRAssetTable
-                tableTitle="Latest Updates"
                 tableFilter="autoUpdated=true"
                 tableAction={getSingleAssetView}
                 viewCustomer
