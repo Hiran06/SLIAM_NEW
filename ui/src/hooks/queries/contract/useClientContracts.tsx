@@ -12,20 +12,15 @@ export const useClientContracts = (
   sortBy?: string,
   sortOrder?: string
 ) => {
-  let filters = '';
-  filters = multipleFilters ? generateSearchQuery(multipleFilters) : '';
-
   return useQuery({
-    queryKey: [
-      'contracts',
-      page,
-      pageSize,
-      filters,
-      customerId,
-      sortBy,
-      sortOrder,
-    ],
+    queryKey: ['contracts', page, pageSize, multipleFilters, sortBy, sortOrder],
     queryFn: () =>
-      ContractService.getContracts(page, pageSize, filters, sortBy, sortOrder),
+      ContractService.getContracts(
+        page,
+        pageSize,
+        multipleFilters,
+        sortBy,
+        sortOrder
+      ),
   });
 };

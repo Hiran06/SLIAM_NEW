@@ -32,14 +32,7 @@ const NCRHome = () => {
           {
             key: 'customers',
             label: 'Customers',
-            children: (
-              <NCRClientTable
-                searchFields={[
-                  { id: 'customerName', value: 'Customer Name' },
-                  { id: 'customerNbr', value: 'Customer Number' },
-                ]}
-              />
-            ),
+            children: <NCRClientTable />,
           },
           {
             key: 'assets',

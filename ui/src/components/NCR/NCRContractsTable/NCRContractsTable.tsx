@@ -18,6 +18,7 @@ import { filterMapContracts } from './NCRContractsFilterConstants';
 const NCRContractsTable = () => {
   const contractsRef = useRef(null);
   const navigate = useNavigate();
+
   /* const dropdownItems = [
     { id: 'ACTIVE', value: 'Active' },
     { id: 'EXPIRED', value: 'Expired' },
