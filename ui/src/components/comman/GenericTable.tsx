@@ -74,7 +74,6 @@ export const FilterChipBar = ({
       <div className="flex gap-2 justify-start items-center">
         {multipleFilters.map((filter) => {
           const label = formatLabel?.(filter.searchKey) ?? filter.searchKey;
-          console.log(filter.searchKey, filter.searchValue);
           const value =
             formatValue?.(filter.searchKey, filter.searchValue) ??
             filter.searchValue;
@@ -86,7 +85,7 @@ export const FilterChipBar = ({
               className="border border-ncr-brand-dark-teal rounded-lg hover:!border-ncr-brand-dark-teal"
             >
               <span className="capitalize text-xs">{label}:</span>
-              <span className="pl-2 capitalize font-semibold">{value}</span>
+              <span className="capitalize font-semibold">{value}</span>
               <CloseCircleOutlined
                 onClick={() => onClearFilter(filter.searchKey)}
               />

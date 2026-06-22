@@ -42,12 +42,20 @@ const TableCSVUploadsColFilters = (
     close();
   }, [searchInput]);
 
+  const existingFilterIndex = multipleFilters?.findIndex(
+    (element) => element.searchKey === dataIndex
+  );
+
   if (dataIndex === 'fileType') {
     return (
       <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
         <Radio.Group
           orientation="vertical"
-          value={searchInput}
+          value={
+            existingFilterIndex !== undefined && existingFilterIndex > -1
+              ? multipleFilters?.[existingFilterIndex].searchValue
+              : searchInput
+          }
           onChange={(e) => setSearchInput(e.target.value)}
           options={[
             { value: 'ServiceCoverage', label: 'ServiceCoverage' },
@@ -73,7 +81,11 @@ const TableCSVUploadsColFilters = (
       <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
         <Radio.Group
           orientation="vertical"
-          value={searchInput}
+          value={
+            existingFilterIndex !== undefined && existingFilterIndex > -1
+              ? multipleFilters?.[existingFilterIndex].searchValue
+              : searchInput
+          }
           onChange={(e) => setSearchInput(e.target.value)}
           options={[
             { label: 'Accepted', value: 'FilePersisted' },
