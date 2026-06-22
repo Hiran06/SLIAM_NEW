@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Space, Tag, Modal, Input, Select, Empty } from 'antd';
+import { Button, Space, Tag, Modal, Empty } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,8 +11,6 @@ import { useAssets } from '../../../hooks/queries/asset-list/useAssets';
 import { useTableState } from '../../../hooks/useTableState';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
-import AssetActions from '../../AssetActions/AssetActions';
-import ClearFilter from '../../ClearFilter';
 import GenericTable, { sortableTitle } from '../../comman/GenericTable';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import TableAssetsColFilters from './TableAssetsColFilters';
@@ -38,18 +36,8 @@ const AssetTable = ({
   const assetsRef = useRef(null);
   const { setId } = useClient();
   const [openContractsModal, setOpenContractsModal] = useState(false);
-  const [openActionModal, setOpenActionModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const [assetId, setAssetId] = useState('');
-  const { Search } = Input;
-  const [searchField, setSearchField] = useState('Select Field');
-  const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
-  const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
-  const [searchValue, setSearchValue] = useState('');
-  const [actionAssetID, setActionAssetID] = useState({
-    AssetId: '',
-    customerId: '',
-  });
 
   const queryClient = useQueryClient();
 
@@ -58,7 +46,6 @@ const AssetTable = ({
   const tableState = useTableState();
   const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
 
-  const [filters, setFilters] = useState('');
   const {
     multipleFilters,
     setMultipleFilters,
@@ -91,34 +78,13 @@ const AssetTable = ({
     navigate(`/ncr/customers/${customer}/sites/${site}`);
   };
 
-  useEffect(() => {
-    if (
-      searchField === 'status' ||
-      searchField === 'actionRequired=true' ||
-      searchField === 'autoUpdated=true' ||
-      searchField === 'requireContract=true'
-    ) {
-      setSearchFieldSub('Select Field');
-      setSearchValue('');
-    } else {
-      setSearchFieldSub('Select Field');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchField]);
-
   const invalidateAssets = () => {
     queryClient.invalidateQueries({ queryKey: ['assets'] });
   };
 
   useEffect(() => {
-    setSearchFieldSub('Select Field');
-    setSearchField('Select Field');
     invalidateAssets();
   }, [tableFilter]);
-
-  useEffect(() => {
-    invalidateAssets();
-  }, [filters]);
 
   const { data: assets, isLoading } = useAssets(
     page,
@@ -134,17 +100,6 @@ const AssetTable = ({
     tableState.handlePageChange(pagination);
     //@ts-expect-error
     assetsRef.current?.scrollIntoView({ behaviour: 'smooth' });
-  };
-
-  const getAssetView = () => {
-    if (isCustomer) {
-      localStorage.setItem('customer', actionAssetID.customerId);
-      navigate(
-        `/ncr/customers/${actionAssetID.customerId}/assets/${actionAssetID.AssetId}`
-      );
-    } else {
-      navigate(`/ncr/assets/${actionAssetID.AssetId}`);
-    }
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -378,6 +333,10 @@ const AssetTable = ({
     },
   ];
 
+  useEffect(() => {
+    tableState.tableRefresh();
+  }, [multipleFilters]);
+
   return (
     <div
       ref={assetsRef}
@@ -412,39 +371,6 @@ const AssetTable = ({
         }}
       />
 
-      <Modal
-        title={
-          <span className="text-2xl font-normal">{`Action Required - Asset Item Instance Number: ${
-            singleAsset?.itemInstance || 'N/A'
-          }`}</span>
-        }
-        destroyOnHidden
-        open={openActionModal}
-        onCancel={() => setOpenActionModal(false)}
-        footer={
-          <Button
-            onClick={() => getAssetView()}
-            size="large"
-            type="primary"
-            disabled={isLoading}
-          >
-            View
-          </Button>
-        }
-        width="60%"
-      >
-        <div
-          className="min-h-[150px] flex items-center justify-center w-full py-5 outline-none"
-          tabIndex={-1}
-        >
-          {singleAsset?.id && (
-            <AssetActions
-              key={singleAsset.id}
-              singleAsset={singleAsset || ({} as AssetType)}
-            />
-          )}
-        </div>
-      </Modal>
       <Modal
         title={<span className="text-2xl font-normal">Asset Contracts</span>}
         open={openContractsModal}

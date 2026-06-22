@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   Button,
@@ -31,6 +31,13 @@ import { useDownloadExtract } from '../../../hooks/mutations/data-management/use
 import { useUploadLogs } from '../../../hooks/queries/data-management/useUploadLogs';
 import { SliamUploaderConstants } from '../../../utils/constants';
 import { useNotificationWithIcon } from '../../../hooks/useNotificationWithIcon';
+import TableCSVUploadsColFilters from './TableCSVUploadsColFilters';
+import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
+import { FilterChipBar } from '../../comman/GenericTable';
+import {
+  filterMapCSVUploadsLabel,
+  filterMapCSVUploadsValue,
+} from './FilterCSVUploadConstants';
 
 interface CSVUploadsProps {
   cardTitle?: string;
@@ -51,6 +58,13 @@ const CSVUploads = ({
 
   const [filters, setFilters] = useState('');
 
+  const {
+    multipleFilters,
+    setMultipleFilters,
+    handleClearAll,
+    handleClearSingleFilter,
+  } = useMultipleFilters();
+
   const [sortBy, setSortBy] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('');
 
@@ -62,7 +76,7 @@ const CSVUploads = ({
     isLoading,
     refetch: recallRecentUploads,
     isPending,
-  } = useUploadLogs(page, pageSize, filters, sortBy, sortOrder);
+  } = useUploadLogs(page, pageSize, multipleFilters, sortBy, sortOrder);
 
   const refetchView = () => {
     if (refetchLatestUploadsSummary) {
@@ -141,6 +155,13 @@ const CSVUploads = ({
           </>
         );
       },
+      filterDropdown: (props) =>
+        TableCSVUploadsColFilters(
+          props,
+          'progressStatus',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: (
@@ -315,6 +336,13 @@ const CSVUploads = ({
           </span>
         );
       },
+      filterDropdown: (props) =>
+        TableCSVUploadsColFilters(
+          props,
+          'fileType',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
 
     {
@@ -504,6 +532,10 @@ const CSVUploads = ({
     setPageSize(defaultPageSize);
   };
 
+  useEffect(() => {
+    tableRefresh();
+  }, [multipleFilters]);
+
   return (
     <div className={`bg-white rounded-xl ${view === 'uploader' ? '' : 'p-4'}`}>
       <Row gutter={20}>
@@ -522,19 +554,13 @@ const CSVUploads = ({
               </Button>
             }
           >
-            <Space.Compact className="w-full">
-              <span className="self-center px-2">
-                <Typography.Text>Search Filters:</Typography.Text>
-              </span>
-              <SearchFilterDropDown
-                searchField={searchField}
-                searchFieldSub={searchFieldSub}
-                setSearchTerms={setSearchTerms}
-                setMainSearchTerms={setMainSearchTerms}
-                clearSearchFilter={clearSearchFilter}
-              />
-            </Space.Compact>
-            <br />
+            <FilterChipBar
+              multipleFilters={multipleFilters}
+              onClearFilter={handleClearSingleFilter}
+              onClearAll={handleClearAll}
+              formatLabel={(key) => filterMapCSVUploadsLabel.get(key)}
+              formatValue={(_, value) => filterMapCSVUploadsValue.get(value)}
+            />
             <Table
               bordered
               rowHoverable={false}

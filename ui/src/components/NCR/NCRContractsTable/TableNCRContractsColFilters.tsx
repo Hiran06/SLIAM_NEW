@@ -3,11 +3,9 @@ import React, { useEffect, useState } from 'react';
 
 import { SearchOutlined } from '@ant-design/icons';
 import { Button, Input, Radio, Space } from 'antd';
-import Checkbox, { CheckboxChangeEvent } from 'antd/es/checkbox';
 import { FilterDropdownProps } from 'antd/es/table/interface';
 import { MultiFilters } from '../../../utils/types';
 import { checkSearchKeyExists } from '../../../utils/helpers';
-import TableClientContractsColFilters from '../../NCRClient/ClientContracts/TableClientContractsColFilters';
 
 const TableNCRContractsColFilters = (
   props: FilterDropdownProps,

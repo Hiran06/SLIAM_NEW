@@ -60,7 +60,7 @@ export interface GenericTableProps<T>
 /**
  * Renders the filter chip bar with individual clear and "Clear All" buttons.
  */
-const FilterChipBar = ({
+export const FilterChipBar = ({
   multipleFilters,
   onClearFilter,
   onClearAll,
@@ -74,6 +74,7 @@ const FilterChipBar = ({
       <div className="flex gap-2 justify-start items-center">
         {multipleFilters.map((filter) => {
           const label = formatLabel?.(filter.searchKey) ?? filter.searchKey;
+          console.log(filter.searchKey, filter.searchValue);
           const value =
             formatValue?.(filter.searchKey, filter.searchValue) ??
             filter.searchValue;
