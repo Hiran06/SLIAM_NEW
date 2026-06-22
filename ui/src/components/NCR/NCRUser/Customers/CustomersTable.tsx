@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable import/no-extraneous-dependencies */
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 
-import { Button, Row, Col, Card, Space, Input, Select, Empty } from 'antd';
+import { Button, Space, Empty } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,17 +11,12 @@ import { useCustomers } from '../../../../hooks/queries/customer/useCustomers';
 import { useTableState } from '../../../../hooks/useTableState';
 import { CustomerType } from '../../../../models/CustomerType';
 import GenericTable from '../../../comman/GenericTable';
-import ClearFilter from '../../../ClearFilter';
+import { useMultipleFilters } from '../../../../hooks/useMultipleFilters';
+import TableCustomerColFilters from '../../NCRCustomerTable/TableCustomerColFilters';
+import { filterMapCustomers } from '../../NCRCustomerTable/CustomerFilterConstants';
 
-interface tableData {
-  searchFields?: { id: string; value: string }[];
-}
-
-const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
-  const [searchField, setSearchField] = useState<string>('Select Field');
-  const [searchValue, setSearchValue] = useState<string>('');
+const NCRUserCustomerTable = () => {
   const { setId } = useClient();
-  const { Search } = Input;
   const navigate = useNavigate();
   const tableState = useTableState();
   const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
@@ -36,18 +31,39 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     });
   };
 
-  const [filters, setFilters] = React.useState('');
+  const {
+    multipleFilters,
+    setMultipleFilters,
+    handleClearAll,
+    handleClearSingleFilter,
+  } = useMultipleFilters();
 
   const columns: ColumnsType<CustomerType> = [
     {
       title: 'Customer No',
       dataIndex: 'customerNbr',
       key: 'customerNbr',
+      filterDropdown: (props) =>
+        TableCustomerColFilters(
+          props,
+          'customerNbr',
+          'Customer No',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: 'Customer Name',
       dataIndex: 'customerName',
       key: 'customerName',
+      filterDropdown: (props) =>
+        TableCustomerColFilters(
+          props,
+          'customerName',
+          'Customer Name',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: 'Asset Count',
@@ -93,60 +109,22 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     },
   ];
 
-  const { data: customers, isLoading } = useCustomers(page, pageSize, filters);
-
-  const handleSearch = (e: any) => {
-    tableState.tableRefresh();
-    const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
-  };
-
-  const selectBefore = (
-    <Select
-      variant="filled"
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200, backgroundColor: '#fafafa' }}
-      getPopupContainer={(trigger) => trigger.parentElement}
-      className="border-ncr-brand-light-teal text-center"
-      options={searchFields?.map((item) => {
-        return { value: item.id, label: item.value };
-      })}
-    />
+  const { data: customers, isLoading } = useCustomers(
+    page,
+    pageSize,
+    multipleFilters
   );
 
-  const clearFilters = () => {
-    setSearchField('Select Field');
-    setSearchValue('');
-    setFilters('');
+  useEffect(() => {
     tableState.tableRefresh();
-  };
+  }, [multipleFilters]);
 
   return (
     <>
       <div className="flex flex-col mb-6 mt-4">
         <h1 className="text-3xl w-auto">Customers</h1>
-        {/* <p>Explore customers and auto updated assets at a glance.</p> */}
       </div>
       <div className="bg-white p-4 rounded-xl">
-        <Space.Compact className="w-full">
-          {selectBefore}
-          <Search
-            placeholder="Search"
-            enterButton="Search"
-            size="large"
-            onSearch={(e) => handleSearch(e)}
-            value={searchValue}
-            prefix={
-              searchField !== 'Select Field' && (
-                <ClearFilter clearFilters={clearFilters} />
-              )
-            }
-            onChange={(e) => setSearchValue(e.target.value)}
-          />
-        </Space.Compact>
         <GenericTable<CustomerType>
           columns={columns}
           dataSource={customers?.data}
@@ -163,6 +141,12 @@ const NCRUserCustomerTable: React.FC<tableData> = ({ searchFields }) => {
           className="customer-table mt-8"
           locale={{
             emptyText: <Empty description="No customers" />,
+          }}
+          filterChips={{
+            multipleFilters,
+            onClearFilter: handleClearSingleFilter,
+            onClearAll: handleClearAll,
+            formatLabel: (key) => filterMapCustomers.get(key),
           }}
         />
       </div>

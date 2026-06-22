@@ -512,7 +512,7 @@ const NCRUserAssets = () => {
       <div className="flex flex-col mb-6 mt-4">
         {AssetListCardTitle(customerName, customerNbr)}
       </div>
-      <div className="bg-white px-4 py-1 rounded-xl">
+      <div className="bg-white px-4 py-6 rounded-xl">
         <GenericTable<AssetType>
           columns={columns}
           dataSource={
@@ -577,7 +577,7 @@ const NCRUserAssets = () => {
       >
         <div className="mt-4 ml-1 mb-20">
           <Alert
-            message="Assigning a Service Tag to the selected asset will automatically remove it from any other assets its currently linked to."
+            title="Assigning a Service Tag to the selected asset will automatically remove it from any other assets its currently linked to."
             type="info"
             showIcon
             banner
