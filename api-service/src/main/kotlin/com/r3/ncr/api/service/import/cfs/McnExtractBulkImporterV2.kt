@@ -224,7 +224,13 @@ open class McnExtractBulkImporterV2(
         if(contract == null) return
         logger.info("Start Persisting Contract: ${contract?.contractModifier}-${contract?.contractNbr}")
 
-        val savedContract = contractRepository.save(contract!!)
+        val dbContract = contractRepository.findByContractNbrAndContractModifier(contract!!.contractNbr!!, contract!!.contractModifier!!)
+        val newContract = if(dbContract != null){
+            contract!!.copy(id = dbContract.id, createdAt = dbContract.createdAt, createdBy = dbContract.createdBy)
+        }else {
+            contract!!
+        }
+        val savedContract = contractRepository.save(newContract)
         entitlementBuffer.map { it.contractId = savedContract }
         val existingServices = entitlementRepository.findServicesByContractId(savedContract.id!!)
 
@@ -382,15 +388,7 @@ open class McnExtractBulkImporterV2(
             ?: throw DataIntegrityViolationException("Customer ${contractRecord.customerNbr} either deleted or doesn't exists")
 
         val uploadedContractStatus = determineContractStatus(contractRecord.contractStatus!!)
-        return contractRepository.findByContractNbrAndContractModifier(
-            contractRecord.contractNbr!!, contractRecord.contractModifier!!
-        )?.copy(
-            status = uploadedContractStatus,
-            fileId = fileId,
-            recent = true,
-            updatedBy = modifiedBy,
-            updatedAt = LocalDateTime.now()
-        ) ?: contractRecord.toModel(
+        return contractRecord.toModel(
             id = UUID.randomUUID().toString(),
             status = uploadedContractStatus,
             createdBy = modifiedBy,
