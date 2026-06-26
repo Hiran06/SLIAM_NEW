@@ -64,6 +64,18 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<ContractType> = [
     {
+      title: 'Customer Name',
+      dataIndex: 'customer',
+      key: 'customer',
+      render: (customer: CustomerType) => <span>{customer?.customerName}</span>,
+    },
+    {
+      title: 'Customer Number',
+      dataIndex: 'customer',
+      key: 'customer',
+      render: (customer: CustomerType) => <span>{customer?.customerNbr}</span>,
+    },
+    {
       title: sortableTitle(
         'Contract Number',
         'contractNbr',
@@ -88,81 +100,17 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       render: (text) => <p>{text}</p>,
     },
     {
-      title: 'Auto Updates',
-      dataIndex: 'autoUpdated',
-      key: 'autoUpdated',
-      render: (_, record) => {
-        const color = 'green';
-        const text = 'No Updates';
-        if (record.autoUpdated) {
-          return (
-            <Tag
-              color="blue"
-              key={record.id}
-              className="asset-approval-link"
-              onClick={() => getSingleContractView(record.id!)}
-            >
-              Auto Updates
-            </Tag>
-          );
-        }
-
-        return (
-          <Tag color={color} key={record.id}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Customer',
-      dataIndex: 'customer',
-      key: 'customer',
-      render: (customer: CustomerType) => <span>{customer?.customerNbr}</span>,
-    },
-    {
-      title: 'Asset Updated',
-      dataIndex: 'assetUpdated',
-      key: 'assetUpdated',
-      render: (_, record) => {
-        const color = 'green';
-        const text = 'No Updates';
-        if (record.autoUpdated) {
-          return (
-            <Tag color="blue" key={record.id}>
-              Asset Updates
-            </Tag>
-          );
-        }
-
-        return (
-          <Tag color={color} key={record.id}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Service Contracts Updated',
-      dataIndex: 'serviceUpdated',
-      key: 'serviceUpdated',
-      render: (_, record) => {
-        const color = 'green';
-        const text = 'No Updates';
-        if (record.autoUpdated) {
-          return (
-            <Tag color="blue" key={record.id}>
-              Service Contracts Updates
-            </Tag>
-          );
-        }
-
-        return (
-          <Tag color={color} key={record.id}>
-            {text}
-          </Tag>
-        );
-      },
+      /* title: sortableTitle(
+        'Category',
+        'category',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
+      ), */
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+      render: (text) => <p>{text}</p>,
     },
     {
       title: sortableTitle(
@@ -195,6 +143,32 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
+      /* title: sortableTitle(
+        'Start Date',
+        'startDate',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
+      ), */
+      title: 'Start Date',
+      dataIndex: 'startDate',
+      key: 'startDate',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      /* title: sortableTitle(
+        'End Date',
+        'endDate',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
+      ), */
+      title: 'End Date',
+      dataIndex: 'endDate',
+      key: 'endDate',
+      render: (text) => <p>{text}</p>,
+    },
+    {
       title: sortableTitle(
         'Last Updated',
         'updatedAt',
@@ -207,19 +181,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       render: (text) => {
         return convertDate(text);
       },
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record: any) => (
-        <Button
-          type="primary"
-          onClick={() => getSingleContractView(record.id!)}
-          size="small"
-        >
-          View
-        </Button>
-      ),
     },
   ];
 

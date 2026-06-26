@@ -135,7 +135,7 @@ const MyNCRInternalAuth = () => {
 
             // for ncr admin roles
             if (roles.includes('ncr-admin')) {
-              navigate('/ncr');
+              navigate('/ncr/customers');
               return;
             }
 
@@ -215,19 +215,19 @@ const MyNCRInternalAuth = () => {
           <div className="p-4 rounded-md">
             {authFetching.current && (
               <div className="flex items-center gap-4">
-                <Spin classNames={{ root: "splash-screen" }} />
+                <Spin classNames={{ root: 'splash-screen' }} />
                 <p>Authenticating...</p>
               </div>
             )}
             {userInfoFetching.current && (
               <div className="flex items-center gap-4">
-                <Spin classNames={{ root: "splash-screen" }} />
+                <Spin classNames={{ root: 'splash-screen' }} />
                 <p>Fetching User Info...</p>
               </div>
             )}
             {appRedirect.current && (
               <div className="flex items-center gap-4">
-                <Spin classNames={{ root: "splash-screen" }} />
+                <Spin classNames={{ root: 'splash-screen' }} />
                 <p>Redirecting...</p>
               </div>
             )}

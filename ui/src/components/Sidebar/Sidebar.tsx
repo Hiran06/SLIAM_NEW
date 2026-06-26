@@ -81,12 +81,17 @@ const Sidebar: React.FC = () => {
 
   const ncrAdminGroups: NavItem[] = [
     {
+      key: 'customers',
+      icon: <TeamOutlined />,
+      label: 'Customers',
+      path: ROUTES.CUSTOMERS,
+    },
+    /* {
       key: 'home',
       icon: <HomeOutlined />,
       label: 'Home',
       path: ROUTES.DASHBOARD_NCR,
-    },
-
+    }, */
     {
       key: 'assets',
       icon: <DatabaseOutlined />,
@@ -99,13 +104,6 @@ const Sidebar: React.FC = () => {
       label: 'Contracts',
       path: ROUTES.CONTRACTS,
     },
-    {
-      key: 'customers',
-      icon: <TeamOutlined />,
-      label: 'Customers',
-      path: ROUTES.CUSTOMERS,
-    },
-
     {
       key: 'control-panel',
       icon: <ControlOutlined />,

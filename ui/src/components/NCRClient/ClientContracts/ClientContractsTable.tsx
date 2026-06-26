@@ -85,76 +85,17 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       render: (text) => <p>{text}</p>,
     },
     {
-      title: 'Auto Updates',
-      dataIndex: 'autoUpdated',
-      key: 'autoUpdated',
-      render: (_, record) => {
-        const color = 'green';
-        const text = 'No Updates';
-        if (record.autoUpdated) {
-          return (
-            <Tag
-              color="blue"
-              key={record.id}
-              className="asset-approval-link"
-              onClick={() => getSingleContractView(record.id!)}
-            >
-              Auto Updates
-            </Tag>
-          );
-        }
-
-        return (
-          <Tag color={color} key={record.id}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-
-    {
-      title: 'Asset Updated',
-      dataIndex: 'assetUpdated',
-      key: 'assetUpdated',
-      render: (_, record) => {
-        const color = 'green';
-        const text = 'No Updates';
-        if (record.autoUpdated) {
-          return (
-            <Tag color="blue" key={record.id}>
-              Asset Updates
-            </Tag>
-          );
-        }
-
-        return (
-          <Tag color={color} key={record.id}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Service Updated',
-      dataIndex: 'serviceUpdated',
-      key: 'serviceUpdated',
-      render: (_, record) => {
-        const color = 'green';
-        const text = 'No Updates';
-        if (record.autoUpdated) {
-          return (
-            <Tag color="blue" key={record.id}>
-              Service Updates
-            </Tag>
-          );
-        }
-
-        return (
-          <Tag color={color} key={record.id}>
-            {text}
-          </Tag>
-        );
-      },
+      /* title: sortableTitle(
+            'Category',
+            'category',
+            sortBy,
+            sortOrder,
+            tableState.handleSort
+          ), */
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+      render: (text) => <p>{text}</p>,
     },
     {
       title: sortableTitle(
@@ -167,26 +108,50 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       key: 'status',
       dataIndex: 'status',
       render: (text, { status }) => {
-        let color = 'green';
-        text = 'Active';
-        if (status === 'EXPIRED') {
-          color = 'volcano';
-          text = 'Expired';
-        }
-        if (status === 'HOLD') {
-          color = 'yellow';
-          text = 'Hold';
+        if (status === 'ACTIVE') {
+          return <Tag color="green">Active</Tag>;
         }
         if (status === 'TERMINATED') {
-          color = 'red';
-          text = 'Terminated';
+          return <Tag color="default">Terminated</Tag>;
         }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
+        if (status === 'EXPIRED') {
+          return <Tag color="red">Expired</Tag>;
+        }
+        if (status === 'HOLD') {
+          return <Tag color="orange">Hold</Tag>;
+        }
+        if (status === 'QA_HOLD') {
+          return <Tag color="yellow">Pending</Tag>;
+        }
+
+        return <Tag color="default">Other</Tag>;
       },
+    },
+    {
+      /* title: sortableTitle(
+            'Start Date',
+            'startDate',
+            sortBy,
+            sortOrder,
+            tableState.handleSort
+          ), */
+      title: 'Start Date',
+      dataIndex: 'startDate',
+      key: 'startDate',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      /* title: sortableTitle(
+            'End Date',
+            'endDate',
+            sortBy,
+            sortOrder,
+            tableState.handleSort
+          ), */
+      title: 'End Date',
+      dataIndex: 'endDate',
+      key: 'endDate',
+      render: (text) => <p>{text}</p>,
     },
     {
       title: sortableTitle(
@@ -201,19 +166,6 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       render: (text) => {
         return convertDate(text);
       },
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record: any) => (
-        <Button
-          type="primary"
-          onClick={() => getSingleContractView(record.id!)}
-          size="small"
-        >
-          View
-        </Button>
-      ),
     },
   ];
 
