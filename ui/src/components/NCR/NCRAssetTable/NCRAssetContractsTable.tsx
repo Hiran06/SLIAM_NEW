@@ -77,19 +77,6 @@ const NCRAssetsContractsTable = ({
         );
       },
     },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record: ContractType) => (
-        <Button
-          type="primary"
-          onClick={() => getSingleContractView(record.id!)}
-          size="small"
-        >
-          View
-        </Button>
-      ),
-    },
   ];
 
   return (
