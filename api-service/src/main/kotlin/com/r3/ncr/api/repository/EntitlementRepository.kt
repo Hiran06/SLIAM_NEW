@@ -30,7 +30,7 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
 
     @Query(
         "select c.contract_nbr, c.contract_modifier, c.id, count(*) from services s, contracts c, assets a, customers cust" +
-                " where s.contract_id = c.id and s.asset_id = a.id and c.category = 'SERVICE'" +
+                " where s.contract_id = c.id and c.category = 'SERVICE'" +
                 " and a.customer_id = cust.id and a.asset_class = :assetClass and s.service_nbr = :serviceNbr and s.is_active = true" +
                 " and a.id != :assetId and cust.customer_nbr = :customerNbr group by c.contract_nbr, c.contract_modifier, c.id",
         nativeQuery = true
