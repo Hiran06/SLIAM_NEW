@@ -19,21 +19,9 @@ const NCRContractsTable = () => {
   const contractsRef = useRef(null);
   const navigate = useNavigate();
 
-  /* const dropdownItems = [
-    { id: 'ACTIVE', value: 'Active' },
-    { id: 'EXPIRED', value: 'Expired' },
-    { id: 'TERMINATED', value: 'Terminated' },
-    { id: 'HOLD', value: 'Hold' },
-    { id: 'QA_HOLD', value: 'QA Hold' },
-    { id: 'OTHER', value: 'Other' },
-  ]; */
-
   const tableState = useTableState();
   const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
 
-  const getSingleContractView = (contractID: string) => {
-    navigate(`/ncr/contracts/${contractID}`);
-  };
   const {
     multipleFilters,
     setMultipleFilters,
@@ -101,13 +89,6 @@ const NCRContractsTable = () => {
         ),
     },
     {
-      /* title: sortableTitle(
-        'Category',
-        'category',
-        sortBy,
-        sortOrder,
-        tableState.handleSort
-      ), */
       title: 'Category',
       dataIndex: 'category',
       key: 'category',
@@ -145,33 +126,19 @@ const NCRContractsTable = () => {
       filterDropdown: (props) =>
         TableNCRContractsColFilters(
           props,
-          'customerNbr',
-          'Customer Number',
+          'status',
+          'Status',
           setMultipleFilters,
           multipleFilters
         ),
     },
     {
-      /* title: sortableTitle(
-        'Start Date',
-        'startDate',
-        sortBy,
-        sortOrder,
-        tableState.handleSort
-      ), */
       title: 'Start Date',
       dataIndex: 'startDate',
       key: 'startDate',
       render: (text) => <p>{text}</p>,
     },
     {
-      /* title: sortableTitle(
-        'End Date',
-        'endDate',
-        sortBy,
-        sortOrder,
-        tableState.handleSort
-      ), */
       title: 'End Date',
       dataIndex: 'endDate',
       key: 'endDate',

@@ -36,22 +36,6 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ isCustomer }) => {
     handleClearSingleFilter,
   } = useMultipleFilters();
 
-  const getSingleContractView = (contractID: string) => {
-    if (
-      isCustomer &&
-      (auth.roles.includes('ncr-admin') || auth.roles.includes('ncr-user'))
-    ) {
-      navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
-    } else if (
-      auth.roles.includes('ncr-admin') ||
-      auth.roles.includes('ncr-user')
-    ) {
-      navigate(`/ncr/contracts/${contractID}`);
-    } else if (auth.roles.includes('ncr-client')) {
-      navigate(`/dashboard/contracts/${contractID}`);
-    }
-  };
-
   const columns: ColumnsType<ContractType> = [
     {
       title: sortableTitle(
@@ -92,13 +76,6 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ isCustomer }) => {
         ),
     },
     {
-      /* title: sortableTitle(
-            'Category',
-            'category',
-            sortBy,
-            sortOrder,
-            tableState.handleSort
-          ), */
       title: 'Category',
       dataIndex: 'category',
       key: 'category',
@@ -115,15 +92,8 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ isCustomer }) => {
       key: 'status',
       dataIndex: 'status',
       render: (_, { status }) => {
-        let color = 'green';
-        let text = 'Active';
-        if (status === 'EXPIRED') {
-          color = 'volcano';
-          text = 'Expired';
-        }
-        if (status === 'HOLD') {
-          color = 'yellow';
-          text = 'Hold';
+        if (status === 'ACTIVE') {
+          return <Tag color="green">Active</Tag>;
         }
         if (status === 'TERMINATED') {
           return <Tag color="default">Terminated</Tag>;
@@ -150,26 +120,12 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ isCustomer }) => {
         ),
     },
     {
-      /* title: sortableTitle(
-            'Start Date',
-            'startDate',
-            sortBy,
-            sortOrder,
-            tableState.handleSort
-          ), */
       title: 'Start Date',
       dataIndex: 'startDate',
       key: 'startDate',
       render: (text) => <p>{text}</p>,
     },
     {
-      /* title: sortableTitle(
-            'End Date',
-            'endDate',
-            sortBy,
-            sortOrder,
-            tableState.handleSort
-          ), */
       title: 'End Date',
       dataIndex: 'endDate',
       key: 'endDate',

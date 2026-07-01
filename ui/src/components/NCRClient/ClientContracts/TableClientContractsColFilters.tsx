@@ -76,6 +76,8 @@ const TableClientContractsColFilters = (
             { value: 'EXPIRED', label: 'Expired' },
             { value: 'TERMINATED', label: 'Terminated' },
             { value: 'HOLD', label: 'Hold' },
+            { value: 'QA_HOLD', label: 'QA Hold' },
+            { value: 'OTHER', label: 'Other' },
           ]}
           disabled={checkSearchKeyExists(
             dataIndex,
