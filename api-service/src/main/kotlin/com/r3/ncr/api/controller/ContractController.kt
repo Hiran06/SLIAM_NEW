@@ -13,6 +13,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -31,11 +32,18 @@ class ContractController(
     fun listActiveContract(
         @RequestParam paramMap: Map<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "50") size: Int
+        @RequestParam(defaultValue = "50") size: Int,
+        @RequestParam(required = false) sortBy: String?,
+        @RequestParam(required = false) sortOrder: String?
     ): ResponseEntity<Any?> {
         logger.info("getting active contract list")
         return try {
-            val pageable: Pageable = PageRequest.of(page, size)
+            val allowedSortFields = setOf("contractNbr", "contractModifier", "status", "updatedAt")
+            val sort = if (!sortBy.isNullOrBlank() && allowedSortFields.contains(sortBy)) {
+                val direction = if (sortOrder?.uppercase() == "DESC") Sort.Direction.DESC else Sort.Direction.ASC
+                Sort.by(direction, sortBy)
+            } else Sort.unsorted()
+            val pageable: Pageable = PageRequest.of(page, size, sort)
             val contractPage = contractService.listContract(paramMap, pageable)
 
             val headers = HttpHeaders()
