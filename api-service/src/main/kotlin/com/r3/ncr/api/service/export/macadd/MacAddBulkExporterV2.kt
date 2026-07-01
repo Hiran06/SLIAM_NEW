@@ -84,7 +84,7 @@ open class MacAddBulkExporterV2(
                             recordCounter += processRowBatch(
                                 rowBatch, csvPrinter, totalCols,
                                 serviceCoverageMap, customerAssetClassServicesCache,
-                                assetClassServiceDataCache, dateFormatter
+                                assetClassServiceDataCache, dateFormatter, recordCounter
                             )
                             rowBatch.clear()
                             csvPrinter.flush()
@@ -97,7 +97,7 @@ open class MacAddBulkExporterV2(
                         recordCounter += processRowBatch(
                             rowBatch, csvPrinter, totalCols,
                             serviceCoverageMap, customerAssetClassServicesCache,
-                            assetClassServiceDataCache, dateFormatter
+                            assetClassServiceDataCache, dateFormatter, recordCounter
                         )
                     }
                 }
@@ -121,7 +121,8 @@ open class MacAddBulkExporterV2(
         serviceCoverageMap: Map<String, ServiceCoverage>,
         customerAssetClassServicesCache: Map<String, Map<String, List<String>>>,
         assetClassServiceDataCache: Map<String, AssetClassServiceMap>,
-        dateFormatter: DateTimeFormatter
+        dateFormatter: DateTimeFormatter,
+        offset: Int = 0
     ): Int {
         val allItemInstances      = batch.mapNotNull { it[1] as String? }.toSet()
         val autoMovedInstances    = batch.filter { (it[8] as? Boolean) == true }
@@ -220,7 +221,7 @@ open class MacAddBulkExporterV2(
                 val csvRow = MutableList(totalCols) { "" }
                 var idx = 0
 
-                csvRow[idx++] = (++count).toString()                                      // Row # (relative; caller adds offset)
+                csvRow[idx++] = (offset + ++count).toString()                             // Row # (globally sequential)
                 csvRow[idx++] = "A"
                 csvRow[idx++] = CsvUtils.escapeAndSanitizeCsvField(country)
                 csvRow[idx++] = "L"

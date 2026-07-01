@@ -65,7 +65,7 @@ open class MacTerminateBulkExporterV2(
 
                         if (rowBatch.size >= PROCESSING_BATCH_SIZE) {
                             recordCounter += processRowBatch(
-                                rowBatch, csvPrinter, totalCols, terminationDate
+                                rowBatch, csvPrinter, totalCols, terminationDate, recordCounter
                             )
                             rowBatch.clear()
                             csvPrinter.flush()
@@ -76,7 +76,7 @@ open class MacTerminateBulkExporterV2(
                     // Flush remaining rows
                     if (rowBatch.isNotEmpty()) {
                         recordCounter += processRowBatch(
-                            rowBatch, csvPrinter, totalCols, terminationDate
+                            rowBatch, csvPrinter, totalCols, terminationDate, recordCounter
                         )
                     }
                 }
@@ -97,7 +97,8 @@ open class MacTerminateBulkExporterV2(
         batch: List<Array<*>>,
         csvPrinter: CSVPrinter,
         totalCols: Int,
-        terminationDate: String
+        terminationDate: String,
+        offset: Int = 0
     ): Int {
         val allItemInstances = batch.mapNotNull { it[1] as String? }.toSet()
 
@@ -130,7 +131,7 @@ open class MacTerminateBulkExporterV2(
             val csvRow = MutableList(totalCols) { "" }
             var idx = 0
 
-            csvRow[idx++] = (++count).toString()
+            csvRow[idx++] = (offset + ++count).toString()
             csvRow[idx++] = "T"
             csvRow[idx++] = CsvUtils.escapeAndSanitizeCsvField(rawData?.country         ?: country)
             csvRow[idx++] = "S"
