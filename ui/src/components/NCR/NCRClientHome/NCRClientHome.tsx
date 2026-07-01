@@ -85,7 +85,6 @@ const NCRClientHome = () => {
         </Space.Compact>
       </div>
       <NCRAssetTable
-        tableTitle={assetActions[activeAction].title}
         tableAction={getSingleAssetView}
         isCustomer
         tableFilter={assetActions[activeAction].filter}

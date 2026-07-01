@@ -321,14 +321,7 @@ const SingleAssetClient = () => {
           </Button>,
         ]}
       >
-        <NCRContractsTable
-          tableData={assetContracts}
-          isCustomer
-          searchFields={[
-            { id: 'status', value: 'Status' },
-            { id: 'contractNbr', value: 'Contract Number' },
-          ]}
-        />
+        <NCRContractsTable />
       </Modal>
       <Modal
         title="Select Site 2"
