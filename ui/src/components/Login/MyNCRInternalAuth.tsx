@@ -133,11 +133,8 @@ const MyNCRInternalAuth = () => {
               return;
             }
 
-            // for ncr admin roles
             if (roles.includes('ncr-admin')) {
-              //navigate('/ncr/customers');
-              navigate(localStorage.getItem('lastLocation') || '/ncr');
-              //navigate('/ncr');
+              navigate('/ncr/customers');
               return;
             }
 
