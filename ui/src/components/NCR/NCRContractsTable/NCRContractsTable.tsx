@@ -53,6 +53,14 @@ const NCRContractsTable = () => {
       dataIndex: 'customer',
       key: 'customer',
       render: (customer: CustomerType) => <span>{customer?.customerNbr}</span>,
+      filterDropdown: (props) =>
+        TableNCRContractsColFilters(
+          props,
+          'customerNbr',
+          'Customer Number',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: sortableTitle(
