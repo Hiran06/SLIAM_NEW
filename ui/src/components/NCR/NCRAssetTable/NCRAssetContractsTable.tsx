@@ -77,6 +77,32 @@ const NCRAssetsContractsTable = ({
         );
       },
     },
+    {
+      /* title: sortableTitle(
+        'Start Date',
+        'startDate',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
+      ), */
+      title: 'Start Date',
+      dataIndex: 'startDate',
+      key: 'startDate',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      /* title: sortableTitle(
+        'End Date',
+        'endDate',
+        sortBy,
+        sortOrder,
+        tableState.handleSort
+      ), */
+      title: 'End Date',
+      dataIndex: 'endDate',
+      key: 'endDate',
+      render: (text) => <p>{text}</p>,
+    },
   ];
 
   return (
