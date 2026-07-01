@@ -30,9 +30,9 @@ open class SkippedAssetsExporterImpl(
 
     @Transactional
     override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
-        logger.info("Processing Skipped Assets")
+        logger.info("Processing Duplicate-Asset-Active-Services")
         val startTimeStamp = System.currentTimeMillis()
-        val skippedAssetsFile = File(baseFileLocation, "Skipped-Assets-$fileIdentifier.csv")
+        val skippedAssetsFile = File(baseFileLocation, "Duplicate-Asset-Active-Services-$fileIdentifier.csv")
         skippedAssetsFile.createNewFile();
 
         var recordCounter = 0

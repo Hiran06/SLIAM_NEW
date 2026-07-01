@@ -89,6 +89,8 @@ class AssetController(
                         contractNbr = contract.contractNbr,
                         contractModifier = contract.contractModifier,
                         category = contract.category,
+                        startDate = contract.startDate,
+                        endDate = contract.endDate,
                         status = contract.status
                     )
                 }
