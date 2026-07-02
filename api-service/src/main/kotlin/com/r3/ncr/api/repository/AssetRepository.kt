@@ -209,4 +209,17 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Transactional
     @Query("update assets set auto_updated = false where id in (:assetIds)", nativeQuery = true)
     fun resetAutoUpdated(assetIds: List<String>)
+
+    /**
+     * Force-exits all assets still pending in the audit queue.
+     * Called at the end of the automation rule job (finally block) to ensure
+     * no assets remain stuck with scan_processed=false.
+     */
+    @Modifying
+    @Transactional
+    @Query(
+        value = "update assets set scan_processed = true, remark = 'AutoRuleJob-Force Exit Audit Queue' where scan_processed = false",
+        nativeQuery = true
+    )
+    fun forceExitAuditQueue()
 }
