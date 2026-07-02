@@ -54,4 +54,5 @@
   <include file="db/019_2-suggested_entitlements.sql"/>
   <include file="db/007_1-services.sql"/>
   <include file="db/016_3-asset-services-raw.xml"/>
+  <include file="db/024-suggested-entitlements-asset-id-is-active-idx.xml"/>
 </databaseChangeLog>

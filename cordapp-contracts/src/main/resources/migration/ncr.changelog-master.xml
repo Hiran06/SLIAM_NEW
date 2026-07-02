@@ -13,4 +13,5 @@
     <include file="migration/asset-proposal-states.changelog-v2.xml"/>
     <include file="migration/asset-states.changelog-v4.xml"/>
     <include file="migration/asset-states.changelog-v5.xml"/>
+    <include file="migration/state-primary-keys.changelog-v1.xml"/>
 </databaseChangeLog>
