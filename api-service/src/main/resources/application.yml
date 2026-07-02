@@ -33,7 +33,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: health,metrics
 
 # default is to use a local keycloak instance
 keycloak:
