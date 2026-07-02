@@ -34,6 +34,9 @@ management:
     web:
       exposure:
         include: health,metrics
+  endpoint:
+    health:
+      show-details: never
 
 # default is to use a local keycloak instance
 keycloak:
