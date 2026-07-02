@@ -8,7 +8,8 @@ export default class ContractService {
     size: number,
     multipleFilters?: MultiFilters[] | null,
     sortBy?: string,
-    sortOrder?: string
+    sortOrder?: string,
+    customerId?: string
   ) {
     let filters = '';
     filters = multipleFilters ? generateSearchQuery(multipleFilters) : '';
@@ -20,6 +21,7 @@ export default class ContractService {
         size,
         sortBy,
         sortOrder,
+        customerId,
       },
     });
   }

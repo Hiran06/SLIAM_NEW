@@ -13,14 +13,23 @@ export const useClientContracts = (
   sortOrder?: string
 ) => {
   return useQuery({
-    queryKey: ['contracts', page, pageSize, multipleFilters, sortBy, sortOrder],
+    queryKey: [
+      'contracts',
+      page,
+      pageSize,
+      multipleFilters,
+      sortBy,
+      sortOrder,
+      customerId,
+    ],
     queryFn: () =>
       ContractService.getContracts(
         page,
         pageSize,
         multipleFilters,
         sortBy,
-        sortOrder
+        sortOrder,
+        customerId
       ),
   });
 };
