@@ -216,16 +216,14 @@ const SingleAsset = () => {
                       </span>
                     </div>
                   )}
-                  {singleAsset?.serviceTag !== '' && (
-                    <div className="flex flex-col gap-1">
-                      <span className=" text-gray-600 whitespace-nowrap self-start leading-3">
-                        Service Tag
-                      </span>
-                      <span className=" self-start  font-semibold">
-                        {singleAsset?.serviceTag}
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex flex-col gap-1">
+                    <span className=" text-gray-600 whitespace-nowrap self-start leading-3">
+                      Service Tag
+                    </span>
+                    <span className=" self-start  font-semibold">
+                      {singleAsset?.serviceTag || '\u00A0'}
+                    </span>
+                  </div>
                   <div className="flex flex-col gap-1">
                     <span className="text-gray-600 whitespace-nowrap self-start leading-3">
                       Customer Number
