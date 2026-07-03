@@ -241,7 +241,7 @@ abstract class MCNExtractBulkImporterBase: BaseBulkImporter() {
             isactive = entitlementStatus == ServiceStatus.ACTIVE,
             createdBy = modifiedBy,
             updatedBy = modifiedBy,
-            terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
+            terminationDate = if (!contractRecord.subLineTerminationDate.isNullOrBlank()) contractRecord.subLineTerminationDate.toLocalDateTime()
                 .toLocalDate() else null,
         )
     }
