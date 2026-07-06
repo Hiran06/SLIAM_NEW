@@ -188,7 +188,6 @@ class AssetGeotagScanBulkImporterV2(
                 if (batchRecord == null) executionStats.failedCount++
                 else {
                     processRecord(batchRecord, modifiedBy, index)
-                    saveAssetScanData(batchRecord.assetScanRecord, modifiedBy)
                     executionStats.successCount++
                 }
             }catch (ge: GeoTagMissingException){
@@ -295,12 +294,9 @@ class AssetGeotagScanBulkImporterV2(
 
         val processingStatus = performScannedLocationAudit(
             asset.id!!,
-            batchRecord.assetScanRecord.scanLatitude!!,
-            batchRecord.assetScanRecord.scanLongitude!!,
             modifiedBy,
             scanTimeStamp,
-            batchRecord.assetScanRecord.taskNbr!!,
-            batchRecord.assetScanRecord.srNbr!!
+            batchRecord.assetScanRecord
         )
 
         executionResultBuffer[index] = ExecutionResult(
@@ -311,10 +307,14 @@ class AssetGeotagScanBulkImporterV2(
     }
 
     private fun performScannedLocationAudit(
-        assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String, scanTimeStamp: LocalDate,
-        taskNbr: String, srNbr: String
+        assetId: String, modifiedBy: String, scanTimeStamp: LocalDate, assetScanRecord: AssetScanRecord
     ): GeoTagScanProcessingStatus?{
         val asset: Asset = assetBatch[assetId]?.lastOrNull()?.asset?:assetRepository.findById(assetId).get()
+        val scannedLatitude = assetScanRecord.scanLatitude!!
+        val scannedLongitude = assetScanRecord.scanLongitude!!
+        val taskNbr = assetScanRecord.taskNbr!!
+        val srNbr = assetScanRecord.srNbr!!
+
         allAssetBatch.add(asset)
 
         val processingStatus =
@@ -326,12 +326,15 @@ class AssetGeotagScanBulkImporterV2(
                 GeoTagScanProcessingStatus.TaskGeoTagMissing
             }
             else if (asset.site != null && isScanGeotagWithinPrescribedGeotag(
-                    asset.site!!.latitude!!, asset.site!!.longitude!!, scannedLatitude, scannedLongitude, validAddressRadius.toDouble()
+                    asset.site.latitude!!, asset.site.longitude!!, scannedLatitude, scannedLongitude, validAddressRadius.toDouble()
                 )
             )
             {
                 logger.debug("Scan Within Range of the Asset's existing site")
-                assetBatch[asset.id!!] = (assetBatch[asset.id!!] ?: emptyList()) + AssetWrapper(
+                if(asset.locationVerificationStatus != AssetLocationVerificationStatus.Verified){
+                    saveAssetScanData(assetScanRecord, modifiedBy)
+                }
+                assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
                     asset.copy(
                         updatedBy = modifiedBy,
                         lastScannedTimeStamp = scanTimeStamp,
@@ -350,6 +353,10 @@ class AssetGeotagScanBulkImporterV2(
                     asset.customer!!, scannedLatitude, scannedLongitude
                 ) //Check if any matching site exist from existing Customer Site's
                 if (site != null) {
+                    if(asset.locationVerificationStatus != AssetLocationVerificationStatus.UnVerified
+                        || asset.site?.ncrSiteId != site.ncrSiteId){
+                        saveAssetScanData(assetScanRecord, modifiedBy)
+                    }
                     assetBatch[asset.id!!] = (assetBatch[asset.id!!] ?: emptyList()) + AssetWrapper(
                         asset.copy(
                             autoMoved = true,
