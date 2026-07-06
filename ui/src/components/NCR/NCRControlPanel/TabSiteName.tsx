@@ -323,6 +323,10 @@ const TabSiteName = () => {
     },
   ];
 
+  useEffect(() => {
+    tableState.tableRefresh();
+  }, [multipleFilters]);
+
   return (
     <div className="bg-white p-4 rounded-xl">
       {contextHolder}
