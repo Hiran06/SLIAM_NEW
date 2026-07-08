@@ -74,8 +74,12 @@ const Downloader = () => {
       return;
     }
 
-    const queryParams = new URLSearchParams();
-    queryParams.append('fileType', extractType);
+    //const queryParams = new URLSearchParams();
+    const requestBody = {
+      fileType: extractType,
+      customerNbr: '',
+    };
+
     setCustomerNbrValidation('');
 
     if (extractType === 'MAC_FILES' && customerNbr.trim() === '') {
@@ -85,16 +89,15 @@ const Downloader = () => {
       return;
     }
 
-    if (extractType === 'MAC_FILES' && customerNbr.split(',').length > 20) {
+    if (extractType === 'MAC_FILES' && customerNbr.split(',').length > 300) {
       setCustomerNbrValidation(
-        'You can request extract for maximum 20 customer numbers at a time.'
+        'You can request extract for maximum 300 customer numbers at a time.'
       );
       return;
     }
+    requestBody.customerNbr = customerNbr.replace(/\s/g, '');
 
-    queryParams.append('customerNbr', customerNbr.replace(/\s/g, ''));
-
-    requestSystemExtract.mutate(queryParams, {
+    requestSystemExtract.mutate(requestBody, {
       onSuccess: () => {
         recallRecentDownloads();
         openNotificationWithIcon(
