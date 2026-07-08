@@ -17,6 +17,7 @@ import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.CsvUtils
+import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -132,8 +133,11 @@ class AssetInstallBaseExtractBulkImporter(
                                                 updatedCustomer = customer,
                                                 updatedSite = site,
                                                 fileId = fileId,
-                                                autoMoved = getAutoMovedStatus(asset, assetRecord)
+                                                autoMoved = getAutoMovedStatus(asset, assetRecord),
                                             )
+                                            if(asset.site?.ncrSiteId != assetRecord.siteNbr && !asset.autoMoved){
+                                                assetModel = assetModel.copy(locationVerificationStatus = AssetLocationVerificationStatus.UnVerified)
+                                            }
                                             val warningMsg = appendWarningMessage(assetRecord, asset)
                                             executionSummary = "Record Updated, $warningMsg ${changes.second} Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = ExecutionStatus.SUCCESS
