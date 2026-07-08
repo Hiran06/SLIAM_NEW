@@ -114,7 +114,7 @@ class AssetInstallBaseExtractBulkImporter(
                                     } else null
 
                                     val asset = assetRepository.findByItemInstance(assetRecord.itemInstanceNbr!!)
-
+                                    var nullifySrReference = false
                                     var assetModel: Asset? = null
                                     if(asset == null){
                                         assetModel = assetRecord.toModel(
@@ -137,6 +137,7 @@ class AssetInstallBaseExtractBulkImporter(
                                             )
                                             if(asset.site?.ncrSiteId != assetRecord.siteNbr && !asset.autoMoved){
                                                 assetModel = assetModel.copy(locationVerificationStatus = AssetLocationVerificationStatus.UnVerified)
+                                                nullifySrReference = true
                                             }
                                             val warningMsg = appendWarningMessage(assetRecord, asset)
                                             executionSummary = "Record Updated, $warningMsg ${changes.second} Timestamp: ${LocalDateTime.now()}"
@@ -152,7 +153,8 @@ class AssetInstallBaseExtractBulkImporter(
                                         assetMap[assetRecord.itemInstanceNbr] = AssetDataWrapper(
                                             asset = assetModel,
                                             isServiceUpdate = false,
-                                            isContractUpdate = false
+                                            isContractUpdate = false,
+                                            nullifySrRef = nullifySrReference
                                         )
                                         val serviceTagUpdateRequestId = completePendingServiceTagChanges(assetModel, modifiedBy)
 
@@ -161,7 +163,8 @@ class AssetInstallBaseExtractBulkImporter(
                                                 asset = assetModel,
                                                 isServiceUpdate = false,
                                                 isContractUpdate = false,
-                                                serviceTagUpdateRequestId = serviceTagUpdateRequestId
+                                                serviceTagUpdateRequestId = serviceTagUpdateRequestId,
+                                                nullifySrRef = nullifySrReference
                                             )
                                         }else if(assetRecord.serviceTag != asset?.serviceTag){
                                             assetMap[assetRecord.itemInstanceNbr] = AssetDataWrapper(

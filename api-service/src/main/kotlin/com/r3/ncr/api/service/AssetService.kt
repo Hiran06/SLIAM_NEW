@@ -326,6 +326,7 @@ open class AssetServiceImpl(
             isServiceUpdate = assetDataWrapper.isServiceUpdate,
             isContractUpdate = assetDataWrapper.isContractUpdate,
             serviceTagUpdateReqId = assetDataWrapper.serviceTagUpdateRequestId,
+            nullifySrRef = assetDataWrapper.nullifySrRef,
             nullifyServiceTagUpdateRequestId = assetDataWrapper.nullifyServiceTagUpdateRequestId
         )
     }

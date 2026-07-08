@@ -225,8 +225,9 @@ object UpdateAssetFlow {
                         lastScannedTimeStamp = assetData.lastScannedTimeStamp,
                         scanLatitude = assetData.scanLatitude,
                         scanLongitude = assetData.scanLongitude,
-                        locationVerificationStatus = assetData.locationVerificationStatus
+                        locationVerificationStatus = assetData.locationVerificationStatus,
                     )
+                    if(assetData.nullifySrRef) outputAssetState = outputAssetState.copy(srRef = null)
 
                     outputAssetState = if (inputAssetState.siteId != assetData.siteId) {
                         outputAssetState.copy(

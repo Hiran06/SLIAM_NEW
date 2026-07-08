@@ -143,6 +143,7 @@ data class AssetData(
     val srRef: String? = null,
     val serviceTag: String? = null,
     val serviceTagUpdateRequestId: String? = null,
+    val nullifySrRef : Boolean = false,
     val nullifyServiceTagUpdateRequestId: Boolean = false
 ) {
     override fun toString(): String {
