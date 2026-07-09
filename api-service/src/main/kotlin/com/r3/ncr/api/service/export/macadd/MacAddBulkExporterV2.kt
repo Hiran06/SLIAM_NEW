@@ -346,7 +346,8 @@ open class MacAddBulkExporterV2(
                 c.contract_nbr,
                 c.contract_modifier,
                 c.end_date        AS contract_end_date,
-                se.nac_flag
+                se.nac_flag,
+                se.subline_nbr    AS subline_nbr
             FROM suggested_entitlements se
             INNER JOIN assets    a    ON a.id    = se.asset_id
             INNER JOIN customers cust ON cust.id = a.customer_id
@@ -378,6 +379,7 @@ open class MacAddBulkExporterV2(
             .addScalar("contract_modifier",   String::class.java)
             .addScalar("contract_end_date",   java.sql.Date::class.java)
             .addScalar("nac_flag",            java.lang.Boolean::class.java)
+            .addScalar("subline_nbr",         String::class.java)
 
         return q
     }
