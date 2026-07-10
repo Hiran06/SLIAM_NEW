@@ -64,7 +64,7 @@ class AssetGeotagScanBulkImporterV2(
     private var assetCache = mutableMapOf<String, Asset>()
     private val assetScanDataCache = mutableListOf<AssetScanData>()
     private val assetBatch = mutableMapOf<String, List<AssetWrapper>>()
-    private val allAssetBatch = mutableListOf<Asset>()
+    private val allAssetBatch = mutableListOf<Pair<String, LocalDate>>()
     private val scanDataMap = mutableMapOf<String, AssetScanData>()
 
     override fun processImportFile(
@@ -227,11 +227,8 @@ class AssetGeotagScanBulkImporterV2(
 
     private fun updateScannedTimeStamps() {
         val assetScanMap = mutableMapOf<LocalDate, MutableList<String>>()
-        allAssetBatch.forEach { asset ->
-            val scanDate = asset.lastScannedTimeStamp
-            if (scanDate != null && asset.id != null) {
-                assetScanMap.getOrPut(scanDate) { mutableListOf() }.add(asset.id)
-            }
+        allAssetBatch.forEach { (assetId, scanDate) ->
+            assetScanMap.getOrPut(scanDate) { mutableListOf() }.add(assetId)
         }
         assetScanMap.forEach { (scanDate, assetIds) ->
             assetRepository.updateScannedTimeStampAndScanProcessRequired(assetIds, scanDate)
@@ -315,7 +312,7 @@ class AssetGeotagScanBulkImporterV2(
         val taskNbr = assetScanRecord.taskNbr!!
         val srNbr = assetScanRecord.srNbr!!
 
-        allAssetBatch.add(asset)
+        allAssetBatch.add(asset.id!! to scanTimeStamp)
 
         val processingStatus =
             if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
