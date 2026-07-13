@@ -16,4 +16,5 @@
     <include file="migration/state-primary-keys.changelog-v1.xml"/>
     <include file="migration/service-states.changelog-v1.xml"/>
     <include file="migration/service-states.changelog-v2.xml"/>
+    <include file="migration/state-primary-keys.changelog-v1.xml"/>
 </databaseChangeLog>

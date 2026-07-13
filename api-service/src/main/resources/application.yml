@@ -38,6 +38,7 @@ management:
     health:
       show-details: never
 
+
 # default is to use a local keycloak instance
 keycloak:
   auth-server-url: http://localhost:8280
