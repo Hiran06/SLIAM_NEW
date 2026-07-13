@@ -186,6 +186,12 @@ object UpdateAssetFlow {
                 serviceTagUpdateRequestId = assetData.serviceTagUpdateRequestId?:inputAssetState.serviceTagUpdateRequestId
             )
 
+            if(assetData.nullifyServiceTagUpdateRequestId){
+                outputAssetState = outputAssetState.copy(
+                    serviceTagUpdateRequestId = null
+                )
+            }
+
             if (ownerUpdated) {
                 val updatedServices = if (assetData.isServiceUpdate) assetData.services.distinct() else emptyList()
                 val contracts = if (assetData.isContractUpdate) assetData.contracts.distinct() else emptyList()

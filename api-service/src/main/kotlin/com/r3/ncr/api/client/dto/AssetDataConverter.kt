@@ -8,7 +8,8 @@ import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetState
 
-fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true, srRef: String? = null, serviceTagUpdateReqId: String? = null): AssetData =
+fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true, srRef: String? = null,
+                      serviceTagUpdateReqId: String? = null, nullifyServiceTagUpdateRequestId: Boolean = false): AssetData =
     AssetData(
         itemInstanceNbr = itemInstance!!,
         ibStatus = ibStatus,
@@ -37,7 +38,8 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         evolvedBy = updatedBy,
         srRef = srRef,
         serviceTag = serviceTag,
-        serviceTagUpdateRequestId = serviceTagUpdateReqId
+        serviceTagUpdateRequestId = serviceTagUpdateReqId,
+        nullifyServiceTagUpdateRequestId = nullifyServiceTagUpdateRequestId
     )
 
 fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDto? = null, previousSite: SiteDto? = null): AssetHistoryDto =
@@ -76,5 +78,6 @@ data class AssetDataWrapper(
     val isServiceUpdate: Boolean,
     val isContractUpdate: Boolean,
     val isEndDateExpired: Boolean = false,
-    val serviceTagUpdateRequestId: String? = null
+    val serviceTagUpdateRequestId: String? = null,
+    val nullifyServiceTagUpdateRequestId: Boolean = false
 )

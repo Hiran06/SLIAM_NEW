@@ -151,6 +151,7 @@ class AssetInstallBaseExtractBulkImporter(
                                             isContractUpdate = false
                                         )
                                         val serviceTagUpdateRequestId = completePendingServiceTagChanges(assetModel, modifiedBy)
+
                                         if(serviceTagUpdateRequestId!=null){
                                             assetMap[assetRecord.itemInstanceNbr] = AssetDataWrapper(
                                                 asset = assetModel,
@@ -158,9 +159,15 @@ class AssetInstallBaseExtractBulkImporter(
                                                 isContractUpdate = false,
                                                 serviceTagUpdateRequestId = serviceTagUpdateRequestId
                                             )
+                                        }else if(assetRecord.serviceTag != asset?.serviceTag){
+                                            assetMap[assetRecord.itemInstanceNbr] = AssetDataWrapper(
+                                                asset = assetModel,
+                                                isServiceUpdate = false,
+                                                isContractUpdate = false,
+                                                nullifyServiceTagUpdateRequestId = true
+                                            )
                                         }
                                     }
-                                    //executionStatus = ExecutionStatus.SUCCESS
                                     totalSuccessCount++
                                     successCount++
                                 } else {

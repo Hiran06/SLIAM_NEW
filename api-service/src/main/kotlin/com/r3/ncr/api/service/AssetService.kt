@@ -322,20 +322,12 @@ open class AssetServiceImpl(
     }
 
     private fun wrapAssetData(assetDataWrapper: AssetDataWrapper): AssetData {
-        //logger.info("Processing Contract Assets for ${assetDataWrapper.asset.contractAssets}")
-//        val contractUniqueIds = assetDataWrapper.asset.contractAssets.mapNotNull { ca ->
-//            contractRepository.findByContractId(ca.contractId!!)?.let { contract ->
-//                ContractUniqueId(
-//                    contractNbr = contract.contractNbr!!,
-//                    contractModifier = contract.contractModifier!!
-//                )
-//            }
-//        }
         return assetDataWrapper.asset.toAssetData(
             isServiceUpdate = assetDataWrapper.isServiceUpdate,
             isContractUpdate = assetDataWrapper.isContractUpdate,
-            serviceTagUpdateReqId = assetDataWrapper.serviceTagUpdateRequestId
-        ) //.copy(contracts = contractUniqueIds)
+            serviceTagUpdateReqId = assetDataWrapper.serviceTagUpdateRequestId,
+            nullifyServiceTagUpdateRequestId = assetDataWrapper.nullifyServiceTagUpdateRequestId
+        )
     }
 
     private fun processMoveFlowResponse(
