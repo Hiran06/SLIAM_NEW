@@ -103,9 +103,9 @@ class AssetAuditServiceImpl(
 //    @Scheduled(cron = "0 0 2 * * *")
     override fun auditAssets(): List<String> {
         val isLockAcquired = auditingLock.tryLock(1, TimeUnit.HOURS)
-        logger.info("Audit asset Job acquired lock: $isLockAcquired")
-        logger.info("Asset Scanned Number of days Configuration: $assetScannedIntheLastNdays")
-        logger.info("Asset Audit Service Use On Ledger Asset Query: $useOnledgerAssetQueryCall")
+        logger.debug("Audit asset Job acquired lock: $isLockAcquired")
+        logger.debug("Asset Scanned Number of days Configuration: $assetScannedIntheLastNdays")
+        logger.debug("Asset Audit Service Use On Ledger Asset Query: $useOnledgerAssetQueryCall")
         if (isLockAcquired) {
             prepareJobPrerequisite()
             try {
@@ -510,7 +510,11 @@ class AssetAuditServiceImpl(
                             LocalDate.now().minusDays(assetScannedIntheLastNdays)
                         )
                     ) {
-                        logger.debug("Asset last scanned on: ${asset.lastScannedTimeStamp} : Before days: $assetScannedIntheLastNdays")
+                        logger.debug(
+                            "Asset last scanned on: {} : Before days: {}",
+                            asset.lastScannedTimeStamp,
+                            assetScannedIntheLastNdays
+                        )
 
                         //Filter SLM Services for Assets under warranty
                         val updatedMapServices = if(warrantyEntitlements.isNotEmpty()){
@@ -558,8 +562,7 @@ class AssetAuditServiceImpl(
                     }
                 }
             }
-            //logger.info("updatedEntitlements:${updatedEntitlements.map { it.serviceNbr }}")
-            logger.info("Current SuggestedEntitlements .. ${asset.suggestedEntitlements}")
+            logger.debug("Current SuggestedEntitlements .. {}", asset.suggestedEntitlements)
             if (updatedEntitlements.isNotEmpty()) {
                if(asset.suggestedEntitlements.isNotEmpty()) suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
                // suggestedEntitlements = constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements)
@@ -568,12 +571,12 @@ class AssetAuditServiceImpl(
             val suggestedServicesToAdd = suggestedEntitlements
                 .filter { it.isactive && it.recommendedAction ==RecommendedEntitlementAction.ADD }
                 .mapNotNull { it.serviceNbr }
-            logger.info("suggestedServicesToAdd:$suggestedServicesToAdd")
+            logger.debug("suggestedServicesToAdd:{}", suggestedServicesToAdd)
 
             val suggestedServicesToRemove = suggestedEntitlements
                 .filter { it.isactive && it.recommendedAction ==RecommendedEntitlementAction.REMOVE }
                 .mapNotNull { it.serviceNbr }
-            logger.info("suggestedServicesToRemove:$suggestedServicesToRemove")
+            logger.debug("suggestedServicesToRemove:{}", suggestedServicesToRemove)
 
             asset = asset.copy(
                 requireContract = false,
@@ -656,14 +659,10 @@ class AssetAuditServiceImpl(
         assetId: String
     ) {
         var asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
-        //val entitlements = asset.entitlements.filter { it.isactive && !it.isdeleted }
-        //logger.info("Processing Warranty Contract: entitlements: $entitlements")
-
         asset = asset.copy(
             requireContract = false,
             updatedBy = SYSTEM_USER,
             updatedAt = LocalDateTime.now(),
-           // entitlements = entitlements.toMutableSet()
         )
 
         assetMap[asset.itemInstance!!] = AssetDataWrapper(
@@ -1100,7 +1099,6 @@ class AssetAuditServiceImpl(
             logger.info("No assets pending")
         } else {
             logger.info("Flushing Assets to Onledger: ${assetMap.size}")
-            //assetService.onLedgerAssetCreateUpdate(assetMap)
             onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap(), true)
             assetMap.clear()
         }
@@ -1117,7 +1115,7 @@ class AssetAuditServiceImpl(
         updatedEntitlements: Set<Entitlement>,
         currentActiveEntitlements: Set<Entitlement>
     ): MutableSet<SuggestedEntitlement> {
-        logger.info("Inside constructSuggestedEntitlements()...")
+        logger.debug("Inside constructSuggestedEntitlements()...")
         val suggestedEntitlements = mutableSetOf<SuggestedEntitlement>()
 
         val currentActiveServiceNbrList = currentActiveEntitlements
@@ -1132,12 +1130,12 @@ class AssetAuditServiceImpl(
 
         // Suggested Entitlements to REMOVE
         val servicesToRemove = currentActiveServiceNbrList - updatedServiceNbrList
-        logger.info("Services to remove: $servicesToRemove")
+        logger.debug("Services to remove: {}", servicesToRemove)
 
         currentActiveEntitlements.filter { it.serviceNbr in servicesToRemove }
             .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE,false) }
 
-        logger.info("Suggested Entitlements: $suggestedEntitlements")
+        logger.debug("Suggested Entitlements: {}", suggestedEntitlements)
         return suggestedEntitlements
     }
     /**
@@ -1147,7 +1145,7 @@ class AssetAuditServiceImpl(
      */
     private fun forceExitAuditQueue() {
         try {
-            logger.info("Force-exiting audit queue: marking all remaining scan_processed=false assets as processed")
+            logger.debug("Force-exiting audit queue: marking all remaining scan_processed=false assets as processed")
             assetRepository.forceExitAuditQueue()
             logger.info("Force-exit audit queue completed successfully")
         } catch (e: Exception) {

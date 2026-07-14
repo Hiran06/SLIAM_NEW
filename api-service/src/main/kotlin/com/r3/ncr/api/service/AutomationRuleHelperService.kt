@@ -105,7 +105,9 @@ class AutomationRuleHelperServiceImpl(
                 suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
             }
             suggestedEntitlementRepository.saveAll(suggestedEntitlements)
-            logger.info("New Consolidated Suggested Entitlements- ${suggestedEntitlements.map { it.serviceNbr + " - " + it.recommendedAction }}")
+            logger.debug(
+                "New Consolidated Suggested Entitlements- {}",
+                suggestedEntitlements.map { it.serviceNbr + " - " + it.recommendedAction })
 
             servicesList.add(
                 EntitlementWrapper(
@@ -152,19 +154,19 @@ class AutomationRuleHelperServiceImpl(
             //RULE 1 - Empty CustomerMap Entitlements
             // All Active entitlements should be proposed to remove except warranty entitlements
             assetClassServiceMapList.isEmpty() -> {
-                logger.info("No Customer Mapping Services found for Asset Class: $assetClass")
+                logger.debug("No Customer Mapping Services found for Asset Class: $assetClass")
                 Pair(mutableListOf(), currentEntitlements.toMutableList())
             }
             //RULE 2 - All CFS Entitlements matches with CustomerMap Entitlements
             currentAssetServiceNbrs.containsAll(assetClassServiceMapList) -> {
-                logger.info("All map services present on the asset")
+                logger.debug("All map services present on the asset")
                 handleCompleteMappedServices(assetClassServiceMapList,
                     currentEntitlements)
             }
 
             else -> {
                 //RULE 3 - Partial CFS Entitlements matches with CustomerMap Entitlements
-                logger.info("Partial or no mapped services found on the asset")
+                logger.debug("Partial or no mapped services found on the asset")
                 handlePartialMappedServices(assetClassServiceMapList,
                     currentEntitlements,
                     currentAssetServiceNbrs,
@@ -224,10 +226,10 @@ class AutomationRuleHelperServiceImpl(
 
         val mappedServices = assetClassServiceMapList.intersect(currentAssetServiceNbrs.toSet())
         val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
-        logger.info("mappedServices -->${mappedServices}")
+        logger.debug("mappedServices -->{}", mappedServices)
         val suggestedEntitlements = if (mappedServices.isNotEmpty()) {
             //RULE 3.1 - Atleast One Customer MAP entitlement
-            logger.info("At least one mapped service present in the asset's services: $mappedServices")
+            logger.debug("At least one mapped service present in the asset's services: {}", mappedServices)
             processMappedServices(assetClassServiceMapList,
                 mappedServices,
                 currentEntitlements,
@@ -236,7 +238,7 @@ class AutomationRuleHelperServiceImpl(
                 assetClass)
         } else {
             //RULE 3.2 - No Customer MAP entitlements matches with CFS entitlements linked to Asset
-            logger.info("None of the expected map services present on the asset")
+            logger.debug("None of the expected map services present on the asset")
             processUnmappedServices(assetClassServiceMapList,
                 currentEntitlements,
                 warrantyEntitlements,
@@ -287,7 +289,7 @@ class AutomationRuleHelperServiceImpl(
         if (entitlements.isNotEmpty()) {
             suggestedEntitlements.first.addAll(entitlements)
         } else {
-            logger.info("No alternative contracts found for remaining services")
+            logger.debug("No alternative contracts found for remaining services")
             asset.noAvailableContract = true
         }
 
@@ -334,9 +336,9 @@ class AutomationRuleHelperServiceImpl(
             assetClass)
 
         val entitlements = result.first
-        logger.info("Alternate Contracts linked entitlements ....${entitlements}")
+        logger.debug("Alternate Contracts linked entitlements ....{}", entitlements)
         val noAvailableContract = assetClassServiceMapList.size != result.first.size
-        logger.info("processUnmappedServices - noAvailableContract $noAvailableContract")
+        logger.debug("processUnmappedServices - noAvailableContract $noAvailableContract")
         //asset.noAvailableContract = noAvailableContract
         if (entitlements.isNotEmpty()) {
             suggestedEntitlements.first.addAll(entitlements)

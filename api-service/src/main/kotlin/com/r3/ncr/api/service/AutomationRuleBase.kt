@@ -94,13 +94,13 @@ open class AutomationRuleBase(
         customerNbr: String,
         assetClass: String
     ): Pair<MutableSet<Entitlement>, MutableSet<String>> {
-        logger.info("Processing alternative contracts for asset: ${asset.id} and customerNbr: $customerNbr")
+        logger.debug("Processing alternative contracts for asset: ${asset.id} and customerNbr: $customerNbr")
 
         val entitlements = mutableSetOf<Entitlement>()
         val contractIds = mutableSetOf<String>()
 
         assetClassServiceMapList.forEach { serviceNbr ->
-            logger.info("Evaluating service number $serviceNbr for asset class $assetClass")
+            logger.debug("Evaluating service number $serviceNbr for asset class $assetClass")
 
             val contracts = findAlternativeContracts(asset.id!!,
                 customerNbr,
@@ -111,7 +111,7 @@ open class AutomationRuleBase(
             if(potentialContract!=null){
                 contractIds.add(potentialContract.id)
                 val identifier = "${potentialContract.contractNumber}-${potentialContract.contractModifier}"
-                logger.info("Contract Identifier: $identifier")
+                logger.debug("Contract Identifier: $identifier")
                 val pContract = contractRepository.getReferenceById(potentialContract.id)
                 entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = asset, autoUpdate = true, contractId = pContract))
             }else{
@@ -215,11 +215,11 @@ open class AutomationRuleBase(
         warrantyEntitlements: List<Entitlement>,
         assetClassServiceMapList: List<String>
     ) {
-        logger.info("Sync Asset Entitlements & Contract by Asset Class:(ProductId, SerialNbr): (${asset.productId}, ${asset.serialNbr})")
-        logger.info("Active Entitlements: ${currentEntitlements.map { it.serviceNbr }}")
-        logger.info("Active Warranty Entitlements: ${warrantyEntitlements.map { it.serviceNbr }}")
-        logger.info("Current Customer map services: $assetClassServiceMapList")
-        logger.info("Current CFS services: ${currentEntitlements.map { it.serviceNbr }}")
+        logger.debug("Sync Asset Entitlements & Contract by Asset Class:(ProductId, SerialNbr): (${asset.productId}, ${asset.serialNbr})")
+        logger.debug("Active Entitlements: {}", currentEntitlements.map { it.serviceNbr })
+        logger.debug("Active Warranty Entitlements: {}", warrantyEntitlements.map { it.serviceNbr })
+        logger.debug("Current Customer map services: {}", assetClassServiceMapList)
+        logger.debug("Current CFS services: {}", currentEntitlements.map { it.serviceNbr })
     }
 
 
@@ -274,7 +274,7 @@ open class AutomationRuleBase(
         asset: Asset,
         assetId: String
     ): MutableSet<SuggestedEntitlement> {
-        logger.info("Inside constructSuggestedEntitlements()...")
+        logger.debug("Inside constructSuggestedEntitlements()...")
         // Deriving Active Service Nbr lists
         val currentActiveServiceNbrList = currentActiveEntitlements
             .filter { it.isactive }
@@ -289,17 +289,19 @@ open class AutomationRuleBase(
 
         // Suggested Entitlements to ADD
         addSuggestedEntitlementsToAdd(updatedEntitlements, currentActiveServiceNbrList, suggestedEntitlements)
-        logger.info("Suggested Entitlements to Add : $suggestedEntitlements")
+        logger.debug("Suggested Entitlements to Add : {}", suggestedEntitlements)
 
         // Suggested Entitlements to REMOVE
         val servicesToRemove = currentActiveServiceNbrList - updatedServiceNbrList
-        logger.info("Services to remove: $servicesToRemove")
+        logger.debug("Services to remove: {}", servicesToRemove)
         addSuggestedEntitlementsToRemove(currentActiveEntitlements, servicesToRemove, suggestedEntitlements)
 
         // Add Suggestions for Auto-moved Asset
         //addSuggestedEntitlementForAutoMoved(asset.autoMoved, suggestedEntitlements, assetClassServiceMapList, asset.entitlements.toList(), warrantyEntitlements)
-        
-        logger.info("Suggested Entitlements excluding NAC Services: ${suggestedEntitlements.mapNotNull { it.serviceNbr }}}")
+
+        logger.debug(
+            "Suggested Entitlements excluding NAC Services: {}}",
+            suggestedEntitlements.mapNotNull { it.serviceNbr })
 
         //Derive NAC Customer MAP services & add to suggested Entitlements
         val nacServicesToBeAdded = deriveNACServicesForAssetClass(
@@ -310,9 +312,11 @@ open class AutomationRuleBase(
             warrantyEntitlements,
             assetId
         )
-        logger.info("NAC Services to add: ${nacServicesToBeAdded.mapNotNull { it.serviceNbr }}")
+        logger.debug("NAC Services to add: {}", nacServicesToBeAdded.mapNotNull { it.serviceNbr })
         nacServicesToBeAdded.mapTo(suggestedEntitlements){ it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD,true) }
-        logger.info("Suggested Entitlements including NAC Services:  ${suggestedEntitlements.mapNotNull { it.serviceNbr }}}")
+        logger.debug(
+            "Suggested Entitlements including NAC Services:  {}}",
+            suggestedEntitlements.mapNotNull { it.serviceNbr })
 
         return suggestedEntitlements
     }
@@ -326,25 +330,6 @@ open class AutomationRuleBase(
      * @param excludeServices
      * @return
      */
-   /* protected fun deriveNACServicesForAssetClass(
-        assetClass: String,
-        productId: String,
-        customerNbr: String,
-        existingActiveEntitlements: MutableSet<Entitlement>,
-        slmServices: MutableList<String>
-    ): List<String> {
-        val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr) ?: return emptyList()
-        val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
-
-        // Try to get services for the specific assetClass and productId combination
-        val mappedServices = allServicesFromCMAP[assetClass + "_" + productId]?.map { it.serviceNbr }
-            ?: allServicesFromCMAP[assetClass]?.map { it.serviceNbr }
-            ?: emptyList()
-
-        // Exclude CFS + SLM services
-        return mappedServices - servicesToBeExcluded.toSet()
-    }*/
-
     private fun deriveNACServicesForAssetClass(
         assetClass: String,
         productId: String,
@@ -353,22 +338,22 @@ open class AutomationRuleBase(
         warrantyEntitlements: List<Entitlement>,
         assetId: String
     ): MutableSet<Entitlement> {
-        logger.info("Inside deriveNACServicesForAssetClass ")
+        logger.debug("Inside deriveNACServicesForAssetClass ")
         val slmServices = if (warrantyEntitlements.isNotEmpty()) fetchSLMServices() else emptyList()
-        logger.info("new slmServices -->$slmServices")
+        logger.debug("new slmServices -->{}", slmServices)
         val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr) ?: return mutableSetOf()
         val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
-        logger.info("servicesToBeExcluded ..$servicesToBeExcluded")
+        logger.debug("servicesToBeExcluded ..{}", servicesToBeExcluded)
 
         // Try to get services for the specific assetClass and productId combination
         val mappedServices = allServicesFromCMAP[assetClass + "_" + productId]?.map { it.serviceNbr }
             ?: allServicesFromCMAP[assetClass]?.map { it.serviceNbr }
             ?: emptyList()
-        logger.info("mappedServices ..$mappedServices")
+        logger.debug("mappedServices ..{}", mappedServices)
 
         // Exclude CFS + SLM services
         val nacCMAPServicesToBeAdded = mappedServices - servicesToBeExcluded.toSet()
-        logger.info("nacCMAPServicesToBeAdded ..$nacCMAPServicesToBeAdded")
+        logger.debug("nacCMAPServicesToBeAdded ..{}", nacCMAPServicesToBeAdded)
         return nacCMAPServicesToBeAdded.mapTo(mutableSetOf()) { serviceNbr ->
             Entitlement(
                 serviceNbr = serviceNbr,
