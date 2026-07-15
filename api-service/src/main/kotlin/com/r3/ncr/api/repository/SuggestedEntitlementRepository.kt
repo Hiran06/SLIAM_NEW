@@ -14,33 +14,9 @@ interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, S
 
     @Modifying
     @Transactional
-    @Query("update SuggestedEntitlement set isactive = false where assetId = :assetId")
+    @Query("delete from SuggestedEntitlement where assetId = :assetId and isactive = true")
     fun deleteAssetSuggestedEntitlements(assetId: String)
 
-    @Modifying
-    @Transactional
-    @Query(
-        """
-        update SuggestedEntitlement
-        set isactive = false,
-            updatedByFileId = :updatedByFileId,
-            updatedAt = CURRENT_TIMESTAMP
-        where isactive = true
-          and assetId in (:assetIds)
-        """
-    )
-    fun deactivateActiveSuggestedEntitlementsByAssetIds(assetIds: Set<String>, updatedByFileId: String)
-
-    @Modifying
-    @Transactional
-    @Query(
-        """
-        delete from SuggestedEntitlement
-        where isactive = false
-          and updatedByFileId = :updatedByFileId
-        """
-    )
-    fun hardDeleteInactiveSuggestedEntitlementsByUpdatedByFileId(updatedByFileId: String): Int
 
 
     @Query("select e from SuggestedEntitlement e where e.assetId =:assetId and e.isactive = true")

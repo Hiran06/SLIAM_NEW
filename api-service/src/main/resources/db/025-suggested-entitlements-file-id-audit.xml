@@ -4,10 +4,7 @@
 
     <changeSet author="HH" id="suggested_entitlements_file_id_audit_v1">
         <addColumn tableName="SUGGESTED_ENTITLEMENTS">
-            <column name="INSERTED_BY_FILEID" type="VARCHAR2(255)">
-                <constraints nullable="true"/>
-            </column>
-            <column name="UPDATED_BY_FILEID" type="VARCHAR2(255)">
+            <column name="FILE_ID" type="VARCHAR2(255)">
                 <constraints nullable="true"/>
             </column>
         </addColumn>

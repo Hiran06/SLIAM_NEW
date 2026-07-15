@@ -14,6 +14,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 
 interface AutomationRuleHelperService {
@@ -48,6 +49,7 @@ class AutomationRuleHelperServiceImpl(
 
     @Value("\${asset_scanned_in_the_last_number_of_days:60}")
     private val assetScannedIntheLastNdays: Long = 60
+
 
     override fun prepareAssetByAssetClassServicesAndContract(
         assetId: String,
@@ -95,14 +97,14 @@ class AutomationRuleHelperServiceImpl(
             warrantyEntitlements
         )
 
-        val existing = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
-        if(hasSuggestionsUpdated(existing, suggestedEntitlements)) {
+        val existingSuggestions = asset.suggestedEntitlements.toList()
+        if(hasSuggestionsUpdated(existingSuggestions, suggestedEntitlements)) {
             assetRepository.save(asset)
 
-            //Delete old suggested entitlements (iactive=false)
-            /*if (existing.isNotEmpty()) {
+            // delete previous active rows, then insert refreshed rows.
+            if (asset.suggestedEntitlements.isNotEmpty()) {
                 suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
-            }*/
+            }
             suggestedEntitlementRepository.saveAll(
                 suggestedEntitlements.map { it.copy(insertedByFileId = auditLogId) }
             )

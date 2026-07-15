@@ -76,9 +76,6 @@ class AssetAuditServiceImpl(
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
     private val automationRuleHelperService: AutomationRuleHelperService
 ) : AssetAuditService {
-    companion object {
-        private const val SUGGESTED_ENTITLEMENTS_UPDATE_CHUNK_SIZE = 5000
-    }
 
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
     private var auditingLock: ReentrantLock = ReentrantLock()
@@ -107,7 +104,6 @@ class AssetAuditServiceImpl(
 //    @Scheduled(cron = "0 0 2 * * *")
     override fun auditAssets(): List<String> {
         val isLockAcquired = auditingLock.tryLock(1, TimeUnit.HOURS)
-        var auditLogId: String? = null
         logger.debug("Audit asset Job acquired lock: $isLockAcquired")
         logger.debug("Asset Scanned Number of days Configuration: $assetScannedIntheLastNdays")
         logger.debug("Asset Audit Service Use On Ledger Asset Query: $useOnledgerAssetQueryCall")
@@ -119,7 +115,7 @@ class AssetAuditServiceImpl(
                 scanProcessPendingAssetIds.addAll(assetRepository.listAssetsPendingScanProcess())
                 logger.debug ("Assets With Scan Process flag: $scanProcessPendingAssetIds")
                 if (scanProcessPendingAssetIds.isNotEmpty()) {
-                    auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size, 0)
+                    val auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size, 0)
                     executeAssetsAutomationRule(scanProcessPendingAssetIds.toList(), auditLogId, startTimeStamp)
                     val durationTook = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                     logger.info("Job completed. took $durationTook ms")
@@ -129,7 +125,6 @@ class AssetAuditServiceImpl(
             } catch (e: Exception) {
                 logger.error("Error while auditing assets", e)
             } finally {
-                hardDeleteInitiallyInactiveSuggestedEntitlements(auditLogId)
                 forceExitAuditQueue()
                 auditingLock.unlock()
                 cachingService.purgeAllCache()
@@ -152,7 +147,6 @@ class AssetAuditServiceImpl(
         logger.info("Asset processing by Automation Rule initiated. Asset count: ${assetIds.size}")
         customerServicesMap.clear()
         try {
-            deactivateSuggestedEntitlementsForAssets(assetIds, auditLogId)
             assetIds.forEachIndexed { i, assetId ->
                 try {
                     auditAsset(assetId, auditLogId)
@@ -189,30 +183,6 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun hardDeleteInitiallyInactiveSuggestedEntitlements(auditLogId: String?) {
-        if (auditLogId.isNullOrBlank()) {
-            return
-        }
-        val deletedCount = suggestedEntitlementRepository
-            .hardDeleteInactiveSuggestedEntitlementsByUpdatedByFileId(auditLogId)
-        logger.info(
-            "Hard deleted inactive suggested entitlements. auditLogId: {}, deletedCount: {}",
-            auditLogId,
-            deletedCount
-        )
-    }
-
-    private fun deactivateSuggestedEntitlementsForAssets(assetIds: List<String>, auditLogId: String) {
-        if (assetIds.isEmpty()) {
-            return
-        }
-        assetIds.toSet().chunked(SUGGESTED_ENTITLEMENTS_UPDATE_CHUNK_SIZE).forEach { chunk ->
-            suggestedEntitlementRepository.deactivateActiveSuggestedEntitlementsByAssetIds(
-                assetIds = chunk.toSet(),
-                updatedByFileId = auditLogId
-            )
-        }
-    }
 
     private fun processOnLedgerAssetAndContractUpdate(forceContractFlow: Boolean = false) {
         try {
