@@ -3,10 +3,8 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.toServiceData
 import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.ContractAssets
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.SuggestedEntitlement
-import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
@@ -22,7 +20,8 @@ interface AutomationRuleHelperService {
     fun prepareAssetByAssetClassServicesAndContract(
         assetId: String,
         contracts: List<ContractDto>,
-        servicesList: MutableList<EntitlementWrapper>
+        servicesList: MutableList<EntitlementWrapper>,
+        auditLogId: String
     )
 }
 
@@ -32,7 +31,6 @@ class AutomationRuleHelperServiceImpl(
     private val cachingService: CachingService,
     private val serviceTypeRepository: ServiceTypeRepository,
     private val contractService: ContractService,
-    private val contractAssetsRepository: ContractAssetsRepository,
     private val contractRepository: ContractRepository,
     private val entitlementRepository: EntitlementRepository,
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository
@@ -54,9 +52,10 @@ class AutomationRuleHelperServiceImpl(
     override fun prepareAssetByAssetClassServicesAndContract(
         assetId: String,
         contracts: List<ContractDto>,
-        servicesList: MutableList<EntitlementWrapper>
+        servicesList: MutableList<EntitlementWrapper>,
+        auditLogId: String
     ) {
-        var asset = fetchAsset(assetId)
+        val asset = fetchAsset(assetId)
         val currentActiveEntitlements = entitlementRepository.findServicesByAssetId(assetId)
 
         // Skip Asset if there are not active entitlements and asset not scanned
@@ -101,10 +100,12 @@ class AutomationRuleHelperServiceImpl(
             assetRepository.save(asset)
 
             //Delete old suggested entitlements (iactive=false)
-            if (asset.suggestedEntitlements.isNotEmpty()) {
+            /*if (existing.isNotEmpty()) {
                 suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
-            }
-            suggestedEntitlementRepository.saveAll(suggestedEntitlements)
+            }*/
+            suggestedEntitlementRepository.saveAll(
+                suggestedEntitlements.map { it.copy(insertedByFileId = auditLogId) }
+            )
             logger.debug(
                 "New Consolidated Suggested Entitlements- {}",
                 suggestedEntitlements.map { it.serviceNbr + " - " + it.recommendedAction })
@@ -359,3 +360,5 @@ class AutomationRuleHelperServiceImpl(
             .minusDays(assetScannedIntheLastNdays))
     }
 }
+
+

@@ -76,6 +76,10 @@ class AssetAuditServiceImpl(
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
     private val automationRuleHelperService: AutomationRuleHelperService
 ) : AssetAuditService {
+    companion object {
+        private const val SUGGESTED_ENTITLEMENTS_UPDATE_CHUNK_SIZE = 5000
+    }
+
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
     private var auditingLock: ReentrantLock = ReentrantLock()
     private var isResetRequested = false
@@ -103,6 +107,7 @@ class AssetAuditServiceImpl(
 //    @Scheduled(cron = "0 0 2 * * *")
     override fun auditAssets(): List<String> {
         val isLockAcquired = auditingLock.tryLock(1, TimeUnit.HOURS)
+        var auditLogId: String? = null
         logger.debug("Audit asset Job acquired lock: $isLockAcquired")
         logger.debug("Asset Scanned Number of days Configuration: $assetScannedIntheLastNdays")
         logger.debug("Asset Audit Service Use On Ledger Asset Query: $useOnledgerAssetQueryCall")
@@ -114,7 +119,7 @@ class AssetAuditServiceImpl(
                 scanProcessPendingAssetIds.addAll(assetRepository.listAssetsPendingScanProcess())
                 logger.debug ("Assets With Scan Process flag: $scanProcessPendingAssetIds")
                 if (scanProcessPendingAssetIds.isNotEmpty()) {
-                    val auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size, 0)
+                    auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size, 0)
                     executeAssetsAutomationRule(scanProcessPendingAssetIds.toList(), auditLogId, startTimeStamp)
                     val durationTook = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                     logger.info("Job completed. took $durationTook ms")
@@ -124,6 +129,7 @@ class AssetAuditServiceImpl(
             } catch (e: Exception) {
                 logger.error("Error while auditing assets", e)
             } finally {
+                hardDeleteInitiallyInactiveSuggestedEntitlements(auditLogId)
                 forceExitAuditQueue()
                 auditingLock.unlock()
                 cachingService.purgeAllCache()
@@ -146,9 +152,10 @@ class AssetAuditServiceImpl(
         logger.info("Asset processing by Automation Rule initiated. Asset count: ${assetIds.size}")
         customerServicesMap.clear()
         try {
+            deactivateSuggestedEntitlementsForAssets(assetIds, auditLogId)
             assetIds.forEachIndexed { i, assetId ->
                 try {
-                    auditAsset(assetId)
+                    auditAsset(assetId, auditLogId)
                     if(isResetRequested){
                         return
                     }
@@ -182,6 +189,31 @@ class AssetAuditServiceImpl(
         }
     }
 
+    private fun hardDeleteInitiallyInactiveSuggestedEntitlements(auditLogId: String?) {
+        if (auditLogId.isNullOrBlank()) {
+            return
+        }
+        val deletedCount = suggestedEntitlementRepository
+            .hardDeleteInactiveSuggestedEntitlementsByUpdatedByFileId(auditLogId)
+        logger.info(
+            "Hard deleted inactive suggested entitlements. auditLogId: {}, deletedCount: {}",
+            auditLogId,
+            deletedCount
+        )
+    }
+
+    private fun deactivateSuggestedEntitlementsForAssets(assetIds: List<String>, auditLogId: String) {
+        if (assetIds.isEmpty()) {
+            return
+        }
+        assetIds.toSet().chunked(SUGGESTED_ENTITLEMENTS_UPDATE_CHUNK_SIZE).forEach { chunk ->
+            suggestedEntitlementRepository.deactivateActiveSuggestedEntitlementsByAssetIds(
+                assetIds = chunk.toSet(),
+                updatedByFileId = auditLogId
+            )
+        }
+    }
+
     private fun processOnLedgerAssetAndContractUpdate(forceContractFlow: Boolean = false) {
         try {
 
@@ -196,7 +228,7 @@ class AssetAuditServiceImpl(
         System.gc()
     }
 
-    private fun auditAsset(assetId: String): String {
+    private fun auditAsset(assetId: String, auditLogId: String): String {
         try {
             logger.debug("Asset Auditing started. Asset Id: $assetId")
             val startTimeStamp = LocalDateTime.now()
@@ -219,7 +251,7 @@ class AssetAuditServiceImpl(
             }
 
             if (servicesExist!!) {
-                executeRule(asset, activeContracts, AssetServiceStatus.ACTIVE)
+                executeRule(asset, activeContracts, AssetServiceStatus.ACTIVE, auditLogId)
             }
 
             val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
@@ -240,61 +272,6 @@ class AssetAuditServiceImpl(
             contractMap[contractNbrModifier] ?: contractService.getContractByIdForAudit(activeContract)
     }
 
-    /*private fun lookUpAndAssignActiveContract(asset: AssetDto) {
-        val assetId = asset.id!!
-        logger.debug("No direct Active Contract AssetId: $assetId Trying to find any Active contract by AssetClass")
-        val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
-        var contractAssets = contractAssetsRepository.findContractByAssetClassAndStatus(
-            assetClass, asset.customer!!.id!!, ContractStatus.ACTIVE
-        ).firstOrNull()
-
-        // If No Contract exist for the asset class, then Find Any of the Active Contract available to this Customer
-        if (contractAssets == null) {
-            contractAssets = contractAssetsRepository.findFirstByCustomerIdAndStatus(
-                asset.customer.id!!, ContractStatus.ACTIVE
-            ).firstOrNull()
-        }
-
-        /** If Contract is not directly associated to Asset and from same asset Class
-        and then add Asset to this Contract **/
-        if (contractAssets != null) {
-            val otherActiveContractId = contractAssets.contractId!!
-            prepareAssetByAssetClassServicesAndContract(
-                assetId, otherActiveContractId
-            )
-
-            /** Going to Add this Asset(without contract) to the existing Active Contract discovered
-             * either from Same Asset Class or Any of the Active Contract available to this Customer
-             **/
-            val tmpContract = contractRepository.getOne(otherActiveContractId)
-            val contractNbrModifier = tmpContract.contractNbr + "-" + tmpContract.contractModifier
-            val otherActiveContract =
-                contractMap[contractNbrModifier] ?: contractService.getContractById(otherActiveContractId)
-
-            val updatedAssetList = otherActiveContract.assets + listOf(
-                AssetDto(
-                    id = assetId,
-                    contracts = listOf(otherActiveContract),
-                    itemInstance = asset.itemInstance,
-                    assetServiceStatus = AssetServiceStatus.ACTIVE,
-                    startDate = LocalDate.now(),
-                    endDate = LocalDate.now().plusYears(1)
-                )
-            )
-            contractMap[contractNbrModifier] = otherActiveContract.copy(assets = updatedAssetList, assetUpdated = true)
-        } else {
-            val tAsset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
-            assetMap[tAsset.itemInstance!!] = AssetDataWrapper(
-                asset = tAsset.copy(
-                    requireContract = false,
-                    updatedBy = SYSTEM_USER,
-                    updatedAt = LocalDateTime.now()
-                ), isServiceUpdate = true, isContractUpdate = true
-            )
-            markAssetForNewContractRequirement(assetId)
-        }
-    }
-*/
     private fun markAssetForNewContractRequirement(assetId: String) {
         val asset = assetRepository.findById(assetId).get()
         val assetWrapper = assetMap[asset.itemInstance]
@@ -311,9 +288,14 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun executeRule(asset: AssetDto, contracts: List<ContractDto>, assetServiceStatus: AssetServiceStatus) {
+    private fun executeRule(
+        asset: AssetDto,
+        contracts: List<ContractDto>,
+        assetServiceStatus: AssetServiceStatus,
+        auditLogId: String
+    ) {
         when (assetServiceStatus) {
-            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(asset, contracts)
+            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(asset, contracts, auditLogId)
             AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(asset, contracts)
             AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(asset, contracts)
             else -> {
@@ -322,9 +304,9 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun executeActiveStatusRule(asset: AssetDto, contracts: List<ContractDto>) {
+    private fun executeActiveStatusRule(asset: AssetDto, contracts: List<ContractDto>, auditLogId: String) {
        automationRuleHelperService.prepareAssetByAssetClassServicesAndContract(
-            asset.id!!, contracts, servicesList
+            asset.id!!, contracts, servicesList, auditLogId
         )
         logger.debug("Automation executed")
     }

@@ -182,7 +182,7 @@ data class Asset(
     @Transient
     val suggestedServicesToRemove: List<String>? =null,
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "ASSET_ID")
     @Where(clause = "is_active = 'true'")
     val suggestedEntitlements: MutableSet<SuggestedEntitlement> = mutableSetOf()

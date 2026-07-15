@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
-import java.util.*
 
 @Repository
 interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, String?>, JpaSpecificationExecutor<SuggestedEntitlement> {
@@ -17,6 +16,31 @@ interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, S
     @Transactional
     @Query("update SuggestedEntitlement set isactive = false where assetId = :assetId")
     fun deleteAssetSuggestedEntitlements(assetId: String)
+
+    @Modifying
+    @Transactional
+    @Query(
+        """
+        update SuggestedEntitlement
+        set isactive = false,
+            updatedByFileId = :updatedByFileId,
+            updatedAt = CURRENT_TIMESTAMP
+        where isactive = true
+          and assetId in (:assetIds)
+        """
+    )
+    fun deactivateActiveSuggestedEntitlementsByAssetIds(assetIds: Set<String>, updatedByFileId: String)
+
+    @Modifying
+    @Transactional
+    @Query(
+        """
+        delete from SuggestedEntitlement
+        where isactive = false
+          and updatedByFileId = :updatedByFileId
+        """
+    )
+    fun hardDeleteInactiveSuggestedEntitlementsByUpdatedByFileId(updatedByFileId: String): Int
 
 
     @Query("select e from SuggestedEntitlement e where e.assetId =:assetId and e.isactive = true")
@@ -34,3 +58,4 @@ interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, S
     @Query("select e from SuggestedEntitlement e where e.serviceNbr in (:serviceNbrs) and recommendedAction = 'ADD' and e.isactive = true")
     fun findAssetWithAddSuggestion(serviceNbrs: Set<String>): List<SuggestedEntitlement>
 }
+

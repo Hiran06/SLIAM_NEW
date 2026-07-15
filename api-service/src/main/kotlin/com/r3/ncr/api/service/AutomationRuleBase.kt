@@ -172,22 +172,22 @@ open class AutomationRuleBase(
             return contracts.first()
         }
 
-        logger.debug("Multiple contracts found (${contracts.size}): $contracts")
+        logger.debug("Multiple contracts found ({}): {}", contracts.size, contracts)
 
-        val maxAssets = contracts.map { it.assetCount }.max()
+        val maxAssets = contracts.maxOfOrNull { it.assetCount }
         logger.debug("Maximum Number of Assets found in the Contracts: $maxAssets")
 
         val contractsWithMaxAssets = contracts.filter { it.assetCount == maxAssets }
         if (contractsWithMaxAssets.size == 1) {
-            logger.debug("Selected contract with maximum assets: ${contractsWithMaxAssets.first()}")
+            logger.debug("Selected contract with maximum assets: {}", contractsWithMaxAssets.first())
             return contractsWithMaxAssets.first()
         }
 
         val highestContractNumber =
-            contractsWithMaxAssets.map { it.contractNumber.toInt() }.max().toString()
+            contractsWithMaxAssets.maxOfOrNull { it.contractNumber.toInt() }.toString()
         val contractsWithHighestNumber = contractsWithMaxAssets.filter { it.contractNumber == highestContractNumber }
         if (contractsWithHighestNumber.size == 1) {
-            logger.debug("Selected contract with the highest number: ${contractsWithHighestNumber.first()}")
+            logger.debug("Selected contract with the highest number: {}", contractsWithHighestNumber.first())
             return contractsWithHighestNumber.first()
         }
 
@@ -201,7 +201,7 @@ open class AutomationRuleBase(
                 it.copy(modifierValue = it.contractModifier.substring(1).toInt())
             }
             val chosenOne = contractsWithModifiers.maxBy { it.modifierValue!! }
-            logger.debug("Chosen Contract based on Contract Modifier: $chosenOne")
+            logger.debug("Chosen Contract based on Contract Modifier: {}", chosenOne)
             chosenOne
         } catch (e: Exception) {
             logger.error("Error processing contract modifier: ${e.message}")
