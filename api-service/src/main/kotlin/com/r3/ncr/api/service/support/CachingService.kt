@@ -214,20 +214,20 @@ class CachingServiceImpl(
     }
 
     private fun evictAllCaches() {
-        logger.info("Before evicting all Spring Caches..")
+        logger.debug("Before evicting all Spring Caches..")
         cacheManager.cacheNames.forEach(Consumer<String> { cacheName: String? ->
-            logger.info("cacheName -->$cacheName")
+            logger.debug("cacheName -->$cacheName")
             cacheManager.getCache(cacheName)?.clear()
         })
         customerCacheManager.cacheNames.forEach(Consumer<String> { cacheName: String? ->
-            logger.info("customerCache Names -->$cacheName")
+            logger.debug("customerCache Names -->$cacheName")
             customerCacheManager.getCache(cacheName)?.clear()
         })
         siteCacheManager.cacheNames.forEach(Consumer<String> { cacheName: String? ->
-            logger.info("siteCacheManager Cache Names -->$cacheName")
+            logger.debug("siteCacheManager Cache Names -->$cacheName")
             siteCacheManager.getCache(cacheName)?.clear()
         })
-        logger.info("Successfully evicted all Spring Caches..")
+        logger.debug("Successfully evicted all Spring Caches..")
     }
 }
 

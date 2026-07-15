@@ -66,7 +66,7 @@ open class EntitlementServiceImpl (
 
     override fun onLedgerEntitlementCreateUpdate(entitlements: List<Entitlement>) {
         try {
-            logger.info("Inside onLedgerEntitlementCreateUpdate()")
+            logger.debug("Inside onLedgerEntitlementCreateUpdate()")
             val startTimeStamp = LocalDateTime.now()
 
             val serviceDataList = entitlements.map { it.toServiceData() }
@@ -77,7 +77,7 @@ open class EntitlementServiceImpl (
                 )
 
             val flowResult = flow.returnValue.get()
-            logger.info("onLedgerEntitlementCreateUpdate Flow Completed")
+            logger.debug("onLedgerEntitlementCreateUpdate Flow Completed")
 
             val serviceResponseList = flowResult.result
             if (!serviceResponseList.isNullOrEmpty()) {
@@ -97,7 +97,7 @@ open class EntitlementServiceImpl (
 
     override fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>) {
         try {
-            logger.info("Inside onLedgerEntitlementSuggestionCreateUpdate()")
+            logger.debug("Inside onLedgerEntitlementSuggestionCreateUpdate()")
             val startTimeStamp = LocalDateTime.now()
 
             val flow: FlowHandle<FlowResult<List<ServiceIdentifier>>> =
