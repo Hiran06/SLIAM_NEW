@@ -8,7 +8,7 @@ export interface ReleaseNote {
 
 export const releaseNotes: ReleaseNote[] = [
   {
-    releaseDate: '07/20/2026',
+    releaseDate: '07/14/2026',
     updates: (
       <ul className=" list-disc py-2 px-4 space-y-2 [&>li>span]:font-semibold [&>li>span]:pr-1 ">
         <li>Enhanced application performance</li>
