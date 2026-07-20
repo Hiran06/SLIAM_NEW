@@ -121,6 +121,7 @@ class AssetAuditServiceImpl(
             } catch (e: Exception) {
                 logger.error("Error while auditing assets", e)
             } finally {
+                forceExitAuditQueue()
                 auditingLock.unlock()
                 cachingService.purgeAllCache()
                 logger.info("Audit asset Job released the acquired lock. IsLocked: " + auditingLock.isLocked)
@@ -1190,6 +1191,21 @@ class AssetAuditServiceImpl(
         logger.info("Suggested Entitlements: $suggestedEntitlements")
         return suggestedEntitlements
     }
+    /**
+     * Force-exits all assets still remaining in the audit queue after the job completes.
+     * Updates scan_processed=true and stamps a remark so any stuck assets don't re-enter
+     * the next job run unnecessarily.
+     */
+    private fun forceExitAuditQueue() {
+        try {
+            logger.info("Force-exiting audit queue: marking all remaining scan_processed=false assets as processed")
+            assetRepository.forceExitAuditQueue()
+            logger.info("Force-exit audit queue completed successfully")
+        } catch (e: Exception) {
+            logger.error("Failed to force-exit audit queue", e)
+        }
+    }
+
 }
 data class PotentialContract(
     val contractNumber: String,

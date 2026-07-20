@@ -71,7 +71,9 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
             .headers { it.frameOptions { frame -> frame.sameOrigin() } }
             .authorizeHttpRequests { authorize -> authorize
                 // Public endpoints
-                .requestMatchers("/login", "/refreshAccessToken", "/logout", "/h2-console/**", "/actuator/**", "/userinfo","/token-exchange","/api/authorities").permitAll()
+                .requestMatchers("/login", "/refreshAccessToken", "/logout", "/userinfo","/token-exchange","/api/authorities").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/metrics", "/actuator/metrics/**").permitAll()
+                .requestMatchers("/actuator/**").denyAll()
 
                 // Protected endpoints
                 .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName,

@@ -1,0 +1,18 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="HH" id="024-suggested-entitlements-asset-id-is-active-idx" runInTransaction="false">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <indexExists indexName="suggested_entitlements_asset_id_is_active_idx" tableName="suggested_entitlements"/>
+            </not>
+        </preConditions>
+        <sql>
+            CREATE INDEX CONCURRENTLY IF NOT EXISTS suggested_entitlements_asset_id_is_active_idx
+            ON suggested_entitlements (asset_id, is_active);
+        </sql>
+    </changeSet>
+</databaseChangeLog>
+
+

@@ -408,7 +408,7 @@ open class AssetServiceImpl(
      * @param isScanned
      */
     override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
-        logger.info("Inside onLedgerAssetCreateUpdate()...isScanned=$isScanned")
+        logger.debug("Inside onLedgerAssetCreateUpdate()...isScanned=$isScanned")
         val startTimeStamp = LocalDateTime.now()
 
         val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
@@ -465,12 +465,12 @@ open class AssetServiceImpl(
 
             when (response.status?.code) {
                 StatusCode.SUCCESS.code -> {
-                    logger.info("Flow successful for Asset ItemInstanceNbr: ${response.itemInstanceNbr}")
+                    logger.debug("Flow successful for Asset ItemInstanceNbr: ${response.itemInstanceNbr}")
                     asset?.let { updatedOffLedgerAssets.add(prepareOffLedgerAsset(response, it, isScanned)) }
                 }
 
                 StatusCode.NOTHING_TO_UPDATE.code -> {
-                    logger.info("Flow aborted: ${flowResult.msg}")
+                    logger.debug("Flow aborted: ${flowResult.msg}")
                     asset?.let { updatedOffLedgerAssets.add(prepareOffLedgerAsset(response, it, isScanned)) }
                 }
 
