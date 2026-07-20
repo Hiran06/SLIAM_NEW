@@ -13,12 +13,15 @@ import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component
 import java.util.*
 import java.util.stream.StreamSupport
+import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.service.AssetAuditService
 
 
 @Component
 class ApplicationStartupEventListener(
     private val fileUploadLogRepository: FileUploadLogRepository,
-    private val publisher: EventPublisher
+    private val publisher: EventPublisher,
+    private val assetAuditService: AssetAuditService
 ) : ApplicationListener<ContextRefreshedEvent> {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -60,10 +63,25 @@ class ApplicationStartupEventListener(
 
         val inProgressFileLogs = fileUploadLogRepository.findByProgressStatus(FileUploadStatus.InProgress)
         if (inProgressFileLogs.isNotEmpty()) {
+
+            // Check if any auto_rule_job was in progress
+            val autoRuleJobs = inProgressFileLogs.filter { it.fileType == FileType.auto_rule_job }
+
             fileUploadLogRepository.updateProgressStatusByLogIds(
                 inProgressFileLogs.map { it.id!! },
                 FileUploadStatus.Aborted
             )
+
+            // Retrigger audit assets flow for auto_rule_job
+            if (autoRuleJobs.isNotEmpty()) {
+                logger.info("Found ${autoRuleJobs.size} auto_rule_job(s) that were in progress. Retriggering audit assets flow...")
+                try {
+                    assetAuditService.auditAssets()
+                    logger.info("Successfully retriggered audit assets flow")
+                } catch (e: Exception) {
+                    logger.error("Failed to retrigger audit assets flow: ${e.message}", e)
+                }
+            }
         }
     }
 
