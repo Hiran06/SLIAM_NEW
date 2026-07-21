@@ -6,11 +6,10 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
-import com.r3.ncr.api.exception.GeoTagMissingException
-import com.r3.ncr.api.extensions.*
+import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AccountSiteStatus
-import com.r3.ncr.api.model.enum.MandatoryAssetAttribute
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
@@ -25,7 +24,6 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 import org.springframework.stereotype.Service
-import java.lang.NumberFormatException
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -229,9 +227,8 @@ class AssetAuditServiceImpl(
         } catch (e: Exception) {
             logger.error("Something went wrong with Asset Id: $assetId", e)
             return "ERROR: ASSET_ID: $assetId"
-        } finally {
-            //performActionRequiredAudit(assetId)
         }
+
         return "SUCCESS AUDIT: ASSET_ID: $assetId"
     }
 
@@ -622,60 +619,6 @@ class AssetAuditServiceImpl(
         )
     }
 
-    private fun performActionRequiredAudit(assetId: String) {
-        try {
-            val tAsset: Asset = assetRepository.findById(assetId).get()
-            val assetWrapper = assetMap[tAsset.itemInstance!!]
-            if (assetWrapper != null) {
-                val asset = assetWrapper.asset
-                val missingAttribute: MutableList<String> = mutableListOf()
-                for (attribute in MandatoryAssetAttribute.values().toList()) {
-                    val propertyValue: Any? = readInstanceProperty(asset, attribute.entityProperty)
-
-                    if (propertyValue == null || (propertyValue is List<*> && propertyValue.isEmpty())) {
-                        missingAttribute.add(attribute.name)
-                    } else if (propertyValue is String) {
-                        if (propertyValue.isBlank()) missingAttribute.add(attribute.name)
-                    }
-                }
-
-                if (!asset.customer?.customerNbr.isNullOrBlank()) {
-                    val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
-                    val serviceList = cachingService.getCustomerAssetClassAllServiceCache(asset.customer?.customerNbr!!)
-                        ?.get(assetClass)
-                    if (serviceList.isNullOrEmpty()) {
-                        missingAttribute.add("NoServicesInAssetClassMapping")
-                    }
-                }
-
-                if (asset.site?.latitude.isNullOrEmpty() || asset.site?.longitude.isNullOrEmpty()) {
-                    missingAttribute.add("SiteLatitudeOrLongitudeMissing")
-                }
-
-                if (asset.requireContract) {
-                    missingAttribute.add("RequiresContract")
-                }
-
-                if (asset.newLocationScan) {
-                    missingAttribute.add("NewLocationScanned")
-                }
-
-                if (assetWrapper.isEndDateExpired) {
-                    missingAttribute.add("EndDateExpired")
-                }
-
-                assetMap[tAsset.itemInstance] = assetWrapper.copy(
-                    asset = asset.copy(
-                        missingAttributes = if(missingAttribute.isNotEmpty()) missingAttribute.joinToString(separator = ",") else null,
-                        actionRequired = missingAttribute.isNotEmpty() || asset.noAvailableContract
-                    )
-                )
-            }
-        } catch (e: Exception) {
-            logger.error("something went wrong for performActionRequiredAudit. AssetId: $assetId")
-        }
-    }
-
     private fun getAssetById(assetId: String): AssetDto? {
         val assetOptional = assetRepository.findById(assetId)
         val asset = if (assetOptional.isPresent) assetOptional.get().toAssetDtoWithServices() else null
@@ -704,55 +647,6 @@ class AssetAuditServiceImpl(
             return asset
         }
         return null
-    }
-
-    private fun compare(before: AssetDto, after: AssetDto) {
-        val beforeActiveContracts = before.contracts.filter { it.status == ContractStatus.ACTIVE }
-        val afterActiveContracts = after.contracts.filter { it.status == ContractStatus.ACTIVE }
-        if (beforeActiveContracts.size != afterActiveContracts.size) {
-            val beforeContracts = beforeActiveContracts.map {
-                it.contractNbr + "-" + it.contractModifier
-            }
-            val afterContracts = afterActiveContracts.map {
-                it.contractNbr + "-" + it.contractModifier
-            }
-            logger.info ("API_SERVICE_DIFF_CONTRACTS: BEFORE: $beforeContracts")
-            logger.info ("API_SERVICE_DIFF_CONTRACTS: AFTER: $afterContracts")
-        } else {
-            val beforeContracts = beforeActiveContracts.map {
-                it.contractNbr + "-" + it.contractModifier
-            }
-            val afterContracts = afterActiveContracts.map {
-                it.contractNbr + "-" + it.contractModifier
-            }
-            if (!beforeContracts.containsAll(afterContracts)) {
-                logger.info ("API_SERVICE_DIFF_CONTRACTS_SAMESIZE: BEFORE: $beforeContracts")
-                logger.info ("API_SERVICE_DIFF_CONTRACTS_SAMESIZE: AFTER: $afterContracts")
-            }
-        }
-        val beforeServices = before.services
-        val afterServices = after.services
-        if (beforeServices.size != afterServices.size) {
-            val beforeServiceNbrs = beforeServices.map {
-                it.serviceNbr
-            }
-            val afterServiceNbrs = afterServices.map {
-                it.serviceNbr
-            }
-            logger.info ("API_SERVICE_DIFF_SERVICES: BEFORE: $beforeServiceNbrs")
-            logger.info ("API_SERVICE_DIFF_SERVICES: AFTER: $afterServiceNbrs")
-        } else {
-            val beforeServiceNbrs = beforeServices.map {
-                it.serviceNbr
-            }
-            val afterServiceNbrs = afterServices.map {
-                it.serviceNbr
-            }
-            if (!beforeServiceNbrs.containsAll(afterServiceNbrs)) {
-                logger.info ("API_SERVICE_DIFF_SERVICES_SAMESIZE: BEFORE: $beforeServiceNbrs")
-                logger.info ("API_SERVICE_DIFF_SERVICES_SAMESIZE: AFTER: $afterServiceNbrs")
-            }
-        }
     }
 
     override fun performScannedLocationAudit(

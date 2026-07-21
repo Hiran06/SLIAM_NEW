@@ -6,25 +6,6 @@ import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.contract.*
 import net.corda.core.contracts.StateAndRef
 
-//fun Contract.toContractData(): ContractData =
-//    ContractData(
-//        contractNbr = contractNbr!!,
-//        contractModifier = contractModifier!!,
-//        category = category!!,
-//        status = status,
-//        customerId = customer!!.customerNbr!!,
-//        assets = assets.map {
-//            ContractAssetRecord(
-//                assetId = it.assetId!!,
-//                itemInstanceNbr = it.itemInstanceNbr!!,
-//                endDate = it.endDate,
-//                status = it.status
-//            )
-//        },
-//        services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.map { EntitlementRecord(it.serviceNbr!!, it.subLineNbr )},
-//        evolvedBy = updatedBy
-//    )
-
 fun ContractState.toContractDto(): ContractDto =
     ContractDto(
         id = contractId.toString(),
@@ -48,8 +29,6 @@ fun ContractState.toContractDto(): ContractDto =
         assetUpdated = assetUpdated,
         serviceUpdated = serviceUpdated
     )
-
-fun StateAndRef<ContractState>.toContractDto(): ContractDto = with(state.data) { this.toContractDto() }
 
 fun ContractState.toContractHistoryDto(): ContractHistoryDto =
     ContractHistoryDto(

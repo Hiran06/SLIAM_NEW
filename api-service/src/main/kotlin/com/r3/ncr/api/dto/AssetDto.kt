@@ -107,8 +107,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
         Site(id = site.id)
     } else {
         site?.toModel(createdBy, customer?.id!!)
-    },
-    //entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id, subLineNbr = it.subLineNbr) }.toMutableSet()
+    }
 )
 
 fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
@@ -142,12 +141,6 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         site = site?.toSiteDto(),
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-//        services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },
-//        contracts = contractAssets.map {
-//            ContractDto(
-//                id = it.contractId
-//            )
-//        },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,
@@ -197,12 +190,6 @@ fun Asset.toAssetDtoWithServices(assetServiceStatus: AssetServiceStatus? = null)
         site = site?.toSiteDto(),
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-//        services = entitlements.map { it.toEntitlementDto() },
-//        contracts = contractAssets.map {
-//            ContractDto(
-//                id = it.contractId
-//            )
-//        },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,

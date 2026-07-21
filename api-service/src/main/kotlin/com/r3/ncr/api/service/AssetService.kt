@@ -1,6 +1,9 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.client.dto.*
+import com.r3.ncr.api.client.dto.AssetDataWrapper
+import com.r3.ncr.api.client.dto.toAssetData
+import com.r3.ncr.api.client.dto.toAssetHistoryDto
+import com.r3.ncr.api.client.dto.toContractDto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.isNullOrEmpty
@@ -14,13 +17,10 @@ import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.asset.AssetIssueUpdateFlow
 import com.r3.ncr.cordapp.flows.asset.AssetMoveFlow
-import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.flows.toBooleanVal
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.*
-import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.util.Parties
 import jakarta.persistence.EntityManager
@@ -35,11 +35,7 @@ import net.corda.core.utilities.getOrThrow
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageImpl
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Sort
+import org.springframework.data.domain.*
 import java.io.BufferedWriter
 import java.io.File
 import java.time.Duration
@@ -49,7 +45,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.*
-import kotlin.text.lowercase
 
 interface AssetService {
 
@@ -130,19 +125,15 @@ data class LocationUpdateData(
 
 open class AssetServiceImpl(
     private val assetRepository: AssetRepository,
-    private val customerRepository: CustomerRepository,
     private val contractRepository: ContractRepository,
-    private val contractAssetsRepository: ContractAssetsRepository,
     private val entitlementRepository: EntitlementRepository,
     private val siteRepository: SiteRepository,
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection,
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
-    private val assetServicesRawRepository: AssetServicesRawRepository,
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
-    private val userInfoService: UserInfoService,
     private val serviceTypeRepository: ServiceTypeRepository
 ) : AssetService {
     @PersistenceContext
@@ -158,16 +149,6 @@ open class AssetServiceImpl(
         } else {
             ncrRpcConnection
         }
-    }
-
-    private fun isValidCustomerSite(siteId: String, customerId: String): Boolean {
-        val site = siteRepository.findById(siteId).orElseThrow {
-            error("site Id:${siteId} does not exist")
-        }
-        if (site != null && site.customer?.id != customerId) {
-            throw DataIntegrityViolationException("Site does not belongs to Customer  $customerId")
-        }
-        return true
     }
 
     override fun getAssetById(assetId: String): AssetDto {
@@ -246,24 +227,12 @@ open class AssetServiceImpl(
         }
     }
 
-    /**
-     * Checks if a NAC flag enabled for Service
-     *
-     * @param assetId
-     * @param serviceNbr
-     * @return
-     */
-    private fun isNacEntitlement(assetId: String, serviceNbr: String): Boolean {
-        val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
-        return suggestedEntitlements
-            .any { it.isactive && it.nacFlag && it.serviceNbr == serviceNbr }
-    }
-
     override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
         val m_paramMap = paramMap.toMutableMap()
         m_paramMap["isactive"] = "true"
         return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(m_paramMap), pageable)
     }
+
     /**
      * Issue or Update Asset onLedger
      *
@@ -369,8 +338,6 @@ open class AssetServiceImpl(
         assetResponseList.forEach { response ->
             val assetDataWrap = assetMap[response.itemInstanceNbr]
             val asset = assetDataWrap?.asset
-            val dbAsset = assetRepository.findByItemInstanceNoCache(asset?.itemInstance!!)
-            //asset.contractAssets = dbAsset?.contractAssets?: mutableSetOf()
 
             when (response.status?.code) {
                 StatusCode.SUCCESS.code -> {
@@ -416,7 +383,6 @@ open class AssetServiceImpl(
         val asset = offLedgerAsset.copy(
             id = assetResponse.assetId.toString(),
             ledgerId = assetResponse.ledgerId!!.toString(),
-            //requireContract = offLedgerAsset.contractAssets.isEmpty(),
             updatedAt = LocalDateTime.now(),
             scanProcessed = !isScanned,
             isactive = offLedgerAsset.ibStatus != IBStatus.D,
@@ -520,7 +486,6 @@ open class AssetServiceImpl(
                 assetMap[asset.itemInstance!!] = AssetDataWrapper(
                     asset = asset.copy(
                         autoUpdated = false,
-                        //entitlements = mutableSetOf(),
                         updatedBy = updatedBy,
                         updatedAt = LocalDateTime.now()
                     ),

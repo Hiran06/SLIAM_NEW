@@ -65,14 +65,6 @@ data class Contract(
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
     val customer: Customer? = null,
 
-//    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
-//    @JoinColumn(name = "contract_id")
-//    val assets: MutableSet<ContractAssets> = mutableSetOf(),
-//
-//    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
-//    @JoinColumn(name = "contract_id")
-//    val entitlements: MutableSet<Entitlement> = mutableSetOf(),
-
     @Column(name = "file_id")
     val fileId: String? = null,
 

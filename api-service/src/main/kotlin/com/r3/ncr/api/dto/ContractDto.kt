@@ -54,9 +54,7 @@ fun ContractDto.toModel(updatedBy: String, assets: MutableSet<ContractAssets>) =
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
     isdeleted = false,
-    customer = if (customer?.id != null) Customer(id = customer.id) else null,
-    //assets = assets,
-    //entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = id, subLineNbr = it.subLineNbr) }.toMutableSet()
+    customer = if (customer?.id != null) Customer(id = customer.id) else null
 )
 
 fun Contract.toContractDto(): ContractDto {
@@ -81,7 +79,5 @@ fun Contract.toContractDto(): ContractDto {
         updatedAt = updatedAt,
         active = isactive,
         currency = currency
-        //assets = assets.map { AssetDto(id = it.assetId, assetServiceStatus = it.status, endDate = it.endDate) },
-        //services = entitlements.map { it.toEntitlementDto() }
     )
 }

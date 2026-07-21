@@ -52,19 +52,15 @@ open class CordaConfig {
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
-            customerRepository = customerRepository,
             contractRepository = contractRepository,
-            contractAssetsRepository = contractAssetsRepository,
             siteRepository = siteRepository,
             assetClassServiceMapRepository = assetClassServiceMapRepository,
             ncrRpcConnection = nodeRPCConnection.ncrRpcConnection,
             customerRpcConnection = nodeRPCConnection.customerRpcConnection,
             entitlementRepository = entitlementRepository,
             suggestedEntitlementRepository = suggestedEntitlementRepository,
-            assetServicesRawRepository = assetServicesRawRepository,
             serviceTagUpdatesRepository = serviceTagUpdatesRepository,
             siteNameUpdatesRepository = siteNameUpdatesRepository,
-            userInfoService = userInfoService,
             serviceTypeRepository = serviceTypeRepository
         )
     }

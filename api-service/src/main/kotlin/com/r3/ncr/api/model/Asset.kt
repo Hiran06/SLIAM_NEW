@@ -82,14 +82,6 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site? = null,
 
-//    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
-//    @JoinColumn(name = "ASSET_ID")
-//    var contractAssets: MutableSet<ContractAssets> = mutableSetOf(),
-//
-//    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
-//    @JoinColumn(name = "ASSET_ID")
-//    val entitlements: MutableSet<Entitlement> = mutableSetOf(),
-
     @Column(name = "scan_latitude")
     val scanLatitude: String? = null,
 

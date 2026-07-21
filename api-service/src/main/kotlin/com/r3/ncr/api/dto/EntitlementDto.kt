@@ -52,9 +52,7 @@ fun EntitlementDto.toModel(createdBy: String, assetId: String? = null, contractI
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active,
-    isdeleted = false,
-    //assetId = assetId,
-    //contractId = contractId
+    isdeleted = false
 )
 
 fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
@@ -67,19 +65,8 @@ fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    active = isactive,
-    //assetId = assetId,
-    //contractId = contractId
+    active = isactive
 )
-
-fun AssetServicesRaw.toEntitlementDto(serviceDesc: String? = null, category: String?=null): EntitlementDto = EntitlementDto (
-    serviceNbr = serviceNbr!!,
-    contractIdentifier = "$contractNbr-$contractModifier",
-    serviceCategory = if(contractCategory == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
-    serviceDesc = serviceDesc,
-    category = category
-)
-
 
 //
 /**
@@ -101,20 +88,6 @@ fun Entitlement.toSuggestedEntitlement(action: RecommendedEntitlementAction, nac
     recommendedAction = action,
     nacFlag=nacFlag,
     activeInView = activeInView
-)
-
-/**
- * Extension function to convert SuggestedEntitlement to Archived datas
- *
- * @param isActive
- * @param recent
- * @return
- */
-fun SuggestedEntitlement.toArchivedSuggestedEntitlement(isActive: Boolean) = SuggestedEntitlement(
-    serviceNbr=this.serviceNbr,
-    updatedBy = SYSTEM_USER,
-    isactive =isActive,
-    recommendedAction = this.recommendedAction
 )
 
 fun Entitlement.toServiceData(isSuggested: Boolean = false, suggestedAction: SuggestedAction? = null): ServiceData {
