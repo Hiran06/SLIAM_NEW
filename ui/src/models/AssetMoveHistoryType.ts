@@ -23,4 +23,5 @@ export type AssetMoveHistoryType = {
   locationUpdated: boolean;
   ownerUpdated: boolean;
   contracts: [];
+  locationVerificationStatus: string;
 };
