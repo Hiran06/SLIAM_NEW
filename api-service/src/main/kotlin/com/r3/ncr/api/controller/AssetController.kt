@@ -191,6 +191,48 @@ class AssetController(
         }
     }
 
+    /**
+     * POST /assets/trigger-audit
+     * 
+     * Triggers a manual asset audit job using POST method (admin-only)
+     * Security: Requires NCR_ADMIN role and valid JWT token
+     * 
+     * Example curl commands:
+     * Basic trigger:
+     * curl -X POST \
+     *      -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+     *      -H "Content-Type: application/json" \
+     *      http://localhost:8080/assets/trigger-audit
+     * 
+     *    @return AssetAuditResponseDto with job status and request ID
+     */
+    @PostMapping("/trigger-audit")
+    fun triggerAudit(): ResponseEntity<Any?> {
+        logger.info("Asset audit job triggered via POST endpoint by admin user")
+        return try {
+            val requestId = java.util.UUID.randomUUID().toString()
+            logger.info("Starting asset audit job with request ID: $requestId")
+            
+            val result = assetAuditService.auditAssets()
+            
+            ResponseEntity(
+                AssetAuditResponseDto(
+                    status = "INITIATED",
+                    message = "Asset audit job has been initiated successfully",
+                    processedAssets = result,
+                    requestId = requestId
+                ),
+                HttpStatus.ACCEPTED
+            )
+        } catch (e: Exception) {
+            logger.error("Asset audit job failed: ${e.formatMessage()}")
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "Asset audit job failed: $AUTOMATION_RULE_FAILED $TRY_AGAIN"),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
     @PatchMapping("/{assetId}/manage-update-frozen/{frozenStatus}")
     fun manageUpdateFrozenFlag(
         @PathVariable assetId: String?,

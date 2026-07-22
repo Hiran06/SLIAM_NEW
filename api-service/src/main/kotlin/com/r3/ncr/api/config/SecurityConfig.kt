@@ -82,6 +82,9 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
                 .requestMatchers(HttpMethod.GET, "/users/profile/**", "/users/reset-credential/**")
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
                 .requestMatchers("/assets/servicetag/control-panel/**","/assets/siteName/control-panel/**","/assets/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
+                
+                // Admin-only audit endpoints
+                .requestMatchers(HttpMethod.POST, "/assets/trigger-audit").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 .requestMatchers(
                     "/assets/**"
