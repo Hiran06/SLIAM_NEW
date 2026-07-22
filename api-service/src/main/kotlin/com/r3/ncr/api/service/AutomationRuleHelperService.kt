@@ -106,7 +106,7 @@ class AutomationRuleHelperServiceImpl(
                 suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
             }
             suggestedEntitlementRepository.saveAll(
-                suggestedEntitlements.map { it.copy(insertedByFileId = auditLogId) }
+                suggestedEntitlements.map { it.copy(fileId = auditLogId) }
             )
             logger.debug(
                 "New Consolidated Suggested Entitlements- {}",

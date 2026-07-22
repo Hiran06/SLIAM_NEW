@@ -47,11 +47,8 @@ data class SuggestedEntitlement(
     @Column(name = "updated_by")
     val updatedBy: String = "0",
 
-    @Column(name = "inserted_by_fileId")
-    val insertedByFileId: String? = null,
-
-    @Column(name = "updated_by_fileId")
-    val updatedByFileId: String? = null,
+    @Column(name = "file_id")
+    val fileId: String? = null,
 
     @Column(name = "created_at")
     val createdAt: LocalDateTime = LocalDateTime.now(),
