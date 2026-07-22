@@ -71,15 +71,18 @@ const DataManagementHeader = () => {
         </p>
       </Modal>
 
-      <Button
-        type="default"
-        size="large"
-        className="self-center"
-        danger
-        onClick={resetHandler}
-      >
-        Reset Data
-      </Button>
+      {import.meta.env.VITE_APP_ENV !== 'prod' && (
+        <Button
+          disabled={import.meta.env.VITE_APP_ENV === 'prod'}
+          type="default"
+          size="large"
+          className="self-center"
+          danger
+          onClick={resetHandler}
+        >
+          Reset Data
+        </Button>
+      )}
     </>
   );
 };
