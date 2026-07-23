@@ -71,9 +71,8 @@ const DataManagementHeader = () => {
         </p>
       </Modal>
 
-      {import.meta.env.VITE_APP_ENV !== 'prod' && (
+      {JSON.parse(import.meta.env.VITE_APP_RESET_DATA) === true && (
         <Button
-          disabled={import.meta.env.VITE_APP_ENV === 'prod'}
           type="default"
           size="large"
           className="self-center"
