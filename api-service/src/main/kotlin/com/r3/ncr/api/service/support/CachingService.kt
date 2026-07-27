@@ -114,7 +114,10 @@ class CachingServiceImpl(
                         siteNbr = it.ncrSiteId!!,
                         latitude = it.latitude,
                         longitude = it.longitude,
-                        siteStatusCode = it.accountSiteStatusCode
+                        siteStatusCode = it.accountSiteStatusCode,
+                        addressLine1 = it.addressLine1,
+                        city = it.city,
+                        postalCode = it.postalCode
                     )
                 }
             }
@@ -242,7 +245,10 @@ data class CustomerSiteCacheRecord(
     val siteNbr: String,
     val latitude: String?,
     val longitude: String?,
-    val siteStatusCode: AccountSiteStatus?
+    val siteStatusCode: AccountSiteStatus?,
+    val addressLine1: String?,
+    val city: String?,
+    val postalCode: String?
 )
 
 data class AssetClassServiceCacheRecord(

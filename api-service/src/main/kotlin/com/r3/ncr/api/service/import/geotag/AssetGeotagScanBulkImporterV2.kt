@@ -347,7 +347,7 @@ class AssetGeotagScanBulkImporterV2(
                 GeoTagScanProcessingStatus.GeotagVerifiedSite
             } else {
                 val site = findCustomerSiteInScannedRange(
-                    asset.customer!!, scannedLatitude, scannedLongitude
+                    asset.customer!!, scannedLatitude, scannedLongitude, asset.site
                 ) //Check if any matching site exist from existing Customer Site's
                 if (site != null) {
                     if(asset.locationVerificationStatus != AssetLocationVerificationStatus.UnVerified
@@ -431,10 +431,19 @@ class AssetGeotagScanBulkImporterV2(
     }
 
     private fun findCustomerSiteInScannedRange(
-        customer: Customer, scannedLatitude: String, scannedLongitude: String
+        customer: Customer, scannedLatitude: String, scannedLongitude: String, currSite: Site?
     ): Site? {
         val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr!!)
-        val filteredSites = customerSiteList?.filter { (!it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank()) && it.siteStatusCode != AccountSiteStatus.I }
+        val filteredSites = customerSiteList?.filter {
+            (!it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank()) &&
+                it.siteStatusCode != AccountSiteStatus.I &&
+                (currSite != null && ((it.addressLine1!= null && it.addressLine1.equals(currSite.addressLine1, ignoreCase = true)) ||
+                    ((it.city!= null && it.city.equals(currSite.city, ignoreCase = true)) &&
+                    (it.postalCode!= null && it.postalCode.substring(0, 5).equals(currSite.postalCode?.substring(0, 5), ignoreCase = true)) &&
+                    (it.addressLine1!= null && it.addressLine1.substring(0, 4).equals(currSite.addressLine1?.substring(0, 4), ignoreCase = true) ))
+                ))
+
+        }
         return filteredSites
             ?.firstOrNull { siteRecord ->
                 isScanGeotagWithinPrescribedGeotag(
