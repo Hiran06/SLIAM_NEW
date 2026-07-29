@@ -59,6 +59,22 @@ class AssetInstallBaseExtractBulkImporter(
         SKIPPED("Skipped")
     }
 
+    private data class BatchProcessResult(
+        val successCount: Int,
+        val failedCount: Int
+    )
+
+    private data class PendingSummaryRecord(
+        val csvFields: List<String>,
+        val executionStatus: ExecutionStatus,
+        val executionSummary: String
+    )
+
+    private data class PendingBatchFlush(
+        val future: Future<BatchProcessResult>,
+        val summaryRecords: List<PendingSummaryRecord>
+    )
+
     @Value("\${uploads-dir}")
     private val uploadDir = "uploads"
 
@@ -70,7 +86,7 @@ class AssetInstallBaseExtractBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
-        val futures = mutableListOf<Future<*>>()
+        val pendingBatchFlushes = mutableListOf<PendingBatchFlush>()
 
         validateImportFileLocation(uploadDir, importFile)
 
@@ -83,11 +99,12 @@ class AssetInstallBaseExtractBulkImporter(
                 ).use { csvParser ->
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                         val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
+                        val pendingSummaryRecords = mutableListOf<PendingSummaryRecord>()
                         for (csvRecord in csvParser) {
                             if(isResetRequested){
                                 // Wait for all async tasks to complete
                                 try{
-                                    futures.forEach { it.get() }
+                                    pendingBatchFlushes.forEach { it.future.get() }
                                 }catch (e: Exception){
                                     logger.error("Something went wrong while flushing Asset to the ledger" + e.message)
                                 }
@@ -96,6 +113,7 @@ class AssetInstallBaseExtractBulkImporter(
 
                             var executionStatus = ExecutionStatus.FAILED
                             var executionSummary = "N/A"
+                            var deferSummaryUntilFlush = false
                             try {
 
                                 val assetRecord = createAssetRecord(csvRecord)
@@ -174,9 +192,14 @@ class AssetInstallBaseExtractBulkImporter(
                                                 nullifyServiceTagUpdateRequestId = true
                                             )
                                         }
+
+                                        // Count as success only after batch sync + off-ledger update completes.
+                                        successCount++
+                                        deferSummaryUntilFlush = true
+                                    } else {
+                                        // Unchanged records are treated as successful without persistence.
+                                        totalSuccessCount++
                                     }
-                                    totalSuccessCount++
-                                    successCount++
                                 } else {
                                     totalFailedCount++
                                     failedCount++
@@ -184,42 +207,91 @@ class AssetInstallBaseExtractBulkImporter(
 
                                 if (assetMap.size == assetFlowBatchCount) {
                                     // Process Asset Flush to Corda Asynchronously
-                                    futures.add(
-                                        processAssetAndUpdateStatsAsync(assetMap.toMutableMap(), fileId, startTimeStamp, successCount, failedCount)
+                                    logger.info("Submitting batch for async flush: pendingSuccessCount=$successCount, pendingFailedCount=$failedCount, batch size=${assetMap.size}")
+                                    val currentBatchSummaryRecords = pendingSummaryRecords.toList()
+                                    pendingBatchFlushes.add(
+                                        PendingBatchFlush(
+                                            future = processAssetAndUpdateStatsAsync(assetMap.toMutableMap(), fileId, startTimeStamp, successCount, failedCount),
+                                            summaryRecords = currentBatchSummaryRecords
+                                        )
                                     )
                                     successCount = 0
                                     failedCount = 0
                                     assetMap.clear()
+                                    pendingSummaryRecords.clear()
                                 }
                             } catch (e: Exception) {
                                 totalFailedCount++
+                                failedCount++
                                 executionStatus = ExecutionStatus.FAILED
                                 executionSummary =
                                     "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
                                         ?: "")
                                 logger.warn("Record failed: Cause: " + e.formatMessage())
                             }
-                            csvPrinter.printRecord(
-                                *csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList().toTypedArray(),
-                                CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
-                                CsvUtils.escapeAndSanitizeCsvField(executionSummary)
-                            )
+
+                            val sanitizedCsvFields = csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList()
+                            if (deferSummaryUntilFlush) {
+                                pendingSummaryRecords.add(
+                                    PendingSummaryRecord(
+                                        csvFields = sanitizedCsvFields,
+                                        executionStatus = executionStatus,
+                                        executionSummary = executionSummary
+                                    )
+                                )
+                            } else {
+                                csvPrinter.printRecord(
+                                    *sanitizedCsvFields.toTypedArray(),
+                                    CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
+                                    CsvUtils.escapeAndSanitizeCsvField(executionSummary)
+                                )
+                            }
                         }
                         if (assetMap.isNotEmpty()) {
-                            futures.add(
-                                processAssetAndUpdateStatsAsync(assetMap, fileId, startTimeStamp, successCount, failedCount)
+                            logger.info("Submitting final batch for async flush: pendingSuccessCount=$successCount, pendingFailedCount=$failedCount, batch size=${assetMap.size}")
+                            pendingBatchFlushes.add(
+                                PendingBatchFlush(
+                                    future = processAssetAndUpdateStatsAsync(assetMap, fileId, startTimeStamp, successCount, failedCount),
+                                    summaryRecords = pendingSummaryRecords.toList()
+                                )
                             )
+                            pendingSummaryRecords.clear()
+                        }
+
+                        // Resolve batch outcomes before closing the summary file so status lines reflect flush result.
+                        pendingBatchFlushes.forEach { pendingBatchFlush ->
+                            try {
+                                val batchResult = pendingBatchFlush.future.get()
+                                logger.info("Batch flush completed: batchSuccessCount=${batchResult.successCount}, batchFailedCount=${batchResult.failedCount}")
+                                totalSuccessCount += batchResult.successCount
+                                totalFailedCount += batchResult.failedCount
+
+                                val isBatchFlushFailure = batchResult.failedCount > 0 && batchResult.successCount == 0
+                                pendingBatchFlush.summaryRecords.forEach { summaryRecord ->
+                                    if (isBatchFlushFailure) {
+                                        csvPrinter.printRecord(
+                                            *summaryRecord.csvFields.toTypedArray(),
+                                            CsvUtils.escapeAndSanitizeCsvField(ExecutionStatus.FAILED.value),
+                                            CsvUtils.escapeAndSanitizeCsvField(
+                                                "Cause: Batch flush failed while syncing to ledger/off-ledger DB"
+                                            )
+                                        )
+                                    } else {
+                                        csvPrinter.printRecord(
+                                            *summaryRecord.csvFields.toTypedArray(),
+                                            CsvUtils.escapeAndSanitizeCsvField(summaryRecord.executionStatus.value),
+                                            CsvUtils.escapeAndSanitizeCsvField(summaryRecord.executionSummary)
+                                        )
+                                    }
+                                }
+                                logger.info("Updated totals: totalSuccessCount=$totalSuccessCount, totalFailedCount=$totalFailedCount")
+                            } catch (e: Exception) {
+                                logger.error("Error while collecting async Asset flush result: " + e.message, e)
+                            }
                         }
                     }
                 }
             }
-        }
-
-        // Wait for all async tasks to complete
-        try{
-            futures.forEach { it.get() }
-        }catch (e: Exception){
-            logger.error("Something went wrong while flushing Assets to ledger" + e.message)
         }
 
         return ImportExecutionResponse(
@@ -293,12 +365,16 @@ class AssetInstallBaseExtractBulkImporter(
         startTimeStamp: LocalDateTime,
         successCount: Int,
         failedCount: Int
-    ): Future<*> {
-        return threadPoolTaskExecutor.submit {
+    ): Future<BatchProcessResult> {
+        return threadPoolTaskExecutor.submit<BatchProcessResult> {
             try {
+                logger.info("Starting async flush for batch: ${assetMap.size} assets (pending success=$successCount, pending fail=$failedCount)")
                 processAssetAndUpdateStats(assetMap, fileId, startTimeStamp, successCount, failedCount)
+                logger.info("Async flush SUCCEEDED: batch of ${assetMap.size} assets. Returning success=$successCount, fail=0")
+                BatchProcessResult(successCount = successCount, failedCount = 0)
             }catch(e: Exception) {
-                logger.error("Something went wrong while flushing Asset to ledger" + e.message)
+                logger.error("Async flush FAILED for batch of ${assetMap.size} assets with exception: ${e.message}. Returning success=0, fail=$successCount", e)
+                BatchProcessResult(successCount = 0, failedCount = successCount)
             }
         }
     }
