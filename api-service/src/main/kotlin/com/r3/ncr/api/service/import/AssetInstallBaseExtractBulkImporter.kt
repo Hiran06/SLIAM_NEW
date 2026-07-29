@@ -193,9 +193,19 @@ class AssetInstallBaseExtractBulkImporter(
                                             )
                                         }
 
-                                        // Count as success only after batch sync + off-ledger update completes.
+                                        // Count as success only after batch ledger sync + off-ledger update completes.
                                         successCount++
                                         deferSummaryUntilFlush = true
+
+                                        // Queue the pending summary record immediately, before the flush-size check runs
+                                        val sanitizedCsvFields = csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList()
+                                        pendingSummaryRecords.add(
+                                            PendingSummaryRecord(
+                                                csvFields = sanitizedCsvFields,
+                                                executionStatus = executionStatus,
+                                                executionSummary = executionSummary
+                                            )
+                                        )
                                     } else {
                                         // Unchanged records are treated as successful without persistence.
                                         totalSuccessCount++
@@ -207,7 +217,7 @@ class AssetInstallBaseExtractBulkImporter(
 
                                 if (assetMap.size == assetFlowBatchCount) {
                                     // Process Asset Flush to Corda Asynchronously
-                                    logger.info("Submitting batch for async flush: pendingSuccessCount=$successCount, pendingFailedCount=$failedCount, batch size=${assetMap.size}")
+                                    logger.debug("Submitting batch for async flush: pendingSuccessCount=$successCount, pendingFailedCount=$failedCount, batch size=${assetMap.size}")
                                     val currentBatchSummaryRecords = pendingSummaryRecords.toList()
                                     pendingBatchFlushes.add(
                                         PendingBatchFlush(
@@ -230,16 +240,10 @@ class AssetInstallBaseExtractBulkImporter(
                                 logger.warn("Record failed: Cause: " + e.formatMessage())
                             }
 
-                            val sanitizedCsvFields = csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList()
-                            if (deferSummaryUntilFlush) {
-                                pendingSummaryRecords.add(
-                                    PendingSummaryRecord(
-                                        csvFields = sanitizedCsvFields,
-                                        executionStatus = executionStatus,
-                                        executionSummary = executionSummary
-                                    )
-                                )
-                            } else {
+                            // Record for deferred processing was already queued in the assetModel != null block,
+                            // so we only write records that are not being deferred (failures and unchanged records)
+                            if (!deferSummaryUntilFlush) {
+                                val sanitizedCsvFields = csvRecord.map { CsvUtils.escapeAndSanitizeCsvField(it) }.toList()
                                 csvPrinter.printRecord(
                                     *sanitizedCsvFields.toTypedArray(),
                                     CsvUtils.escapeAndSanitizeCsvField(executionStatus.value),
@@ -248,7 +252,7 @@ class AssetInstallBaseExtractBulkImporter(
                             }
                         }
                         if (assetMap.isNotEmpty()) {
-                            logger.info("Submitting final batch for async flush: pendingSuccessCount=$successCount, pendingFailedCount=$failedCount, batch size=${assetMap.size}")
+                            logger.debug("Submitting final batch for async flush: pendingSuccessCount=$successCount, pendingFailedCount=$failedCount, batch size=${assetMap.size}")
                             pendingBatchFlushes.add(
                                 PendingBatchFlush(
                                     future = processAssetAndUpdateStatsAsync(assetMap, fileId, startTimeStamp, successCount, failedCount),
@@ -262,7 +266,7 @@ class AssetInstallBaseExtractBulkImporter(
                         pendingBatchFlushes.forEach { pendingBatchFlush ->
                             try {
                                 val batchResult = pendingBatchFlush.future.get()
-                                logger.info("Batch flush completed: batchSuccessCount=${batchResult.successCount}, batchFailedCount=${batchResult.failedCount}")
+                                logger.debug("Batch flush completed: batchSuccessCount=${batchResult.successCount}, batchFailedCount=${batchResult.failedCount}")
                                 totalSuccessCount += batchResult.successCount
                                 totalFailedCount += batchResult.failedCount
 
@@ -368,9 +372,9 @@ class AssetInstallBaseExtractBulkImporter(
     ): Future<BatchProcessResult> {
         return threadPoolTaskExecutor.submit<BatchProcessResult> {
             try {
-                logger.info("Starting async flush for batch: ${assetMap.size} assets (pending success=$successCount, pending fail=$failedCount)")
+                logger.debug("Starting async flush for batch: ${assetMap.size} assets (pending success=$successCount, pending fail=$failedCount)")
                 processAssetAndUpdateStats(assetMap, fileId, startTimeStamp, successCount, failedCount)
-                logger.info("Async flush SUCCEEDED: batch of ${assetMap.size} assets. Returning success=$successCount, fail=0")
+                logger.debug("Async flush SUCCEEDED: batch of ${assetMap.size} assets. Returning success=$successCount, fail=0")
                 BatchProcessResult(successCount = successCount, failedCount = 0)
             }catch(e: Exception) {
                 logger.error("Async flush FAILED for batch of ${assetMap.size} assets with exception: ${e.message}. Returning success=0, fail=$successCount", e)
@@ -452,7 +456,7 @@ class AssetInstallBaseExtractBulkImporter(
             failedCount = failedCount,
             executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
         )
-        logger.info("${successCount + failedCount} Record processed successCount: $successCount failedCount: $failedCount")
+        logger.debug("${successCount + failedCount} Record processed successCount: $successCount failedCount: $failedCount")
     }
 
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
