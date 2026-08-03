@@ -29,6 +29,7 @@ import * as ROUTES from '../../Routes/Routes';
 import { RequiredHelp } from '../comman/RequiredHelp';
 import Footer from '../Footer/Footer';
 import { getLatestRelease } from '../../utils/releaseNotes';
+import { getUserRole } from '../../utils/userRole';
 
 interface NavItem {
   key: string;
@@ -181,7 +182,11 @@ const Sidebar: React.FC = () => {
     return button;
   };
 
-  const latestRelease = useMemo(() => getLatestRelease(), []);
+  const role = useMemo(() => getUserRole(auth), [auth]);
+  const latestRelease = useMemo(
+    () => (role ? getLatestRelease(role, new Date()) : null),
+    [role]
+  );
 
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : 'expanded'}`}>
@@ -233,19 +238,21 @@ const Sidebar: React.FC = () => {
               {!collapsed && <span>Log out</span>}
             </button>
           </Tooltip>
-          <Tooltip
-            title={collapsed && `v${latestRelease?.version}`}
-            placement="right"
-          >
-            <button
-              type="button"
-              className="sidebar-footer-btn self-center text-xs"
-              onClick={() => tourContext?.startTour()}
+          {latestRelease && (
+            <Tooltip
+              title={collapsed && `v${latestRelease.version}`}
+              placement="right"
             >
-              <RocketOutlined />
-              {!collapsed && <span>v{latestRelease?.version}</span>}
-            </button>
-          </Tooltip>
+              <button
+                type="button"
+                className="sidebar-footer-btn self-center text-xs"
+                onClick={() => tourContext?.startTour()}
+              >
+                <RocketOutlined />
+                {!collapsed && <span>v{latestRelease.version}</span>}
+              </button>
+            </Tooltip>
+          )}
         </div>
       </div>
       <div className="sidebar-separator mt-0.5 mb-1" />
