@@ -126,7 +126,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cordapp-test-results
-          path: '**/TEST-*.xml'
+          path: "**/TEST-*.xml"
 
       - name: "SLiAM Cordapp : Creating Artifacts"
         run: |
@@ -140,7 +140,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cordapp-jars
-          path: cordapp-jars.tar.gz
+          path:
+            cordapp-jars.tar.gz
             # cordapp-contracts/build/libs/*.jar
             # cordapp-workflows/build/libs/*.jar
 
@@ -270,6 +271,7 @@ jobs:
       VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES: ${{ vars.VITE_APP_AZUREAD_B2C_KNOWNAUTHORITIES }}
       VITE_APP_AZUREAD_B2C_REDIRECT_URL: ${{ vars.VITE_APP_AZUREAD_B2C_REDIRECT_URL }}
       VITE_APP_EXTERNAL_API_URL: ${{ vars.VITE_APP_EXTERNAL_API_URL }}
+      VITE_APP_RESET_DATA: ${{ vars.VITE_APP_RESET_DATA }}
     outputs:
       digest: ${{ steps.docker.outputs.digest }}
     steps:
@@ -280,8 +282,8 @@ jobs:
       - name: "SLiAM UI : Setup Node.js"
         uses: actions/setup-node@v4
         with:
-          node-version: '22.x'
-          cache: 'npm'
+          node-version: "22.x"
+          cache: "npm"
 
       # Cache node_modules
       - name: "SLiAM UI : Cache npm dependencies"

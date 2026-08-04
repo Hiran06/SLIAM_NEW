@@ -163,7 +163,7 @@ const AssetMapExport = ({
   };
 
   React.useEffect(() => {
-    let interval: number;
+    let interval: ReturnType<typeof setInterval>;
     if (logId) {
       interval = setInterval(() => {
         pollExportStatus();
