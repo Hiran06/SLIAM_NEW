@@ -158,6 +158,13 @@ data class Asset(
     @Column(name = "scan_processed")
     val scanProcessed: Boolean = true,
 
+    @ManyToOne
+    @JoinColumn(name = "suggested_site", referencedColumnName = "id", nullable = true)
+    val suggestedSite: Site? = null,
+
+    @Column(name = "current_location_scan_count")
+    val currentLocationScanCount: Int = 0,
+
     @Column(name = "no_available_contract")
     var noAvailableContract: Boolean = false,
 

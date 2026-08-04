@@ -51,7 +51,7 @@ interface AssetAuditService {
 }
 
 enum class GeoTagScanProcessingStatus {
-    SiteGeoTagMissing, GeotagVerifiedSite, AutoMoved, UnknownLocationScanned, TaskGeoTagMissing
+    SiteGeoTagMissing, GeotagVerifiedSite, PotentialAutoMove, AutoMoved, UnknownLocationScanned, TaskGeoTagMissing
 }
 
 @Service

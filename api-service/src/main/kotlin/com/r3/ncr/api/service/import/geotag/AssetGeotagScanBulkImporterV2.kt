@@ -64,6 +64,7 @@ class AssetGeotagScanBulkImporterV2(
     private var assetCache = mutableMapOf<String, Asset>()
     private val assetScanDataCache = mutableListOf<AssetScanData>()
     private val assetBatch = mutableMapOf<String, List<AssetWrapper>>()
+    private val potentialAutoMoveAssetBatch = mutableMapOf<String, Asset>()
     private val allAssetBatch = mutableListOf<Pair<String, LocalDate>>()
     private val scanDataMap = mutableMapOf<String, AssetScanData>()
 
@@ -347,31 +348,48 @@ class AssetGeotagScanBulkImporterV2(
                 GeoTagScanProcessingStatus.GeotagVerifiedSite
             } else {
                 val site = findCustomerSiteInScannedRange(
-                    asset.customer!!, scannedLatitude, scannedLongitude, asset.site
+                    asset.customer!!, scannedLatitude, scannedLongitude, asset.site, asset.suggestedSite, asset.currentLocationScanCount
                 ) //Check if any matching site exist from existing Customer Site's
                 if (site != null) {
                     if(asset.locationVerificationStatus != AssetLocationVerificationStatus.UnVerified
                         || asset.site?.ncrSiteId != site.ncrSiteId){
                         saveAssetScanData(assetScanRecord, modifiedBy)
                     }
-                    assetBatch[asset.id!!] = (assetBatch[asset.id!!] ?: emptyList()) + AssetWrapper(
-                        asset.copy(
-                            autoMoved = true,
-                            site = site,
-                            updatedBy = modifiedBy,
-                            lastScannedTimeStamp = scanTimeStamp,
-                            locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
-                            scanLatitude = scannedLatitude,
-                            scanLongitude = scannedLongitude,
-                            newLocationScan = false,
-                            previousSiteNbr = asset.site?.ncrSiteId,
-                            previousCustomerNbr = asset.customer.customerNbr
-                        ),
-                        taskNbr, srNbr
-                    )
+                    if(asset.currentLocationScanCount == 0) {
+                        assetBatch[asset.id] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+                            asset.copy(
+                                currentLocationScanCount = 1,
+                                suggestedSite = site,
+                                updatedBy = modifiedBy,
+                                lastScannedTimeStamp = scanTimeStamp,
+                                locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                                scanLatitude = scannedLatitude,
+                                scanLongitude = scannedLongitude,
+                                newLocationScan = false
+                            ),
+                            taskNbr, srNbr
+                        )
+                        GeoTagScanProcessingStatus.PotentialAutoMove
+                    }
+                    else{
+                        assetBatch[asset.id] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+                            asset.copy(
+                                autoMoved = true,
+                                currentLocationScanCount = 2,
+                                suggestedSite = site,
+                                updatedBy = modifiedBy,
+                                lastScannedTimeStamp = scanTimeStamp,
+                                locationVerificationStatus = AssetLocationVerificationStatus.Verified,
+                                scanLatitude = scannedLatitude,
+                                scanLongitude = scannedLongitude,
+                                newLocationScan = false
+                            ),
+                            taskNbr, srNbr
+                        )
 
-                    //Auto Moved to New Site
-                    GeoTagScanProcessingStatus.AutoMoved
+                        //Auto Moved to New Site
+                        GeoTagScanProcessingStatus.AutoMoved
+                    }
                 } else {
                     validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)
                     GeoTagScanProcessingStatus.UnknownLocationScanned
@@ -431,7 +449,7 @@ class AssetGeotagScanBulkImporterV2(
     }
 
     private fun findCustomerSiteInScannedRange(
-        customer: Customer, scannedLatitude: String, scannedLongitude: String, currSite: Site?
+        customer: Customer, scannedLatitude: String, scannedLongitude: String, currSite: Site?, currScanSite: Site?, scanCount: Int = 0
     ): Site? {
         val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr!!)
         val filteredSites = customerSiteList?.filter {
@@ -442,7 +460,16 @@ class AssetGeotagScanBulkImporterV2(
                     (it.postalCode!= null && it.postalCode.substring(0, 5).equals(currSite.postalCode?.substring(0, 5), ignoreCase = true)) &&
                     (it.addressLine1!= null && it.addressLine1.substring(0, 4).equals(currSite.addressLine1?.substring(0, 4), ignoreCase = true) ))
                 ))
-
+        }
+        if(scanCount == 1){
+            val siteRecord = filteredSites?.firstOrNull { it.siteNbr == currScanSite?.ncrSiteId }
+            if(siteRecord != null){
+                if(isScanGeotagWithinPrescribedGeotag(
+                    siteRecord.latitude!!, siteRecord.longitude!!, scannedLatitude, scannedLongitude, validAddressRadius.toDouble()
+                )){
+                    return siteRepository.findByNcrSiteId(siteRecord.siteNbr)
+                }
+            }
         }
         return filteredSites
             ?.firstOrNull { siteRecord ->

@@ -25,7 +25,6 @@ data class AssetState(
     val productId: String,
     val serialNbr: String? = null,
     val customerId: String? = null,
-    val serviceProviderId: UUID? = null,
     val siteId: String? = null,
     val country: String? = null,
     val previousCustomerNbr: String? = null,
@@ -39,9 +38,6 @@ data class AssetState(
     val autoMoved: Boolean = false,
     val atDestination: Boolean = false,
     val services: List<String> = emptyList(),
-    val addedServices: List<String> = emptyList(),
-    val removedServices: List<String> = emptyList(),
-    val contracts: List<ContractUniqueId> = emptyList(),
 
     val locationUpdated: Boolean = false,
     val contractUpdated: Boolean = false,
@@ -61,6 +57,7 @@ data class AssetState(
     val srRef: String? = null,
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
+    val sourceField: String,
     val ncr: Party,
     val client: Party,
     override val linearId: UniqueIdentifier = UniqueIdentifier()
@@ -76,7 +73,6 @@ data class AssetState(
                 productId = productId,
                 serialNbr = serialNbr,
                 customerId = customerId,
-                serviceProviderId = serviceProviderId,
                 siteId = siteId,
                 previousCustomerNbr = previousCustomerNbr,
                 previousSiteNbr = previousSiteNbr,
@@ -85,7 +81,6 @@ data class AssetState(
                 autoUpdated = autoUpdated,
                 autoMoved = autoMoved,
                 atDestination = atDestination,
-                contracts = contracts,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 noAvailableContract = noAvailableContract,
@@ -176,7 +171,8 @@ enum class AssetServiceStatus {
 @CordaSerializable
 enum class AssetLocationVerificationStatus {
     UnVerified,
-    Verified
+    Verified,
+    AutoMoveComplete
 }
 
 @CordaSerializable
