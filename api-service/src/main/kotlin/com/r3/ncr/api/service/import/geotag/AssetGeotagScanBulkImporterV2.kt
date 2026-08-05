@@ -351,51 +351,70 @@ class AssetGeotagScanBulkImporterV2(
                     asset.customer!!, scannedLatitude, scannedLongitude, asset.site, asset.suggestedSite, asset.currentLocationScanCount
                 ) //Check if any matching site exist from existing Customer Site's
                 if (site != null) {
-                    if(asset.locationVerificationStatus != AssetLocationVerificationStatus.UnVerified
-                        || asset.site?.ncrSiteId != site.ncrSiteId){
-                        saveAssetScanData(assetScanRecord, modifiedBy)
-                    }
-                    if(asset.currentLocationScanCount == 0) {
-                        assetBatch[asset.id] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
-                            asset.copy(
-                                currentLocationScanCount = 1,
-                                suggestedSite = site,
-                                updatedBy = modifiedBy,
-                                lastScannedTimeStamp = scanTimeStamp,
-                                locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
-                                scanLatitude = scannedLatitude,
-                                scanLongitude = scannedLongitude,
-                                newLocationScan = false
-                            ),
-                            taskNbr, srNbr
-                        )
-                        GeoTagScanProcessingStatus.PotentialAutoMove
+                    val status = if(asset.currentLocationScanCount == 0) {
+                        handleFirstMoveScan(asset, site, scanTimeStamp, assetScanRecord, modifiedBy)
                     }
                     else{
-                        assetBatch[asset.id] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
-                            asset.copy(
-                                autoMoved = true,
-                                currentLocationScanCount = 2,
-                                suggestedSite = site,
-                                updatedBy = modifiedBy,
-                                lastScannedTimeStamp = scanTimeStamp,
-                                locationVerificationStatus = AssetLocationVerificationStatus.Verified,
-                                scanLatitude = scannedLatitude,
-                                scanLongitude = scannedLongitude,
-                                newLocationScan = false
-                            ),
-                            taskNbr, srNbr
-                        )
-
-                        //Auto Moved to New Site
-                        GeoTagScanProcessingStatus.AutoMoved
+                        handleConsecutiveMoveScan(asset, site, scanTimeStamp, assetScanRecord, modifiedBy)
                     }
+                    saveAssetScanData(assetScanRecord, modifiedBy)
+                    status
                 } else {
                     validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)
                     GeoTagScanProcessingStatus.UnknownLocationScanned
                 }
             }
         return processingStatus
+    }
+
+    private fun handleFirstMoveScan(
+        asset: Asset, site: Site,  scanTimeStamp: LocalDate, assetScanRecord: AssetScanRecord, modifiedBy: String
+    ): GeoTagScanProcessingStatus{
+        val scannedLatitude = assetScanRecord.scanLatitude!!
+        val scannedLongitude = assetScanRecord.scanLongitude!!
+        val taskNbr = assetScanRecord.taskNbr!!
+        val srNbr = assetScanRecord.srNbr!!
+
+        assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+            asset.copy(
+                currentLocationScanCount = 1,
+                suggestedSite = site,
+                updatedBy = modifiedBy,
+                lastScannedTimeStamp = scanTimeStamp,
+                locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                scanLatitude = scannedLatitude,
+                scanLongitude = scannedLongitude,
+                newLocationScan = false
+            ),
+            taskNbr, srNbr
+        )
+        return GeoTagScanProcessingStatus.PotentialAutoMove
+    }
+
+    private fun handleConsecutiveMoveScan(
+        asset: Asset, site: Site,  scanTimeStamp: LocalDate, assetScanRecord: AssetScanRecord, modifiedBy: String
+    ): GeoTagScanProcessingStatus{
+        val scannedLatitude = assetScanRecord.scanLatitude!!
+        val scannedLongitude = assetScanRecord.scanLongitude!!
+        val taskNbr = assetScanRecord.taskNbr!!
+        val srNbr = assetScanRecord.srNbr!!
+
+        assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+            asset.copy(
+                autoMoved = true,
+                currentLocationScanCount = 2,
+                suggestedSite = site,
+                updatedBy = modifiedBy,
+                lastScannedTimeStamp = scanTimeStamp,
+                locationVerificationStatus = AssetLocationVerificationStatus.Verified,
+                scanLatitude = scannedLatitude,
+                scanLongitude = scannedLongitude,
+                newLocationScan = false
+            ),
+            taskNbr, srNbr
+        )
+
+        return GeoTagScanProcessingStatus.AutoMoved
     }
 
     private fun validateUpdateNewScannedLocation(asset: Asset, scannedLatitude: String, scannedLongitude: String) {
