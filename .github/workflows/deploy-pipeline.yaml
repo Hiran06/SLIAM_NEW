@@ -7,7 +7,7 @@ on:
         description: "Select Environment to deploy"
         required: true
         type: choice
-        options: [dev, uat, staging, prod]
+        options: [dev, uat, staging, psp, prod]
 
       deploy_cordapp:
         description: "Deploy Cordapp?"

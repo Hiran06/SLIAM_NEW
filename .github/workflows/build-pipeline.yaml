@@ -250,7 +250,7 @@ jobs:
         # Use caller-provided env_matrix if present; otherwise use default.
         # For standalone runs (workflow_dispatch), inputs.env_matrix is absent,
         # so it falls back cleanly to the default.
-        env_name: ${{ fromJSON(inputs.env_matrix || '["dev","uat","staging","prod"]') }}
+        env_name: ${{ fromJSON(inputs.env_matrix || '["dev","uat","staging","psp","prod"]') }}
     environment: ${{ matrix.env_name }}
     env:
       # VERSION: ${{ github.event.inputs.version || format('1.2.0.v{0}', github.run_number) }}
