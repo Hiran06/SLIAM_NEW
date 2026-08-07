@@ -48,6 +48,7 @@
     "build-uat": "tsc && vite build",
     "build-perf": "tsc && vite build",
     "build-staging": "tsc && vite build",
+    "build-psp": "tsc && vite build",
     "build-prd": "tsc && vite build",
     "build-dev": "tsc && vite build",
     "build-stg": "tsc && vite build",
