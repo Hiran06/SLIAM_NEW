@@ -59,4 +59,5 @@
   <include file="db/024-asset-scan-data-v2.xml"/>
   <include file="db/024-suggested-entitlements-asset-id-is-active-idx.xml"/>
   <include file="db/025-suggested-entitlements-file-id-audit.xml"/>
+  <include file="db/026-assets-v5.xml"/>
 </databaseChangeLog>
