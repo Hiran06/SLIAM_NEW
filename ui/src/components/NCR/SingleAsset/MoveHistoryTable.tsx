@@ -58,16 +58,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
 
   const currentSiteTableStatusRowCheck = () => {
     const currentNCRSiteId: any = currentTableData?.site?.ncrSiteId;
-    const sortedRows = pastTableData
-      .sort((a, b) => {
-        return (
-          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-        );
-      })
-      .filter((row) => row.site?.ncrSiteId === currentNCRSiteId);
-    if (sortedRows.length > 0) {
-      const latestRow = sortedRows[0];
-      return latestRow.locationVerificationStatus;
+    const latestRow = pastTableData[0];
+    if (!latestRow || latestRow.site?.ncrSiteId !== currentNCRSiteId) {
+      return latestRow?.locationVerificationStatus || '';
     }
     return currentTableData?.locationVerificationStatus || '';
   };
