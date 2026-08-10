@@ -1,3 +1,4 @@
+/*
 package com.r3.ncr.api.service.export.macterminate
 
 import com.r3.ncr.api.enums.FileType
@@ -36,7 +37,9 @@ open class MacTerminateBulkExporterImpl(
         val macTerminateBulkFile = File(baseFileLocation, "MAC-Terminate-$fileIdentifier.csv")
         macTerminateBulkFile.createNewFile()
 
-        /** Preload Data **/
+        */
+/** Preload Data **//*
+
         logger.info("Preloading Initial Data")
         val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
         logger.info("Preloading Initial Data Complete. Time Taken(ms): ${System.currentTimeMillis() - startTimeStamp}")
@@ -158,4 +161,4 @@ open class StubMacTerminateBulkExporterImpl(
         macTerminateBulkFile.createNewFile()
         return macTerminateBulkFile
     }
-}
+}*/

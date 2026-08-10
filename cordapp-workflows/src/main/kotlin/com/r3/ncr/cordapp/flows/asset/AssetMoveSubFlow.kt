@@ -140,6 +140,7 @@ object AssetMoveSubFlow {
                 )
             }
 
+            val srRef = if (assetData.appendSrRef) "${inputAssetState.srRef}, ${assetData.srRef}" else assetData.srRef
             var outputAssetState = inputAssetState.copy(
                 status = AssetStatus.Updated,
                 updatedAt = serviceHub.localDateTime(),
@@ -150,7 +151,8 @@ object AssetMoveSubFlow {
                 scanLatitude = assetData.scanLatitude,
                 scanLongitude = assetData.scanLongitude,
                 locationVerificationStatus = assetData.locationVerificationStatus,
-                srRef = assetData.srRef
+                srRef = if(assetData.nullifySrRef) null else srRef,
+                suggestedSite = assetData.suggestedSite
             )
 
             outputAssetState = if (inputAssetState.siteId != assetData.siteId) {

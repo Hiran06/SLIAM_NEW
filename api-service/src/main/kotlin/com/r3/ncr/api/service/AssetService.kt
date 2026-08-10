@@ -416,7 +416,10 @@ open class AssetServiceImpl(
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
             val results = flowResult.result?.states?.map { assetState ->
-                val siteDto = if (!assetState.state.data.siteId.isNullOrBlank()) {
+
+                val siteDto = if(!assetState.state.data.suggestedSite.isNullOrBlank()){
+                    siteRepository.findByNcrSiteId(assetState.state.data.suggestedSite!!)?.toSiteDto()
+                }else if (!assetState.state.data.siteId.isNullOrBlank()) {
                     siteRepository.findByNcrSiteId(assetState.state.data.siteId!!)?.toSiteDto()
                 } else null
 

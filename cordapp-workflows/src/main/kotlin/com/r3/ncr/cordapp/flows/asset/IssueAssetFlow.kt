@@ -61,10 +61,9 @@ object IssueAssetFlow {
                     actionOwner = ourIdentity,
                     updatedAt = serviceHub.localDateTime(),
                     services = assetData.services,
-                    contracts = assetData.contracts,
                     ncr = ncr,
                     client = client,
-                    evolvedBy = assetData.evolvedBy)
+                    sourceField = assetData.sourceField)
                 )
                 outAssetsResponseMap[assetData.itemInstanceNbr] = singleAssetResponse
             }

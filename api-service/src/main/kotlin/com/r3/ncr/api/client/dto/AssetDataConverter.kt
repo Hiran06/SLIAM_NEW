@@ -14,7 +14,8 @@ fun Asset.toAssetData(
     srRef: String? = null,
     serviceTagUpdateReqId: String? = null,
     nullifySrRef: Boolean = false,
-    nullifyServiceTagUpdateRequestId: Boolean = false
+    nullifyServiceTagUpdateRequestId: Boolean = false,
+    appendSrRef: Boolean = false
 ): AssetData =
     AssetData(
         itemInstanceNbr = itemInstance!!,
@@ -43,6 +44,8 @@ fun Asset.toAssetData(
         suggestedServicesToRemove =suggestedServicesToRemove ?: emptyList(),
         evolvedBy = updatedBy,
         srRef = srRef,
+        appendSrRef = appendSrRef,
+        suggestedSite = suggestedSite?.ncrSiteId,
         serviceTag = serviceTag,
         serviceTagUpdateRequestId = serviceTagUpdateReqId,
         nullifySrRef = nullifySrRef,
@@ -61,9 +64,6 @@ fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDt
         customer = customerId?.let { CustomerDto(customerNbr = customerId) },
         previousSite = previousSite ?: previousSiteNbr?.let { SiteDto(ncrSiteId = previousSiteNbr) },
         services = services,
-        addedServices = addedServices,
-        removedServices = removedServices,
-        contracts = contracts,
         actionOwner = actionOwner.nameOrNull().toString(),
         updatedAt = updatedAt,
         lastScannedTimeStamp = lastScannedTimeStamp,

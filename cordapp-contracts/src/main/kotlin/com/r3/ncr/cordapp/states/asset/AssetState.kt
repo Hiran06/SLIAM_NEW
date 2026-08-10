@@ -57,7 +57,8 @@ data class AssetState(
     val srRef: String? = null,
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
-    val sourceField: String,
+    val suggestedSite: String? = null,
+    val sourceField: String? = null,
     val ncr: Party,
     val client: Party,
     override val linearId: UniqueIdentifier = UniqueIdentifier()
@@ -136,10 +137,13 @@ data class AssetData(
     val scanLongitude: String? = null,
     val endDate: LocalDate? = null,
     val srRef: String? = null,
+    val suggestedSite: String? = null,
     val serviceTag: String? = null,
     val serviceTagUpdateRequestId: String? = null,
     val nullifySrRef : Boolean = false,
-    val nullifyServiceTagUpdateRequestId: Boolean = false
+    val appendSrRef: Boolean = false,
+    val nullifyServiceTagUpdateRequestId: Boolean = false,
+    val sourceField: String? = null
 ) {
     override fun toString(): String {
         return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, suggestedServicesToAdd=$suggestedServicesToAdd,suggestedServicesToRemove=$suggestedServicesToRemove,serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts, evolvedBy=$evolvedBy, lastScannedTimeStamp=$lastScannedTimeStamp, locationVerificationStatus=$locationVerificationStatus, scanLatitude=$scanLatitude, scanLongitude=$scanLongitude, noAvailableContract=$noAvailableContract)"

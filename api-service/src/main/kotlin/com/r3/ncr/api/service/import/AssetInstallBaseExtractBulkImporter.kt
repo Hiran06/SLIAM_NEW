@@ -144,19 +144,22 @@ class AssetInstallBaseExtractBulkImporter(
                                         //executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
                                         val changes = getChanges(assetRecord, asset)
                                         if(changes.first){
+                                            val siteNbr = asset.site?.ncrSiteId
                                             assetModel = asset.toUpdatedModel(
                                                 modifiedBy = modifiedBy,
                                                 status = AssetStatus.Updated,
                                                 assetRecord = assetRecord,
                                                 updatedCustomer = customer,
                                                 updatedSite = site,
-                                                fileId = fileId,
-                                                autoMoved = getAutoMovedStatus(asset, assetRecord),
+                                                fileId = fileId
                                             )
-                                            if(asset.site?.ncrSiteId != assetRecord.siteNbr && !asset.autoMoved){
-                                                assetModel = assetModel.copy(locationVerificationStatus = AssetLocationVerificationStatus.UnVerified)
-                                                nullifySrReference = true
-                                            }
+
+                                            val result = processAutoMove(
+                                                assetModel, siteNbr, assetRecord.siteNbr!!
+                                            )
+                                            assetModel = result.first
+                                            nullifySrReference = result.second
+
                                             val warningMsg = appendWarningMessage(assetRecord, asset)
                                             executionSummary = "Record Updated, $warningMsg ${changes.second} Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = ExecutionStatus.SUCCESS
@@ -308,13 +311,48 @@ class AssetInstallBaseExtractBulkImporter(
         )
     }
 
-    private fun getAutoMovedStatus(asset: Asset, assetRecord: AssetRecord): Boolean{
-        return if(asset.autoMoved && asset.site?.ncrSiteId != assetRecord.siteNbr){
-            false
+    private fun processAutoMove(
+        asset: Asset, siteNbr: String?, uploadedSiteNbr: String
+    ): Pair<Asset, Boolean>{
+        val scanCount = asset.currentLocationScanCount
+        val suggestedSiteNbr = asset.suggestedSite?.ncrSiteId
+
+        if(scanCount >= 2){
+            return if(suggestedSiteNbr == uploadedSiteNbr) {
+                // Case 1, 4
+                Pair(asset.copy(
+                    currentLocationScanCount = 0,
+                    locationVerificationStatus = AssetLocationVerificationStatus.AutoMoveComplete,
+                    suggestedSite = null,
+                    autoMoved = false
+                ), false)
+            }else{
+                // case 6+
+                Pair(asset, false)
+            }
+        }else if(scanCount == 1){
+            return if(siteNbr == uploadedSiteNbr) {
+                // Case 6
+                Pair(asset, false)
+            }else{
+                // Case 2, 3, 7
+                 Pair(asset.copy(
+                    currentLocationScanCount = 0,
+                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                    suggestedSite = null
+                ), true)
+            }
         }else{
-            asset.autoMoved
+            return if(siteNbr == uploadedSiteNbr) {
+                Pair(asset, false)
+            }else{
+                Pair(asset.copy(
+                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified
+                ), true)
+            }
         }
     }
+
 
     private fun completePendingServiceTagChanges(asset: Asset?, modifiedBy: String): String?{
         // update service_tag_updates status to COMPLETED if the service tag is updated by IB file
