@@ -352,7 +352,7 @@ class AssetGeotagScanBulkImporterV2(
                     asset.customer!!, scannedLatitude, scannedLongitude, asset.site, asset.suggestedSite, asset.currentLocationScanCount
                 ) //Check if any matching site exist from existing Customer Site's
                 if (site != null) {
-                    val status = if(asset.currentLocationScanCount == 0) {
+                    val status = if((asset.currentLocationScanCount == 0) || (asset.currentLocationScanCount == 1 && asset.suggestedSite?.ncrSiteId != site.ncrSiteId)) {
                         handleFirstMoveScan(asset, site, scanTimeStamp, assetScanRecord, modifiedBy)
                     }
                     else{

@@ -332,7 +332,7 @@ class AssetInstallBaseExtractBulkImporter(
             }
         }else if(scanCount == 1){
             return if(siteNbr == uploadedSiteNbr) {
-                // Case 6
+                // Case 6, 8
                 Pair(asset, false)
             }else{
                 // Case 2, 3, 7

@@ -130,7 +130,8 @@ object AssetMoveSubFlow {
             logger.debug("Existing siteId ${inputAssetState.siteId}, New SiteId: ${assetData.siteId}")
 
             val locationUpdated =
-                inputAssetState.siteId != assetData.siteId || inputAssetState.locationVerificationStatus != assetData.locationVerificationStatus
+                inputAssetState.siteId != assetData.siteId || inputAssetState.locationVerificationStatus != assetData.locationVerificationStatus ||
+                        inputAssetState.suggestedSite != assetData.suggestedSite
             logger.debug("locationUpdated:$locationUpdated")
 
             if (!locationUpdated) {
