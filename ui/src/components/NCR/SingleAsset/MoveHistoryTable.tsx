@@ -42,8 +42,8 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   };
 
   const getTableData = () => {
-    const newTableData = [];
-    if (pastTableData) {
+    if (pastTableData && pastTableData.length > 0) {
+      const newTableData = [...pastTableData];
       const index = pastTableData.length - 1;
       if (pastTableData[index]?.locationVerificationStatus === 'Verified') {
         newTableData.push({
@@ -51,9 +51,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
           locationVerificationStatus: 'UnVerified',
         });
       }
+      return newTableData;
     }
-
-    return newTableData;
+    return [];
   };
 
   const columns: ColumnsType<any> = [
