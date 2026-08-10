@@ -56,6 +56,22 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
     return [];
   };
 
+  const currentSiteTableStatusRowCheck = () => {
+    const currentNCRSiteId: any = currentTableData?.site?.ncrSiteId;
+    const sortedRows = pastTableData
+      .sort((a, b) => {
+        return (
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        );
+      })
+      .filter((row) => row.site?.ncrSiteId === currentNCRSiteId);
+    if (sortedRows.length > 0) {
+      const latestRow = sortedRows[0];
+      return latestRow.locationVerificationStatus;
+    }
+    return currentTableData?.locationVerificationStatus || '';
+  };
+
   const columns: ColumnsType<any> = [
     {
       title: 'Date',
@@ -108,21 +124,23 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       render: (_text, record) => {
         let color = 'gray';
         let displayText = 'NO STATUS';
-        if (
-          record.locationVerificationStatus &&
-          record.locationVerificationStatus === 'Verified'
-        ) {
-          color = 'green';
-          displayText = 'Verified';
-        } else if (
-          record.locationVerificationStatus &&
-          record.locationVerificationStatus === 'UnVerified'
-        ) {
-          color = 'volcano';
-          displayText = 'UnVerified';
-        } else {
-          color = 'volcano';
-          displayText = 'UnVerified';
+        const status = currentSiteTableStatusRowCheck();
+        switch (status) {
+          case 'Verified':
+            color = 'green';
+            displayText = 'Verified';
+            break;
+          case 'AutoMoveComplete':
+            color = 'green';
+            displayText = 'AutoMoveComplete';
+            break;
+          case 'UnVerified':
+            color = 'volcano';
+            displayText = 'UnVerified';
+            break;
+          default:
+            color = 'volcano';
+            displayText = 'UnVerified';
         }
         return <Tag color={color}>{displayText}</Tag>;
       },

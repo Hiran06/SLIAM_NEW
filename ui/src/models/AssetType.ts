@@ -50,4 +50,5 @@ export type AssetType = {
   serviceTag?: string;
   siteName?: string;
   addressLine2?: string;
+  locationVerificationStatus?: string;
 };
