@@ -116,12 +116,6 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
           displayText = 'Verified';
         } else if (
           record.locationVerificationStatus &&
-          record.locationVerificationStatus === 'AutoMoveComplete'
-        ) {
-          color = 'green';
-          displayText = 'Verified';
-        } else if (
-          record.locationVerificationStatus &&
           record.locationVerificationStatus === 'UnVerified'
         ) {
           color = 'volcano';
@@ -227,6 +221,12 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
           ) {
             color = 'green';
             displayText = 'Verified';
+          } else if (
+            record.locationVerificationStatus &&
+            record.locationVerificationStatus === 'AutoMoveComplete'
+          ) {
+            color = 'green';
+            displayText = 'AutoMoveComplete';
           } else if (
             record.locationVerificationStatus &&
             record.locationVerificationStatus === 'UnVerified'
