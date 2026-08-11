@@ -34,7 +34,7 @@ interface EntitlementService {
     fun listServicesForAssetFromLedger(serialNbr: String):List<ServiceState>
     fun onLedgerEntitlementCreateUpdate(entitlements: List<Entitlement>)
 
-    fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>)
+    fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>): Boolean
 }
 
 
@@ -95,7 +95,7 @@ open class EntitlementServiceImpl (
         }
     }
 
-    override fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>) {
+    override fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>): Boolean {
         try {
             logger.debug("Inside onLedgerEntitlementSuggestionCreateUpdate()")
             val startTimeStamp = LocalDateTime.now()
@@ -110,15 +110,18 @@ open class EntitlementServiceImpl (
             logger.info("onLedgerEntitlementSuggestionCreateUpdate Flow Completed")
 
             val serviceResponseList = flowResult.result
-            if (!serviceResponseList.isNullOrEmpty()) {
+            return if (!serviceResponseList.isNullOrEmpty()) {
                 val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                 logger.debug("onLedgerEntitlementSuggestionCreateUpdate() successful, took $executionTime ms")
+                true
             } else {
                 logger.error("Something went wrong Automation: ${flowResult.msg}")
+                false
             }
         }catch(e:Exception){
             e.printStackTrace()
             logger.error("Error while calling onLedgerEntitlementSuggestionCreateUpdate: ${e.message}")
+            return false
         }
     }
 

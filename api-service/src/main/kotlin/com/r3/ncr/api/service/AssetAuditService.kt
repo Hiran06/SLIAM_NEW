@@ -156,7 +156,11 @@ class AssetAuditServiceImpl(
                 }
 
                 if ((i + 1) % assetFlowBatchCount == 0) {
-                    processOnLedgerAssetAndContractUpdate()
+                    val success = processOnLedgerAssetAndContractUpdate()
+                    if (success) {
+                        val batchIds = assetIds.subList(i + 1 - assetFlowBatchCount, i + 1)
+                        assetRepository.markScanProcessed(batchIds)
+                    }
                     auditLogExecutionStats(
                         logId = auditLogId,
                         progressStatus = FileUploadStatus.InProgress,
@@ -169,7 +173,11 @@ class AssetAuditServiceImpl(
             if(isResetRequested){
                 return
             }
-            processOnLedgerAssetAndContractUpdate()
+            val success = processOnLedgerAssetAndContractUpdate()
+            if (success) {
+                val processedCount = (assetIds.size / assetFlowBatchCount) * assetFlowBatchCount
+                if(processedCount < assetIds.size){ assetRepository.markScanProcessed(assetIds.subList(processedCount, assetIds.size)) }
+            }
             auditLogExecutionStats(
                 logId = auditLogId,
                 progressStatus = FileUploadStatus.Completed,
@@ -182,18 +190,23 @@ class AssetAuditServiceImpl(
     }
 
 
-    private fun processOnLedgerAssetAndContractUpdate(forceContractFlow: Boolean = false) {
-        try {
+    private fun processOnLedgerAssetAndContractUpdate(forceContractFlow: Boolean = false): Boolean {
+        val success =  try {
 
             if(servicesList.isNotEmpty()){
-                entitlementService.onLedgerEntitlementSuggestionCreateUpdate(servicesList)
+                val result = entitlementService.onLedgerEntitlementSuggestionCreateUpdate(servicesList)
                 servicesList.clear()
+                result
+            } else {
+                true
             }
         } catch (e: Exception) {
             logger.error("Asset Auditing failed for Asset[ItemInstanceNbr]: ${assetMap.keys}", e)
+            false
         }
         assetMap.clear()
         System.gc()
+        return success
     }
 
     private fun auditAsset(assetId: String, auditLogId: String): String {
