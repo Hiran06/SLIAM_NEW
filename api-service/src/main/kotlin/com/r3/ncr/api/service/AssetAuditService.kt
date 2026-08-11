@@ -768,8 +768,7 @@ class AssetAuditServiceImpl(
                     assetId = asset.id!!,
                     scanLatitude = scannedLatitude,
                     scanLongitude = scannedLongitude,
-                    newLocationScan = true,
-                    actionRequired = true
+                    newLocationScan = true
                 )
             }
         }

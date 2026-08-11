@@ -56,7 +56,6 @@ data class AssetDto(
     val serviceUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
 
-    val actionRequired: Boolean = false,
     val locationMismatched: Boolean = false,
     val serviceMismatched: Boolean = false,
     val autoMoved: Boolean = false,
@@ -142,7 +141,6 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         ledgerId = ledgerId,
-        actionRequired = actionRequired,
         locationMismatched = locationMismatched,
         missingAttributes = missingAttributes?.split(","),
         serviceMismatched = serviceMismatched,
@@ -191,7 +189,6 @@ fun Asset.toAssetDtoWithServices(assetServiceStatus: AssetServiceStatus? = null)
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         ledgerId = ledgerId,
-        actionRequired = actionRequired,
         locationMismatched = locationMismatched,
         missingAttributes = missingAttributes?.split(","),
         serviceMismatched = serviceMismatched,

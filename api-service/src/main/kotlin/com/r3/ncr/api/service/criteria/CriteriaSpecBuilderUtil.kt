@@ -33,7 +33,6 @@ object CriteriaSpecBuilderUtil {
 
             val booleanFields = arrayOf(
                 "serviceMismatched",
-                "actionRequired",
                 "autoUpdated",
                 "autoMoved",
                 "updateFrozen",

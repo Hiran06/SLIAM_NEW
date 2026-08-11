@@ -405,8 +405,7 @@ class AssetGeotagScanBulkImporterV2(
                     assetId = asset.id!!,
                     scanLatitude = scannedLatitude,
                     scanLongitude = scannedLongitude,
-                    newLocationScan = true,
-                    actionRequired = true
+                    newLocationScan = true
                 )
                 updateAssetBatch(asset, scannedLatitude, scannedLongitude, true)
             }
@@ -422,8 +421,7 @@ class AssetGeotagScanBulkImporterV2(
                     lastWrapper.asset.copy(
                         scanLatitude = scannedLatitude,
                         scanLongitude = scannedLongitude,
-                        newLocationScan = if(newLocationScan) true else lastWrapper.asset.newLocationScan,
-                        actionRequired = if(newLocationScan) true else lastWrapper.asset.actionRequired,
+                        newLocationScan = if(newLocationScan) true else lastWrapper.asset.newLocationScan
                     ),
                     lastWrapper.taskNbr,
                     lastWrapper.srNbr

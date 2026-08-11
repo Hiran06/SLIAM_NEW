@@ -94,9 +94,6 @@ data class Asset(
     @Column(name = "ledger_id")
     val ledgerId: String? = null,
 
-    @Column(name = "action_required")
-    val actionRequired: Boolean = false,
-
     @Deprecated("No longer in-use")
     @Column(name = "location_mismatched")
     val locationMismatched: Boolean = false,
