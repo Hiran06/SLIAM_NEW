@@ -58,7 +58,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
 
   const currentSiteTableStatusRowCheck = () => {
     const currentNCRSiteId: any = currentTableData?.site?.ncrSiteId;
-    const latestRow = pastTableData[0];
+    const latestRow = pastTableData?.[0];
     if (!latestRow || latestRow.site?.ncrSiteId !== currentNCRSiteId) {
       return latestRow?.locationVerificationStatus || '';
     }

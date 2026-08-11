@@ -361,7 +361,7 @@ class AssetGeotagScanBulkImporterV2(
                     saveAssetScanData(assetScanRecord, modifiedBy)
                     status
                 } else {
-                    validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)
+                    validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude, taskNbr, srNbr)
                     GeoTagScanProcessingStatus.UnknownLocationScanned
                 }
             }
@@ -418,11 +418,11 @@ class AssetGeotagScanBulkImporterV2(
         return GeoTagScanProcessingStatus.AutoMoved
     }
 
-    private fun validateUpdateNewScannedLocation(asset: Asset, scannedLatitude: String, scannedLongitude: String) {
+    private fun validateUpdateNewScannedLocation(asset: Asset, scannedLatitude: String, scannedLongitude: String, taskNbr: String, srNbr: String) {
         //Update first new unknown location scan if no new location scan already exists for this asset
         if (asset.scanLatitude.isNullOrBlank() || asset.scanLongitude.isNullOrBlank()) {
             assetRepository.updateScannedLatitudeLongitude(asset.id!!, scannedLatitude, scannedLongitude)
-            updateAssetBatch(asset, scannedLatitude, scannedLongitude, false)
+            updateAssetBatch(asset, scannedLatitude, scannedLongitude, false, taskNbr, srNbr)
         } else {
             //Check for 2nd unknown scan is in near-proximity or same to last Scanned location
             // if not then update new location scan as first new scan
@@ -437,7 +437,7 @@ class AssetGeotagScanBulkImporterV2(
                 // Since the 2nd unknown scan is away by more than the prescribed limit from the first Unknown scan,
                 // it will be treated as a New Unknown Scan
                 assetRepository.updateScannedLatitudeLongitude(asset.id!!, scannedLatitude, scannedLongitude)
-                updateAssetBatch(asset, scannedLatitude, scannedLongitude, false)
+                updateAssetBatch(asset, scannedLatitude, scannedLongitude, false, taskNbr, srNbr)
             } else {
                 assetRepository.setUnknownLocationScannedAndActionRequired(
                     assetId = asset.id!!,
@@ -445,28 +445,41 @@ class AssetGeotagScanBulkImporterV2(
                     scanLongitude = scannedLongitude,
                     newLocationScan = true
                 )
-                updateAssetBatch(asset, scannedLatitude, scannedLongitude, true)
+                updateAssetBatch(asset, scannedLatitude, scannedLongitude, true, taskNbr, srNbr)
             }
         }
 
     }
 
-    private fun updateAssetBatch(asset: Asset, scannedLatitude: String, scannedLongitude: String, newLocationScan: Boolean){
-        assetBatch[asset.id]?.let { wrappers ->
-            if (wrappers.isNotEmpty()) {
-                val lastWrapper = wrappers.last()
-                assetBatch[asset.id!!] = wrappers.dropLast(1) + AssetWrapper(
-                    lastWrapper.asset.copy(
-                        scanLatitude = scannedLatitude,
-                        scanLongitude = scannedLongitude,
-                        newLocationScan = if(newLocationScan) true else lastWrapper.asset.newLocationScan,
-                        currentLocationScanCount = 0,
-                        suggestedSite = null,
-                    ),
-                    taskNbr = lastWrapper.taskNbr,
-                    srNbr = lastWrapper.srNbr,
-                    nullifySrRef = true
-                )
+    private fun updateAssetBatch(asset: Asset, scannedLatitude: String, scannedLongitude: String, newLocationScan: Boolean, taskNbr: String, srNbr: String){
+        if(newLocationScan){
+            assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+                asset.copy(
+                    scanLatitude = scannedLatitude,
+                    scanLongitude = scannedLongitude,
+                    newLocationScan = true,
+                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                    currentLocationScanCount = 0,
+                    suggestedSite = null,
+                ),
+                taskNbr = taskNbr,
+                srNbr = srNbr,
+                nullifySrRef = true
+            )
+        } else {
+            assetBatch[asset.id]?.let { wrappers ->
+                if (wrappers.isNotEmpty()) {
+                    val lastWrapper = wrappers.last()
+                    assetBatch[asset.id!!] = wrappers.dropLast(1) + AssetWrapper(
+                        lastWrapper.asset.copy(
+                            scanLatitude = scannedLatitude,
+                            scanLongitude = scannedLongitude,
+                            newLocationScan = false
+                        ),
+                        taskNbr = lastWrapper.taskNbr,
+                        srNbr = lastWrapper.srNbr
+                    )
+                }
             }
         }
     }

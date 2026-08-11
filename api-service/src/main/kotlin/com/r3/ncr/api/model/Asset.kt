@@ -158,7 +158,7 @@ data class Asset(
     @Column(name = "scan_processed")
     val scanProcessed: Boolean = true,
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "suggested_site", referencedColumnName = "id", nullable = true)
     val suggestedSite: Site? = null,
 

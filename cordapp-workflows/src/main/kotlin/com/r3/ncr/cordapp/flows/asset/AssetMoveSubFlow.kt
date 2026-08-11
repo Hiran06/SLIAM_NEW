@@ -134,7 +134,7 @@ object AssetMoveSubFlow {
                         inputAssetState.suggestedSite != assetData.suggestedSite
             logger.debug("locationUpdated:$locationUpdated")
 
-            if (!locationUpdated) {
+            if (!locationUpdated && !assetData.nullifySrRef) {
                 logger.info("Exception nothing to update ...")
                 throw NoStateUpdateException(
                     message = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
@@ -146,7 +146,7 @@ object AssetMoveSubFlow {
                 status = AssetStatus.Updated,
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity,
-                locationUpdated = true,
+                locationUpdated = locationUpdated,
                 evolvedBy = assetData.evolvedBy,
                 lastScannedTimeStamp = assetData.lastScannedTimeStamp,
                 scanLatitude = assetData.scanLatitude,
