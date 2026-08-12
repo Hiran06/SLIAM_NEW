@@ -181,7 +181,10 @@ data class Asset(
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
     @Where(clause = "is_active = 'true'")
-    val suggestedEntitlements: MutableSet<SuggestedEntitlement> = mutableSetOf()
+    val suggestedEntitlements: MutableSet<SuggestedEntitlement> = mutableSetOf(),
+
+    @Column(name = "source_field")
+    val sourceField: String? = null
 
     ) {
     override fun equals(other: Any?): Boolean {
