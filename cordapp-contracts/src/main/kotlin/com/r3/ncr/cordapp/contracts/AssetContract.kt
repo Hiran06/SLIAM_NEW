@@ -40,15 +40,6 @@ class AssetContract : Contract {
                         "This transaction should output at-least one AssetState".using(tx.outputs.isNotEmpty())
                         "This transaction should have same input & output AssetState size ".using(tx.inputsOfType<AssetState>().size == tx.outputsOfType<AssetState>().size)
                     }
-
-                    tx.outputsOfType<AssetState>().forEach { assetOutputState ->
-                        requireThat {
-                            "This transaction should have at-least one update".using(
-                                assetOutputState.locationUpdated || assetOutputState.serviceUpdated || assetOutputState.contractUpdated || assetOutputState.ownerUpdated || assetOutputState.otherUpdated || assetOutputState.suggestedServicesUpdated
-                            )
-                            "Asset State status should be Updated".using(assetOutputState.status == AssetStatus.Updated)
-                        }
-                    }
                 }
             }
         }
