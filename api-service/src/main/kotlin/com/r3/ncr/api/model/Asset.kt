@@ -184,7 +184,6 @@ data class Asset(
     val suggestedEntitlements: MutableSet<SuggestedEntitlement> = mutableSetOf(),
 
     @Column(name = "source_field")
-    @Enumerated(EnumType.STRING)
     val sourceField: String? = null
 
     ) {
