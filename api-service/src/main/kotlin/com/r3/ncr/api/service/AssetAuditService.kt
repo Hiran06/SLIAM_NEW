@@ -145,6 +145,8 @@ class AssetAuditServiceImpl(
         logger.info("Asset processing by Automation Rule initiated. Asset count: ${assetIds.size}")
         customerServicesMap.clear()
         try {
+            var markedCount = 0
+            var failedCount = 0
             assetIds.forEachIndexed { i, assetId ->
                 try {
                     auditAsset(assetId, auditLogId)
@@ -157,32 +159,51 @@ class AssetAuditServiceImpl(
 
                 if ((i + 1) % assetFlowBatchCount == 0) {
                     val success = processOnLedgerAssetAndContractUpdate()
+                    val batchIds = assetIds.subList(i + 1 - assetFlowBatchCount, i + 1)
                     if (success) {
-                        val batchIds = assetIds.subList(i + 1 - assetFlowBatchCount, i + 1)
                         assetRepository.markScanProcessed(batchIds)
+                        markedCount += batchIds.size
+                        auditLogExecutionStats(
+                            logId = auditLogId,
+                            progressStatus = FileUploadStatus.InProgress,
+                            startTimeStamp = startTimeStamp,
+                            successCount = markedCount,
+                            failedCount = failedCount
+                        )
+                        logger.info("No's of asset processed till now by Automation Rule: $markedCount")
+                    } else {
+                        failedCount += batchIds.size
+                        auditLogExecutionStats(
+                            logId = auditLogId,
+                            progressStatus = FileUploadStatus.InProgress,
+                            startTimeStamp = startTimeStamp,
+                            successCount = markedCount,
+                            failedCount = failedCount
+                        )
+                        logger.info("Batch ending at index ${i + 1} failed to sync on-ledger, assets left as scan_processed=false for retry. Total failed: $failedCount")
                     }
-                    auditLogExecutionStats(
-                        logId = auditLogId,
-                        progressStatus = FileUploadStatus.InProgress,
-                        startTimeStamp = startTimeStamp,
-                        successCount = (i + 1)
-                    )
-                    logger.info("No's of asset processed till now by Automation Rule: ${i + 1}")
                 }
             }
             if(isResetRequested){
                 return
             }
             val success = processOnLedgerAssetAndContractUpdate()
-            if (success) {
-                val processedCount = (assetIds.size / assetFlowBatchCount) * assetFlowBatchCount
-                if(processedCount < assetIds.size){ assetRepository.markScanProcessed(assetIds.subList(processedCount, assetIds.size)) }
+            val processedCount = (assetIds.size / assetFlowBatchCount) * assetFlowBatchCount
+            if (processedCount < assetIds.size) {
+                val remainderIds = assetIds.subList(processedCount, assetIds.size)
+                if (success) {
+                    assetRepository.markScanProcessed(remainderIds)
+                    markedCount += remainderIds.size
+                } else {
+                    failedCount += remainderIds.size
+                }
             }
             auditLogExecutionStats(
                 logId = auditLogId,
                 progressStatus = FileUploadStatus.Completed,
                 startTimeStamp = startTimeStamp,
-                successCount = assetIds.size
+                successCount = markedCount,
+                failedCount = failedCount
             )
         } catch (e: Exception) {
             logger.error("Error while auditing assets", e)
