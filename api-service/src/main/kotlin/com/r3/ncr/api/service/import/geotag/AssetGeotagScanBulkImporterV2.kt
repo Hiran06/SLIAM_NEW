@@ -493,8 +493,8 @@ class AssetGeotagScanBulkImporterV2(
                 it.siteStatusCode != AccountSiteStatus.I &&
                 !(currSite != null && ((it.addressLine1!= null && it.addressLine1.equals(currSite.addressLine1, ignoreCase = true)) ||
                     ((it.city!= null && it.city.equals(currSite.city, ignoreCase = true)) &&
-                    (it.postalCode!= null && it.postalCode.substring(0, 5).equals(currSite.postalCode?.substring(0, 5), ignoreCase = true)) &&
-                    (it.addressLine1!= null && it.addressLine1.substring(0, 4).equals(currSite.addressLine1?.substring(0, 4), ignoreCase = true) ))
+                     (it.postalCode!= null && it.postalCode.take(5).equals(currSite.postalCode?.take(5), ignoreCase = true)) &&
+                     (it.addressLine1!= null && it.addressLine1.take(4).equals(currSite.addressLine1?.take(4), ignoreCase = true) ))
                 ))
         }
         if(scanCount == 1){
