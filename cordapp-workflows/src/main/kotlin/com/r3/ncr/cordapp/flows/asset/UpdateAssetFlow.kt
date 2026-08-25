@@ -171,7 +171,8 @@ object UpdateAssetFlow {
                 country = assetData.country,
                 serviceTag = assetData.serviceTag,
                 suggestedSite = assetData.suggestedSite,
-                serviceTagUpdateRequestId = assetData.serviceTagUpdateRequestId?:inputAssetState.serviceTagUpdateRequestId
+                serviceTagUpdateRequestId = assetData.serviceTagUpdateRequestId?:inputAssetState.serviceTagUpdateRequestId,
+                autoMoved = assetData.autoMoved
             )
 
             if(assetData.nullifyServiceTagUpdateRequestId){
