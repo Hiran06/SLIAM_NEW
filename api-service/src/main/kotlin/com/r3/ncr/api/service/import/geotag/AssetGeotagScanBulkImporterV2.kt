@@ -66,6 +66,7 @@ class AssetGeotagScanBulkImporterV2(
     private val assetBatch = mutableMapOf<String, List<AssetWrapper>>()
     private val allAssetBatch = mutableListOf<Pair<String, LocalDate>>()
     private val scanDataMap = mutableMapOf<String, AssetScanData>()
+    private val offLedgerAssetBatch = mutableMapOf<String, List<Asset>>()
 
     override fun processImportFile(
         modifiedBy: String,
@@ -467,13 +468,28 @@ class AssetGeotagScanBulkImporterV2(
     }
 
     private fun updateAssetBatch(asset: Asset, scannedLatitude: String, scannedLongitude: String, newLocationScan: Boolean, taskNbr: String, srNbr: String){
-        if(newLocationScan){
+        if(asset.autoMoved && newLocationScan){
             assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
                 asset.copy(
                     scanLatitude = scannedLatitude,
                     scanLongitude = scannedLongitude,
                     newLocationScan = true,
-                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                    currentLocationScanCount = 0,
+                    suggestedSite = null,
+                    autoMoved = false,
+                    site = asset.prevIBSite
+                ),
+                taskNbr = taskNbr,
+                srNbr = srNbr,
+                nullifySrRef = true,
+                locationHistoryUpdate = false
+            )
+        }else if(asset.currentLocationScanCount == 1){
+            assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+                asset.copy(
+                    scanLatitude = scannedLatitude,
+                    scanLongitude = scannedLongitude,
+                    newLocationScan = false,
                     currentLocationScanCount = 0,
                     suggestedSite = null,
                 ),
@@ -482,7 +498,7 @@ class AssetGeotagScanBulkImporterV2(
                 nullifySrRef = true,
                 locationHistoryUpdate = false
             )
-        } else {
+        }else{
             assetBatch[asset.id]?.let { wrappers ->
                 if (wrappers.isNotEmpty()) {
                     val lastWrapper = wrappers.last()
