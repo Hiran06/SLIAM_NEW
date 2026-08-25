@@ -263,7 +263,8 @@ class AssetGeotagScanBulkImporterV2(
                     isContractUpdate = false,
                     srRef = scanDataMap[assetWrapper.taskNbr + "_" + assetWrapper.srNbr]?.id,
                     appendSrRef = assetWrapper.appendSrRef,
-                    nullifySrRef = assetWrapper.nullifySrRef
+                    nullifySrRef = assetWrapper.nullifySrRef,
+                    locationHistoryUpdate = assetWrapper.locationHistoryUpdate
                 )
             }
         }
@@ -330,22 +331,30 @@ class AssetGeotagScanBulkImporterV2(
             )
             {
                 logger.debug("Scan Within Range of the Asset's existing site")
-                if(asset.locationVerificationStatus != AssetLocationVerificationStatus.Verified){
+                if(asset.locationVerificationStatus == AssetLocationVerificationStatus.UnVerified
+                    || asset.locationVerificationStatus == AssetLocationVerificationStatus.AutoMoveComplete
+                    || asset.currentLocationScanCount == 1){
+
                     saveAssetScanData(assetScanRecord, modifiedBy)
+                    assetBatch[asset.id] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+                        asset.copy(
+                            updatedBy = modifiedBy,
+                            lastScannedTimeStamp = scanTimeStamp,
+                            locationVerificationStatus = AssetLocationVerificationStatus.Verified,
+                            scanLatitude = scannedLatitude,
+                            scanLongitude = scannedLongitude,
+                            newLocationScan = false,
+                            previousSiteNbr = asset.site.ncrSiteId,
+                            previousCustomerNbr = asset.customer?.customerNbr,
+                            currentLocationScanCount = 0,
+                            suggestedSite = null
+                        ),
+                        taskNbr = taskNbr,
+                        srNbr = srNbr,
+                        nullifySrRef = false,
+                        locationHistoryUpdate = asset.locationVerificationStatus != AssetLocationVerificationStatus.Verified
+                    )
                 }
-                assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
-                    asset.copy(
-                        updatedBy = modifiedBy,
-                        lastScannedTimeStamp = scanTimeStamp,
-                        locationVerificationStatus = AssetLocationVerificationStatus.Verified,
-                        scanLatitude = scannedLatitude,
-                        scanLongitude = scannedLongitude,
-                        newLocationScan = false,
-                        previousSiteNbr = asset.site.ncrSiteId,
-                        previousCustomerNbr = asset.customer?.customerNbr
-                    ),
-                    taskNbr, srNbr
-                )
                 GeoTagScanProcessingStatus.GeotagVerifiedSite
             } else {
                 val site = findCustomerSiteInScannedRange(
@@ -382,12 +391,13 @@ class AssetGeotagScanBulkImporterV2(
                 suggestedSite = site,
                 updatedBy = modifiedBy,
                 lastScannedTimeStamp = scanTimeStamp,
-                locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
                 scanLatitude = scannedLatitude,
                 scanLongitude = scannedLongitude,
                 newLocationScan = false
             ),
-            taskNbr, srNbr
+            taskNbr =  taskNbr,
+            srNbr = srNbr,
+            locationHistoryUpdate = false
         )
         return GeoTagScanProcessingStatus.PotentialAutoMove
     }
@@ -405,6 +415,8 @@ class AssetGeotagScanBulkImporterV2(
                 autoMoved = true,
                 currentLocationScanCount = 2,
                 suggestedSite = site,
+                prevIBSite = asset.site,
+                site = site,
                 updatedBy = modifiedBy,
                 lastScannedTimeStamp = scanTimeStamp,
                 locationVerificationStatus = AssetLocationVerificationStatus.Verified,
@@ -412,7 +424,10 @@ class AssetGeotagScanBulkImporterV2(
                 scanLongitude = scannedLongitude,
                 newLocationScan = false
             ),
-            taskNbr, srNbr, true
+            taskNbr = taskNbr,
+            srNbr = srNbr,
+            appendSrRef = true,
+            locationHistoryUpdate = true
         )
 
         return GeoTagScanProcessingStatus.AutoMoved
@@ -464,7 +479,8 @@ class AssetGeotagScanBulkImporterV2(
                 ),
                 taskNbr = taskNbr,
                 srNbr = srNbr,
-                nullifySrRef = true
+                nullifySrRef = true,
+                locationHistoryUpdate = false
             )
         } else {
             assetBatch[asset.id]?.let { wrappers ->
@@ -477,7 +493,8 @@ class AssetGeotagScanBulkImporterV2(
                             newLocationScan = false
                         ),
                         taskNbr = lastWrapper.taskNbr,
-                        srNbr = lastWrapper.srNbr
+                        srNbr = lastWrapper.srNbr,
+                        locationHistoryUpdate = false
                     )
                 }
             }
@@ -571,6 +588,7 @@ class AssetGeotagScanBulkImporterV2(
         val taskNbr: String,
         val srNbr: String,
         val appendSrRef: Boolean = false,
-        val nullifySrRef: Boolean = false
+        val nullifySrRef: Boolean = false,
+        val locationHistoryUpdate: Boolean = false
     )
 }

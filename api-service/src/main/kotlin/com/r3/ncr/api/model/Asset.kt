@@ -162,6 +162,10 @@ data class Asset(
     @JoinColumn(name = "suggested_site", referencedColumnName = "id", nullable = true)
     val suggestedSite: Site? = null,
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "prev_ib_site", referencedColumnName = "id", nullable = true)
+    val prevIBSite: Site? = null,
+
     @Column(name = "current_location_scan_count")
     val currentLocationScanCount: Int = 0,
 
@@ -170,7 +174,7 @@ data class Asset(
 
     @Column(name = "loc_verification_status")
     @Enumerated(EnumType.STRING)
-    val locationVerificationStatus: AssetLocationVerificationStatus? = null,
+    val locationVerificationStatus: AssetLocationVerificationStatus? = AssetLocationVerificationStatus.UnVerified,
 
     @Transient
     val suggestedServicesToAdd: List<String>? =null,

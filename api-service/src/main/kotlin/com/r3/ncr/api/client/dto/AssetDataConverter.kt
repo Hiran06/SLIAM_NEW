@@ -15,7 +15,8 @@ fun Asset.toAssetData(
     serviceTagUpdateReqId: String? = null,
     nullifySrRef: Boolean = false,
     nullifyServiceTagUpdateRequestId: Boolean = false,
-    appendSrRef: Boolean = false
+    appendSrRef: Boolean = false,
+    locationHistoryUpdate: Boolean = false
 ): AssetData =
     AssetData(
         itemInstanceNbr = itemInstance!!,
@@ -49,6 +50,7 @@ fun Asset.toAssetData(
         serviceTag = serviceTag,
         serviceTagUpdateRequestId = serviceTagUpdateReqId,
         nullifySrRef = nullifySrRef,
+        locationHistoryUpdate = locationHistoryUpdate,
         nullifyServiceTagUpdateRequestId = nullifyServiceTagUpdateRequestId
     )
 

@@ -129,24 +129,12 @@ object AssetMoveSubFlow {
         private fun prepareOutputAssetState(inputAssetState: AssetState, assetData: AssetData): AssetState {
             logger.debug("Existing siteId ${inputAssetState.siteId}, New SiteId: ${assetData.siteId}")
 
-            val locationUpdated =
-                inputAssetState.siteId != assetData.siteId || inputAssetState.locationVerificationStatus != assetData.locationVerificationStatus ||
-                        inputAssetState.suggestedSite != assetData.suggestedSite
-            logger.debug("locationUpdated:$locationUpdated")
-
-            if (!locationUpdated && !assetData.nullifySrRef) {
-                logger.info("Exception nothing to update ...")
-                throw NoStateUpdateException(
-                    message = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
-                )
-            }
-
             val srRef = if (assetData.appendSrRef) "${inputAssetState.srRef}, ${assetData.srRef}" else assetData.srRef
             val outputAssetState = inputAssetState.copy(
                 status = AssetStatus.Updated,
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity,
-                locationUpdated = locationUpdated,
+                locationUpdated = assetData.locationHistoryUpdate,
                 evolvedBy = assetData.evolvedBy,
                 lastScannedTimeStamp = assetData.lastScannedTimeStamp,
                 scanLatitude = assetData.scanLatitude,
@@ -154,7 +142,8 @@ object AssetMoveSubFlow {
                 locationVerificationStatus = assetData.locationVerificationStatus,
                 srRef = if(assetData.nullifySrRef) null else srRef,
                 suggestedSite = assetData.suggestedSite,
-                autoMoved = assetData.autoMoved
+                autoMoved = assetData.autoMoved,
+                siteId = assetData.siteId
             )
 
             return outputAssetState

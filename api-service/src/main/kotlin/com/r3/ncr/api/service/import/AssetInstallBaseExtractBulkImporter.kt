@@ -7,6 +7,7 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ServiceTagUpdates
+import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.*
@@ -144,7 +145,7 @@ class AssetInstallBaseExtractBulkImporter(
                                         //executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
                                         val changes = getChanges(assetRecord, asset)
                                         if(changes.first){
-                                            val siteNbr = asset.site?.ncrSiteId
+                                            val currSite = asset.site
                                             assetModel = asset.toUpdatedModel(
                                                 modifiedBy = modifiedBy,
                                                 status = AssetStatus.Updated,
@@ -154,8 +155,15 @@ class AssetInstallBaseExtractBulkImporter(
                                                 fileId = fileId
                                             )
 
+                                            if(asset.site?.ncrSiteId != assetRecord.siteNbr){
+                                                assetModel = assetModel.copy(
+                                                    scanLatitude = site?.latitude,
+                                                    scanLongitude = site?.longitude
+                                                )
+                                            }
+
                                             val result = processAutoMove(
-                                                assetModel, siteNbr, assetRecord.siteNbr!!
+                                                assetModel, currSite, assetRecord.siteNbr!!
                                             )
                                             assetModel = result.first
                                             nullifySrReference = result.second
@@ -312,13 +320,14 @@ class AssetInstallBaseExtractBulkImporter(
     }
 
     private fun processAutoMove(
-        asset: Asset, siteNbr: String?, uploadedSiteNbr: String
+        asset: Asset, currSite: Site?, uploadedSiteNbr: String
     ): Pair<Asset, Boolean>{
         val scanCount = asset.currentLocationScanCount
+        val currSiteNbr = currSite?.ncrSiteId
         val suggestedSiteNbr = asset.suggestedSite?.ncrSiteId
 
         if(scanCount >= 2){
-            return if(suggestedSiteNbr == uploadedSiteNbr) {
+            return if(asset.autoMoved && suggestedSiteNbr == uploadedSiteNbr) {
                 // Case 1, 4
                 Pair(asset.copy(
                     currentLocationScanCount = 0,
@@ -326,12 +335,15 @@ class AssetInstallBaseExtractBulkImporter(
                     suggestedSite = null,
                     autoMoved = false
                 ), false)
-            }else{
-                // case 6+
+            }else if(asset.autoMoved && asset.prevIBSite?.ncrSiteId == uploadedSiteNbr){
+                // case 6
+                Pair(asset.copy(site = currSite), false)
+            }
+            else{
                 Pair(asset, false)
             }
         }else if(scanCount == 1){
-            return if(siteNbr == uploadedSiteNbr) {
+            return if(currSiteNbr == uploadedSiteNbr) {
                 // Case 6, 8
                 Pair(asset, false)
             }else{
@@ -343,7 +355,7 @@ class AssetInstallBaseExtractBulkImporter(
                 ), true)
             }
         }else{
-            return if(siteNbr == uploadedSiteNbr) {
+            return if(currSiteNbr == uploadedSiteNbr) {
                 Pair(asset, false)
             }else{
                 Pair(asset.copy(
@@ -474,6 +486,10 @@ class AssetInstallBaseExtractBulkImporter(
         if(assetRecord.ibStatus != asset.ibStatus){
             isUpdate= true
             changes.append("[IB Status]: ${asset.ibStatus} -> ${assetRecord.ibStatus} ")
+        }
+
+        if(asset.suggestedSite?.ncrSiteId == assetRecord.siteNbr){
+            isUpdate= true
         }
 
         return Pair(isUpdate, changes.toString())
