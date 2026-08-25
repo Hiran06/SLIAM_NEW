@@ -339,6 +339,14 @@ class AssetInstallBaseExtractBulkImporter(
                 // case 6
                 Pair(asset.copy(site = currSite), false)
             }
+            else if(currSiteNbr != uploadedSiteNbr){
+                Pair(asset.copy(
+                    currentLocationScanCount = 0,
+                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                    suggestedSite = null,
+                    autoMoved = false
+                ), true)
+            }
             else{
                 Pair(asset, false)
             }

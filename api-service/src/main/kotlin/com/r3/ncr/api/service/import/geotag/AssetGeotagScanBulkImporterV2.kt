@@ -66,7 +66,6 @@ class AssetGeotagScanBulkImporterV2(
     private val assetBatch = mutableMapOf<String, List<AssetWrapper>>()
     private val allAssetBatch = mutableListOf<Pair<String, LocalDate>>()
     private val scanDataMap = mutableMapOf<String, AssetScanData>()
-    private val offLedgerAssetBatch = mutableMapOf<String, List<Asset>>()
 
     override fun processImportFile(
         modifiedBy: String,
