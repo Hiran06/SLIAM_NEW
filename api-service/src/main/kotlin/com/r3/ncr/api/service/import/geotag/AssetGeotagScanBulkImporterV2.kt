@@ -333,7 +333,7 @@ class AssetGeotagScanBulkImporterV2(
                 logger.debug("Scan Within Range of the Asset's existing site")
                 if(asset.locationVerificationStatus == AssetLocationVerificationStatus.UnVerified
                     || asset.locationVerificationStatus == AssetLocationVerificationStatus.AutoMoveComplete
-                    || asset.currentLocationScanCount == 1){
+                    || asset.currentLocationScanCount == 1 || asset.newLocationScan){
 
                     saveAssetScanData(assetScanRecord, modifiedBy)
                     assetBatch[asset.id] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
@@ -498,20 +498,18 @@ class AssetGeotagScanBulkImporterV2(
                 locationHistoryUpdate = false
             )
         }else{
-            assetBatch[asset.id]?.let { wrappers ->
-                if (wrappers.isNotEmpty()) {
-                    val lastWrapper = wrappers.last()
-                    assetBatch[asset.id!!] = wrappers.dropLast(1) + AssetWrapper(
-                        lastWrapper.asset.copy(
-                            scanLatitude = scannedLatitude,
-                            scanLongitude = scannedLongitude,
-                            newLocationScan = false
-                        ),
-                        taskNbr = lastWrapper.taskNbr,
-                        srNbr = lastWrapper.srNbr,
-                        locationHistoryUpdate = false
-                    )
-                }
+            if(newLocationScan) {
+                assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+                    asset.copy(
+                        scanLatitude = scannedLatitude,
+                        scanLongitude = scannedLongitude,
+                        newLocationScan = true
+                    ),
+                    taskNbr = taskNbr,
+                    srNbr = srNbr,
+                    nullifySrRef = true,
+                    locationHistoryUpdate = false
+                )
             }
         }
     }
