@@ -361,11 +361,11 @@ class AssetGeotagScanBulkImporterV2(
                     asset.customer!!, scannedLatitude, scannedLongitude, asset.site, asset.suggestedSite, asset.currentLocationScanCount
                 ) //Check if any matching site exist from existing Customer Site's
                 if (site != null) {
-                    val status = if((asset.currentLocationScanCount == 0) || (asset.currentLocationScanCount == 1 && asset.suggestedSite?.ncrSiteId != site.ncrSiteId)) {
-                        handleFirstMoveScan(asset, site, scanTimeStamp, assetScanRecord, modifiedBy)
+                    val status = if((asset.currentLocationScanCount == 1 && asset.suggestedSite?.ncrSiteId == site.ncrSiteId)) {
+                        handleConsecutiveMoveScan(asset, site, scanTimeStamp, assetScanRecord, modifiedBy)
                     }
                     else{
-                        handleConsecutiveMoveScan(asset, site, scanTimeStamp, assetScanRecord, modifiedBy)
+                        handleFirstMoveScan(asset, site, scanTimeStamp, assetScanRecord, modifiedBy)
                     }
                     saveAssetScanData(assetScanRecord, modifiedBy)
                     status
@@ -416,6 +416,8 @@ class AssetGeotagScanBulkImporterV2(
                 currentLocationScanCount = 2,
                 suggestedSite = site,
                 prevIBSite = asset.site,
+                previousSiteNbr = if(asset.prevIBSite !=null) asset.prevIBSite.ncrSiteId else asset.site?.ncrSiteId,
+                previousCustomerNbr = asset.customer?.customerNbr,
                 site = site,
                 updatedBy = modifiedBy,
                 lastScannedTimeStamp = scanTimeStamp,

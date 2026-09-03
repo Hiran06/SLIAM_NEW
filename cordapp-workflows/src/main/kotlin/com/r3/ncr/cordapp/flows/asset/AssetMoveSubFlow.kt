@@ -143,7 +143,9 @@ object AssetMoveSubFlow {
                 srRef = if(assetData.nullifySrRef) null else srRef,
                 suggestedSite = assetData.suggestedSite,
                 autoMoved = assetData.autoMoved,
-                siteId = assetData.siteId
+                siteId = assetData.siteId,
+                previousSiteNbr = assetData.previousSiteNbr,
+                previousCustomerNbr = assetData.previousCustomerNbr
             )
 
             return outputAssetState

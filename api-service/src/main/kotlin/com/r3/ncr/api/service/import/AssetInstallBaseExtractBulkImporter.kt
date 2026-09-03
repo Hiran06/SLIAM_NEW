@@ -163,7 +163,7 @@ class AssetInstallBaseExtractBulkImporter(
                                             }
 
                                             val result = processAutoMove(
-                                                assetModel, currSite, assetRecord.siteNbr!!
+                                                assetModel, currSite, assetRecord.siteNbr!!, site
                                             )
                                             assetModel = result.first
                                             nullifySrReference = result.second
@@ -320,7 +320,7 @@ class AssetInstallBaseExtractBulkImporter(
     }
 
     private fun processAutoMove(
-        asset: Asset, currSite: Site?, uploadedSiteNbr: String
+        asset: Asset, currSite: Site?, uploadedSiteNbr: String, newSite: Site? = null
     ): Pair<Asset, Boolean>{
         val scanCount = asset.currentLocationScanCount
         val currSiteNbr = currSite?.ncrSiteId
@@ -333,7 +333,10 @@ class AssetInstallBaseExtractBulkImporter(
                     currentLocationScanCount = 0,
                     locationVerificationStatus = AssetLocationVerificationStatus.AutoMoveComplete,
                     suggestedSite = null,
-                    autoMoved = false
+                    autoMoved = false,
+                    prevIBSite = null,
+                    scanLatitude = newSite?.latitude,
+                    scanLongitude = newSite?.longitude
                 ), false)
             }else if(asset.autoMoved && asset.prevIBSite?.ncrSiteId == uploadedSiteNbr){
                 // case 6
@@ -344,7 +347,8 @@ class AssetInstallBaseExtractBulkImporter(
                     currentLocationScanCount = 0,
                     locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
                     suggestedSite = null,
-                    autoMoved = false
+                    autoMoved = false,
+                    prevIBSite = null
                 ), true)
             }
             else{
@@ -359,7 +363,8 @@ class AssetInstallBaseExtractBulkImporter(
                  Pair(asset.copy(
                     currentLocationScanCount = 0,
                     locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
-                    suggestedSite = null
+                    suggestedSite = null,
+                    prevIBSite = null
                 ), true)
             }
         }else{
@@ -367,7 +372,8 @@ class AssetInstallBaseExtractBulkImporter(
                 Pair(asset, false)
             }else{
                 Pair(asset.copy(
-                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified
+                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                    prevIBSite = null
                 ), true)
             }
         }
