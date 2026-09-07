@@ -200,7 +200,8 @@ class AssetInstallBaseExtractBulkImporter(
                                                 asset = assetModel,
                                                 isServiceUpdate = false,
                                                 isContractUpdate = false,
-                                                nullifyServiceTagUpdateRequestId = true
+                                                nullifyServiceTagUpdateRequestId = true,
+                                                nullifySrRef = nullifySrReference
                                             )
                                         }
 
