@@ -77,12 +77,12 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-web"
     implementation "org.springframework:spring-core:6.2.11"
     implementation "org.springframework:spring-beans:6.2.10"
-    implementation("org.apache.tomcat.embed:tomcat-embed-core:10.1.44")
+    implementation("org.apache.tomcat.embed:tomcat-embed-core:10.1.59")
     implementation "org.springframework.boot:spring-boot-starter-security"
-    implementation "org.springframework.security:spring-security-crypto:6.4.5"
-    implementation "org.springframework.security:spring-security-core:6.4.10"
-    implementation "org.springframework.security:spring-security-web:6.4.5"
-    implementation "org.springframework.security:spring-security-config:6.4.5"
+    implementation "org.springframework.security:spring-security-crypto:6.5.11"
+    implementation "org.springframework.security:spring-security-core:6.5.11"
+    implementation "org.springframework.security:spring-security-web:6.5.11"
+    implementation "org.springframework.security:spring-security-config:6.5.11"
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation "com.fasterxml.jackson.module:jackson-module-kotlin:2.9.7"
     implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.8"
@@ -111,14 +111,14 @@ dependencies {
     implementation("org.liquibase:liquibase-core:4.20.0") // Compatible version
 
     //Added to fix transitive dependency conflicts of 2.19.1 from corda node api
-    implementation 'org.apache.activemq:artemis-commons:2.36.0'
-    implementation 'org.apache.activemq:artemis-core-client:2.36.0'
-    implementation 'org.apache.activemq:artemis-amqp-protocol:2.36.0'
-    implementation 'org.apache.activemq:artemis-server:2.36.0'
-    implementation 'org.apache.activemq:artemis-journal:2.36.0'
-    implementation 'org.apache.activemq:artemis-jdbc-store:2.36.0'
-    implementation 'org.apache.activemq:artemis-selector:2.36.0'
-    //implementation 'org.apache.activemq:artemis-quorum-api:2.36.0'
+    implementation 'org.apache.activemq:artemis-commons:2.55.0'
+    implementation 'org.apache.activemq:artemis-core-client:2.55.0'
+    implementation 'org.apache.activemq:artemis-amqp-protocol:2.55.0'
+    implementation 'org.apache.activemq:artemis-server:2.55.0'
+    implementation 'org.apache.activemq:artemis-journal:2.55.0'
+    implementation 'org.apache.activemq:artemis-jdbc-store:2.55.0'
+    implementation 'org.apache.activemq:artemis-selector:2.55.0'
+    //implementation 'org.apache.activemq:artemis-quorum-api:2.55.0'
     implementation 'commons-beanutils:commons-beanutils:1.11.0'
     implementation("org.springframework.boot:spring-boot-starter-webflux")
 }
@@ -132,14 +132,14 @@ configurations
                     force 'com.fasterxml.jackson.core:jackson-core:2.15.0'
                     force 'com.fasterxml.jackson.core:jackson-databind:2.15.0'
                     force 'com.fasterxml.jackson.core:jackson-annotations:2.15.0'
-                    force 'org.apache.activemq:artemis-commons:2.36.0'
-                    force 'org.apache.activemq:artemis-core-client:2.36.0'
-                    force 'org.apache.activemq:artemis-amqp-protocol:2.36.0'
-                    force 'org.apache.activemq:artemis-server:2.36.0'
-                    force 'org.apache.activemq:artemis-journal:2.36.0'
-                    force 'org.apache.activemq:artemis-jdbc-store:2.36.0'
-                    force 'org.apache.activemq:artemis-selector:2.36.0'
-                    force 'org.apache.activemq:artemis-quorum-api:2.36.0'
+                    force 'org.apache.activemq:artemis-commons:2.55.0'
+                    force 'org.apache.activemq:artemis-core-client:2.55.0'
+                    force 'org.apache.activemq:artemis-amqp-protocol:2.55.0'
+                    force 'org.apache.activemq:artemis-server:2.55.0'
+                    force 'org.apache.activemq:artemis-journal:2.55.0'
+                    force 'org.apache.activemq:artemis-jdbc-store:2.55.0'
+                    force 'org.apache.activemq:artemis-selector:2.55.0'
+                    force 'org.apache.activemq:artemis-quorum-api:2.55.0'
                 }
             }
         }
