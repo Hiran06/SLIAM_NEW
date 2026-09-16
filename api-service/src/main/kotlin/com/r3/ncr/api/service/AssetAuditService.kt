@@ -176,10 +176,8 @@ class AssetAuditServiceImpl(
                     failedCount += chunkAssetIds.size
                     logger.info("Batch ending at chunk index ${chunkIndex + 1} failed to sync on-ledger, assets left as scan_processed=false for retry. Total failed: $failedCount")
                 }
-
                 auditLogExecutionStats(
                     logId = auditLogId,
-                    progressStatus = FileUploadStatus.InProgress,
                     startTimeStamp = startTimeStamp,
                     successCount = markedCount,
                     failedCount = failedCount
@@ -189,12 +187,13 @@ class AssetAuditServiceImpl(
             if(isResetRequested){
                 return
             }
-            auditLogExecutionStats(
-                logId = auditLogId,
+
+            fileUploadLogRepository.updateProgressStatus(
+                fileId = auditLogId,
                 progressStatus = FileUploadStatus.Completed,
-                startTimeStamp = startTimeStamp,
                 successCount = markedCount,
-                failedCount = failedCount
+                failedCount = failedCount,
+                executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
             )
         } catch (e: Exception) {
             logger.error("Error while auditing assets", e)
@@ -900,18 +899,12 @@ class AssetAuditServiceImpl(
 
     private fun auditLogExecutionStats(
         logId: String,
-        progressStatus: FileUploadStatus,
         successCount: Int,
         startTimeStamp: LocalDateTime,
         failedCount: Int = 0
     ) {
-        fileUploadLogRepository.updateProgressStatus(
-            fileId = logId,
-            progressStatus = progressStatus,
-            successCount = successCount,
-            failedCount = failedCount,
-            executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-        )
+        val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+        fileUploadLogRepository.updateStats(logId, successCount, failedCount, executionTime)
     }
 
     private fun determinePotentialContract(contracts: List<PotentialContract>): PotentialContract? {
