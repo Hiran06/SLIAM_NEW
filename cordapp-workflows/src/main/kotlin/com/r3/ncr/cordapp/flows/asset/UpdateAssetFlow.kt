@@ -4,7 +4,6 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.*
 import com.r3.ncr.cordapp.states.asset.*
-import com.r3.ncr.cordapp.util.NoStateUpdateException
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
 import net.corda.core.contracts.StateAndRef
@@ -12,8 +11,15 @@ import net.corda.core.flows.*
 import net.corda.core.identity.Party
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import net.corda.core.utilities.debug
 import java.time.Duration
 import java.time.LocalDateTime
+
+
+sealed interface PrepareResult {
+    data class Updated(val state: AssetState) : PrepareResult
+    object NothingToUpdate : PrepareResult
+}
 
 object UpdateAssetFlow {
     @InitiatingFlow
@@ -43,27 +49,28 @@ object UpdateAssetFlow {
                 )
 
                 try {
-                    val outputAssetState = prepareOutputAssetState(inputAssetState, assetData)
-                    outputAssetStates.add(outputAssetState)
-                    inputAssetStateRefs.add(inputAssetStateAndRef)
-
-                } catch (e: Exception) {
-                    singleAssetResponse = when (e) {
-                        is NoStateUpdateException -> singleAssetResponse.copy(
-                            status = AssetProcessingStatus(
-                                code = StatusCode.NOTHING_TO_UPDATE.code,
-                                msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage(assetData.assetId.toString())
+                    when (val result = prepareOutputAssetState(inputAssetState, assetData)) {
+                        is PrepareResult.Updated -> {
+                            outputAssetStates.add(result.state)
+                            inputAssetStateRefs.add(inputAssetStateAndRef)
+                        }
+                        is PrepareResult.NothingToUpdate -> {
+                            singleAssetResponse = singleAssetResponse.copy(
+                                status = AssetProcessingStatus(
+                                    code = StatusCode.NOTHING_TO_UPDATE.code,
+                                    msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage(assetData.assetId.toString())
+                                )
                             )
-                        )
-                        else -> singleAssetResponse.copy(
-                            status = AssetProcessingStatus(
-                                code = StatusCode.SOMETHING_WENT_WRONG.code,
-                                msg = StatusCode.SOMETHING_WENT_WRONG.msg
-                            )
-                        )
+                        }
                     }
+                } catch (e: Exception) {
+                    singleAssetResponse = singleAssetResponse.copy(
+                        status = AssetProcessingStatus(
+                        code = StatusCode.SOMETHING_WENT_WRONG.code,
+                        msg = StatusCode.SOMETHING_WENT_WRONG.msg
+                        )
+                    )
                 }
-
                 outAssetsResponseMap[inputAssetState.itemInstanceNbr] = singleAssetResponse
             }
 
@@ -72,7 +79,7 @@ object UpdateAssetFlow {
                 return outAssetsResponseMap.values.toList()
             }
 
-            logger.debug("(inputStates, outputStates): (${inputAssetStateRefs.size}, ${outputAssetStates.size})")
+            logger.debug { "(inputStates, outputStates): (${inputAssetStateRefs.size}, ${outputAssetStates.size})" }
             // Obtain a reference from a notary we wish to use.
             val notary: Party = serviceHub.networkMapCache.notaryIdentities[0]
             val counterparty = ourIdentity.counterParty(ncr, client)
@@ -87,7 +94,7 @@ object UpdateAssetFlow {
             catch (e: Exception) {
                 outputAssetStates.forEach { assetState ->
                     val singleAssetResponse = outAssetsResponseMap[assetState.itemInstanceNbr]
-                    if(singleAssetResponse != null){
+                    if(singleAssetResponse != null) {
                         outAssetsResponseMap[assetState.itemInstanceNbr] = singleAssetResponse.copy(
                             status = AssetProcessingStatus(
                                 code = StatusCode.CONTRACT_VERIFICATION_FAILURE.code,
@@ -96,7 +103,7 @@ object UpdateAssetFlow {
                             )
                         )
                     }
-                    logger.debug("AssetContract verification failed" + outputAssetStates.size)
+                    logger.debug { "AssetContract verification failed" + outputAssetStates.size }
                 }
                 return outAssetsResponseMap.values.toList()
             }
@@ -123,33 +130,32 @@ object UpdateAssetFlow {
             return outAssetsResponseMap.values.toList()
         }
 
-        private fun prepareOutputAssetState(inputAssetState: AssetState, assetData: AssetData): AssetState {
+        private fun prepareOutputAssetState(inputAssetState: AssetState, assetData: AssetData): PrepareResult {
+            logger.debug { "inputAssetState services ${inputAssetState.services.distinct()}" }
+            logger.debug { "incoming services ${assetData.services.distinct()}" }
 
-            logger.debug("Existing siteId ${inputAssetState.siteId}, New SiteId: ${assetData.siteId}")
+            logger.debug { "Existing siteId ${inputAssetState.siteId}, New SiteId: ${assetData.siteId}" }
             // Creating the output.
             val locationUpdated =
                 inputAssetState.siteId != assetData.siteId || inputAssetState.locationVerificationStatus != assetData.locationVerificationStatus
-            logger.debug("locationUpdated:$locationUpdated")
-
+            logger.debug { "locationUpdated:$locationUpdated" }
 
             val serviceUpdated =
                 assetData.isServiceUpdate && !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct()) || (assetData.serviceReversalStateRef != null)
-            logger.debug("serviceUpdated:$serviceUpdated")
+            logger.debug { "serviceUpdated:$serviceUpdated" }
 
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
-            logger.debug("Existing software Key ${inputAssetState.softwareKeyId}, New Software key: ${assetData.softwareKeyId}")
+            logger.debug { "Existing software Key ${inputAssetState.softwareKeyId}, New Software key: ${assetData.softwareKeyId}" }
             val otherUpdated =
                 assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus
                         || assetData.assetClass != inputAssetState.assetClass || assetData.productId != inputAssetState.productId
                         || assetData.serialNbr != inputAssetState.serialNbr || assetData.noAvailableContract != inputAssetState.noAvailableContract
-                        || assetData.ibStatus != inputAssetState.ibStatus || assetData.serviceTag != inputAssetState.serviceTag
-            logger.debug("otherUpdated:$otherUpdated")
+                        || assetData.ibStatus != inputAssetState.ibStatus
+            logger.debug { "otherUpdated:$otherUpdated" }
 
             if (!(locationUpdated || ownerUpdated || otherUpdated)) {
-                logger.info("Exception nothing to update ...")
-                throw NoStateUpdateException(
-                    message = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
-                )
+                logger.debug { "Note *** nothing to update ..." } // TODO, remove or add useful info
+                return PrepareResult.NothingToUpdate
             }
 
             var outputAssetState = inputAssetState.copy(
@@ -219,7 +225,7 @@ object UpdateAssetFlow {
                 }
 
             }
-            return outputAssetState
+            return PrepareResult.Updated(outputAssetState)
         }
     }
 
