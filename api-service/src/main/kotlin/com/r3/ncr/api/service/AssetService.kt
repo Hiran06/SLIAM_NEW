@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.AssetDataWrapper
+import com.r3.ncr.api.client.dto.ScanInfo
 import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.client.dto.toAssetHistoryDto
 import com.r3.ncr.api.client.dto.toContractDto
@@ -136,6 +137,7 @@ open class AssetServiceImpl(
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
     private val serviceTypeRepository: ServiceTypeRepository,
+    private val assetScanDataRepository: AssetScanDataRepository,
     private val assetMoveChunkSize: Int
 ) : AssetService {
     @PersistenceContext
@@ -434,8 +436,21 @@ open class AssetServiceImpl(
                 val prevSiteDto = if (!assetState.state.data.previousSiteNbr.isNullOrBlank()) {
                     siteRepository.findByNcrSiteId(assetState.state.data.previousSiteNbr!!)?.toSiteDto()
                 } else null
+
+                val srRefs = assetState.state.data.srRef?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                val scanInfos = if(!srRefs.isNullOrEmpty()){
+                    assetScanDataRepository.findBySrRef(srRefs!!).map { scanData ->
+                        ScanInfo(
+                            srNumber = scanData.srNbr,
+                            taskNumber = scanData.taskNbr,
+                            scanLatitude = scanData.latitude.toString(),
+                            scanLongitude = scanData.longitude.toString(),
+                            lastScannedTimeStamp = scanData.endDate
+                        )
+                    }
+                }else{null}
                 assetState.state.data.toAssetHistoryDto(
-                    assetState.ref.let { it.txhash.toString() + "-" + it.index }, siteDto, prevSiteDto
+                    assetState.ref.let { it.txhash.toString() + "-" + it.index }, siteDto, prevSiteDto, scanInfos
                 )
             } ?: emptyList()
             PageImpl<AssetHistoryDto>(results, pageable, flowResult.result?.totalStatesAvailable ?: 0L)

@@ -1,6 +1,7 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.r3.ncr.api.client.dto.ScanInfo
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.asset.ContractUniqueId
@@ -41,5 +42,6 @@ data class AssetHistoryDto (
     val locationVerificationStatus: AssetLocationVerificationStatus? = null,
     val lastScannedTimeStamp: LocalDate? = null,
     val scanLatitude: String? = null,
-    val scanLongitude: String? = null
+    val scanLongitude: String? = null,
+    val scanInfo: List<ScanInfo>? = null
 )

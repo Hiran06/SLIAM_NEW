@@ -7,6 +7,7 @@ import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetState
+import java.time.LocalDate
 
 fun Asset.toAssetData(
     isServiceUpdate: Boolean = true,
@@ -54,7 +55,9 @@ fun Asset.toAssetData(
         nullifyServiceTagUpdateRequestId = nullifyServiceTagUpdateRequestId
     )
 
-fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDto? = null, previousSite: SiteDto? = null): AssetHistoryDto =
+fun AssetState.toAssetHistoryDto(
+    historyStateId: String? = null, siteDto: SiteDto? = null, previousSite: SiteDto? = null, scanInfo: List<ScanInfo>? = null
+): AssetHistoryDto =
     AssetHistoryDto(
         historyStateId = historyStateId,
         assetId = assetId.toString(),
@@ -79,7 +82,8 @@ fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDt
         ownerUpdated = ownerUpdated,
         autoUpdated = autoUpdated,
         autoMoved = autoMoved,
-        otherUpdated = otherUpdated
+        otherUpdated = otherUpdated,
+        scanInfo = scanInfo
     )
 
 data class AssetDataWrapper(
@@ -90,4 +94,12 @@ data class AssetDataWrapper(
     val serviceTagUpdateRequestId: String? = null,
     val nullifySrRef: Boolean = false,
     val nullifyServiceTagUpdateRequestId: Boolean = false
+)
+
+data class ScanInfo(
+    val srNumber: String?,
+    val taskNumber: String?,
+    val scanLatitude: String?,
+    val scanLongitude: String?,
+    val lastScannedTimeStamp: LocalDate?
 )
