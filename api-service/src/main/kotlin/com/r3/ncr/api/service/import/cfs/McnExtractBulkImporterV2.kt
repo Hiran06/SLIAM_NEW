@@ -3,24 +3,21 @@ package com.r3.ncr.api.service.import.cfs
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.AssetServicesRaw
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.ContractAssets
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.ContractService
+import com.r3.ncr.api.service.EntitlementService
 import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toAssetServicesRawModel
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
-import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat
@@ -34,21 +31,20 @@ import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.UUID
-import kotlin.collections.MutableMap
+import java.util.*
 
 @Component
 open class McnExtractBulkImporterV2(
     private val fileUploadLogRepository: FileUploadLogRepository,
-    private val contractService: ContractService,
     private val contractRepository: ContractRepository,
     private val customerRepository: CustomerRepository,
-    private val contractAssetsRepository: ContractAssetsRepository,
     private val assetRepository: AssetRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
     private val cachingService: CachingService,
     private val coverageRepository: ServiceCoverageRepository,
-    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
+    private val entitlementRepository: EntitlementRepository,
+    private val entitlementService: EntitlementService
 ): MCNExtractBulkImporterBase() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -67,59 +63,62 @@ open class McnExtractBulkImporterV2(
     private val executionResultBuffer = mutableListOf<ExecutionResult?>()
     private var servicesRawBuffer = mutableSetOf<AssetServicesRaw>()
     private val sublineBuffer = mutableSetOf<String>()
+    private val entitlementBuffer = mutableListOf<Entitlement>()
+    private val customerBuffer = mutableSetOf<String>()
 
-    private val itemInstancesToProcess = mutableSetOf<String>()
-    private val contractAssets = mutableSetOf<ContractAssets>()
-    private val contractEntitlements = mutableSetOf<Entitlement>()
-    private val assetEntitlementsMap = mutableMapOf<String, MutableSet<Entitlement>>()
     private var isIncrementalLoad = false
 
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String, isFullUpload: Boolean
     ): ImportExecutionResponse? {
-        validateImportFileLocation(uploadDir, importFile)
+        try{
+            validateImportFileLocation(uploadDir, importFile)
 
-        val startTimeStamp = LocalDateTime.now()
-        var successCount = -1
-        var failedCount = -1
-        var isReset = false
-        cleanUp()
+            val startTimeStamp = LocalDateTime.now()
+            var successCount = -1
+            var failedCount = -1
+            var isReset = false
+            cleanUp()
 
-        coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
-        isIncrementalLoad = assetServicesRawRepository.count() > 0
+            coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
+            isIncrementalLoad = assetServicesRawRepository.count() > 0
 
-        importFile.bufferedReader().use { inBufferedReader ->
-            summaryFile.bufferedWriter().use { outBufferedWriter ->
-                prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
+            importFile.bufferedReader().use { inBufferedReader ->
+                summaryFile.bufferedWriter().use { outBufferedWriter ->
+                    prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
 
-                CSVParser(
-                    inBufferedReader, CSVFormat.Builder.create().setHeader(MCNHeaders::class.java).build()
-                ).use { csvParser ->
-                    CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
-                        val executionStats = processImport(csvParser, csvPrinter, fileId, modifiedBy, startTimeStamp)
-                        if(executionStats == null) isReset = true
-                        else{
-                            successCount = executionStats.successCount
-                            failedCount = executionStats.failedCount
+                    CSVParser(
+                        inBufferedReader, CSVFormat.Builder.create().setHeader(MCNHeaders::class.java).build()
+                    ).use { csvParser ->
+                        CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                            val executionStats = processImport(csvParser, csvPrinter, fileId, modifiedBy, startTimeStamp)
+                            if(executionStats == null) isReset = true
+                            else{
+                                successCount = executionStats.successCount
+                                failedCount = executionStats.failedCount
+                            }
                         }
                     }
                 }
             }
-        }
 
-        cleanUp()
-        return if(isReset){
-            null
-        }
-        else {
-            ImportExecutionResponse(
-                status = FileUploadStatus.Completed,
-                successCount = successCount,
-                failedCount = failedCount,
-                startTimestamp = startTimeStamp,
-                executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
-                description = FileUploadStatus.Completed.name
-            )
+            cleanUp()
+            return if(isReset){
+                null
+            }
+            else {
+                ImportExecutionResponse(
+                    status = FileUploadStatus.Completed,
+                    successCount = successCount,
+                    failedCount = failedCount,
+                    startTimestamp = startTimeStamp,
+                    executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
+                    description = FileUploadStatus.Completed.name
+                )
+            }
+        }catch (e: Exception){
+            logger.error("Error processing import file: ${e.formatMessage()}")
+            return null
         }
     }
 
@@ -128,10 +127,6 @@ open class McnExtractBulkImporterV2(
         servicesRawBySublineCache.clear()
         assetCache.clear()
         contract = null
-
-        contractEntitlements.clear()
-        contractAssets.clear()
-        assetEntitlementsMap.clear()
 
         executionResultBuffer.clear()
         sublineBuffer.clear()
@@ -229,85 +224,40 @@ open class McnExtractBulkImporterV2(
         if(contract == null) return
         logger.info("Start Persisting Contract: ${contract?.contractModifier}-${contract?.contractNbr}")
 
-        val updatedContractAssets = mutableSetOf<ContractAssets>()
-        val existingContractAssets = contractAssetsRepository.findContractAssetsByContractId(contract!!.id!!).toMutableSet()
-        val assetIdItemInstanceMap = contractAssets.associateBy({it.assetId}, {it.itemInstanceNbr})
-        logger.info("Populate Contract Assets")
-        // Add existing contract assets and any new contract assets fetched from input csv
-        if(existingContractAssets.isNotEmpty()){
-            existingContractAssets.forEach {
-                if(assetIdItemInstanceMap.containsKey(it.assetId)){
-                    updatedContractAssets.add(it.copy(itemInstanceNbr = assetIdItemInstanceMap[it.assetId]))
-                }else{
-                    val a = assetRepository.getReferenceById(it.assetId!!)
-                    updatedContractAssets.add(it.copy(itemInstanceNbr = a.itemInstance))
-                }
-            }
-
-            contractAssets.forEach { ca->
-                var found = false;
-                existingContractAssets.forEach { eca ->
-                    if(eca.assetId == ca.assetId){
-                        found = true;
-                    }
-                }
-                if(!found){
-                    updatedContractAssets.add(ca)
-                }
-            }
-        }else{
-            updatedContractAssets.addAll(contractAssets)
+        val dbContract = contractRepository.findByContractNbrAndContractModifier(contract!!.contractNbr!!, contract!!.contractModifier!!)
+        val newContract = if(dbContract != null){
+            contract!!.copy(id = dbContract.id, createdAt = dbContract.createdAt, createdBy = dbContract.createdBy)
+        }else {
+            contract!!
         }
+        val savedContract = contractRepository.save(newContract)
+        entitlementBuffer.map { it.contractId = savedContract }
+        val existingServices = entitlementRepository.findServicesByContractId(savedContract.id!!)
 
-
-        logger.info("Populate Contract Entitlements")
-        contract!!.entitlements.forEach{ ce ->
-            if(!contractEntitlements.contains(ce)){
-                contractEntitlements.add(ce)
-            }
-        }
-
-        logger.info("Populate Asset Entitlements")
-        val skippedItemInstances = assetEntitlementsMap.keys - itemInstancesToProcess
-        skippedItemInstances.forEach { assetEntitlementsMap.remove(it) }
-        assetEntitlementsMap.keys.forEach{ itemInstance ->
-            val asset = assetRepository.findByItemInstance(itemInstance)!!
-            val updated = assetEntitlementsMap[itemInstance]?: mutableSetOf()
-            asset.entitlements.forEach{ entitlement ->
-                if(!updated.contains(entitlement)){
-                    updated.add(entitlement)
+        // Update entitlement IDs in the buffer if they already exist
+        val existingServiceMap = existingServices.associateBy { "${it.contractId?.id}_${it.subLineNbr}_${it.serviceNbr}" }
+        if(existingServices.isNotEmpty()) {
+            entitlementBuffer.forEachIndexed { index, entitlement ->
+                val key = "${entitlement.contractId?.id}_${entitlement.subLineNbr}_${entitlement.serviceNbr}"
+                val existing = existingServiceMap[key]
+                if (existing != null) {
+                    entitlementBuffer[index] = entitlement.copy(id = existing.id)
                 }
             }
         }
 
-        contractService.onLedgerContractCreateUpdate(
-            listOf(contract!!.copy(
-                entitlements = contractEntitlements, assets = updatedContractAssets
-            )), assetEntitlementsMap
-        )
+        entitlementService.onLedgerEntitlementCreateUpdate(entitlementBuffer)
 
-        val activeItemInstances = assetEntitlementsMap.filter {
-            val activeServices =
-                it.value.count { service -> service.serviceStatus == ServiceStatus.ACTIVE }
-            activeServices > 0
-        }.keys
-
-        val itemInstanceToProcess = itemInstancesToProcess.intersect(activeItemInstances)
-
-        if(itemInstanceToProcess.isNotEmpty()) {
-            if(isIncrementalLoad){
-                val serviceNumbers = contractEntitlements.mapNotNull { it.serviceNbr }.toSet()
-                val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
-                assetRepository.markScanProcessRequire(assetIds)
-            }
-            assetRepository.markScanProcessRequireByItemInstance(itemInstanceToProcess.toList())
+        val assetIds = entitlementBuffer.map { it.assetId!!.id!! }.toSet()
+        if(isIncrementalLoad){
+            // Required to reset Suggested Contract For Add Suggestions.
+            val serviceNumbers = entitlementBuffer.mapNotNull { it.serviceNbr }.toSet()
+            val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
+            if(assetIds.isNotEmpty()) assetRepository.markScanProcessRequire(assetIds)
         }
-
-        //clean-up all the In-memory Details related to previous Contract
-        contractAssets.clear()
-        assetEntitlementsMap.clear()
-        contractEntitlements.clear()
-        itemInstancesToProcess.clear()
+        assetRepository.markScanProcessRequire(assetIds.toList())
+        entitlementBuffer.clear()
+        customerBuffer.clear()
     }
 
     private fun loadBatchData(contractIdentifier: String, batchRecords: MutableList<BatchRecord?>){
@@ -321,6 +271,8 @@ open class McnExtractBulkImporterV2(
             )
             servicesRawCache[contractIdentifier] = servicesRaw
             servicesRawBySublineCache = servicesRaw.associateBy { it.sublineNbr }.toMutableMap()
+        }else{
+            servicesRawBySublineCache = services.associateBy { it.sublineNbr }.toMutableMap()
         }
         val itemInstances = batchRecords.mapNotNull{ it?.contractRecord?.subLineItemInstanceNbr }.toSet()
         assetCache = assetRepository.findAssetsByItemInstances(itemInstances.toList()).associateBy { it.itemInstance }.toMutableMap()
@@ -397,7 +349,6 @@ open class McnExtractBulkImporterV2(
         }
 
         val asset = findAsset(contractRecord, isNewLine)
-        itemInstancesToProcess.add(asset.itemInstance!!)
 
         if (asset.site?.ncrSiteId != contractRecord.subLineInstalledSiteNbr) {
             executionSummary.append(" Info: Asset[${contractRecord.subLineItemInstanceNbr}]] existing InstalledSite(${asset.site?.ncrSiteId}) differs ${contractRecord.subLineInstalledSiteNbr}")
@@ -410,49 +361,13 @@ open class McnExtractBulkImporterV2(
         )
         if (entitlementStatus == ServiceStatus.ACTIVE || !isNewLine) {
             saveRawData(contractRecord, contract!!.status, entitlementStatus)
-            populateMaps(contractRecord, entitlementStatus, modifiedBy, asset, fileId)
+            val entitlement  = createEntitlement(contractRecord, entitlementStatus, modifiedBy, asset)
+            entitlementBuffer.add(entitlement)
+            customerBuffer.add(contractRecord.customerNbr!!)
         }
 
         val executionStatus = if (isNewLine) ExecutionStatus.INSERTED else ExecutionStatus.UPDATE
         executionResultBuffer[index] = ExecutionResult(executionStatus, executionSummary, batchRecord.csvRecord)
-    }
-
-    private fun populateMaps(contractRecord: ContractRecord, entitlementStatus: ServiceStatus, modifiedBy: String, asset: Asset, fileId: String){
-        val entitlement  = createEntitlement(contractRecord, entitlementStatus, modifiedBy)
-        val entitlements = if (assetsProcessed.contains(asset.id)) {
-            assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                ?: asset.entitlements
-        } else {
-            assetsProcessed.add(asset.id!!)
-            mutableSetOf()
-        }
-
-        val existing = entitlements.filter {
-            it.serviceNbr == entitlement.serviceNbr
-        }
-        if (existing.isNotEmpty()) {
-            entitlements.remove(existing.first())
-        }
-        entitlements.add(entitlement)
-        assetEntitlementsMap[asset.itemInstance!!] = entitlements
-
-
-        contractEntitlements.add(entitlement)
-        contractAssets.add(
-            ContractAssets(
-                assetId = asset.id,
-                itemInstanceNbr = asset.itemInstance,
-                status = enumValueOfOrNull(
-                    entitlementStatus.name,
-                    AssetServiceStatus.OTHER
-                ),
-                endDate = contractRecord.subLineEndDate?.toLocalDateTime()
-                    ?.toLocalDate(),
-                fileId = fileId,
-                recent = true,
-                isactive = true
-            )
-        )
     }
 
     private fun findAsset(
@@ -473,15 +388,7 @@ open class McnExtractBulkImporterV2(
             ?: throw DataIntegrityViolationException("Customer ${contractRecord.customerNbr} either deleted or doesn't exists")
 
         val uploadedContractStatus = determineContractStatus(contractRecord.contractStatus!!)
-        return contractRepository.findByContractNbrAndContractModifier(
-            contractRecord.contractNbr!!, contractRecord.contractModifier!!
-        )?.copy(
-            status = uploadedContractStatus,
-            fileId = fileId,
-            recent = true,
-            updatedBy = modifiedBy,
-            updatedAt = LocalDateTime.now()
-        ) ?: contractRecord.toModel(
+        return contractRecord.toModel(
             id = UUID.randomUUID().toString(),
             status = uploadedContractStatus,
             createdBy = modifiedBy,
@@ -514,7 +421,6 @@ open class McnExtractBulkImporterV2(
     }
 
     private fun flushDbUpdates(){
-        assetRepository.resetAutoUpdated(itemInstancesToProcess.toList())
         assetServicesRawRepository.saveAll(servicesRawBuffer)
         assetServicesRawRepository.flush()
 

@@ -19,6 +19,9 @@ abstract class SkippedAssetsExporter: BaseBulkExporter() {
         "Customer Number",
         "Customer Site Number",
         "Duplicate Service",
+        "Contract Number",
+        "Contract Modifier",
+        "Subline Number",
         "Count"
     )
 }
@@ -30,9 +33,9 @@ open class SkippedAssetsExporterImpl(
 
     @Transactional
     override fun processExportFile(baseFileLocation: String, fileIdentifier: String, mcns: List<String>, startTs: Long, fileType: FileType): File {
-        logger.info("Processing Skipped Assets")
+        logger.info("Processing Duplicate-Asset-Active-Services")
         val startTimeStamp = System.currentTimeMillis()
-        val skippedAssetsFile = File(baseFileLocation, "Skipped-Assets-$fileIdentifier.csv")
+        val skippedAssetsFile = File(baseFileLocation, "Duplicate-Asset-Active-Services-$fileIdentifier.csv")
         skippedAssetsFile.createNewFile();
 
         var recordCounter = 0
@@ -52,6 +55,9 @@ open class SkippedAssetsExporterImpl(
                         CsvUtils.escapeAndSanitizeCsvField(it.get("customer_nbr") as String?),
                         CsvUtils.escapeAndSanitizeCsvField(it.get("ncr_site_id") as String?),
                         CsvUtils.escapeAndSanitizeCsvField(it.get("service_nbr") as String?),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("contract_nbr") as String?),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("contract_modifier") as String?),
+                        CsvUtils.escapeAndSanitizeCsvField(it.get("subline_nbr") as String?),
                         it.get("count"),
                     )
                     if (recordCounter % 50 == 0) {

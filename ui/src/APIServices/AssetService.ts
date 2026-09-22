@@ -1,16 +1,25 @@
 import { axiosPrivate } from '../api/axios';
 import { AssetType } from '../models/AssetType';
+import { generateSearchQuery } from '../utils/helpers';
+import { MultiFilters } from '../utils/types';
 
 export default class AssetService {
   static async getAssets(
     page: number,
     size: number,
-    filters?: string,
+    multipleFilters?: MultiFilters[] | string | null,
     customerId?: string,
     isCustomer?: boolean,
     sortBy?: string,
     sortOrder?: string
   ) {
+    let filters = '';
+    if (Array.isArray(multipleFilters)) {
+      filters = generateSearchQuery(multipleFilters);
+    } else if (typeof multipleFilters === 'string') {
+      filters = multipleFilters;
+    }
+
     return axiosPrivate({
       url: `/assets?${filters ? `${filters}` : ''}`,
       method: 'GET',

@@ -166,27 +166,26 @@ open class McnExtractBulkImporter(
                                                 createdBy = modifiedBy,
                                                 updatedBy = modifiedBy,
                                                 terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
-                                                    .toLocalDate() else null,
-                                                recent = true
+                                                    .toLocalDate() else null
                                             )
 
                                             // Populate Asset Entitlements Map
                                             val entitlements = if (assetsProcessed.contains(asset.id)) {
                                                 assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                                                    ?: asset.entitlements
+                                                    //?: asset.entitlements
                                             } else {
                                                 assetsProcessed.add(asset.id)
                                                 mutableSetOf()
                                             }
 
-                                            val existing = entitlements.filter {
-                                                it.serviceNbr == entitlement.serviceNbr
-                                            }
-                                            if (existing.isNotEmpty()) {
-                                                entitlements.remove(existing.first())
-                                            }
-                                            entitlements.add(entitlement)
-                                            assetEntitlementsMap[asset.itemInstance!!] = entitlements
+//                                            val existing = entitlements.filter {
+//                                                it.serviceNbr == entitlement.serviceNbr
+//                                            }
+//                                            if (existing.isNotEmpty()) {
+//                                                entitlements.remove(existing.first())
+//                                            }
+//                                            entitlements.add(entitlement)
+//                                            assetEntitlementsMap[asset.itemInstance!!] = entitlements
 
 
                                             // Populate Contract Asset and Contract Entitlements
@@ -521,12 +520,12 @@ open class McnExtractBulkImporter(
         }
 
 
-        logger.debug("Populate Contract Entitlements")
-        contract.entitlements.forEach{ ce ->
-            if(!contractEntitlements.contains(ce)){
-                contractEntitlements.add(ce)
-            }
-        }
+//        logger.debug("Populate Contract Entitlements")
+//        contract.entitlements.forEach{ ce ->
+//            if(!contractEntitlements.contains(ce)){
+//                contractEntitlements.add(ce)
+//            }
+//        }
 
         logger.debug("Populate Asset Entitlements")
         val skippedItemInstances = assetEntitlementsMap.keys - assetItemInstances
@@ -534,18 +533,18 @@ open class McnExtractBulkImporter(
         assetEntitlementsMap.keys.forEach{ itemInstance ->
             val asset = assetRepository.findByItemInstance(itemInstance)!!
             val updated = assetEntitlementsMap[itemInstance]?: mutableSetOf()
-            asset.entitlements.forEach{ entitlement ->
-                if(!updated.contains(entitlement)){
-                    updated.add(entitlement)
-                }
-            }
+//            asset.entitlements.forEach{ entitlement ->
+//                if(!updated.contains(entitlement)){
+//                    updated.add(entitlement)
+//                }
+//            }
         }
 
-        contractService.onLedgerContractCreateUpdate(
-            listOf(contract.copy(
-                entitlements = contractEntitlements, assets = updatedContractAssets
-            )), assetEntitlementsMap
-        )
+//        contractService.onLedgerContractCreateUpdate(
+//            listOf(contract.copy(
+//                entitlements = contractEntitlements, assets = updatedContractAssets
+//            )), assetEntitlementsMap
+//        )
 
         val activeItemInstances = assetEntitlementsMap.filter {
             val activeServices =

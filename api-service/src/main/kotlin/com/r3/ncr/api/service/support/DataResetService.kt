@@ -58,7 +58,7 @@ open class DataResetServiceImpl(
         assetAuditService.terminateAutomation();
         //Step 1
         var truncateTableNames = fetchTruncateTableNames()
-        logger.info("List of Tables to Truncate :$truncateTableNames")
+        logger.debug("List of Tables to Truncate :$truncateTableNames")
         //Fix for SQL injection
         val validatedTables = validateTruncateTableNames(truncateTableNames)
 
@@ -69,7 +69,7 @@ open class DataResetServiceImpl(
         }
         //Step 2
         val onLedgerTruncateStatus = truncateOnLedgerTables()
-        logger.info("onLedgerTruncateStatus =>$onLedgerTruncateStatus")
+        logger.debug("onLedgerTruncateStatus =>$onLedgerTruncateStatus")
 
         //Step 3
         cachingService.purgeAllCache()
@@ -80,7 +80,7 @@ open class DataResetServiceImpl(
     }
 
     private fun fetchTruncateTableNames(): String {
-        logger.info("Fetch Tables Names to truncate...")
+        logger.debug("Fetch Tables Names to truncate...")
         return dateResetRepository.fetchTruncateTableNames()
     }
 

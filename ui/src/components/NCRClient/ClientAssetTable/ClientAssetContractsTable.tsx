@@ -176,7 +176,6 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
         setLoadingTable(false);
       });
     } catch (error: any) {
-      console.log(error);
       setLoadingTable(false);
     }
   };

@@ -1,0 +1,60 @@
+package com.r3.ncr.cordapp.contracts
+
+import com.r3.ncr.cordapp.states.service.ServiceState
+import net.corda.core.contracts.CommandData
+import net.corda.core.contracts.Contract
+import net.corda.core.contracts.requireThat
+import net.corda.core.transactions.LedgerTransaction
+
+class ServiceContract : Contract {
+
+    companion object {
+        const val ID = "com.r3.ncr.cordapp.contracts.ServiceContract"
+    }
+
+    interface Commands : CommandData {
+        class Issue : Commands
+        class Update : Commands
+    }
+
+    override fun verify(tx: LedgerTransaction) {
+
+        for (command in tx.commands) {
+            when (command.value) {
+
+                is Commands.Issue -> {
+                    requireThat {
+                        "This transaction should not have any input ServiceState".using(
+                            tx.inputsOfType<ServiceState>().isEmpty()
+                        )
+                        "This transaction should output at least one ServiceState".using(
+                            tx.outputsOfType<ServiceState>().isNotEmpty()
+                        )
+                    }
+
+                    tx.outputsOfType<ServiceState>().forEach { serviceState ->
+                        requireThat {
+                            "Service number must not be blank".using(serviceState.serviceNbr.isNotBlank())
+                            "Serial number must not be blank".using(serviceState.serialNbr.isNotBlank())
+                        }
+                    }
+                }
+
+                is Commands.Update -> {
+                    requireThat {
+                        "This transaction should have at least one input ServiceState".using(
+                            tx.inputsOfType<ServiceState>().isNotEmpty()
+                        )
+                    }
+
+                    tx.outputsOfType<ServiceState>().forEach { serviceState ->
+                        requireThat {
+                            "Service number must not be blank".using(serviceState.serviceNbr.isNotBlank())
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

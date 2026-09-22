@@ -62,6 +62,7 @@ const NCRAssetList = () => {
     updateServiceTagMutation,
     serviceTagError,
     serviceTagNoteError,
+    serviceTagContextHolder,
   } = useServiceTagUpdate(
     customerAssets?.data,
     tableState.tableRefresh,
@@ -82,6 +83,7 @@ const NCRAssetList = () => {
     updateSiteNameMutation,
     siteNameError,
     siteNameNoteError,
+    siteNameContextHolder,
   } = useSiteNameUpdate(customerAssets?.data, tableState.tableRefresh, refetch);
 
   const handlePageChange = (pagination: any) => {
@@ -174,7 +176,7 @@ const NCRAssetList = () => {
             className="flex items-center justify-between gap-2 w-full"
             style={{ whiteSpace: 'nowrap' }}
           >
-            <span className="text-sm self-center w-3/4">{record.siteName}</span>
+            <span className="text-xs self-center w-3/4">{record.siteName}</span>
             <Tooltip
               title="Click here to edit Site Name"
               trigger="hover"
@@ -188,7 +190,7 @@ const NCRAssetList = () => {
           </div>
         ) : (
           <span
-            className="text-sm self-center w-3/4"
+            className="text-xs self-center w-3/4"
             style={{ whiteSpace: 'nowrap' }}
           >
             {record.siteName}
@@ -239,7 +241,7 @@ const NCRAssetList = () => {
             className="flex items-center justify-between gap-2"
             style={{ whiteSpace: 'nowrap' }}
           >
-            <span className="text-sm self-center w-3/4">
+            <span className="text-xs self-center w-3/4">
               {record.serviceTag}
             </span>
             <Tooltip title="Click here to edit Service Tag" trigger="hover">
@@ -251,7 +253,7 @@ const NCRAssetList = () => {
           </div>
         ) : (
           <span
-            className="text-sm self-center"
+            className="text-xs self-center"
             style={{ whiteSpace: 'nowrap' }}
           >
             {record.serviceTag}
@@ -461,6 +463,8 @@ const NCRAssetList = () => {
   return (
     <div className="bg-white px-4 py-2 rounded-xl">
       {contextHolder}
+      {serviceTagContextHolder}
+      {siteNameContextHolder}
       <GenericTable<AssetType>
         columns={columns}
         dataSource={
@@ -538,7 +542,7 @@ const NCRAssetList = () => {
               status={serviceTagError ? 'error' : ''}
             />
             {serviceTagError && (
-              <span className="text-red-500 text-sm">{serviceTagError}</span>
+              <span className="text-red-500 text-xs">{serviceTagError}</span>
             )}
             {serviceTagValidateFetch && (
               <div className="flex gap-2 text-ncr-brand-dark-teal">
@@ -546,14 +550,14 @@ const NCRAssetList = () => {
               </div>
             )}
             {canUpdateServiceTag() && (
-              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold text-xs">
                 {serviceTagUpdate?.validateMessage?.map((element, index) => (
                   <span key={index}>{element}</span>
                 ))}
               </div>
             )}
             {!canUpdateServiceTag() && (
-              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold text-xs">
                 <span>{serviceTagUpdate?.validateMessage}</span>
               </div>
             )}
@@ -583,8 +587,8 @@ const NCRAssetList = () => {
                 <span
                   className={
                     serviceTagNoteError
-                      ? `text-red-500 text-sm`
-                      : `text-black text-sm`
+                      ? `text-red-500 text-xs`
+                      : `text-black text-xs`
                   }
                 >
                   Note is required to update the Service Tag.
@@ -630,7 +634,7 @@ const NCRAssetList = () => {
               status={siteNameError ? 'error' : ''}
             />
             {siteNameError && (
-              <span className="text-red-500 text-sm">{siteNameError}</span>
+              <span className="text-red-500 text-xs">{siteNameError}</span>
             )}
             {siteNameValidateFetch && (
               <div className="flex gap-2 text-ncr-brand-dark-teal">
@@ -638,14 +642,14 @@ const NCRAssetList = () => {
               </div>
             )}
             {canUpdateSiteName() && (
-              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold text-xs">
                 {siteNameUpdate?.validateMessage?.map((element, index) => (
                   <span key={index}>{element}</span>
                 ))}
               </div>
             )}
             {!canUpdateSiteName() && (
-              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold text-xs">
                 <span>{siteNameUpdate?.validateMessage}</span>
               </div>
             )}
@@ -673,8 +677,8 @@ const NCRAssetList = () => {
                 <span
                   className={
                     siteNameNoteError
-                      ? `text-red-500 text-sm`
-                      : `text-black text-sm`
+                      ? `text-red-500 text-xs`
+                      : `text-black text-xs`
                   }
                 >
                   Note is required to update the Site Name.

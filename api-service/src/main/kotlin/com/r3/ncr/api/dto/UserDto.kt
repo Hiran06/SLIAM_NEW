@@ -24,13 +24,3 @@ data class UserDto(
     val active: Boolean? = null
 
 )
-
-/*fun UserRepresentation.toUserDto(): UserDto = UserDto(
-    id = id,
-    email = email,
-    firstName = firstName,
-    lastName = lastName,
-    customerId = attributes?.let{ attributes["customerId"]?.get(0) },
-    createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdTimestamp), TimeZone.getDefault().toZoneId()),
-    active = isEnabled
-)*/

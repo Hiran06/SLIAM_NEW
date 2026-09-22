@@ -35,8 +35,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.web.bind.annotation.*
 import java.io.*
 import java.nio.file.Files
@@ -52,11 +50,11 @@ import java.time.format.DateTimeFormatter
 class AssetController(
     private val assetService: AssetService,
     private val contractService: ContractService,
+    private val entitlementService: EntitlementService,
     private val assetAuditService: AssetAuditService,
-    //private var userService: KeycloakManagementService,
     private var userInfoService: UserInfoService,
     private val fileUploadLogService: FileUploadLogService,
-    private val asyncAssetService: AsyncAssetService
+    private val asyncAssetService: AsyncAssetService,
 ) {
 
     @Value("\${uploads-dir}")
@@ -77,22 +75,22 @@ class AssetController(
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
 
-            /*if (isCustomerUser()) {
-                paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
-            }*/
             val assetPage = assetService.listAsset(paramMap, pageable)
 
             val headers = HttpHeaders()
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetPage.totalElements.toString())
             headers.add(HEADER_PAGINATION_PAGE_COUNT, assetPage.totalPages.toString())
             ResponseEntity(assetPage.content.map {
-                val contractDtos = it.contractAssets.map { ca ->
-                    val contract = contractService.getContractFromOffLedgerById(ca.contractId!!)
+                it.id
+                val contracts = contractService.getContractsForAsset(it.id!!)
+                val contractDtos = contracts.map { contract ->
                     ContractDto(
-                        id = contract!!.id,
+                        id = contract.id,
                         contractNbr = contract.contractNbr,
                         contractModifier = contract.contractModifier,
                         category = contract.category,
+                        startDate = contract.startDate,
+                        endDate = contract.endDate,
                         status = contract.status
                     )
                 }
@@ -112,6 +110,21 @@ class AssetController(
         logger.info("getting asset by id $assetId")
         return try {
             val asset = assetService.getAssetById(assetId)
+            ResponseEntity(asset, HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
+                HttpStatus.NOT_FOUND
+            )
+        }
+    }
+
+    @GetMapping("/ledger/{itemInstance}")
+    fun getAssetFromLedger(@PathVariable itemInstance: String): ResponseEntity<Any?> {
+        logger.info("getting asset state by itemInstance $itemInstance")
+        return try {
+            val asset = assetService.getAssetByFromLedger(itemInstance)
             ResponseEntity(asset, HttpStatus.OK)
         } catch (e: Exception) {
             logger.error(e.formatMessage())
@@ -147,6 +160,23 @@ class AssetController(
         }
     }
 
+    @GetMapping("/services/{serialNbr}")
+    fun listServicesForAssetFromLedger(
+        @PathVariable serialNbr: String
+    ): ResponseEntity<Any?>{
+        logger.info("getting services for asset with serialNbr $serialNbr")
+        return try {
+            val services = entitlementService.listServicesForAssetFromLedger(serialNbr)
+            ResponseEntity(services, HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
+                HttpStatus.NOT_FOUND
+            )
+        }
+    }
+
     @GetMapping("/perform-audit")
     fun performAudit(): ResponseEntity<Any?> {
         logger.info("perform Audit of all the Asset")
@@ -156,6 +186,48 @@ class AssetController(
             logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$AUTOMATION_RULE_FAILED $TRY_AGAIN"),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    /**
+     * POST /assets/trigger-audit
+     * 
+     * Triggers a manual asset audit job using POST method (admin-only)
+     * Security: Requires NCR_ADMIN role and valid JWT token
+     * 
+     * Example curl commands:
+     * Basic trigger:
+     * curl -X POST \
+     *      -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+     *      -H "Content-Type: application/json" \
+     *      http://localhost:8080/assets/trigger-audit
+     * 
+     *    @return AssetAuditResponseDto with job status and request ID
+     */
+    @PostMapping("/trigger-audit")
+    fun triggerAudit(): ResponseEntity<Any?> {
+        logger.info("Asset audit job triggered via POST endpoint by admin user")
+        return try {
+            val requestId = java.util.UUID.randomUUID().toString()
+            logger.info("Starting asset audit job with request ID: $requestId")
+            
+            val result = assetAuditService.auditAssets()
+            
+            ResponseEntity(
+                AssetAuditResponseDto(
+                    status = "INITIATED",
+                    message = "Asset audit job has been initiated successfully",
+                    processedAssets = result,
+                    requestId = requestId
+                ),
+                HttpStatus.ACCEPTED
+            )
+        } catch (e: Exception) {
+            logger.error("Asset audit job failed: ${e.formatMessage()}")
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "Asset audit job failed: $AUTOMATION_RULE_FAILED $TRY_AGAIN"),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -193,10 +265,6 @@ class AssetController(
         logger.info("getting active customer map for asset")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-
-            /*if (isCustomerUser()) {
-                paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
-            }*/
             paramMap["isdeleted"] = "false"
             val assetClassServices = assetService.listAssetClassServices(paramMap, pageable)
 
@@ -656,4 +724,5 @@ class AssetController(
                 ), HttpStatus.BAD_REQUEST
             )
         }
-    }}
+    }
+}

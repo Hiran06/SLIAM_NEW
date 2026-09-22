@@ -16,7 +16,8 @@ const useSiteNameUpdate = (
   tableRefresh: () => void,
   refetch: () => void
 ) => {
-  const { openNotificationWithIcon } = useNotificationWithIcon();
+  const { openNotificationWithIcon, contextHolder: siteNameContextHolder } =
+    useNotificationWithIcon();
   const { auth } = useAuth();
   const queryClient = useQueryClient();
   const [siteNameUpdate, setSiteNameUpdate] = useState<{
@@ -203,6 +204,7 @@ const useSiteNameUpdate = (
     updateSiteNameMutation,
     siteNameError,
     siteNameNoteError,
+    siteNameContextHolder,
   };
 };
 

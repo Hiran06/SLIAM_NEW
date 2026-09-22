@@ -22,7 +22,6 @@ const ClientAssets = () => {
         auth.roles.includes('ncr-user')) && (
         <NCRAssetTable
           tableAction={getSingleAssetView}
-          tableTitle="Assets"
           isCustomer
           customerID={id}
         />

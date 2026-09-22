@@ -21,6 +21,9 @@ data class SuggestedEntitlement(
     @Column(name = "service_nbr")
     val serviceNbr: String?,
 
+    @Column(name = "subline_nbr")
+    val subLineNbr: String? = null,
+
     @Column(name = "service_category")
     @Enumerated(EnumType.STRING)
     val serviceCategory: ServiceCategory? = ServiceCategory.SERVICE,
@@ -43,6 +46,9 @@ data class SuggestedEntitlement(
 
     @Column(name = "updated_by")
     val updatedBy: String = "0",
+
+    @Column(name = "file_id")
+    val fileId: String? = null,
 
     @Column(name = "created_at")
     val createdAt: LocalDateTime = LocalDateTime.now(),

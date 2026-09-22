@@ -2,6 +2,7 @@ package com.r3.ncr.api.service.import.cfs
 
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.AssetServicesRaw
 import com.r3.ncr.api.model.ContractAssets
 import com.r3.ncr.api.model.Entitlement
@@ -65,6 +66,9 @@ abstract class MCNExtractBulkImporterBase: BaseBulkImporter() {
         val serviceTerminationDate = csvRecord.get(MCNHeaders.ServiceTerminationDate)
         val subLineServiceOrderID = csvRecord.get(MCNHeaders.SubLineServiceOrderID)
         val annualRate = csvRecord.get(MCNHeaders.SubLineUnitPrice)
+        val unitPrice = csvRecord.get(MCNHeaders.SubLineSubtotal)
+        val currency = csvRecord.get(MCNHeaders.HeaderCurrency)
+        val siteId = csvRecord.get(MCNHeaders.ServiceShipTo)
 
         val contractRecord = ContractRecord(
             contractNbr = contractNbr,
@@ -98,7 +102,10 @@ abstract class MCNExtractBulkImporterBase: BaseBulkImporter() {
             subLinePreviousSiteNbr = subLinePreviousSiteNbr,
             annualRate = annualRate,
             softwareKeyId = softwareKeyId,
-            coverageCode = coverageCode
+            coverageCode = coverageCode,
+            unitPrice = unitPrice,
+            currency = currency,
+            siteId = siteId
         )
         return contractRecord
     }
@@ -218,19 +225,24 @@ abstract class MCNExtractBulkImporterBase: BaseBulkImporter() {
                 || sublineStatus == ServiceStatus.EXPIRED.name)
 
     protected fun createEntitlement(
-        contractRecord: ContractRecord, entitlementStatus: ServiceStatus, modifiedBy: String
+        contractRecord: ContractRecord, entitlementStatus: ServiceStatus, modifiedBy: String, asset: Asset
     ): Entitlement{
         return Entitlement(
+            assetId = asset,
             subLineNbr = contractRecord.subLineNbr,
             serviceNbr = contractRecord.serviceNbr,
+            siteId = contractRecord.siteId,
+            startDate = contractRecord.subLineStartDate?.toLocalDateTime()?.toLocalDate(),
+            endDate = contractRecord.subLineEndDate?.toLocalDateTime()?.toLocalDate(),
+            coverage = contractRecord.coverageCode,
+            unitPrice = contractRecord.unitPrice?.toFloatOrNull(),
             serviceCategory = if (contractRecord.category == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
             serviceStatus = entitlementStatus,
             isactive = entitlementStatus == ServiceStatus.ACTIVE,
             createdBy = modifiedBy,
             updatedBy = modifiedBy,
-            terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
+            terminationDate = if (!contractRecord.subLineTerminationDate.isNullOrBlank()) contractRecord.subLineTerminationDate.toLocalDateTime()
                 .toLocalDate() else null,
-            recent = true
         )
     }
 

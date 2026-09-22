@@ -1,0 +1,31 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="AM" id="add-col-suggested-site-current-location-scan-count">
+        <addColumn tableName="ASSETS">
+            <column name="SUGGESTED_SITE" type="VARCHAR2(36)" />
+            <column name="PREV_IB_SITE" type="VARCHAR2(36)" />
+            <column name="CURRENT_LOCATION_SCAN_COUNT" type="NUMBER" defaultValueNumeric="0" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="Copilot" id="add-suggested-site-fk">
+        <addForeignKeyConstraint baseColumnNames="SUGGESTED_SITE"
+                                 baseTableName="ASSETS"
+                                 constraintName="fk_asset_suggested_site"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="SITES"/>
+
+        <addForeignKeyConstraint baseColumnNames="PREV_IB_SITE"
+                                 baseTableName="ASSETS"
+                                 constraintName="fk_asset_prev_ib_site"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="SITES"/>
+    </changeSet>
+
+</databaseChangeLog>

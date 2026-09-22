@@ -1,21 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import {
-  ExclamationCircleOutlined,
-  FileExclamationOutlined,
-  RedoOutlined,
-  RightSquareOutlined,
-} from '@ant-design/icons';
-import {
-  Button,
-  Card,
-  Empty,
-  Space,
-  Tag,
-  Input,
-  Select,
-  Typography,
-} from 'antd';
+import { RightSquareOutlined } from '@ant-design/icons';
+import { Button, Empty, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
@@ -23,19 +9,14 @@ import { useClient } from '../../../Context/ClientContextProvider';
 import { useCustomers } from '../../../hooks/queries/customer/useCustomers';
 import { useTableState } from '../../../hooks/useTableState';
 import { CustomerType } from '../../../models/CustomerType';
-import ClearFilter from '../../ClearFilter';
 import GenericTable, { sortableTitle } from '../../comman/GenericTable';
+import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
+import TableCustomerColFilters from './TableCustomerColFilters';
+import { filterMapCustomers } from './CustomerFilterConstants';
 
-interface tableData {
-  searchFields?: { id: string; value: string }[];
-}
-
-const NCRCustomerTable = ({ searchFields }: tableData) => {
+const NCRCustomerTable = () => {
   const customersRef = useRef(null);
-  const [searchField, setSearchField] = useState<string>('Select Field');
-  const [searchValue, setSearchValue] = useState<string>('');
   const { setId } = useClient();
-  const { Search } = Input;
   const navigate = useNavigate();
   const getSingleCustomerView = (customerID: string) => {
     setId(customerID);
@@ -45,7 +26,12 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
   };
   const tableState = useTableState();
   const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
-  const [filters, setFilters] = useState('');
+  const {
+    multipleFilters,
+    setMultipleFilters,
+    handleClearAll,
+    handleClearSingleFilter,
+  } = useMultipleFilters();
 
   const columns: ColumnsType<CustomerType> = [
     {
@@ -58,6 +44,14 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
       ),
       dataIndex: 'customerNbr',
       key: 'customerNbr',
+      filterDropdown: (props) =>
+        TableCustomerColFilters(
+          props,
+          'customerNbr',
+          'Customer No',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: sortableTitle(
@@ -70,25 +64,14 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
       dataIndex: 'customerName',
       key: 'customerName',
       render: (text) => <span className=" whitespace-nowrap">{text}</span>,
-    },
-    {
-      title: 'Action Required',
-      dataIndex: 'actionRequiredAssetCount',
-      key: 'actionRequiredAssetCount',
-      render: (_, record: any) => {
-        if (record.actionRequiredAssetCount >= 1) {
-          return (
-            <Tag color="volcano" key={record.actionRequired}>
-              {record.actionRequiredAssetCount} <ExclamationCircleOutlined />
-            </Tag>
-          );
-        }
-        return (
-          <Tag color="green" key={record.actionRequired}>
-            0
-          </Tag>
-        );
-      },
+      filterDropdown: (props) =>
+        TableCustomerColFilters(
+          props,
+          'customerName',
+          'Customer Name',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: 'Auto Moved',
@@ -107,52 +90,6 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
         }
         return (
           <Tag color="green" key={record.autoMoved}>
-            0
-          </Tag>
-        );
-      },
-    },
-
-    {
-      title: 'Require Contract',
-      dataIndex: 'requireContractAssetCount',
-      key: 'requireContractAssetCount',
-      render: (_, record: any) => {
-        if (record.requireContractAssetCount >= 1) {
-          return (
-            <Tag
-              color="volcano"
-              key={`${record.requireContractAssetCount}-requireContractAssetCount`}
-            >
-              {record.requireContractAssetCount} <FileExclamationOutlined />
-            </Tag>
-          );
-        }
-        return (
-          <Tag
-            color="green"
-            key={`${record.requireContractAssetCount}-requireContractAssetCount`}
-          >
-            0
-          </Tag>
-        );
-      },
-    },
-
-    {
-      title: 'Updated Asset',
-      dataIndex: 'autoUpdatedAssetCount',
-      key: 'autoUpdatedAssetCount',
-      render: (_, record: any) => {
-        if (record.autoUpdatedAssetCount >= 1) {
-          return (
-            <Tag color="blue" key={record.autoUpdatedAssetCount}>
-              {record.autoUpdatedAssetCount} <RedoOutlined />
-            </Tag>
-          );
-        }
-        return (
-          <Tag color="green" key={record.autoUpdatedAssetCount}>
             0
           </Tag>
         );
@@ -191,16 +128,10 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
   const { data: customers, isLoading } = useCustomers(
     page,
     pageSize,
-    filters,
+    multipleFilters,
     sortBy,
     sortOrder
   );
-
-  const handleSearch = (e: any) => {
-    tableState.tableRefresh();
-    const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
-  };
 
   const handleChange = (pagination: any) => {
     tableState.handlePageChange(pagination);
@@ -208,49 +139,12 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
     customersRef.current?.scrollIntoView({ behaviour: 'smooth' });
   };
 
-  const selectBefore = (
-    <Select
-      variant="filled"
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200, backgroundColor: '#fafafa' }}
-      getPopupContainer={(trigger) => trigger.parentElement}
-      className="border-ncr-brand-light-teal text-center"
-      options={searchFields?.map((item: { id: string; value: string }) => {
-        return { value: item.id, label: item.value };
-      })}
-    />
-  );
-
-  const clearFilters = () => {
-    setSearchField('Select Field');
-    setSearchValue('');
-    setFilters('');
-    //@ts-expect-error
-    customersRef.current?.scrollIntoView({ behaviour: 'smooth' });
-  };
+  useEffect(() => {
+    tableState.tableRefresh();
+  }, [multipleFilters]);
 
   return (
     <div className="bg-white p-4 rounded-xl" ref={customersRef}>
-      <Space.Compact className="w-full">
-        {selectBefore}
-        <Search
-          id="customer-search-bar"
-          placeholder="Search"
-          enterButton="Search"
-          size="large"
-          onSearch={(e) => handleSearch(e)}
-          value={searchValue}
-          prefix={
-            searchField !== 'Select Field' && (
-              <ClearFilter clearFilters={clearFilters} />
-            )
-          }
-          onChange={(e) => setSearchValue(e.target.value)}
-        />
-      </Space.Compact>
       <GenericTable<CustomerType>
         columns={columns}
         dataSource={customers?.data || []}
@@ -266,6 +160,12 @@ const NCRCustomerTable = ({ searchFields }: tableData) => {
         onSort={tableState.handleSort}
         locale={{ emptyText: <Empty description="No customers" /> }}
         className="mt-4"
+        filterChips={{
+          multipleFilters,
+          onClearFilter: handleClearSingleFilter,
+          onClearAll: handleClearAll,
+          formatLabel: (key) => filterMapCustomers.get(key),
+        }}
       />
     </div>
   );

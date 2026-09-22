@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.services
 
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.service.ServiceState
 import net.corda.core.contracts.ContractState
 import net.corda.core.contracts.StateAndRef
 import net.corda.core.node.AppServiceHub
@@ -79,11 +80,78 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
         )
 
         val results = serviceHub.vaultService
-            .queryBy(AssetState::class.java, criteria)
+            .queryBy(AssetState::class.java, criteria, paging = PageSpecification(1, itemInstanceNbrs.size))
             .states
 
         return results.associateBy {
             it.state.data.itemInstanceNbr
         }
+    }
+
+    fun findServiceStatesBySubLineNbrs(
+        subLineNbrs: List<String>
+    ): List<StateAndRef<ServiceState>> {
+        if (subLineNbrs.isEmpty()) return emptyList()
+
+        val criteria = QueryCriteria.VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentService::subLineNbr.`in`(subLineNbrs)
+        ).and(
+            QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
+        )
+
+        val results = serviceHub.vaultService
+            .queryBy(ServiceState::class.java, criteria, paging = PageSpecification(1, subLineNbrs.size))
+            .states
+
+        return results
+    }
+
+    fun findServiceStatesByContractAndSubLineNbrs(
+        serviceKeys: List<Pair<String, String>>
+    ): Map<Pair<String, String>, StateAndRef<ServiceState>> {
+        if (serviceKeys.isEmpty()) return emptyMap()
+
+        val subLineNbrs = serviceKeys.map { it.second }.distinct()
+        
+        val criteria = QueryCriteria.VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentService::subLineNbr.`in`(subLineNbrs)
+        ).and(
+            QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
+        )
+
+        val results = serviceHub.vaultService
+            .queryBy(ServiceState::class.java, criteria, paging = PageSpecification(1, subLineNbrs.size * 2))
+            .states
+
+        return results.associateBy {
+            Pair(it.state.data.contractIdentifier, it.state.data.subLineNbr)
+        }
+    }
+
+    fun findServiceStatesBySerialNbr(serialNbr: String): List<StateAndRef<ServiceState>> {
+        val criteria = QueryCriteria.VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentService::serialNbr.equal(serialNbr)
+        ).and(
+            QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
+        )
+
+        return serviceHub.vaultService
+            .queryBy(ServiceState::class.java, criteria)
+            .states
+    }
+
+    fun findServiceStatesByAsset(
+        serialNbr: String,
+        pageSpecification: PageSpecification = PageSpecification(pageNumber = 1, pageSize = 200)
+    ): Vault.Page<ServiceState> {
+        val criteria = QueryCriteria.VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentService::serialNbr.equal(serialNbr)
+        ).and(
+            QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
+        )
+
+        return serviceHub.vaultService.queryBy(
+            ServiceState::class.java, criteria, paging = pageSpecification
+        )
     }
 }

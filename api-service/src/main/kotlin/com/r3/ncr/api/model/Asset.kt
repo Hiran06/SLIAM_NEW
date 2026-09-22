@@ -82,14 +82,6 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site? = null,
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "ASSET_ID")
-    var contractAssets: MutableSet<ContractAssets> = mutableSetOf(),
-
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "ASSET_ID")
-    val entitlements: MutableSet<Entitlement> = mutableSetOf(),
-
     @Column(name = "scan_latitude")
     val scanLatitude: String? = null,
 
@@ -101,9 +93,6 @@ data class Asset(
 
     @Column(name = "ledger_id")
     val ledgerId: String? = null,
-
-    @Column(name = "action_required")
-    val actionRequired: Boolean = false,
 
     @Deprecated("No longer in-use")
     @Column(name = "location_mismatched")
@@ -169,12 +158,23 @@ data class Asset(
     @Column(name = "scan_processed")
     val scanProcessed: Boolean = true,
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "suggested_site", referencedColumnName = "id", nullable = true)
+    val suggestedSite: Site? = null,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "prev_ib_site", referencedColumnName = "id", nullable = true)
+    val prevIBSite: Site? = null,
+
+    @Column(name = "current_location_scan_count")
+    val currentLocationScanCount: Int = 0,
+
     @Column(name = "no_available_contract")
     var noAvailableContract: Boolean = false,
 
     @Column(name = "loc_verification_status")
     @Enumerated(EnumType.STRING)
-    val locationVerificationStatus: AssetLocationVerificationStatus? = null,
+    val locationVerificationStatus: AssetLocationVerificationStatus? = AssetLocationVerificationStatus.UnVerified,
 
     @Transient
     val suggestedServicesToAdd: List<String>? =null,
@@ -185,7 +185,10 @@ data class Asset(
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
     @Where(clause = "is_active = 'true'")
-    val suggestedEntitlements: MutableSet<SuggestedEntitlement> = mutableSetOf()
+    val suggestedEntitlements: MutableSet<SuggestedEntitlement> = mutableSetOf(),
+
+    @Column(name = "source_field")
+    val sourceField: String? = null
 
     ) {
     override fun equals(other: Any?): Boolean {

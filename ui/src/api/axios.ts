@@ -64,6 +64,7 @@ axiosPrivate.interceptors.response.use(
       localStorage.removeItem('auth');
       localStorage.removeItem('authEntry');
       localStorage.removeItem('authType');
+      localStorage.setItem('lastLocation', window.location.pathname);
       if (authEntry === 'myncr-internal' || authType === 'internal') {
         localStorage.setItem('authType', 'internal');
         window.location.href = '/auth/internal';

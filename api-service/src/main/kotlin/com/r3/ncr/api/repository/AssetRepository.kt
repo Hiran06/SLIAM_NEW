@@ -42,6 +42,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     fun findByProductIdAndSerialNbr(productId: String, serialNbr: String): Asset?
 
+    @Query("from Asset u where u.serialNbr in (:serialNbrs)")
+    fun findAllBySerialNbr(serialNbrs: List<String>): List<Asset>
+
     @Query("from Asset u where u.isactive = true and u.isdeleted = false")
     fun listActiveAssetWithPagination(pageable: Pageable): Page<Asset>
 
@@ -77,10 +80,10 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude, newLocationScan = :newLocationScan, actionRequired = :actionRequired where id = :assetId")
+    @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude, newLocationScan = :newLocationScan where id = :assetId")
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     fun setUnknownLocationScannedAndActionRequired(
-        assetId: String, scanLatitude: String, scanLongitude: String, newLocationScan: Boolean, actionRequired: Boolean
+        assetId: String, scanLatitude: String, scanLongitude: String, newLocationScan: Boolean
     )
 
     @Modifying
@@ -94,6 +97,11 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("update Asset set scanProcessed = false where id in (:assetIds)")
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     fun markScanProcessRequire(assetIds: List<String>)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set scanProcessed = true where id in (:assetIds)")
+    fun markScanProcessed(assetIds: List<String>)
 
     @Modifying
     @Transactional
@@ -205,10 +213,16 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("from Asset where itemInstance in (:itemInstances)")
     fun findAssetsByItemInstances(itemInstances: List<String>): List<Asset>
 
+//    @Query
+//    fun findAssetByCustomerNumberWithNoEntitlement(customerNbrs: List<String>): List<Asset>
+
     @Modifying
     @Transactional
     @Query("update assets set auto_updated = false where id in (:assetIds)", nativeQuery = true)
     fun resetAutoUpdated(assetIds: List<String>)
+
+    @Query("from Asset u where u.id in (:assetIds)")
+    fun findAllAssetByIds(assetIds: List<String>): List<Asset>
 
     /**
      * Force-exits all assets still pending in the audit queue.

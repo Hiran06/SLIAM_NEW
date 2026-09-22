@@ -86,20 +86,20 @@ const SingleAsset = () => {
         <AssetEntitlements key={singleAsset?.id} singleAsset={singleAsset} />
       ),
     },
-    {
+    /* {
       label: 'Action Required',
       key: 'action-required',
       children: (
         <AssetActions key={singleAsset?.id} singleAsset={singleAsset} />
       ),
-    },
-    {
+    }, */
+    /* {
       label: 'Asset History',
       key: 'asset-history',
       children: (
         <AssetActionHistory key={singleAsset?.id} singleAsset={singleAsset} />
       ),
-    },
+    }, */
     {
       label: 'Location History',
       key: 'location-history',
@@ -108,10 +108,6 @@ const SingleAsset = () => {
       ),
     },
   ];
-
-  const onChange = (tabID: any) => {
-    setCurrent(tabID);
-  };
 
   const openViewContracts = (contractData: [ContractType]) => {
     setAssetContracts(contractData);
@@ -180,14 +176,14 @@ const SingleAsset = () => {
                       {convertDate(singleAsset?.updatedAt)}
                     </span>
                   </div>
-                  <div className="flex flex-col gap-1">
+                  {/* <div className="flex flex-col gap-1">
                     <span className=" text-gray-600 whitespace-nowrap self-start leading-3">
                       Asset Status
                     </span>
                     <span className=" self-start text-right ">
                       {statusUtil(singleAsset?.status!)}
                     </span>
-                  </div>
+                  </div> */}
                   {tags.length > 0 && (
                     <div className="flex flex-col gap-1">
                       <span className=" text-gray-600 whitespace-nowrap self-start leading-3">
@@ -220,16 +216,14 @@ const SingleAsset = () => {
                       </span>
                     </div>
                   )}
-                  {singleAsset?.serviceTag !== '' && (
-                    <div className="flex flex-col gap-1">
-                      <span className=" text-gray-600 whitespace-nowrap self-start leading-3">
-                        Service Tag
-                      </span>
-                      <span className=" self-start  font-semibold">
-                        {singleAsset?.serviceTag}
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex flex-col gap-1">
+                    <span className=" text-gray-600 whitespace-nowrap self-start leading-3">
+                      Service Tag
+                    </span>
+                    <span className=" self-start  font-semibold">
+                      {singleAsset?.serviceTag || '\u00A0'}
+                    </span>
+                  </div>
                   <div className="flex flex-col gap-1">
                     <span className="text-gray-600 whitespace-nowrap self-start leading-3">
                       Customer Number

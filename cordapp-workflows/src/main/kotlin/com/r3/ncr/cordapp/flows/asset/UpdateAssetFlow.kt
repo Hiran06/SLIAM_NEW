@@ -124,8 +124,6 @@ object UpdateAssetFlow {
         }
 
         private fun prepareOutputAssetState(inputAssetState: AssetState, assetData: AssetData): AssetState {
-            logger.debug("inputAssetState services ${inputAssetState.services.distinct()}")
-            logger.debug("incoming services ${assetData.services.distinct()}")
 
             logger.debug("Existing siteId ${inputAssetState.siteId}, New SiteId: ${assetData.siteId}")
             // Creating the output.
@@ -133,9 +131,6 @@ object UpdateAssetFlow {
                 inputAssetState.siteId != assetData.siteId || inputAssetState.locationVerificationStatus != assetData.locationVerificationStatus
             logger.debug("locationUpdated:$locationUpdated")
 
-            val contractUpdated =
-                assetData.isContractUpdate && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
-            logger.debug("contractUpdated:$contractUpdated")
 
             val serviceUpdated =
                 assetData.isServiceUpdate && !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct()) || (assetData.serviceReversalStateRef != null)
@@ -147,16 +142,10 @@ object UpdateAssetFlow {
                 assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus
                         || assetData.assetClass != inputAssetState.assetClass || assetData.productId != inputAssetState.productId
                         || assetData.serialNbr != inputAssetState.serialNbr || assetData.noAvailableContract != inputAssetState.noAvailableContract
-                        || assetData.ibStatus != inputAssetState.ibStatus
+                        || assetData.ibStatus != inputAssetState.ibStatus || assetData.serviceTag != inputAssetState.serviceTag
             logger.debug("otherUpdated:$otherUpdated")
 
-            val suggestedServicesUpdated = assetData.isServiceUpdate &&
-                    (!inputAssetState.addedServices.distinct().equalsIgnoreOrder(assetData.suggestedServicesToAdd?.distinct()?:emptyList() ) ||
-                            !inputAssetState.removedServices?.distinct()
-                            !!.equalsIgnoreOrder(assetData.suggestedServicesToRemove?.distinct()?:emptyList()))
-
-            logger.debug("serviceUpdated flag :$serviceUpdated ,suggestedServicesUpdated flag: $suggestedServicesUpdated")
-            if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated || suggestedServicesUpdated)) {
+            if (!(locationUpdated || ownerUpdated || otherUpdated)) {
                 logger.info("Exception nothing to update ...")
                 throw NoStateUpdateException(
                     message = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
@@ -172,7 +161,6 @@ object UpdateAssetFlow {
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity,
                 locationUpdated = locationUpdated,
-                contractUpdated = contractUpdated,
                 serviceUpdated = serviceUpdated,
                 ownerUpdated = ownerUpdated,
                 otherUpdated = otherUpdated,
@@ -181,8 +169,17 @@ object UpdateAssetFlow {
                 evolvedBy = assetData.evolvedBy,
                 noAvailableContract = assetData.noAvailableContract,
                 country = assetData.country,
-                suggestedServicesUpdated = suggestedServicesUpdated
+                serviceTag = assetData.serviceTag,
+                suggestedSite = assetData.suggestedSite,
+                serviceTagUpdateRequestId = assetData.serviceTagUpdateRequestId?:inputAssetState.serviceTagUpdateRequestId,
+                autoMoved = assetData.autoMoved
             )
+
+            if(assetData.nullifyServiceTagUpdateRequestId){
+                outputAssetState = outputAssetState.copy(
+                    serviceTagUpdateRequestId = null
+                )
+            }
 
             if (ownerUpdated) {
                 val updatedServices = if (assetData.isServiceUpdate) assetData.services.distinct() else emptyList()
@@ -194,9 +191,6 @@ object UpdateAssetFlow {
                     previousCustomerNbr = inputAssetState.customerId,
                     previousSiteNbr = inputAssetState.siteId,
                     services = updatedServices,
-                    addedServices = emptyList(),
-                    removedServices = emptyList(),
-                    contracts = contracts,
                     locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
                     scanLatitude = null,
                     scanLongitude = null,
@@ -204,21 +198,15 @@ object UpdateAssetFlow {
                     autoMoved = false
                 )
             } else {
-                //On manual CFS upload for service/entitlement update
-                if(!assetData.autoUpdated && assetData.isServiceUpdate) {
-                    outputAssetState = outputAssetState.copy(
-                        addedServices = emptyList(),
-                        removedServices = emptyList()
-                    )
-                }
 
                 if (locationUpdated) {
                     outputAssetState = outputAssetState.copy(
                         lastScannedTimeStamp = assetData.lastScannedTimeStamp,
                         scanLatitude = assetData.scanLatitude,
                         scanLongitude = assetData.scanLongitude,
-                        locationVerificationStatus = assetData.locationVerificationStatus
+                        locationVerificationStatus = assetData.locationVerificationStatus,
                     )
+                    if(assetData.nullifySrRef) outputAssetState = outputAssetState.copy(srRef = null)
 
                     outputAssetState = if (inputAssetState.siteId != assetData.siteId) {
                         outputAssetState.copy(
@@ -230,30 +218,6 @@ object UpdateAssetFlow {
                     } else outputAssetState
                 }
 
-                if (contractUpdated) {
-                    logger.debug("Inside contractUpdated true ..")
-                    logger.debug("asset autoUpdated flag => ${assetData.autoUpdated}")
-                    logger.debug("asset CFS services => ${assetData.services}")
-                    outputAssetState = outputAssetState.copy(
-                        contracts = assetData.contracts.distinct(),
-                        services = assetData.services.distinct()
-                    )
-                }
-
-                if (serviceUpdated || suggestedServicesUpdated) {
-                    logger.debug("Inside serviceUpdated true .. ")
-                    logger.debug("autoUpdated flag  .. ${assetData.autoUpdated}")
-
-                    val updatedOutputState = outputAssetState.copy(
-                        services = assetData.services.distinct(),
-                        addedServices = if (assetData.autoUpdated) assetData.suggestedServicesToAdd?.distinct()
-                            ?: emptyList() else emptyList(),
-                        removedServices = if (assetData.autoUpdated) assetData.suggestedServicesToRemove?.distinct()
-                            ?: emptyList() else emptyList()
-                    )
-
-                    outputAssetState = updatedOutputState
-                }
             }
             return outputAssetState
         }

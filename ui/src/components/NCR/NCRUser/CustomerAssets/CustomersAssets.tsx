@@ -123,6 +123,7 @@ const NCRUserAssets = () => {
     updateServiceTagMutation,
     serviceTagError,
     serviceTagNoteError,
+    serviceTagContextHolder,
   } = useServiceTagUpdate(
     customerAssets?.data,
     tableState.tableRefresh,
@@ -143,6 +144,7 @@ const NCRUserAssets = () => {
     updateSiteNameMutation,
     siteNameError,
     siteNameNoteError,
+    siteNameContextHolder,
   } = useSiteNameUpdate(customerAssets?.data, tableState.tableRefresh, refetch);
 
   const handlePageChange = (pagination: any) => {
@@ -265,7 +267,7 @@ const NCRUserAssets = () => {
       render: (_, record: AssetType) => {
         return record.assetId !== siteNameUpdate?.assetId ? (
           <div className="flex items-center justify-between gap-2 w-full whitespace-pre">
-            <span className="text-sm self-center w-3/4">{record.siteName}</span>
+            <span className="text-xs self-center w-3/4">{record.siteName}</span>
             <Tooltip
               title="Click here to edit Site Name"
               trigger="hover"
@@ -278,7 +280,7 @@ const NCRUserAssets = () => {
             </Tooltip>
           </div>
         ) : (
-          <span className="text-sm self-center w-3/4 whitespace-pre">
+          <span className="text-xs self-center w-3/4 whitespace-pre">
             {record.siteName}
           </span>
         );
@@ -325,7 +327,7 @@ const NCRUserAssets = () => {
       render: (_, record: AssetType) => {
         return record.assetId !== serviceTagUpdate?.assetId ? (
           <div className="flex items-center justify-between gap-2 w-full whitespace-pre">
-            <span className="text-sm self-center w-3/4">
+            <span className="text-xs self-center w-3/4">
               {record.serviceTag}
             </span>
             <Tooltip title="Click here to edit Service Tag" trigger="hover">
@@ -336,7 +338,7 @@ const NCRUserAssets = () => {
             </Tooltip>
           </div>
         ) : (
-          <span className="text-sm self-center w-3/4 whitespace-pre">
+          <span className="text-xs self-center w-3/4 whitespace-pre">
             {record.serviceTag}
           </span>
         );
@@ -505,10 +507,12 @@ const NCRUserAssets = () => {
   return (
     <>
       {contextHolder}
+      {serviceTagContextHolder}
+      {siteNameContextHolder}
       <div className="flex flex-col mb-6 mt-4">
         {AssetListCardTitle(customerName, customerNbr)}
       </div>
-      <div className="bg-white px-4 py-1 rounded-xl">
+      <div className="bg-white px-4 py-6 rounded-xl">
         <GenericTable<AssetType>
           columns={columns}
           dataSource={
@@ -573,7 +577,7 @@ const NCRUserAssets = () => {
       >
         <div className="mt-4 ml-1 mb-20">
           <Alert
-            message="Assigning a Service Tag to the selected asset will automatically remove it from any other assets its currently linked to."
+            title="Assigning a Service Tag to the selected asset will automatically remove it from any other assets its currently linked to."
             type="info"
             showIcon
             banner
@@ -590,7 +594,7 @@ const NCRUserAssets = () => {
               status={serviceTagError ? 'error' : ''}
             />
             {serviceTagError && (
-              <span className="text-red-500 text-sm">{serviceTagError}</span>
+              <span className="text-red-500 text-xs">{serviceTagError}</span>
             )}
             {serviceTagValidateFetch && (
               <div className="flex gap-2 text-ncr-brand-dark-teal">
@@ -598,14 +602,14 @@ const NCRUserAssets = () => {
               </div>
             )}
             {canUpdateServiceTag() && (
-              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-black text-xs font-semibold">
                 {serviceTagUpdate?.validateMessage?.map((element) => (
                   <span key={element}>{element}</span>
                 ))}
               </div>
             )}
             {!canUpdateServiceTag() && (
-              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-red-500 text-xs font-semibold">
                 <span>{serviceTagUpdate?.validateMessage}</span>
               </div>
             )}
@@ -634,8 +638,8 @@ const NCRUserAssets = () => {
               <span
                 className={
                   serviceTagNoteError
-                    ? `text-red-500 text-sm`
-                    : `text-black text-sm`
+                    ? `text-red-500 text-xs`
+                    : `text-black text-xs`
                 }
               >
                 Note is required to update the Service Tag.
@@ -680,7 +684,7 @@ const NCRUserAssets = () => {
               status={siteNameError ? 'error' : ''}
             />
             {siteNameError && (
-              <span className="text-red-500 text-sm">{siteNameError}</span>
+              <span className="text-red-500 text-xs">{siteNameError}</span>
             )}
             {siteNameValidateFetch && (
               <div className="flex gap-2 text-ncr-brand-dark-teal">
@@ -688,14 +692,14 @@ const NCRUserAssets = () => {
               </div>
             )}
             {canUpdateSiteName() && (
-              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold text-xs">
                 {siteNameUpdate?.validateMessage?.map((element) => (
                   <span key={element}>{element}</span>
                 ))}
               </div>
             )}
             {!canUpdateSiteName() && (
-              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold text-xs">
                 <span>{siteNameUpdate?.validateMessage}</span>
               </div>
             )}
@@ -722,8 +726,8 @@ const NCRUserAssets = () => {
               <span
                 className={
                   siteNameNoteError
-                    ? `text-red-500 text-sm`
-                    : `text-black text-sm`
+                    ? `text-red-500 text-xs`
+                    : `text-black text-xs`
                 }
               >
                 Note is required to update the Site Name.

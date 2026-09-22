@@ -11,9 +11,10 @@ interface NavStepConfig {
 
 const adminNavSteps: NavStepConfig[] = [
   {
-    key: 'home',
-    title: 'Home',
-    description: 'Browse all customers and list of assets with latest updates.',
+    key: 'customers',
+    title: 'Customers',
+    description:
+      'Browse customers profiles, site information, and associated assets. View customer-specific dashboards.',
   },
   {
     key: 'assets',
@@ -25,12 +26,6 @@ const adminNavSteps: NavStepConfig[] = [
     key: 'contracts',
     title: 'Contracts',
     description: 'Browse all contracts.',
-  },
-  {
-    key: 'customers',
-    title: 'Customers',
-    description:
-      'Browse customers profiles, site information, and associated assets. View customer-specific dashboards.',
   },
   {
     key: 'control-panel',

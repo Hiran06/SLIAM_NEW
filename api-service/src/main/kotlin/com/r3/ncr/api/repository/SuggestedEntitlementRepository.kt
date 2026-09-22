@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
-import java.util.*
 
 @Repository
 interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, String?>, JpaSpecificationExecutor<SuggestedEntitlement> {
@@ -15,8 +14,9 @@ interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, S
 
     @Modifying
     @Transactional
-    @Query("update SuggestedEntitlement set isactive = false where assetId = :assetId")
+    @Query("delete from SuggestedEntitlement where assetId = :assetId and isactive = true")
     fun deleteAssetSuggestedEntitlements(assetId: String)
+
 
 
     @Query("select e from SuggestedEntitlement e where e.assetId =:assetId and e.isactive = true")
@@ -34,3 +34,4 @@ interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, S
     @Query("select e from SuggestedEntitlement e where e.serviceNbr in (:serviceNbrs) and recommendedAction = 'ADD' and e.isactive = true")
     fun findAssetWithAddSuggestion(serviceNbrs: Set<String>): List<SuggestedEntitlement>
 }
+

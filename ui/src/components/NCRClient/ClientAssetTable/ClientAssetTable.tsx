@@ -307,7 +307,6 @@ const AssetTable = ({
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
       setSearchValue('');
-      console.log(searchField, 'searchField');
     } else {
       setSearchFieldSub('Select Field');
       setDisableSearch(false);

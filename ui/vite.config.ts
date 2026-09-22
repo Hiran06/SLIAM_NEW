@@ -41,6 +41,9 @@ export default defineConfig({
     'import.meta.env.VITE_APP_EXTERNAL_API_URL': JSON.stringify(
       process.env.VITE_APP_EXTERNAL_API_URL
     ),
+    'import.meta.env.VITE_APP_RESET_DATA': JSON.stringify(
+      process.env.VITE_APP_RESET_DATA ?? 'false'
+    ),
   },
   resolve: {
     alias: [],

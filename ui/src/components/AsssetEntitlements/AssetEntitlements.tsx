@@ -48,7 +48,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       dataIndex: 'serviceType',
       key: 'serviceType',
       render: (_, record) => {
-        return <span>{record.category}</span>;
+        return <span>{record.serviceType}</span>;
       },
     },
     {
@@ -57,9 +57,9 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceDescription',
       render: (_, record) => {
         return (
-          <Tooltip title={record.serviceDesc}>
+          <Tooltip title={record.serviceDescription}>
             <span className="truncate block w-96 cursor-pointer">
-              {record.serviceDesc}
+              {record.serviceDescription}
             </span>
           </Tooltip>
         );
@@ -74,18 +74,30 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
 
     {
       title: 'Contracts Identifier',
-      dataIndex: 'contractIdentifier',
-      key: 'contractIdentifier',
+      dataIndex: 'contractModifier',
+      key: 'contractModifier',
+      render: (_, record) => {
+        if (!record.contractModifier || !record.contractNbr) {
+          return <span>TBD</span>;
+        }
+        return (
+          <Tooltip title={record.contractModifier}>
+            <span>
+              {record.contractNbr}-{record.contractModifier}
+            </span>
+          </Tooltip>
+        );
+      },
     },
     {
       title: 'Status',
-      dataIndex: 'autoUpdate',
-      key: 'autoUpdate',
+      dataIndex: 'serviceStatus',
+      key: 'serviceStatus',
       render: (_, record) => {
         if (record.recommendedAction === 'ADD') {
           return <Tag color="blue">Proposed</Tag>;
         }
-        if (record.added || record.autoUpdate || record.active) {
+        if (record.serviceStatus === 'ACTIVE') {
           return (
             <Tag
               color="green"
@@ -119,14 +131,6 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
   const { data: entitlementsHistory, isLoading: isLoadingEntitlements } =
     useEntitlementsHistory(singleAsset?.id, page, pageSize, filters);
 
-  const filterRemovedServices = (services: [ServiceType]) => {
-    const activeItems = services?.filter(
-      (item: ServiceType) =>
-        (item.added || item.autoUpdate || item.active) && !item.removed
-    );
-    return activeItems;
-  };
-
   return (
     <div className="py-4 flex flex-col gap-4">
       <div className="self-end">
@@ -145,7 +149,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         rowHoverable={false}
         columns={columns}
         rowKey={(record) => record.serviceNbr!}
-        dataSource={filterRemovedServices(singleAsset?.services)}
+        dataSource={singleAsset?.allServices as [ServiceType]}
         pagination={false}
         locale={{
           emptyText: (

@@ -201,17 +201,6 @@ class AssetGeotagScanBulkImporter(
         )
     }
 
-    private fun updateAssetSiteGeoTagIfNotExists(site: Site, scanLatitude: String, scanLongitude: String) {
-        if (site.latitude.isNullOrBlank() || site.longitude.isNullOrBlank()) {
-            siteRepository.saveAndFlush(
-                site.copy(
-                    latitude = scanLatitude,
-                    longitude = scanLongitude
-                )
-            )
-        }
-    }
-
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
         val errorMessage = StringBuilder()
         try {

@@ -41,6 +41,7 @@ object IssueAssetFlow {
                     ibStatus = assetData.ibStatus,
                     assetId = assetId,
                     itemInstanceNbr = assetData.itemInstanceNbr,
+                    serviceTag = assetData.serviceTag,
                     productId = assetData.productId,
                     assetClass = assetData.assetClass,
                     serialNbr = assetData.serialNbr,
@@ -50,7 +51,8 @@ object IssueAssetFlow {
                     previousSiteNbr = assetData.previousSiteNbr,
                     softwareKeyId = assetData.softwareKeyId,
                     siteId = assetData.siteId,
-                    locationUpdated = false,
+                    locationUpdated = true,
+                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
                     atDestination = false,
                     retired = assetData.retired,
                     contractUpdated = false,
@@ -60,10 +62,9 @@ object IssueAssetFlow {
                     actionOwner = ourIdentity,
                     updatedAt = serviceHub.localDateTime(),
                     services = assetData.services,
-                    contracts = assetData.contracts,
                     ncr = ncr,
                     client = client,
-                    evolvedBy = assetData.evolvedBy)
+                    sourceField = assetData.sourceField)
                 )
                 outAssetsResponseMap[assetData.itemInstanceNbr] = singleAssetResponse
             }

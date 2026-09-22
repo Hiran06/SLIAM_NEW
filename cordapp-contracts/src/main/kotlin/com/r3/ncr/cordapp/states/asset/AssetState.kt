@@ -25,21 +25,19 @@ data class AssetState(
     val productId: String,
     val serialNbr: String? = null,
     val customerId: String? = null,
-    val serviceProviderId: UUID? = null,
     val siteId: String? = null,
     val country: String? = null,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
     val softwareKeyId: String? = null,
     val assetClass: String? = null,
+    val serviceTag: String? = null,
+    val serviceTagUpdateRequestId: String? = null,
     val retired: Boolean = false,
     val autoUpdated: Boolean = false,
     val autoMoved: Boolean = false,
     val atDestination: Boolean = false,
     val services: List<String> = emptyList(),
-    val addedServices: List<String> = emptyList(),
-    val removedServices: List<String> = emptyList(),
-    val contracts: List<ContractUniqueId> = emptyList(),
 
     val locationUpdated: Boolean = false,
     val contractUpdated: Boolean = false,
@@ -56,8 +54,11 @@ data class AssetState(
     val endDate: LocalDate? = null,
     val lastScannedTimeStamp: LocalDate? = null,
     val locationVerificationStatus: AssetLocationVerificationStatus? = null,
+    val srRef: String? = null,
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
+    val suggestedSite: String? = null,
+    val sourceField: String? = null,
     val ncr: Party,
     val client: Party,
     override val linearId: UniqueIdentifier = UniqueIdentifier()
@@ -73,7 +74,6 @@ data class AssetState(
                 productId = productId,
                 serialNbr = serialNbr,
                 customerId = customerId,
-                serviceProviderId = serviceProviderId,
                 siteId = siteId,
                 previousCustomerNbr = previousCustomerNbr,
                 previousSiteNbr = previousSiteNbr,
@@ -82,7 +82,6 @@ data class AssetState(
                 autoUpdated = autoUpdated,
                 autoMoved = autoMoved,
                 atDestination = atDestination,
-                contracts = contracts,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 noAvailableContract = noAvailableContract,
@@ -136,7 +135,16 @@ data class AssetData(
     val locationVerificationStatus: AssetLocationVerificationStatus? = null,
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
-    val endDate: LocalDate? = null
+    val endDate: LocalDate? = null,
+    val srRef: String? = null,
+    val suggestedSite: String? = null,
+    val serviceTag: String? = null,
+    val serviceTagUpdateRequestId: String? = null,
+    val nullifySrRef : Boolean = false,
+    val appendSrRef: Boolean = false,
+    val nullifyServiceTagUpdateRequestId: Boolean = false,
+    val locationHistoryUpdate: Boolean = false,
+    val sourceField: String? = null
 ) {
     override fun toString(): String {
         return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, suggestedServicesToAdd=$suggestedServicesToAdd,suggestedServicesToRemove=$suggestedServicesToRemove,serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts, evolvedBy=$evolvedBy, lastScannedTimeStamp=$lastScannedTimeStamp, locationVerificationStatus=$locationVerificationStatus, scanLatitude=$scanLatitude, scanLongitude=$scanLongitude, noAvailableContract=$noAvailableContract)"
@@ -168,7 +176,8 @@ enum class AssetServiceStatus {
 @CordaSerializable
 enum class AssetLocationVerificationStatus {
     UnVerified,
-    Verified
+    Verified,
+    AutoMoveComplete
 }
 
 @CordaSerializable
@@ -191,6 +200,18 @@ data class SingleAssetFlowResponse(
     val assetStatus: AssetStatus? = null,
     val ledgerId: UUID? = null,
     val status: AssetProcessingStatus? = null
+)
+
+@CordaSerializable
+data class SingleAssetMoveFlowResponse(
+    val itemInstanceNbr: String,
+    val assetId: UUID? = null,
+    val assetStatus: AssetStatus? = null,
+    val ledgerId: UUID? = null,
+    val status: AssetProcessingStatus? = null,
+    val scanLatitude: String? = null,
+    val scanLongitude: String? = null,
+    val lastScannedTimeStamp: LocalDate? = null,
 )
 
 @CordaSerializable

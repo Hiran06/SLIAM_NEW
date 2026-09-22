@@ -4,10 +4,14 @@ import { axiosPrivate } from '../../../api/axios';
 export const useRequestSystemExtract = () => {
   return useMutation({
     mutationKey: ['request-potential-site-report'],
-    mutationFn: (queryParams: URLSearchParams) => {
+    mutationFn: (requestBody: { fileType: string; customerNbr: string }) => {
       return axiosPrivate({
-        method: 'GET',
-        url: `/impex/export/complete-extract?${queryParams.toString()}`,
+        method: 'POST',
+        url: `/impex/export/complete-extract`,
+        data: {
+          fileType: requestBody.fileType,
+          customerNbr: requestBody.customerNbr,
+        },
       });
     },
   });

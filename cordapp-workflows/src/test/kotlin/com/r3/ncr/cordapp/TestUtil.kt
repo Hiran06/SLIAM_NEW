@@ -93,19 +93,6 @@ data class ContractDataBuilder(
         this.services = services
         return this
     }
-
-    fun build(): ContractData {
-        return ContractData (
-            status = status,
-            contractNbr = contractNbr,
-            contractModifier = contractModifier,
-            customerId = customerId,
-            autoUpdated = autoUpdated,
-            services= services,
-            evolvedBy = evolvedBy,
-            category = ContractCategory.SERVICE
-        )
-    }
 }
 
 data class AssetStateBuilder(
@@ -185,12 +172,10 @@ data class AssetStateBuilder(
             productId = productId,
             serialNbr = serialNbr,
             customerId = customerId,
-            serviceProviderId = serviceProviderId,
             siteId = siteId,
             softwareKeyId = softwareKeyId,
             retired = retired,
             services= services,
-            contracts = contracts,
             locationUpdated = locationUpdated,
             atDestination = atDestination,
             contractUpdated = contractUpdated,
@@ -253,23 +238,5 @@ data class ContractStateBuilder (
     fun withActionOwner(actionOwner: Party): ContractStateBuilder{
         this.actionOwner = actionOwner
         return this
-    }
-
-    fun build(): ContractState {
-        return ContractState (
-            status = status,
-            customerId = customerId,
-            services= services,
-            serviceUpdated = serviceUpdated,
-            actionOwner = actionOwner,
-            updatedAt = updatedAt,
-            ncr = ncr,
-            client = client,
-            contractId = contractId,
-            contractNbr = contractNbr,
-            contractModifier = contractModifier,
-            evolvedBy = evolvedBy,
-            category = ContractCategory.SERVICE
-        )
     }
 }

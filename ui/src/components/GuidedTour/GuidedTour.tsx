@@ -4,6 +4,7 @@ import { Tour } from 'antd';
 
 import useAuth from '../../hooks/useAuth';
 import { getLatestRelease } from '../../utils/releaseNotes';
+import { getUserRole } from '../../utils/userRole';
 import { TourContext } from '../../Context/TourContext';
 import { getTourSteps } from './tourSteps';
 
@@ -14,20 +15,18 @@ const GuidedTour: React.FC = () => {
   const { auth } = useAuth();
   const [autoTriggered, setAutoTriggered] = useState(false);
 
-  const latestRelease = useMemo(() => getLatestRelease(new Date()), []);
+  const role = useMemo(() => getUserRole(auth), [auth]);
 
-  const role = useMemo(() => {
-    if (auth?.roles?.includes('ncr-admin')) return 'ncr-admin';
-    if (auth?.roles?.includes('ncr-user')) return 'ncr-user';
-    if (auth?.roles?.includes('ncr-client')) return 'ncr-client';
-    return '';
-  }, [auth]);
+  const latestRelease = useMemo(
+    () => (role ? getLatestRelease(role, new Date()) : null),
+    [role]
+  );
 
   // Auto-trigger tour on first render if not already seen for this release
   useEffect(() => {
     if (!tourContext || !latestRelease || !role || autoTriggered) return;
 
-    const storageKey = `${TOUR_STORAGE_PREFIX}${latestRelease.releaseDate}`;
+    const storageKey = `${TOUR_STORAGE_PREFIX}${role}-${latestRelease.releaseDate}`;
     const alreadySeen = localStorage.getItem(storageKey);
 
     if (!alreadySeen) {
@@ -50,7 +49,7 @@ const GuidedTour: React.FC = () => {
 
   const handleClose = () => {
     tourContext.closeTour();
-    const storageKey = `${TOUR_STORAGE_PREFIX}${latestRelease.releaseDate}`;
+    const storageKey = `${TOUR_STORAGE_PREFIX}${role}-${latestRelease.releaseDate}`;
     localStorage.setItem(storageKey, 'true');
   };
 

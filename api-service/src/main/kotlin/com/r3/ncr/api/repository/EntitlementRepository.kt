@@ -1,6 +1,8 @@
 package com.r3.ncr.api.repository
 
+import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.repository.projections.CombinedServiceProjection
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Modifying
@@ -27,10 +29,18 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
     fun findServiceNbrByAssetIds(assetIds: List<String>): List<String>
 
     @Query(
-        "select c.contract_nbr, c.contract_modifier, c.id, count(*) from services s, contracts c, contract_assets ca, assets a, customers cust" +
-                " where s.contract_id = c.id and c.id = ca.contract_id and ca.asset_id = a.id and c.category = 'SERVICE'" +
-                " and a.customer_id = cust.id and a.asset_class = :assetClass and s.service_nbr = :serviceNbr and s.is_active = true" +
-                " and a.id != :assetId and cust.customer_nbr = :customerNbr group by c.contract_nbr, c.contract_modifier, c.id",
+        "SELECT DISTINCT c.contract_nbr, c.contract_modifier, c.id, COUNT(DISTINCT a.id) as asset_count " +
+        "FROM services s " +
+        "JOIN contracts c ON s.contract_id = c.id " +
+        "JOIN assets a ON s.asset_id = a.id " +
+        "JOIN customers cust ON cust.id = a.customer_id " +
+        "WHERE c.category = 'SERVICE' " +
+        "  AND a.asset_class = :assetClass " +
+        "  AND s.service_nbr = :serviceNbr " +
+        "  AND s.is_active = true " +
+        "  AND a.id != :assetId " +
+        "  AND cust.customer_nbr = :customerNbr " +
+        "GROUP BY c.contract_nbr, c.contract_modifier, c.id",
         nativeQuery = true
     )
     fun findAlternativeContractsForAssetClassAndService(
@@ -58,6 +68,21 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
         serviceNbr: String
     ): List<Array<Any>>
 
-    @Query("select e from Entitlement e where e.assetId =:assetId")
+    @Query("select * from services where asset_id = :assetId and is_active = true", nativeQuery = true)
     fun findServicesByAssetId(assetId: String): List<Entitlement>
+
+    @Query("select * from services where contract_id = :contractId and is_active = true", nativeQuery = true)
+    fun findServicesByContractId(contractId: String): List<Entitlement>
+
+    @Query(
+        value = """
+            SELECT DISTINCT ON (service_nbr) *
+            FROM services
+            WHERE contract_id = :contractId
+              AND is_active = true
+            ORDER BY service_nbr, updated_at DESC
+        """,
+        nativeQuery = true
+    )
+    fun findDistinctServicesByContractId(contractId: String): List<Entitlement>
 }

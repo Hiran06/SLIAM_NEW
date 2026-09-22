@@ -74,7 +74,7 @@ fun AssetRecord.toModel(
     installedTs = if(!installedTs.isNullOrBlank()) installedTs.toLocalDateTime() else null,
     previousCustomerNbr = previousCustomerNbr,
     previousSiteNbr = previousSiteNbr,
-    entitlements = entitlements ?: mutableSetOf(),
+    //entitlements = entitlements ?: mutableSetOf(),
     fileId = fileId,
     scanLatitude = scanLatitude,
     scanLongitude = scanLongitude
@@ -86,8 +86,7 @@ fun Asset.toUpdatedModel(
     assetRecord: AssetRecord,
     updatedCustomer: Customer?,
     updatedSite: Site?,
-    fileId: String,
-    autoMoved: Boolean
+    fileId: String
 ): Asset {
     return this.copy(
         country = assetRecord.country,
@@ -102,7 +101,6 @@ fun Asset.toUpdatedModel(
         updatedBy = modifiedBy,
         status = status,
         ibStatus = assetRecord.ibStatus,
-        fileId = fileId,
-        autoMoved = autoMoved
+        fileId = fileId
     )
 }

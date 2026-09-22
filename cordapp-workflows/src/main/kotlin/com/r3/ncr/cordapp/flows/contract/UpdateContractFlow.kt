@@ -90,9 +90,7 @@ object UpdateContractFlow {
                     if (serviceUpdated) {
                         outputContractState = outputContractState.copy(
                             serviceUpdated = true,
-                            services = contractData.services.distinct(),
-                            addedServices = contractData.services.distinct() - inputContractState.services.toSet(),
-                            removedServices = inputContractState.services.distinct() - contractData.services.toSet()
+                            services = contractData.services.distinct()
                         )
                     }
 

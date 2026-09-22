@@ -3,7 +3,8 @@ package com.r3.ncr.api.service.export
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.exception.UnsupportedExportFileTypeException
 import com.r3.ncr.api.extensions.ZipManager
-import com.r3.ncr.api.service.export.macadd.MacAddBulkExporter
+import com.r3.ncr.api.service.export.macadd.MacAddBulkExporterV2
+import com.r3.ncr.api.service.export.macterminate.MacTerminateBulkExporterV2
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -13,9 +14,9 @@ import java.io.File
 @Component
 class CompleteBulkExporter(
     private val ibAddEditBulkExporter: IbAddEditBulkExporter,
-    private val macAddBulkExporter: MacAddBulkExporter,
+    private val macAddBulkExporter: MacAddBulkExporterV2,
     private val macMoveBulkExporter: MacMoveBulkExporter,
-    private val macTerminateBulkExporter: MacTerminateBulkExporter,
+    private val macTerminateBulkExporter: MacTerminateBulkExporterV2,
     private val skippedAssetsExporter: SkippedAssetsExporter,
     private val zipManager: ZipManager,
     private val cdmAddEditBulkExporter: CDMAddEditBulkExporter,

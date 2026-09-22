@@ -1,6 +1,7 @@
 package com.r3.ncr.cordapp.schema
 
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.contract.ContractIdentifier
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import net.corda.core.identity.Party
 import java.io.Serializable
@@ -29,7 +30,8 @@ object NcrSchemaV1 : MappedSchema(
     mappedTypes = listOf(
         PersistentAsset::class.java,
         PersistentContract::class.java,
-        PersistentContractAsset::class.java
+        PersistentContractAsset::class.java,
+        PersistentService::class.java
     )
 ) {
 
@@ -149,6 +151,36 @@ object NcrSchemaV1 : MappedSchema(
 
         @Column(name = "country")
         val country: String? = null
+
+    ) : PersistentState(), Serializable
+
+    @Entity
+    @Table(
+        name = "service_states",
+        indexes = [Index(name = "service_nbr_idx", columnList = "service_nbr")]
+    )
+    class PersistentService(
+
+        @Column(name = "contract_identifier")
+        val contractIdentifier: String,
+
+        @Column(name = "serial_nbr")
+        val serialNbr: String,
+
+        @Column(name = "service_nbr")
+        val serviceNbr: String,
+
+        @Column(name = "sub_line_nbr")
+        val subLineNbr: String,
+
+        @Column(name = "service_status")
+        val serviceStatus: String? = null,
+
+        @Column(name = "is_suggested")
+        val isSuggested: Boolean = false,
+
+        @Column(name = "suggested_action")
+        val suggestedAction: String? = null
 
     ) : PersistentState(), Serializable
 

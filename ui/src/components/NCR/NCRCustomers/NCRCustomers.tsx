@@ -14,12 +14,7 @@ const NCRCustomers = () => {
         {/* <p>Explore customers and auto updated assets at a glance.</p> */}
       </div>
 
-      <NCRClientTable
-        searchFields={[
-          { id: 'customerName', value: 'Customer Name' },
-          { id: 'customerNbr', value: 'Customer Number' },
-        ]}
-      />
+      <NCRClientTable />
     </>
   );
 };

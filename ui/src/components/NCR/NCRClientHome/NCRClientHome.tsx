@@ -13,24 +13,14 @@ import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 
 const assetActions = [
   {
-    title: 'Auto Updates',
-    filter: 'autoUpdated=true',
-    color: '#096dd9',
+    title: 'Total',
+    filter: '',
+    color: '#616161',
   },
   {
     title: 'Auto Moved',
     filter: 'autoMoved=true',
     color: '#389e0d',
-  },
-  {
-    title: 'Action Required',
-    filter: 'actionRequired=true',
-    color: '#d4b106',
-  },
-  {
-    title: 'Total',
-    filter: '',
-    color: '#616161',
   },
 ];
 
@@ -95,7 +85,6 @@ const NCRClientHome = () => {
         </Space.Compact>
       </div>
       <NCRAssetTable
-        tableTitle={assetActions[activeAction].title}
         tableAction={getSingleAssetView}
         isCustomer
         tableFilter={assetActions[activeAction].filter}

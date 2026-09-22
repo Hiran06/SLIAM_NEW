@@ -1,9 +1,11 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.model.*
-import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.ContractAssets
+import com.r3.ncr.api.model.Customer
 import com.r3.ncr.cordapp.states.contract.ContractCategory
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -19,6 +21,7 @@ data class ContractDto(
     val status: ContractStatus? = null,
     val startDate: LocalDate? = null,
     val endDate: LocalDate? = null,
+    val currency: String? = null,
     val createdBy: String? = null,
     val updatedBy: String? = null,
     val createdAt: LocalDateTime? = null,
@@ -43,6 +46,7 @@ fun ContractDto.toModel(updatedBy: String, assets: MutableSet<ContractAssets>) =
     status = status!!,
     startDate = startDate!!,
     endDate = endDate!!,
+    currency = currency,
     autoUpdated = autoUpdated,
     createdBy = createdBy ?: updatedBy,
     updatedBy = updatedBy,
@@ -50,9 +54,7 @@ fun ContractDto.toModel(updatedBy: String, assets: MutableSet<ContractAssets>) =
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
     isdeleted = false,
-    customer = if (customer?.id != null) Customer(id = customer.id) else null,
-    assets = assets,
-    entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = id, subLineNbr = it.subLineNbr) }.toMutableSet()
+    customer = if (customer?.id != null) Customer(id = customer.id) else null
 )
 
 fun Contract.toContractDto(): ContractDto {
@@ -76,7 +78,6 @@ fun Contract.toContractDto(): ContractDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        assets = assets.map { AssetDto(id = it.assetId, assetServiceStatus = it.status, endDate = it.endDate) },
-        services = entitlements.map { it.toEntitlementDto() }
+        currency = currency
     )
 }

@@ -1,4 +1,6 @@
 import { axiosPrivate, axiosMultipart } from '../api/axios';
+import { generateSearchQuery } from '../utils/helpers';
+import { MultiFilters } from '../utils/types';
 
 export default class CSVService {
   static async uploadCSV(file: File, csvRoute: string) {
@@ -17,10 +19,14 @@ export default class CSVService {
   static async getUploadLogs(
     page: number,
     size: number,
-    filters?: string,
+    multipleFilters?: MultiFilters[] | null,
     sortBy?: string,
     sortOrder?: string
   ) {
+    let filters = '';
+    if (multipleFilters && multipleFilters.length > 0) {
+      filters = generateSearchQuery(multipleFilters);
+    }
     return axiosPrivate({
       url: `/impex/import/logs?action=UPLOAD${filters ? `&${filters}` : ''}`,
       method: 'GET',

@@ -13,12 +13,12 @@ object DataResetFlows {
     class ResetOnLedgerData(private val truncateTableNames: String) : FlowLogic<StatusCode>() {
         @Suspendable
         override fun call(): StatusCode {
-            logger.info("DataResetFlows truncateTableNames =>$truncateTableNames")
+            logger.debug("DataResetFlows truncateTableNames =>$truncateTableNames")
             try {
                 return serviceHub.withEntityManager {
                     val sql = "TRUNCATE TABLE $truncateTableNames CASCADE"
                     createNativeQuery(sql).executeUpdate()
-                    logger.info ( "Successfully truncated the table: $truncateTableNames")
+                    logger.debug ( "Successfully truncated the table: $truncateTableNames")
                     StatusCode.SUCCESS
                 }
             } catch (e: Exception) {

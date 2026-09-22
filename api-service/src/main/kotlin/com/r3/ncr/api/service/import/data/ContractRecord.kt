@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.import.data
 
+import com.opencsv.bean.ConverterCurrency
 import com.r3.ncr.api.extensions.toAssetClass
 import com.r3.ncr.api.extensions.toDate
 import com.r3.ncr.api.extensions.toLocalDateTime
@@ -43,6 +44,9 @@ data class ContractRecord(
     val annualRate: String? = null,
     val softwareKeyId: String? = null,
     val coverageCode: String? = null,
+    val unitPrice: String? = null,
+    val currency: String? = null,
+    val siteId: String? = null,
 
     val assets: List<String> = emptyList(),
     val services: List<String> = emptyList()
@@ -65,6 +69,7 @@ fun ContractRecord.toModel(
     category = category,
     ncrId = ncrId,
     status = status,
+    currency = currency,
     startDate = contractStartDate?.toLocalDateTime()?.toLocalDate()!!,
     endDate = contractEndDate?.toLocalDateTime()?.toLocalDate()!!,
     createdBy = createdBy,
@@ -74,8 +79,8 @@ fun ContractRecord.toModel(
     isactive = (status == ContractStatus.ACTIVE),
     isdeleted = false,
     customer = customer,
-    assets = contractAssets ?: mutableSetOf(),
-    entitlements = entitlements ?: mutableSetOf(),
+//    assets = contractAssets ?: mutableSetOf(),
+//    entitlements = entitlements ?: mutableSetOf(),
     fileId = fileId,
     recent = true
 )

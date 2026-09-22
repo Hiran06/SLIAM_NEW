@@ -101,5 +101,35 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
         serviceNbr: String,
         id: String
     ): Boolean
+
+    @Query("""
+        FROM AssetClassServiceMap acsm 
+        INNER JOIN ServiceType st ON acsm.serviceId = st 
+        WHERE acsm.customerNbr = :customerNbr 
+        AND acsm.assetClass = :assetClass 
+        AND acsm.productId = :productId 
+        AND st.serviceNbr = :serviceNbr 
+        AND acsm.isdeleted = false
+    """)
+    fun findByCustomerNbrAndAssetClassAndProductIdAndServiceNbr(
+        customerNbr: String,
+        assetClass: String,
+        productId: String,
+        serviceNbr: String
+    ): AssetClassServiceMap?
+
+    @Query("""
+        FROM AssetClassServiceMap acsm 
+        INNER JOIN ServiceType st ON acsm.serviceId = st 
+        WHERE acsm.customerNbr = :customerNbr 
+        AND acsm.assetClass = :assetClass 
+        AND st.serviceNbr = :serviceNbr 
+        AND acsm.isdeleted = false
+    """)
+    fun findByCustomerNbrAndAssetClassAndServiceNbr(
+        customerNbr: String,
+        assetClass: String,
+        serviceNbr: String
+    ): AssetClassServiceMap?
 }
 

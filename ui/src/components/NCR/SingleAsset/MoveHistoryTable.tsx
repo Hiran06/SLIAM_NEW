@@ -42,22 +42,27 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   };
 
   const getTableData = () => {
-    const newTableData = [];
-    let isPreviousSite = {};
-
-    if (pastTableData) {
-      for (let i = 0; i < pastTableData?.length; i += 1) {
-        newTableData.push(pastTableData[i]);
-        if (i === pastTableData.length - 1) {
-          if (pastTableData[i]?.previousSite?.addressLine1) {
-            isPreviousSite = { isPreviousSite: pastTableData[i]?.previousSite };
-            newTableData.push(isPreviousSite);
-          }
-        }
+    if (pastTableData && pastTableData.length > 0) {
+      const newTableData = [...pastTableData];
+      const index = pastTableData.length - 1;
+      if (pastTableData[index]?.locationVerificationStatus === 'Verified') {
+        newTableData.push({
+          ...pastTableData[index],
+          locationVerificationStatus: 'UnVerified',
+        });
       }
+      return newTableData;
     }
+    return [];
+  };
 
-    return newTableData;
+  const currentSiteTableStatusRowCheck = () => {
+    const currentNCRSiteId: any = currentTableData?.site?.ncrSiteId;
+    const latestRow = pastTableData?.[0];
+    if (!latestRow || latestRow.site?.ncrSiteId !== currentNCRSiteId) {
+      return latestRow?.locationVerificationStatus || '';
+    }
+    return currentTableData?.locationVerificationStatus || '';
   };
 
   const columns: ColumnsType<any> = [
@@ -112,21 +117,23 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       render: (_text, record) => {
         let color = 'gray';
         let displayText = 'NO STATUS';
-        if (
-          record.locationVerificationStatus &&
-          record.locationVerificationStatus === 'Verified'
-        ) {
-          color = 'green';
-          displayText = 'Verified';
-        } else if (
-          record.locationVerificationStatus &&
-          record.locationVerificationStatus === 'UnVerified'
-        ) {
-          color = 'volcano';
-          displayText = 'UnVerified';
-        } else {
-          color = 'volcano';
-          displayText = 'UnVerified';
+        const status = currentSiteTableStatusRowCheck();
+        switch (status) {
+          case 'Verified':
+            color = 'green';
+            displayText = 'Verified';
+            break;
+          case 'AutoMoveComplete':
+            color = 'green';
+            displayText = 'AutoMoveComplete';
+            break;
+          case 'UnVerified':
+            color = 'volcano';
+            displayText = 'UnVerified';
+            break;
+          default:
+            color = 'volcano';
+            displayText = 'UnVerified';
         }
         return <Tag color={color}>{displayText}</Tag>;
       },
@@ -244,6 +251,12 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         ) {
           color = 'green';
           displayText = 'Verified';
+        } else if (
+          record.locationVerificationStatus &&
+          record.locationVerificationStatus === 'AutoMoveComplete'
+        ) {
+          color = 'green';
+          displayText = 'AutoMoveComplete';
         } else if (
           record.locationVerificationStatus &&
           record.locationVerificationStatus === 'UnVerified'

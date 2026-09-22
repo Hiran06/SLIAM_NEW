@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 import AssetService from '../../../APIServices/AssetService';
+import { MultiFilters } from '../../../utils/types';
 
 export const useAssets = (
   page: number,
   pageSize: number,
-  filters?: string,
+  multipleFilters?: MultiFilters[] | string | null,
   customerId?: string,
   isCustomer?: boolean,
   sortBy?: string,
@@ -16,7 +17,7 @@ export const useAssets = (
       'assets',
       page,
       pageSize,
-      filters,
+      multipleFilters,
       customerId,
       sortBy,
       sortOrder,
@@ -25,7 +26,7 @@ export const useAssets = (
       AssetService.getAssets(
         page,
         pageSize,
-        filters,
+        multipleFilters,
         customerId,
         isCustomer,
         sortBy,

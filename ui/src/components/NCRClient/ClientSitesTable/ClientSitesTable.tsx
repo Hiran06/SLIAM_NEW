@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
-import { Button, Row, Col, Card, Space, Select, Input, Empty } from 'antd';
+import { Button, Space, Empty } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
@@ -9,10 +9,12 @@ import SiteService from '../../../APIServices/SiteService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { useTableState } from '../../../hooks/useTableState';
 import { SiteType } from '../../../models/SiteType';
-import ClearFilter from '../../ClearFilter';
 import GenericTable, { sortableTitle } from '../../comman/GenericTable';
 
 import { convertDate } from '../../../utils/ConvertDate';
+import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
+import TableClientSitesColFilters from './TableClientSitesColFilters';
+import { filterMapSites } from './ClientSitesFilterNameConstants';
 
 interface tableDataProps {
   columnParams?: ColumnsType<SiteType>;
@@ -25,22 +27,21 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   siteSelector,
   tableAction,
 }) => {
-  const [searchField, setSearchField] = useState('Select Field');
-  const { Search } = Input;
   const { id: customerId } = useClient();
-  const dropdownItems = [
-    { id: 'ncrSiteId', value: 'NCR Site ID' },
-    { id: 'branchNo', value: 'Branch Number' },
-  ];
   const tableState = useTableState();
   const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
 
-  const [filters, setFilters] = useState('');
   const navigate = useNavigate();
-  const [searchValue, setSearchValue] = useState('');
   const getSingleSiteView = (siteID: string) => {
     navigate(`${siteID}`);
   };
+
+  const {
+    multipleFilters,
+    setMultipleFilters,
+    handleClearAll,
+    handleClearSingleFilter,
+  } = useMultipleFilters();
 
   const columns: ColumnsType<SiteType> = [
     {
@@ -51,6 +52,14 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
         sortOrder,
         tableState.handleSort
       ),
+      filterDropdown: (props) =>
+        TableClientSitesColFilters(
+          props,
+          'ncrSiteId',
+          'NCR Site ID',
+          setMultipleFilters,
+          multipleFilters
+        ),
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
     },
@@ -73,6 +82,14 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
         sortOrder,
         tableState.handleSort
       ),
+      filterDropdown: (props) =>
+        TableClientSitesColFilters(
+          props,
+          'branchNo',
+          'Branch Number',
+          setMultipleFilters,
+          multipleFilters
+        ),
       dataIndex: 'branchNo',
       key: 'branchNo',
     },
@@ -166,18 +183,12 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const handleSearch = (e: any) => {
-    const encodedValue = encodeURIComponent(e.trim());
-    tableState.tableRefresh();
-    setFilters(`${searchField}=${encodedValue}`);
-  };
-
   const { data: clientSites, isLoading } = useQuery({
     queryKey: [
       'client-sites',
       page,
       pageSize,
-      filters,
+      multipleFilters,
       customerId,
       sortBy,
       sortOrder,
@@ -186,7 +197,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       SiteService.getSites(
         page,
         pageSize,
-        filters,
+        multipleFilters,
         customerId!,
         sortBy,
         sortOrder
@@ -197,48 +208,12 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     tableState.handlePageChange(pagination);
   };
 
-  const selectBefore = (
-    <Select
-      variant="filled"
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200, backgroundColor: '#fafafa' }}
-      className="border-ncr-brand-light-teal text-center"
-      getPopupContainer={(trigger) => trigger.parentElement}
-      options={dropdownItems?.map((item: any) => ({
-        value: item.id,
-        label: item.value,
-      }))}
-    />
-  );
-
-  const clearFilters = () => {
-    setSearchField('Select Field');
-    setSearchValue('');
-    setFilters('');
+  useEffect(() => {
     tableState.tableRefresh();
-  };
+  }, [multipleFilters]);
 
   return (
     <div className="bg-white rounded-xl p-4">
-      <Space.Compact className="w-full">
-        {selectBefore}
-        <Search
-          placeholder="Search"
-          enterButton="Search"
-          value={searchValue}
-          size="large"
-          prefix={
-            searchField !== 'Select Field' && (
-              <ClearFilter clearFilters={clearFilters} />
-            )
-          }
-          onChange={(e) => setSearchValue(e.target.value)}
-          onSearch={(e) => handleSearch(e)}
-        />
-      </Space.Compact>
       <GenericTable<SiteType>
         columns={columnParams || columns}
         rowKey={(record) => record.id!}
@@ -256,6 +231,12 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
           emptyText: <Empty description="No sites" />,
         }}
         className="mt-8"
+        filterChips={{
+          multipleFilters,
+          onClearFilter: handleClearSingleFilter,
+          onClearAll: handleClearAll,
+          formatLabel: (key) => filterMapSites.get(key),
+        }}
       />
     </div>
   );

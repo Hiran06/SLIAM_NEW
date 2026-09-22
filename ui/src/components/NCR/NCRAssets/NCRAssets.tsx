@@ -42,7 +42,6 @@ const NCRAssets = () => {
             children: (
               <NCRAssetTable
                 tableAction={getSingleAssetView}
-                tableTitle="Assets"
                 isCustomer={false}
               />
             ),

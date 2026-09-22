@@ -64,7 +64,7 @@ const ServiceMappingModal = ({
       title: 'Coverage',
       dataIndex: 'coverage',
       key: 'coverage',
-      align: 'right',
+      align: 'left',
     },
   ];
 

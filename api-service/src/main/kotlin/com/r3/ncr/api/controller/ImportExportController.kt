@@ -45,6 +45,9 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+
+data class RequestExtractRequest(val fileType: ExportFileType, val customerNbr: String)
+
 @RestController
 @RequestMapping("/impex")
 open class ImportExportController(
@@ -358,15 +361,14 @@ open class ImportExportController(
         }
     }
 
-    @GetMapping("/export/complete-extract")
+    @PostMapping("/export/complete-extract")
     fun downloadCompleteExtract(
         principal: Principal,
-        @RequestParam(name = "fileType") fileType: ExportFileType,
-        @RequestParam(name = "customerNbr", required = false) mcnString: String = ""): ResponseEntity<Any> {
+        @RequestBody request: RequestExtractRequest): ResponseEntity<Any> {
         logger.info("Downloading Complete Extract ")
         return try {
-            val mcns = if(fileType == ExportFileType.MAC_FILES) validateMCNs(mcnString) else emptyList()
-            val extractFileType = if(fileType == ExportFileType.MAC_FILES) FileType.complete_extract else FileType.non_mac_complete_extract
+            val mcns = if(request.fileType == ExportFileType.MAC_FILES) validateMCNs(request.customerNbr) else emptyList()
+            val extractFileType = if(request.fileType == ExportFileType.MAC_FILES) FileType.complete_extract else FileType.non_mac_complete_extract
             executeExport(principal, extractFileType, mcns)
         } catch (se: SystemBusyException){
             logger.error(se.formatMessage())
@@ -415,8 +417,8 @@ open class ImportExportController(
                     throw ParameterValidationException(validity.message)
                 }
             }
-            if(cns.size > 20){
-                throw ParameterValidationException("Maximum of 20 MCNs allowed")
+            if(cns.size > 300){
+                throw ParameterValidationException("Maximum of 300 MCNs allowed")
             }
             cns
         }

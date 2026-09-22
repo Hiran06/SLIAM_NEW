@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 
-import { Button, Card, Empty, Input, Modal, Select, Space } from 'antd';
+import { Button, Empty, Modal } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 
 import './AuditTrail.scss';
@@ -9,8 +9,9 @@ import { useTableState } from '../../hooks/useTableState';
 import { type AuditTrailType } from '../../models/AuditTrailMap';
 import { type CustomerMapType } from '../../models/CustomerMap';
 import { convertDate } from '../../utils/ConvertDate';
-import ClearFilter from '../ClearFilter';
 import GenericTable from '../comman/GenericTable';
+import TableAuditTrailColFilters from './TableAuditTrailColFilters';
+import { useMultipleFilters } from '../../hooks/useMultipleFilters';
 
 type AuditTrailModalProps = {
   setAuditTrail: React.Dispatch<React.SetStateAction<boolean>>;
@@ -25,48 +26,19 @@ const AuditTrailModal = ({
   searchFields,
   auditRecord,
 }: AuditTrailModalProps) => {
-  const [searchField, setSearchField] = useState<string>('Select Field');
-  const [searchValue, setSearchValue] = useState<string>('');
-  const { Search } = Input;
-
   const tableState = useTableState();
   const { page, pageSize, defaultPageSize, sortBy, sortOrder } = tableState;
-  const [filters, setFilters] = useState('');
 
-  // fetch data
-  const { data: auditLog, isLoading } = useAuditLog(
-    page,
-    pageSize,
-    auditRecord,
-    filters
-  );
+  const {
+    multipleFilters,
+    setMultipleFilters,
+    handleClearAll,
+    handleClearSingleFilter,
+  } = useMultipleFilters();
 
-  const selectBefore = (
-    <Select
-      variant="filled"
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200 }}
-      getPopupContainer={(trigger) => trigger.parentElement}
-      className="border-ncr-brand-light-teal text-center"
-      options={searchFields?.map((item: { id: string; value: string }) => {
-        return { value: item.id, label: item.value };
-      })}
-    />
-  );
-
-  const handleSearch = (e: any) => {
-    tableState.tableRefresh();
-    const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
-  };
   const clearFilters = () => {
     tableState.tableRefresh();
-    setSearchField('Select Field');
-    setSearchValue('');
-    setFilters('');
+    handleClearAll();
   };
 
   const columns: ColumnsType<AuditTrailType> = [
@@ -107,6 +79,14 @@ const AuditTrailModal = ({
       title: 'Coverage',
       key: 'coverage',
       dataIndex: 'coverage',
+      filterDropdown: (props) =>
+        TableAuditTrailColFilters(
+          props,
+          'coverage',
+          'Coverage',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: 'Customer Number',
@@ -117,16 +97,40 @@ const AuditTrailModal = ({
       title: 'Quote Number',
       key: 'quoteNbr',
       dataIndex: 'quoteNbr',
+      filterDropdown: (props) =>
+        TableAuditTrailColFilters(
+          props,
+          'quoteNbr',
+          'Quote Number',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: 'Execution Status',
       key: 'executionStatus',
       dataIndex: 'executionStatus',
+      filterDropdown: (props) =>
+        TableAuditTrailColFilters(
+          props,
+          'executionStatus',
+          'Execution Status',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: 'Uploaded By',
       key: 'uploadedBy',
       dataIndex: 'uploadedBy',
+      filterDropdown: (props) =>
+        TableAuditTrailColFilters(
+          props,
+          'uploadedBy',
+          'Uploaded By',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: 'Uploaded At',
@@ -136,6 +140,14 @@ const AuditTrailModal = ({
           {convertDate(record.uploadedAt)}
         </span>
       ),
+      filterDropdown: (props) =>
+        TableAuditTrailColFilters(
+          props,
+          'uploadedAt',
+          'Uploaded At',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
       title: 'Execution Summary',
@@ -147,6 +159,18 @@ const AuditTrailModal = ({
       ),
     },
   ];
+
+  // fetch data
+  const { data: auditLog, isLoading } = useAuditLog(
+    page,
+    pageSize,
+    auditRecord,
+    multipleFilters
+  );
+
+  useEffect(() => {
+    tableState.tableRefresh();
+  }, [multipleFilters]);
 
   return (
     <Modal
@@ -161,46 +185,32 @@ const AuditTrailModal = ({
         </Button>,
       ]}
     >
-      <Card title={<span className="text-2xl font-normal">Audit Trail</span>}>
-        <Space.Compact className="w-full">
-          {selectBefore}
-          <Search
-            placeholder="Search for Coverage, Quote Number, Execution Status, Uploaded By, Uploaded At"
-            size="large"
-            enterButton="Search"
-            disabled={searchField === 'Select Field'}
-            onSearch={(e) => handleSearch(e)}
-            value={searchValue}
-            prefix={
-              searchField !== 'Select Field' && (
-                <ClearFilter clearFilters={clearFilters} />
-              )
-            }
-            onChange={(e) => setSearchValue(e.target.value)}
-          />
-        </Space.Compact>
-
-        <GenericTable<AuditTrailType>
-          columns={columns}
-          rowKey={(record) => record.id!}
-          id="audit-trail"
-          loading={isLoading}
-          dataSource={auditLog?.data}
-          totalCount={Number(auditLog?.headers['x-total-count'])}
-          page={page}
-          pageSize={pageSize}
-          defaultPageSize={defaultPageSize}
-          onPageChange={tableState.handlePageChange}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onSort={tableState.handleSort}
-          locale={{
-            emptyText: <Empty description="No audit log data" />,
-          }}
-          className="audit-log-table mt-8"
-          scroll={{ x: 'max-content' }}
-        />
-      </Card>
+      <h1 className="text-2xl font-normal mb-4">Audit Trail</h1>
+      <GenericTable<AuditTrailType>
+        columns={columns}
+        rowKey={(record) => record.id!}
+        id="audit-trail"
+        loading={isLoading}
+        dataSource={auditLog?.data}
+        totalCount={Number(auditLog?.headers['x-total-count'])}
+        page={page}
+        pageSize={pageSize}
+        defaultPageSize={defaultPageSize}
+        onPageChange={tableState.handlePageChange}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={tableState.handleSort}
+        locale={{
+          emptyText: <Empty description="No audit log data" />,
+        }}
+        className="audit-log-table mt-4"
+        scroll={{ x: 'max-content' }}
+        filterChips={{
+          multipleFilters,
+          onClearFilter: handleClearSingleFilter,
+          onClearAll: handleClearAll,
+        }}
+      />
     </Modal>
   );
 };

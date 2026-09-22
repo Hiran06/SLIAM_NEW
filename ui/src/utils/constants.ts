@@ -4,7 +4,7 @@ export const SliamUploaderConstants = {
     { id: 'fileType', value: 'File Type' },
   ],
   STATUS_DROPDOWNS: [
-    { id: 'FilePersisted', value: 'Accepted', color: 'staleBlue' },
+    { id: 'FilePersisted', value: 'Accepted', color: 'purple' },
     //{ id: 'NonStarted', value: 'Non Started', color: 'darkGray' },
     { id: 'InProgress', value: 'In Progress', color: 'gold' },
     { id: 'InProcessQueue', value: 'In Queue', color: 'blue' },

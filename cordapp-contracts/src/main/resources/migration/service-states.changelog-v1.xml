@@ -1,0 +1,51 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <changeSet author="AM" id="create_service_state">
+        <createTable tableName="SERVICE_STATES">
+            <column name="OUTPUT_INDEX" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TRANSACTION_ID" type="NVARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="CONTRACT_IDENTIFIER" type="VARCHAR2(30)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="SERIAL_NBR" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="SERVICE_NBR" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="SUB_LINE_NBR" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="SERVICE_STATUS" type="VARCHAR2(20)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="IS_SUGGESTED" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="SUGGESTED_ACTION" type="VARCHAR2(20)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="SERVICE_STATES" indexName="service_nbr_idx">
+            <column name="SERVICE_NBR"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
+
