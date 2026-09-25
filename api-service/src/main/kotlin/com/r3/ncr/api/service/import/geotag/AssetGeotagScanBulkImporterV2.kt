@@ -354,11 +354,9 @@ class AssetGeotagScanBulkImporterV2(
                 assetScanMap.getOrPut(scanDate) { mutableListOf() }.add(assetId)
             }
             assetScanMap.forEach { (scanDate, assetIds) ->
-                val eligibleAssetIds = assetRepository.findAssetIdsWithActiveServices(assetIds)
-                if (eligibleAssetIds.isNotEmpty()) {
-                    assetRepository.updateScannedTimeStampAndScanProcessRequired(eligibleAssetIds, scanDate)
-                }
+                assetRepository.updateScannedTimeStampAndScanProcessRequired(assetIds, scanDate)
             }
+            allAssetBatch.clear()
         }
 
         private fun updateLedger(){
@@ -410,7 +408,7 @@ class AssetGeotagScanBulkImporterV2(
             }
 
             val processingStatus = performScannedLocationAudit(
-                asset,
+                asset.id!!,
                 modifiedBy,
                 scanTimeStamp,
                 batchRecord.assetScanRecord
@@ -424,10 +422,9 @@ class AssetGeotagScanBulkImporterV2(
         }
 
         private fun performScannedLocationAudit(
-            currentAsset: Asset, modifiedBy: String, scanTimeStamp: LocalDate, assetScanRecord: AssetScanRecord
+            assetId: String, modifiedBy: String, scanTimeStamp: LocalDate, assetScanRecord: AssetScanRecord
         ): GeoTagScanProcessingStatus?{
-            val assetId = requireNotNull(currentAsset.id) { "Asset id cannot be null" }
-            val asset: Asset = assetBatch[assetId]?.lastOrNull()?.asset ?: currentAsset
+            val asset: Asset = assetBatch[assetId]?.lastOrNull()?.asset ?: assetRepository.findById(assetId).get()
             val scannedLatitude = assetScanRecord.scanLatitude!!
             val scannedLongitude = assetScanRecord.scanLongitude!!
             val taskNbr = assetScanRecord.taskNbr!!
