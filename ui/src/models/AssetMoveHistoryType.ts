@@ -2,6 +2,14 @@ import { CustomerType } from './CustomerType';
 import { ServiceType } from './ServiceType';
 import { SiteType } from './SiteType';
 
+export type AssetScanInfoType = {
+  srNumber?: string | null;
+  taskNumber?: string | null;
+  scanLatitude?: string | null;
+  scanLongitude?: string | null;
+  lastScannedTimeStamp?: string | null;
+};
+
 export type AssetMoveHistoryType = {
   previousSite?: SiteType;
   historyStateId: string;
@@ -24,4 +32,6 @@ export type AssetMoveHistoryType = {
   ownerUpdated: boolean;
   contracts: [];
   locationVerificationStatus: string;
+  lastScannedTimeStamp?: string;
+  scanInfo?: AssetScanInfoType[];
 };
