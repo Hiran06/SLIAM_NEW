@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "notary.fullname" . }}-internal
+  labels:
+    {{- include "notary.labels" . | nindent 4 }}
+spec:
+{{- if (.Values.healthCheckNodePort) }}
+  healthCheckNodePort: {{ .Values.healthCheckNodePort }}
+{{- end }}
+  ports:
+    - port: {{ .Values.sshdPort }} 
+      targetPort: {{ .Values.sshdPort }}
+      protocol: TCP
+      name: ssh
+  selector:
+    {{- include "notary.selectorLabels" . | nindent 4 }}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "notary.fullname" . }}
+  labels:
+{{ include "notary.labels" . | indent 4 }}
+  annotations:
+    service.beta.kubernetes.io/azure-dns-label-name: {{ include "notary.name" . }}-{{ .Values.owner }}-{{ .Values.infra_env }}
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+    external-dns.alpha.kubernetes.io/hostname: {{ .Values.service.name }}-{{ .Values.owner }}-{{ .Values.infra_env }}.{{ .Values.service.dnsLabelSuffix }}
+spec:
+{{- if (.Values.healthCheckNodePort) }}
+  healthCheckNodePort: {{ .Values.healthCheckNodePort }}
+{{- end }}
+  externalTrafficPolicy: Local
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.port }}
+      protocol: TCP
+      name: p2p
+  selector:
+    {{- include "notary.selectorLabels" . | nindent 4 }}
