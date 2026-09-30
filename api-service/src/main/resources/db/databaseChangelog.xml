@@ -60,4 +60,5 @@
   <include file="db/025-suggested-entitlements-file-id-audit.xml"/>
   <include file="db/026-assets-v5.xml"/>
   <include file="db/004-assets-v5.xml"/>
+  <include file="db/027-assets-serial-nbr-idx.xml"/>
 </databaseChangeLog>

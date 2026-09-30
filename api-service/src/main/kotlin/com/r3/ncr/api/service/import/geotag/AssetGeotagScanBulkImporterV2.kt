@@ -268,11 +268,8 @@ class AssetGeotagScanBulkImporterV2(
     }
 
     private fun loadBatchData(batchRecords: MutableList<BatchRecord?>){
-        val serialList = mutableListOf<String>()
-        batchRecords.forEach { record ->
-            record?.assetScanRecord?.serialNbr?.let {serialList.add(record.assetScanRecord.serialNbr)}
-        }
-        val assets = assetRepository.findAllBySerialNbr(serialList)
+        val serialSet = batchRecords.mapNotNull { it?.assetScanRecord?.serialNbr }.toSet()
+        val assets = assetRepository.findAllBySerialNbr(serialSet.toList())
         assetCache = assets.associateBy { it.serialNbr!! + "_" + (it.productId?:"") }.toMutableMap()
     }
 
@@ -290,7 +287,7 @@ class AssetGeotagScanBulkImporterV2(
         }
 
         val processingStatus = performScannedLocationAudit(
-            asset.id!!,
+            asset,
             modifiedBy,
             scanTimeStamp,
             batchRecord.assetScanRecord
@@ -304,15 +301,16 @@ class AssetGeotagScanBulkImporterV2(
     }
 
     private fun performScannedLocationAudit(
-        assetId: String, modifiedBy: String, scanTimeStamp: LocalDate, assetScanRecord: AssetScanRecord
+        currentAsset: Asset, modifiedBy: String, scanTimeStamp: LocalDate, assetScanRecord: AssetScanRecord
     ): GeoTagScanProcessingStatus?{
-        val asset: Asset = assetBatch[assetId]?.lastOrNull()?.asset?:assetRepository.findById(assetId).get()
+        val assetId = requireNotNull(currentAsset.id) { "Asset id cannot be null" }
+        val asset: Asset = assetBatch[assetId]?.lastOrNull()?.asset ?: currentAsset
         val scannedLatitude = assetScanRecord.scanLatitude!!
         val scannedLongitude = assetScanRecord.scanLongitude!!
         val taskNbr = assetScanRecord.taskNbr!!
         val srNbr = assetScanRecord.srNbr!!
 
-        allAssetBatch.add(asset.id!! to scanTimeStamp)
+        allAssetBatch.add(assetId to scanTimeStamp)
 
         val processingStatus =
             if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
@@ -333,7 +331,7 @@ class AssetGeotagScanBulkImporterV2(
                     || asset.currentLocationScanCount == 1 || asset.newLocationScan){
 
                     saveAssetScanData(assetScanRecord, modifiedBy)
-                    assetBatch[asset.id] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+                    assetBatch[assetId] = (assetBatch[assetId] ?: emptyList()) + AssetWrapper(
                         asset.copy(
                             updatedBy = modifiedBy,
                             lastScannedTimeStamp = scanTimeStamp,
