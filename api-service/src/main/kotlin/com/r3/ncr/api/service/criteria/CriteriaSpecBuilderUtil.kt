@@ -18,11 +18,10 @@ import com.r3.ncr.cordapp.states.contract.ContractStatus
 import jakarta.persistence.criteria.*
 import org.springframework.data.jpa.domain.Specification
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
+
 
 object CriteriaSpecBuilderUtil {
     private const val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
-    private val dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     fun buildAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
         val customerColumns = arrayOf("customerNbr", "customerName")
@@ -41,14 +40,14 @@ object CriteriaSpecBuilderUtil {
                 "locationMismatched",
                 "isactive"
             )
+            
+            val likeFields = arrayOf("itemInstance", "productId", "serialNbr")
 
-            val stringFields = arrayOf("status", "itemInstance", "productId", "serialNbr")
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {
                     it.key to when (it.key) {
                         "status" -> enumValueOfOrNull<AssetStatus>(it.value)
-                        in booleanFields -> it.value.toBooleanVal()
-                        in stringFields -> it.value
+                        in booleanFields -> it.value.toBooleanVal()                      
                         else -> null
                     }
                 } else "" to null
@@ -56,6 +55,22 @@ object CriteriaSpecBuilderUtil {
 
             prepareEqualCriteria(
                 paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            val normalizedLikeMap = paramMap.entries.associate { entry ->
+                if (!entry.value.isNullOrBlank()) {
+                    entry.key to when (entry.key) {
+                        in likeFields -> entry.value
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareLikeCriteria(
+                paramMap = normalizedLikeMap,
                 root = root,
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
@@ -84,7 +99,7 @@ object CriteriaSpecBuilderUtil {
                 criteriaBuilder = criteriaBuilder
             )
 
-            prepareCriteriaGenerics<Asset, Customer>(
+            prepareLikeCriteriaGenerics<Asset, Customer>(
                 primaryAttribute = "customer",
                 paramMap = mapOf<String, Any?>(
                     "id" to paramMap["customerId"],
@@ -130,14 +145,13 @@ object CriteriaSpecBuilderUtil {
         return Specification { root, _, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
 
-            val booleanFields = arrayOf("autoUpdated")
-            val stringFields = arrayOf("status", "contractNbr", "contractModifier", "serialNbr")
+            val booleanFields = arrayOf("autoUpdated")            
+            val likeFields = arrayOf("contractNbr", "contractModifier", "serialNbr")
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {
                     it.key to when (it.key) {
                         "status" -> enumValueOfOrNull<ContractStatus>(it.value)
-                        in booleanFields -> it.value.toBooleanVal()
-                        in stringFields -> it.value
+                        in booleanFields -> it.value.toBooleanVal()                        
                         else -> null
                     }
                 } else "" to null
@@ -150,7 +164,23 @@ object CriteriaSpecBuilderUtil {
                 criteriaBuilder = criteriaBuilder
             )
 
-            prepareCriteriaGenerics<Contract, Customer>(
+            val normalizedLikeMap = paramMap.entries.associate { entry ->
+                if (!entry.value.isNullOrBlank()) {
+                    entry.key to when (entry.key) {
+                        in likeFields -> entry.value
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareLikeCriteria(
+                paramMap = normalizedLikeMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareLikeCriteriaGenerics<Contract, Customer>(
                 primaryAttribute = "customer",
                 paramMap = mapOf<String, Any?>(
                     "id" to paramMap["customerId"],
@@ -250,9 +280,9 @@ object CriteriaSpecBuilderUtil {
             if (!customerRequestFilter.customerNbr.isNullOrEmpty()) {
                 predicates.add(
                     criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            root.get<Any>("customerNbr"),
-                            customerRequestFilter.customerNbr
+                        criteriaBuilder.like(
+                            root.get("customerNbr"),
+                            "%" + customerRequestFilter.customerNbr.toString() + "%"
                         )
                     )
                 )
@@ -734,11 +764,11 @@ object CriteriaSpecBuilderUtil {
                     val orPredicates = emptyList<Predicate>().toMutableList()
                     addressColumns.forEach {
                         orPredicates.add(criteriaBuilder.like(
-                                criteriaBuilder.lower(
-                                    root.join<P, C>(primaryAttribute).get<String>(it)
-                                ),
-                                "%${paramVal.lowercase()}%"
-                            ))
+                            criteriaBuilder.lower(
+                                root.join<P, C>(primaryAttribute).get<String>(it)
+                            ),
+                            "%${paramVal.lowercase()}%"
+                        ))
                     }
                     predicates.add(
                         criteriaBuilder.and(criteriaBuilder.or(*orPredicates.toTypedArray()))
@@ -1019,7 +1049,7 @@ object CriteriaSpecBuilderUtil {
                 val from = rangeVal.first
                 val to = rangeVal.second
                 if(from is Comparable<*> && to is Comparable<*> && from::class == to::class )
-                return criteriaBuilder.and(
+                    return criteriaBuilder.and(
                         criteriaBuilder.between(
                             root.get(param),
                             from as Comparable<Any>,
