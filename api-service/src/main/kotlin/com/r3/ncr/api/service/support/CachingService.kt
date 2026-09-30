@@ -26,6 +26,15 @@ interface CachingService {
     fun purgeCustomerCache()
     fun purgeCustomerSiteCache()
     fun purgeCustomerAssetClassServiceCache()
+    fun purgeCacheScope(
+        purgeCustomers: Boolean = false,
+        purgeSites: Boolean = false,
+        purgeAssetClassService: Boolean = false,
+        purgeAssets: Boolean = false
+    )
+    fun evictCustomer(customerNbr: String)
+    fun evictSite(siteNbr: String)
+    fun evictAsset(itemInstance: String)
     fun purgeAllCache()
 
 }
@@ -203,6 +212,46 @@ class CachingServiceImpl(
     override fun purgeCustomerAssetClassServiceCache() {
         customerAssetClassServiceCacheMap.clear()
         isCustomerAssetClassServiceCacheBuild = false
+    }
+
+    override fun purgeCacheScope(
+        purgeCustomers: Boolean,
+        purgeSites: Boolean,
+        purgeAssetClassService: Boolean,
+        purgeAssets: Boolean
+    ) {
+        if (purgeCustomers) {
+            purgeCustomerCache()
+            customerCacheManager.getCache("customers")?.clear()
+        }
+        if (purgeSites) {
+            purgeCustomerSiteCache()
+            siteCacheManager.getCache("sites")?.clear()
+        }
+        if (purgeAssetClassService) {
+            purgeCustomerAssetClassServiceCache()
+        }
+        if (purgeAssets) {
+            cacheManager.getCache("assets")?.clear()
+            cacheManager.getCache("assetsByItemInstance")?.clear()
+        }
+    }
+
+    override fun evictCustomer(customerNbr: String) {
+        customerCacheMap.remove(customerNbr)
+        customerSiteCacheMap.remove(customerNbr)
+        customerAssetClassServiceCacheMap.remove(customerNbr)
+        customerAssetClassAllServiceCacheMap.remove(customerNbr)
+        customerAssetClassProductIdAllServiceCacheMap.remove(customerNbr)
+        customerCacheManager.getCache("customers")?.evict(customerNbr)
+    }
+
+    override fun evictSite(siteNbr: String) {
+        siteCacheManager.getCache("sites")?.evict(siteNbr)
+    }
+
+    override fun evictAsset(itemInstance: String) {
+        cacheManager.getCache("assetsByItemInstance")?.evict(itemInstance)
     }
 
     override fun purgeAllCache() {

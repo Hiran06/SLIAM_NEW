@@ -439,7 +439,9 @@ class CustomerMapServiceImpl(
         // Mark all found assets for scan processing
         if (assetIdsToProcess.isNotEmpty()) {
             logger.info("Marking ${assetIdsToProcess.size} assets for scan processing")
-            assetRepository.markScanProcessRequire(assetIdsToProcess.toList())
+            assetRepository.findIdAndItemInstanceByIds(assetIdsToProcess.toList()).forEach { entry ->
+                assetRepository.markScanProcessRequire(entry[0] as String, entry[1] as String)
+            }
         }
     }
 

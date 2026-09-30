@@ -138,7 +138,7 @@ open class McnExtractBulkImporter(
                                             findAsset(contractRecord, !isUpdate, assetItemInstances).copy(
                                                 autoUpdated = false
                                             )
-                                        assetRepository.resetAutoUpdated(asset.id!!)
+                                        assetRepository.resetAutoUpdated(asset.id!!, asset.itemInstance!!)
                                         asset.site?.let { assetSite ->
                                             if (assetSite.ncrSiteId != contractRecord.subLineInstalledSiteNbr) {
                                                 logger.debug("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[${contractRecord.subLineInstalledSiteNbr}] in MCN extract")
@@ -558,9 +558,13 @@ open class McnExtractBulkImporter(
             if(isIncrementalLoad){
                 val serviceNumbers = contractEntitlements.mapNotNull { it.serviceNbr }.toSet()
                 val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
-                assetRepository.markScanProcessRequire(assetIds)
+                assetRepository.findIdAndItemInstanceByIds(assetIds).forEach { entry ->
+                    assetRepository.markScanProcessRequire(entry[0] as String, entry[1] as String)
+                }
             }
-            assetRepository.markScanProcessRequireByItemInstance(itemInstanceToProcess.toList())
+            assetRepository.findAssetsByItemInstances(itemInstanceToProcess.toList()).forEach { asset ->
+                assetRepository.markScanProcessRequireByItemInstance(asset.id!!, asset.itemInstance!!)
+            }
         }
 
         //clean-up all the In-memory Details related to previous Contract

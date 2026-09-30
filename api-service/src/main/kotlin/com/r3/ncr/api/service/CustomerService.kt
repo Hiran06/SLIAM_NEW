@@ -62,10 +62,10 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
     }
 
     override fun deleteCustomer(customerId: String) {
-        customerRepository.findById(customerId).orElseThrow {
+        val customer = customerRepository.findById(customerId).orElseThrow {
             error("Customer Id:$customerId  does not exist")
         }
-        customerRepository.deleteCustomer(customerId)
+        customerRepository.deleteCustomer(customerId, customer.customerNbr!!)
     }
 
     override fun listCustomerResourcesStats(customerIds: List<String>): Map<String, CustomerResourcesStatsPj> {

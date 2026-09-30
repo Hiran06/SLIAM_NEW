@@ -134,7 +134,8 @@ open class AssetServiceImpl(
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
-    private val serviceTypeRepository: ServiceTypeRepository
+    private val serviceTypeRepository: ServiceTypeRepository,
+    private val assetMoveChunkSize: Int
 ) : AssetService {
     @PersistenceContext
     private lateinit var entityManager: EntityManager
@@ -256,7 +257,7 @@ open class AssetServiceImpl(
         if (!assetResponseList.isNullOrEmpty()) {
             val updatedOffLedgerAssets =
                 assetResponseList?.let { processFlowResponses(it, assetMap, isScanned, flowResult) }
-            assetRepository.saveAll(updatedOffLedgerAssets)
+            updatedOffLedgerAssets?.forEach { assetRepository.save(it) }
 
             val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
             logger.debug("onLedgerAssetCreateUpdate() successful, took $executionTime ms")
@@ -267,11 +268,13 @@ open class AssetServiceImpl(
 
     override fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>, assetMap: Map<String, Asset>){
         logger.info("Inside onLedgerAssetUpdateForMove()")
+        require(assetMoveChunkSize > 0) { "asset-move-chunk-size must be greater than 0" }
         val startTimeStamp = LocalDateTime.now()
         val flow: FlowHandle<FlowResult<List<SingleAssetMoveFlowResponse>>> =
             ncrRpcConnection.proxy.startFlowDynamic(
                 AssetMoveFlow.Initiator::class.java,
-                assetsList
+                assetsList,
+                assetMoveChunkSize
             )
 
         val flowResult = flow.returnValue.get()
@@ -439,7 +442,10 @@ open class AssetServiceImpl(
     }
 
     override fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean) {
-        assetRepository.updateFrozenStatus(assetId, frozenStatus)
+        val asset = assetRepository.findById(assetId).orElseThrow {
+            error("Asset Id:$assetId does not exist")
+        }
+        assetRepository.updateFrozenStatus(assetId, frozenStatus, asset.itemInstance!!)
     }
 
     override fun listAssetClassServices(
@@ -1291,7 +1297,7 @@ open class StubAssetService(
             addToHistory(UUID.fromString(assetId), assetHistoryDto)
             assetRepository.save(modifiedAsset.copy(id = assetId, status = status, scanProcessed = !isScanned))
             if (modifiedAsset.ledgerId.isNullOrBlank()) {
-                assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
+                assetRepository.setLedgerId(assetId, UUID.randomUUID().toString(), modifiedAsset.itemInstance!!)
             }
         }
     }
@@ -1377,7 +1383,10 @@ open class StubAssetService(
     }
 
     override fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean) {
-        assetRepository.updateFrozenStatus(assetId, frozenStatus)
+        val asset = assetRepository.findById(assetId).orElseThrow {
+            error("Asset Id:$assetId does not exist")
+        }
+        assetRepository.updateFrozenStatus(assetId, frozenStatus, asset.itemInstance!!)
     }
 
     override fun listAssetClassServices(

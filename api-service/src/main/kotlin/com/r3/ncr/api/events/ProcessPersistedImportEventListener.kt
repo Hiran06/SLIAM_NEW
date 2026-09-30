@@ -35,7 +35,6 @@ open class ProcessPersistedImportEventListener(
     @Async
     override fun onApplicationEvent(event: ProcessPersistedImportEvent) {
         val isLockAcquired = importLock.tryLock(60, TimeUnit.MINUTES)
-        System.gc()
         if (isLockAcquired) {
             try {
                 val persistedFileUploadLogList = fileUploadLogRepository.findByProgressStatus(FilePersisted)
@@ -56,8 +55,16 @@ open class ProcessPersistedImportEventListener(
                     ).forEach { fileType ->
                         persistedFileUploadLogList.filter { it.fileType == fileType }.forEach { fileUploadLog ->
                             processPersistedFileUpload(fileUploadLog)
-                            cachingService.purgeAllCache()
-                            System.gc()
+                            cachingService.purgeCacheScope(
+                                purgeCustomers = fileType == FileType.customer_site,
+                                purgeSites = fileType == FileType.customer_site,
+                                purgeAssetClassService = fileType == FileType.AssetClassServiceMap,
+                                purgeAssets = fileType in setOf(
+                                    FileType.asset_ib_extract,
+                                    FileType.asset_geotag_scan,
+                                    FileType.service_contract
+                                )
+                            )
                         }
                     }
                 } else {

@@ -252,10 +252,12 @@ open class McnExtractBulkImporterV2(
         if(isIncrementalLoad){
             // Required to reset Suggested Contract For Add Suggestions.
             val serviceNumbers = entitlementBuffer.mapNotNull { it.serviceNbr }.toSet()
-            val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
-            if(assetIds.isNotEmpty()) assetRepository.markScanProcessRequire(assetIds)
+            val suggestedAssetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
+            val eligibleAssetIds = assetRepository.findAssetIdsWithActiveServices(suggestedAssetIds)
+            if(eligibleAssetIds.isNotEmpty()) assetRepository.markScanProcessRequire(eligibleAssetIds)
         }
-        assetRepository.markScanProcessRequire(assetIds.toList())
+        val eligibleAssetIds = assetRepository.findAssetIdsWithActiveServices(assetIds.toList())
+        if(eligibleAssetIds.isNotEmpty()) assetRepository.markScanProcessRequire(eligibleAssetIds)
         entitlementBuffer.clear()
         customerBuffer.clear()
     }
@@ -359,7 +361,13 @@ open class McnExtractBulkImporterV2(
             contractRecord.subLineStartDate,
             contractRecord.subLineEndDate!!
         )
-        if (entitlementStatus == ServiceStatus.ACTIVE || !isNewLine) {
+        
+        val isInactiveButEligible = !isNewLine && (
+            isServiceExpiredOrTerminated(contractRecord.subLineStatus!!) ||
+            hasSubLineEndDatePassed(contractRecord.subLineEndDate)
+        )
+
+        if (entitlementStatus == ServiceStatus.ACTIVE || isInactiveButEligible) {
             saveRawData(contractRecord, contract!!.status, entitlementStatus)
             val entitlement  = createEntitlement(contractRecord, entitlementStatus, modifiedBy, asset)
             entitlementBuffer.add(entitlement)

@@ -89,10 +89,10 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
     }
 
     override fun deleteSite(siteId: String) {
-        siteRepository.findById(siteId).orElseThrow {
+        val site = siteRepository.findById(siteId).orElseThrow {
             error("Site Id:$siteId  does not exist")
         }
-        siteRepository.deleteSite(siteId)
+        siteRepository.deleteSite(siteId, site.ncrSiteId!!)
     }
 
     override fun verifyAllUnverifiedSite(){
@@ -106,7 +106,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
         try {
             if(site.latitude.isNullOrBlank() || site.longitude.isNullOrBlank()) {
                 logger.info("Site [${site.ncrSiteId}] Latitude or Longitude is empty")
-                siteRepository.setSiteStatus(site.id!!, SiteStatus.NoGeoTag)
+                siteRepository.setSiteStatus(site.id!!, site.ncrSiteId!!, SiteStatus.NoGeoTag)
             }
 
             if( site.siteStatus != SiteStatus.Verified){
@@ -119,9 +119,9 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
                     val suggestedAddress = validateAddressResponse.result.address?.let{
                         validateAddressResponse.result.address.formattedAddress
                     }
-                    siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, SiteStatus.LocationMismatch, suggestedAddress, null)
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, site.ncrSiteId!!, SiteStatus.LocationMismatch, suggestedAddress, null)
                 }else{
-                    siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, SiteStatus.Verified, null, null)
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, site.ncrSiteId!!, SiteStatus.Verified, null, null)
                 }
             }
         }catch (e: Exception){

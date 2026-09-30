@@ -91,7 +91,7 @@ class ImportExportServiceImpl(
                 }
             }
         } finally {
-            cachingService.purgeAllCache()
+            cachingService.purgeCacheScope(purgeAssets = true)
         }
     }
 

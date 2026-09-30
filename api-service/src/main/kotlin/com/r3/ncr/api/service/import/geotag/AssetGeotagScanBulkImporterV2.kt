@@ -1,6 +1,5 @@
 package com.r3.ncr.api.service.import.geotag
 
-import com.r3.ncr.api.client.dto.AssetDataWrapper
 import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
@@ -25,7 +24,6 @@ import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
-import com.r3.ncr.cordapp.states.asset.ContractUniqueId
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -231,43 +229,42 @@ class AssetGeotagScanBulkImporterV2(
             assetScanMap.getOrPut(scanDate) { mutableListOf() }.add(assetId)
         }
         assetScanMap.forEach { (scanDate, assetIds) ->
-            assetRepository.updateScannedTimeStampAndScanProcessRequired(assetIds, scanDate)
+            val eligibleAssetIds = assetRepository.findAssetIdsWithActiveServices(assetIds)
+            if (eligibleAssetIds.isNotEmpty()) {
+                assetRepository.updateScannedTimeStampAndScanProcessRequired(eligibleAssetIds, scanDate)
+            }
         }
         allAssetBatch.clear()
     }
 
     private fun updateLedger(){
-        val tracker = mutableMapOf<String?, Int>()
-        val buckets = mutableMapOf<Int, MutableList<AssetWrapper>>()
+        val tracker = mutableMapOf<String, Int>()
+        val buckets = LinkedHashMap<Int, MutableList<AssetData>>()
+        val assetByItemInstance = HashMap<String, Asset>()
 
         for (assetWrapperList in assetBatch.values) {
             for (assetWrapper in assetWrapperList) {
-                val itemInstance = assetWrapper.asset.itemInstance
-
+                val itemInstance = requireNotNull(assetWrapper.asset.itemInstance) { "Asset(id=${assetWrapper.asset.id}) has null itemInstance; cannot update ledger for move" }
                 val index = tracker.getOrDefault(itemInstance, 0)
-                buckets.getOrPut(index) { mutableListOf() }.add(assetWrapper)
-                tracker[itemInstance] = index + 1
-            }
-        }
 
-        val assetDataList = prepareAssetDataForLedger(buckets.values.toList())
-        assetService.onLedgerAssetUpdateForMove(assetDataList, assetBatch.values.flatten().map { it.asset }.associateBy { it.itemInstance!! })
-        assetBatch.clear()
-    }
-
-    private fun prepareAssetDataForLedger(assetsList: List<MutableList<AssetWrapper>>): List<List<AssetData>>{
-        return assetsList.map {
-            it.map { assetWrapper ->
-                assetWrapper.asset.toAssetData(
-                    isServiceUpdate = false,
-                    isContractUpdate = false,
-                    srRef = scanDataMap[assetWrapper.taskNbr + "_" + assetWrapper.srNbr]?.id,
-                    appendSrRef = assetWrapper.appendSrRef,
-                    nullifySrRef = assetWrapper.nullifySrRef,
-                    locationHistoryUpdate = assetWrapper.locationHistoryUpdate
+                buckets.getOrPut(index) { mutableListOf() }.add(
+                    assetWrapper.asset.toAssetData(
+                        isServiceUpdate = false,
+                        isContractUpdate = false,
+                        srRef = scanDataMap[assetWrapper.taskNbr + "_" + assetWrapper.srNbr]?.id,
+                        appendSrRef = assetWrapper.appendSrRef,
+                        nullifySrRef = assetWrapper.nullifySrRef,
+                        locationHistoryUpdate = assetWrapper.locationHistoryUpdate
+                    )
                 )
+
+                tracker[itemInstance] = index + 1
+                assetByItemInstance[itemInstance] = assetWrapper.asset
             }
         }
+
+        assetService.onLedgerAssetUpdateForMove(buckets.values.toList(), assetByItemInstance)
+        assetBatch.clear()
     }
 
     private fun loadBatchData(batchRecords: MutableList<BatchRecord?>){

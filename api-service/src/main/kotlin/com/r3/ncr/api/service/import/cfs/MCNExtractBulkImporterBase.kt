@@ -224,6 +224,9 @@ abstract class MCNExtractBulkImporterBase: BaseBulkImporter() {
         (sublineStatus == ServiceStatus.TERMINATED.name
                 || sublineStatus == ServiceStatus.EXPIRED.name)
 
+    protected fun hasSubLineEndDatePassed(subLineEndDate: String?): Boolean =
+        !subLineEndDate.isNullOrBlank() && subLineEndDate.toLocalDateTime().toLocalDate().isBefore(LocalDate.now())
+
     protected fun createEntitlement(
         contractRecord: ContractRecord, entitlementStatus: ServiceStatus, modifiedBy: String, asset: Asset
     ): Entitlement{

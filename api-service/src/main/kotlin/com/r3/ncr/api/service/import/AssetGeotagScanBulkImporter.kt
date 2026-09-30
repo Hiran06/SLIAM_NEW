@@ -13,6 +13,7 @@ import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetAuditService
+import com.r3.ncr.api.service.GeoTagScanProcessingStatus
 import com.r3.ncr.api.service.import.AssetGeotagScanBulkImporter.AssetGeoTagScanHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.AssetRecord
@@ -46,6 +47,13 @@ class AssetGeotagScanBulkImporter(
         ScannedLatitude, ScannedLongitude, Accuracy, CustomerName, CustomerNbr,
         SvcAddressLine1, SvcAddressLine2, SvcCityName, SvcPostalCode, SvcCountryCode, SvcCountyName, SvcStateName, CoverageCode
     }
+
+    // Assets in these states are excluded from AR Job queueing: verified by SR, or blank coordinates
+    private val excludedFromAuditStatuses = setOf(
+        GeoTagScanProcessingStatus.GeotagVerifiedSite,
+        GeoTagScanProcessingStatus.SiteGeoTagMissing,
+        GeoTagScanProcessingStatus.TaskGeoTagMissing
+    )
 
     @Value("\${uploads-dir}")
     private val uploadDir = "uploads"
@@ -118,10 +126,14 @@ class AssetGeotagScanBulkImporter(
                                     // Flush & Reset Batch if asset with existing serial found or batch size reached
                                     if(assetSerialSet.size >= assetBatchSize || assetSerialSet.contains(serialNbr)){
                                         logger.info("Flushing & resetting batch for existing serial number: $serialNbr")
-                                        assetScanMap.map {
-                                            assetRepository.updateScannedTimeStampAndScanProcessRequired(
-                                                it.value, it.key
-                                            )
+                                        assetScanMap.forEach { (scanDate, assetIds) ->
+                                            assetRepository.findIdAndItemInstanceByIds(assetIds).forEach { entry ->
+                                                assetRepository.updateScannedTimeStampAndScanProcessRequired(
+                                                    entry[0] as String,
+                                                    entry[1] as String,
+                                                    scanDate
+                                                )
+                                            }
                                         }
                                         assetSerialSet.clear()
                                         assetScanMap.clear()
@@ -134,8 +146,10 @@ class AssetGeotagScanBulkImporter(
                                         modifiedBy,
                                         scanTimeStamp
                                     )
-                                    assetSerialSet.add(serialNbr)
-                                    assetScanMap.getOrPut(scanTimeStamp){ mutableListOf() }.add(asset.id)
+                                    if (processingStatus !in excludedFromAuditStatuses) {
+                                        assetSerialSet.add(serialNbr)
+                                        assetScanMap.getOrPut(scanTimeStamp) { mutableListOf() }.add(asset.id)
+                                    }
 
                                     executionSummary = processingStatus.toString()
                                     executionStatus = true
@@ -185,10 +199,14 @@ class AssetGeotagScanBulkImporter(
         assetAuditService.waitForFlushAssets()
 
         // Update remaining assets
-        assetScanMap.map {
-            assetRepository.updateScannedTimeStampAndScanProcessRequired(
-                it.value, it.key
-            )
+        assetScanMap.forEach { (scanDate, assetIds) ->
+            assetRepository.findIdAndItemInstanceByIds(assetIds).forEach { entry ->
+                assetRepository.updateScannedTimeStampAndScanProcessRequired(
+                    entry[0] as String,
+                    entry[1] as String,
+                    scanDate
+                )
+            }
         }
 
         return ImportExecutionResponse(
