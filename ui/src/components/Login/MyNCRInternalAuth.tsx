@@ -127,14 +127,21 @@ const MyNCRInternalAuth = () => {
         setTimeout(() => {
           appRedirect.current = false;
           try {
+            const lastLocation = localStorage.getItem('lastLocation') || '';
+
             // for ncr user roles
-            if (roles.includes('ncr-user')) {
+            if (!lastLocation && roles.includes('ncr-user')) {
               navigate('/ncr-user/customers');
               return;
             }
 
-            if (roles.includes('ncr-admin')) {
+            if (!lastLocation && roles.includes('ncr-admin')) {
               navigate('/ncr/customers');
+              return;
+            }
+
+            if (lastLocation) {
+              navigate(lastLocation);
               return;
             }
 

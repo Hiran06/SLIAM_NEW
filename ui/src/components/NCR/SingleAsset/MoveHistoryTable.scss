@@ -1,0 +1,45 @@
+.date-popover-trigger {
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: #004e42;
+  text-decoration-thickness: 0.01rem;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: #616161;
+  }
+}
+
+.date-popover-table {
+  min-width: 340px;
+
+  .ant-table {
+    font-size: 0.7rem;
+  }
+
+  .ant-table-thead > tr > th {
+    padding: 4px 8px;
+    font-weight: 600;
+    color: #616161;
+    white-space: nowrap;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .ant-table-tbody > tr > td {
+    padding: 4px 8px;
+    color: #212121;
+    white-space: nowrap;
+  }
+
+  .ant-table-placeholder > td {
+    padding: 4px 8px;
+  }
+
+  .ant-table-placeholder .ant-empty {
+    margin-block: 0;
+  }
+}

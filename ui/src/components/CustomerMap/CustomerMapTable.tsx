@@ -363,6 +363,15 @@ const CustomerMapTable = forwardRef<CustomerMapTableRef, CustomerMapTableProps>(
         },
         onError: (error) => {
           const axiosError = error as AxiosError;
+          if (axiosError.response?.status === 429) {
+            openNotificationWithIcon(
+              'error',
+              'Error',
+              (axiosError.response.data as { message?: string })?.message ||
+                'Automation sync is already in progress. Please wait for it to complete.'
+            );
+            return;
+          }
           openNotificationWithIcon(
             'error',
             'Error',

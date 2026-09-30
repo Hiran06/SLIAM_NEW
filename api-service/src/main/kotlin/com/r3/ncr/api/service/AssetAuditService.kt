@@ -48,6 +48,8 @@ interface AssetAuditService {
 
     fun terminateAutomation();
 
+    fun isAuditRunning(): Boolean
+
 }
 
 enum class GeoTagScanProcessingStatus {
@@ -846,6 +848,8 @@ class AssetAuditServiceImpl(
             logger.error("Could not terminate Automation Process")
         }
     }
+
+    override fun isAuditRunning(): Boolean = auditingLock.isLocked
 
     private fun createAuditLogEntry(totalAsset: Int, contractRequiredAssetCount: Int): String {
         val saveFile = fileUploadLogService.saveFile(
