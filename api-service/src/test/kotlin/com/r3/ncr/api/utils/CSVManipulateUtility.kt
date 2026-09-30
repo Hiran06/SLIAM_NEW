@@ -1,92 +1,96 @@
 package com.r3.ncr.api.utils
 
-import java.io.File
+import org.apache.commons.csv.CSVFormat
+import org.apache.commons.csv.CSVParser
+import org.apache.commons.csv.CSVPrinter
+import org.apache.commons.csv.CSVRecord
+import java.io.FileReader
+import java.io.FileWriter
+import java.io.IOException
+import java.io.Reader
+import java.io.Writer
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 
+object CSVManipulateUtility {
+    const val PATH: String = "C:\\Users\\pt350011\\Desktop\\DS2\\"
+    const val GS_FILENAME: String = "7 SR Incremental Dataset 1.csv"
+    const val CFS_FILENAME: String = "8 CFS Incremental Dataset 1.csv"
 
-//const val PATH = "/Users/ashutosh.meher/Desktop/NCR/WellsData/"
-const val PATH = "/Users/ashutosh.meher/Desktop/NCR/Regression/28-8/"
-const val GS_FILENAME = "3_SR.csv"
-const val CFS_FILENAME = "4_CFS.csv"
+    @JvmStatic
+    @Throws(IOException::class)
+    fun main(args: Array<String>) {
+        val dtf = DateTimeFormatter.ofPattern("dd MMM yyyy")
+        val uploadDate = LocalDate.parse("21 May 2026", dtf)
+        val days = ChronoUnit.DAYS.between(uploadDate, LocalDate.now())
+        println("Days since upload: $days")
 
-fun main(args: Array<String>) {
-    val dtf = DateTimeFormatter.ofPattern("dd MMM yyyy")
-    val uploadDate: LocalDate = LocalDate.parse("28 Aug 2024", dtf)
-    val days = ChronoUnit.DAYS.between(uploadDate, LocalDate.now())
-    println("Days since upload: $days")
+        manipulateGeoScanFile(PATH + GS_FILENAME, days)
+        manipulateCFSFile(PATH + CFS_FILENAME, days)
+    }
 
-    manipulateGeoScanFile("${PATH}${GS_FILENAME}", days)
-    manipulateCFSFile("${PATH}${CFS_FILENAME}", days)
-}
+    @Throws(IOException::class)
+    fun manipulateGeoScanFile(fileName: String, days: Long) {
+        val formatter = DateTimeFormatter.ofPattern("d-MMM-yyyy")
 
-fun manipulateGeoScanFile (fileName: String, days: Long) {
-    //var headerTokens: List<String> = emptyList()
-    var line: Int = 0
-    val matchCommaNotInQuotes = Regex("""\,(?=([^"]*"[^"]*")*[^"]*$)""")
-    val newLines = mutableListOf<String>()
-    File(fileName)
-        .forEachLine {
-            ++line
-            val tokens = it.split(matchCommaNotInQuotes)
-            if (line == 1) {
-                newLines.add(it)
-            } else {
-//                    println("${tokens[2]}")
-                val formatter = DateTimeFormatter.ofPattern("d-MMM-yyyy")
-                val j = LocalDate.parse(tokens[2], formatter)
-                val x = j.plusDays(days).format(formatter)
-                val uLine = it.replace(tokens[2].toRegex(), x)
-//                println(it)
-                newLines.add(uLine)
+        FileReader(fileName).use { reader: Reader ->
+            CSVParser(reader, CSVFormat.DEFAULT).use { parser ->
+                FileWriter(PATH + "GS_U.csv").use { writer: Writer ->
+                    CSVPrinter(writer, CSVFormat.DEFAULT).use { printer ->
+                        var header = true
+                        for (record: CSVRecord in parser) {
+                            val values = mutableListOf<String>()
+                            record.forEach { values.add(it) }
+
+                            if (!header) {
+                                try {
+                                    val date = LocalDate.parse(values[2], formatter)
+                                    values[2] = date.plusDays(days).format(formatter)
+                                } catch (_: DateTimeParseException) {
+                                    // leave value untouched if it doesn't parse as a date
+                                }
+                            }
+                            header = false
+                            printer.printRecord(values)
+                        }
+                    }
+                }
             }
-        }
-    File("${PATH}GS_U.csv").printWriter().use { out ->
-        newLines.forEach {
-            out.println(it)
         }
     }
-}
 
-fun manipulateCFSFile (fileName: String, days: Long) {
-    //var headerTokens: List<String> = emptyList()
-    var line: Int = 0
-    val matchCommaNotInQuotes = Regex("""\,(?=([^"]*"[^"]*")*[^"]*$)""")
-    val newLines = mutableListOf<String>()
-    File(fileName)
-        .forEachLine {
-            ++line
-            val tokens = it.split(matchCommaNotInQuotes)
-            if (line == 1) {
-                newLines.add(it)
-            } else {
-                println("${tokens[130]}, ${tokens[131]}")
-                try {
-                    val formatter = DateTimeFormatter.ofPattern("d-MMM-yyyy")
-                    val one = LocalDate.parse(tokens[130], formatter)
-                    val two = LocalDate.parse(tokens[131], formatter)
-                    val oneU = one.plusDays(days).format(formatter)
-                    val twoU = two.plusDays(days).format(formatter)
-                    val orig = "${tokens[130]},${tokens[131]}"
-                    val newVal = "$oneU,$twoU"
-                    val uLine = it.replace(orig, newVal)
-                    //println(orig)
-                    //println(newVal)
-                    //println(it)
-                    //println(uLine)
-                    newLines.add(uLine)
-                }catch (e: DateTimeParseException) {
-                    val orig = "${tokens[130]},${tokens[131]}"
-                    newLines.add(orig)
+    @Throws(IOException::class)
+    fun manipulateCFSFile(fileName: String, days: Long) {
+        val formatter = DateTimeFormatter.ofPattern("d-MMM-yyyy")
+
+        FileReader(fileName).use { reader: Reader ->
+            CSVParser(reader, CSVFormat.DEFAULT).use { parser ->
+                FileWriter(PATH + "CFS_U.csv").use { writer: Writer ->
+                    CSVPrinter(writer, CSVFormat.DEFAULT).use { printer ->
+                        var header = true
+                        for (record: CSVRecord in parser) {
+                            val values = mutableListOf<String>()
+                            record.forEach { values.add(it) }
+
+                            if (!header && values.size > 131) {
+                                println("${values[130]}, ${values[131]}")
+                                try {
+                                    val one = LocalDate.parse(values[130], formatter)
+                                    val two = LocalDate.parse(values[131], formatter)
+                                    values[130] = one.plusDays(days).format(formatter)
+                                    values[131] = two.plusDays(days).format(formatter)
+                                } catch (_: DateTimeParseException) {
+                                    // leave values untouched if they don't parse as dates
+                                }
+                            }
+                            header = false
+                            printer.printRecord(values)
+                        }
+                    }
                 }
-
             }
-        }
-    File("${PATH}CFS_U.csv").printWriter().use { out ->
-        newLines.forEach {
-            out.println(it)
         }
     }
 }

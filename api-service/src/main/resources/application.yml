@@ -80,6 +80,7 @@ valid-address-radius: 0.3
 asset-flow-batch-count: 100
 asset-geo-tag-batch-size: 100
 asset-move-chunk-size: 50
+asset-geo-tag-shard-count: 10
 asset_scanned_in_the_last_number_of_days: 60
 asset_audit_service_use_on_ledger_asset_query: false
 sql-safe-batch-size: 50000
