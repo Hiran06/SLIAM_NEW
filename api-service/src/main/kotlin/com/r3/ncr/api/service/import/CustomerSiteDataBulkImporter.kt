@@ -188,7 +188,7 @@ open class CustomerSiteDataBulkImporter(
     }
 
     private fun flushAndCleanup(csvPrinter: CSVPrinter){
-            siteBatch.forEach { siteRepository.save(it) }
+            siteRepository.saveAll(siteBatch)
             customerSiteRawRepository.saveAll(rawCDMBatch)
             siteRepository.flush()
             customerSiteRawRepository.flush()

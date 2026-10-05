@@ -114,7 +114,7 @@ open class McnExtractBulkImporter(
                                     }
 
                                     if((!contractRecord.coverageCode.isNullOrBlank()) && (!coverageSet.contains(contractRecord.coverageCode))){
-                                       executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist. ")
+                                        executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist. ")
                                     }
 
                                     if (isExistingCFSLine(contractRecord)) {
@@ -138,7 +138,7 @@ open class McnExtractBulkImporter(
                                             findAsset(contractRecord, !isUpdate, assetItemInstances).copy(
                                                 autoUpdated = false
                                             )
-                                        assetRepository.resetAutoUpdated(asset.id!!, asset.itemInstance!!)
+                                        assetRepository.resetAutoUpdated(asset.id!!)
                                         asset.site?.let { assetSite ->
                                             if (assetSite.ncrSiteId != contractRecord.subLineInstalledSiteNbr) {
                                                 logger.debug("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[${contractRecord.subLineInstalledSiteNbr}] in MCN extract")
@@ -172,7 +172,7 @@ open class McnExtractBulkImporter(
                                             // Populate Asset Entitlements Map
                                             val entitlements = if (assetsProcessed.contains(asset.id)) {
                                                 assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                                                    //?: asset.entitlements
+                                                //?: asset.entitlements
                                             } else {
                                                 assetsProcessed.add(asset.id)
                                                 mutableSetOf()
@@ -558,13 +558,9 @@ open class McnExtractBulkImporter(
             if(isIncrementalLoad){
                 val serviceNumbers = contractEntitlements.mapNotNull { it.serviceNbr }.toSet()
                 val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
-                assetRepository.findIdAndItemInstanceByIds(assetIds).forEach { entry ->
-                    assetRepository.markScanProcessRequire(entry[0] as String, entry[1] as String)
-                }
+                assetRepository.markScanProcessRequire(assetIds)
             }
-            assetRepository.findAssetsByItemInstances(itemInstanceToProcess.toList()).forEach { asset ->
-                assetRepository.markScanProcessRequireByItemInstance(asset.id!!, asset.itemInstance!!)
-            }
+            assetRepository.markScanProcessRequireByItemInstance(itemInstanceToProcess.toList())
         }
 
         //clean-up all the In-memory Details related to previous Contract

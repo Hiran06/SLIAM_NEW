@@ -59,9 +59,7 @@ open class AssetScanProcessingServiceImpl(
         eligibleIds
             .chunked(sqlSafeBatchSize)
             .forEach { batch ->
-                assetRepository.findIdAndItemInstanceByIds(batch).forEach { entry ->
-                    assetRepository.markScanProcessRequire(entry[0] as String, entry[1] as String)
-                }
+                assetRepository.markScanProcessRequire(batch)
             }
     }
 }

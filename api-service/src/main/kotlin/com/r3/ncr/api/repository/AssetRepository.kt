@@ -11,7 +11,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -51,50 +50,27 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set isactive = false, isdeleted = true where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun deleteAsset(@Param("assetId") assetId: String, @Param("itemInstance") itemInstance: String)
+    @Query("update Asset set isactive = false, isdeleted = true where id = :assetId")
+    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
+    fun deleteAsset(assetId: String)
 
     @Modifying
     @Transactional
-    @Query("update Asset set ledgerId = :ledgerId where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun setLedgerId(@Param("assetId") assetId: String, @Param("ledgerId") ledgerId: String, @Param("itemInstance") itemInstance: String)
+    @Query("update Asset set ledgerId = :ledgerId where id = :assetId")
+    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
+    fun setLedgerId(assetId: String, ledgerId: String)
 
     @Modifying
     @Transactional
-    @Query("update Asset set status = :status where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun updateStatus(@Param("assetId") assetId: String, @Param("status") status: AssetStatus, @Param("itemInstance") itemInstance: String)
+    @Query("update Asset set status = :status where id = :assetId")
+    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
+    fun updateStatus(assetId: String, status: AssetStatus)
 
     @Query(
         value = "select u.id from Assets u where u.scan_processed = false and u.update_frozen = false and u.ib_status != 'D' order by id",
         nativeQuery = true
     )
     fun listAssetsPendingScanProcess(): List<String>
-
-    @Modifying
-    @Transactional
-    @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun updateScannedLatitudeLongitude(
-        @Param("assetId") assetId: String,
-        @Param("itemInstance") itemInstance: String,
-        @Param("scanLatitude") scanLatitude: String,
-        @Param("scanLongitude") scanLongitude: String
-    )
 
     @Modifying
     @Transactional
@@ -112,25 +88,10 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set lastScannedTimeStamp = :lastScannedTimeStamp where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun updateLastScannedTimeStamp(
-        @Param("assetId") assetId: String,
-        @Param("itemInstance") itemInstance: String,
-        @Param("lastScannedTimeStamp") lastScannedTimeStamp: LocalDate
-    )
+    @Query("update Asset set lastScannedTimeStamp = :lastScannedTimeStamp where id = :assetId")
+    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
+    fun updateLastScannedTimeStamp(assetId: String, lastScannedTimeStamp: LocalDate)
 
-    @Modifying
-    @Transactional
-    @Query("update Asset set scanProcessed = false where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun markScanProcessRequire(@Param("assetId") assetId: String, @Param("itemInstance") itemInstance: String)
 
     @Modifying
     @Transactional
@@ -145,31 +106,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set scanProcessed = false where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun markScanProcessRequireByItemInstance(@Param("assetId") assetId: String, @Param("itemInstance") itemInstance: String)
-
-    @Modifying
-    @Transactional
     @Query("update Asset set scanProcessed = false where itemInstance in (:itemInstances)")
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     fun markScanProcessRequireByItemInstance(itemInstances: List<String>)
-
-    @Modifying
-    @Transactional
-    @Query("update Asset set lastScannedTimeStamp = :lastScannedTimeStamp, scanProcessed = false where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun updateScannedTimeStampAndScanProcessRequired(
-        @Param("assetId") assetId: String,
-        @Param("itemInstance") itemInstance: String,
-        @Param("lastScannedTimeStamp") lastScannedTimeStamp: LocalDate
-    )
 
     @Modifying
     @Transactional
@@ -179,16 +118,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set updateFrozen = :frozenStatus where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun updateFrozenStatus(
-        @Param("assetId") assetId: String,
-        @Param("frozenStatus") frozenStatus: Boolean,
-        @Param("itemInstance") itemInstance: String
-    )
+    @Query("update Asset set updateFrozen = :frozenStatus where id = :assetId")
+    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
+    fun updateFrozenStatus(assetId: String, frozenStatus: Boolean)
 
     @Query("select id, itemInstance from Asset where id in (:assetIds)")
     fun findIdAndItemInstanceByIds(assetIds: List<String>): List<Array<Any>>
@@ -218,12 +150,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set autoUpdated = false where id = :assetId and itemInstance = :itemInstance")
-    @Caching(evict = [
-        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#assetId"),
-        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
-    ])
-    fun resetAutoUpdated(@Param("assetId") assetId: String, @Param("itemInstance") itemInstance: String)
+    @Query("update Asset set autoUpdated = false where id = :assetId")
+    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
+    fun resetAutoUpdated(assetId: String)
 
     @Modifying
     @Transactional
@@ -240,6 +169,11 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#p0.getItemInstance()")
     ])
     override fun <S : Asset?> saveAndFlush(entity: S): S
+
+    @Modifying
+    @Transactional
+    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
+    override fun <S : Asset?> saveAll(entities: Iterable<S>?): MutableList<S?>?
 
     @Query(value = """SELECT a.* from Assets a LEFT JOIN Customers c on c.ID = a.CUSTOMER_ID LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
                 where lower(a.SERVICE_TAG) = lower(:serviceTag) AND c.CUSTOMER_NBR = :customerNbr and (stu.asset_id is null or stu.status = 'Completed')""",

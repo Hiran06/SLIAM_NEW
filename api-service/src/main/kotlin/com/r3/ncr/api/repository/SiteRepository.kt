@@ -2,7 +2,6 @@ package com.r3.ncr.api.repository
 
 
 import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import org.springframework.cache.annotation.CacheEvict
 import org.springframework.cache.annotation.Cacheable
@@ -12,10 +11,8 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
-import java.util.*
 
 @Repository
 interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecutor<Site> {
@@ -40,27 +37,21 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
 
     @Modifying
     @Transactional
-    @Query("update Site set isactive = false, isdeleted = true where id = :siteId and ncrSiteId = :ncrSiteId")
-    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", key = "#ncrSiteId")
-    fun deleteSite(@Param("siteId") siteId: String, @Param("ncrSiteId") ncrSiteId: String)
+    @Query("update Site set isactive = false, isdeleted = true where id = :siteId")
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", allEntries = true)
+    fun deleteSite(siteId: String)
 
     @Modifying
     @Transactional
-    @Query("update Site set siteStatus = :siteStatus ,suggestedAddress = :suggestedAddress, suggestedGeotag = :suggestedGeotag where id = :siteId and ncrSiteId = :ncrSiteId")
-    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", key = "#ncrSiteId")
-    fun setSiteStatusSuggestedAddressAndGeotag(
-        @Param("siteId") siteId: String,
-        @Param("ncrSiteId") ncrSiteId: String,
-        @Param("siteStatus") siteStatus: SiteStatus,
-        @Param("suggestedAddress") suggestedAddress: String?,
-        @Param("suggestedGeotag") suggestedGeotag: String?
-    )
+    @Query("update Site set siteStatus = :siteStatus ,suggestedAddress = :suggestedAddress, suggestedGeotag = :suggestedGeotag where id = :siteId")
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", allEntries = true)
+    fun setSiteStatusSuggestedAddressAndGeotag(siteId: String, siteStatus: SiteStatus, suggestedAddress: String?, suggestedGeotag: String?)
 
     @Modifying
     @Transactional
-    @Query("update Site set siteStatus = :siteStatus where id = :siteId and ncrSiteId = :ncrSiteId")
-    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", key = "#ncrSiteId")
-    fun setSiteStatus(@Param("siteId") siteId: String, @Param("ncrSiteId") ncrSiteId: String, @Param("siteStatus") siteStatus: SiteStatus)
+    @Query("update Site set siteStatus = :siteStatus where id = :siteId")
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", allEntries = true)
+    fun setSiteStatus(siteId: String, siteStatus: SiteStatus)
 
     @Query("from Site u where u.customer.customerNbr=:customerNbr and u.isactive = true and isdeleted = false")
     fun findByCustomerNbr(customerNbr: String): List<Site>
@@ -76,5 +67,10 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
     @Transactional
     @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", key = "#p0.ncrSiteId")
     override fun <S : Site?> saveAndFlush(entity: S): S
+
+    @Modifying
+    @Transactional
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", allEntries = true)
+    override fun <S : Site?> saveAll(entities: Iterable<S>?): MutableList<S?>?
 
 }

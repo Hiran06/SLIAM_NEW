@@ -257,7 +257,7 @@ open class AssetServiceImpl(
         if (!assetResponseList.isNullOrEmpty()) {
             val updatedOffLedgerAssets =
                 assetResponseList?.let { processFlowResponses(it, assetMap, isScanned, flowResult) }
-            updatedOffLedgerAssets?.forEach { assetRepository.save(it) }
+            assetRepository.saveAll(updatedOffLedgerAssets)
 
             val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
             logger.debug("onLedgerAssetCreateUpdate() successful, took $executionTime ms")
@@ -442,10 +442,7 @@ open class AssetServiceImpl(
     }
 
     override fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean) {
-        val asset = assetRepository.findById(assetId).orElseThrow {
-            error("Asset Id:$assetId does not exist")
-        }
-        assetRepository.updateFrozenStatus(assetId, frozenStatus, asset.itemInstance!!)
+        assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 
     override fun listAssetClassServices(
@@ -1100,23 +1097,6 @@ open class AssetServiceImpl(
         return assetRepository.findAssetIdsForBlankServiceTagButNoUpdate()
     }
 
-    private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
-        val flow: FlowHandle<FlowResult<ContractState?>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractQueryFlows.GetContractByContractNbrAndModifier::class.java, contractNbr, contractModifier
-        )
-
-        val flowResult = flow.returnValue.getOrThrow()
-        return when (flowResult.code) {
-            StatusCode.SUCCESS.code -> {
-                flowResult.result!!.toContractDto()
-            }
-
-            else -> {
-                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg)
-            }
-        }
-    }
-
 }
 
 open class StubAssetService(
@@ -1297,7 +1277,7 @@ open class StubAssetService(
             addToHistory(UUID.fromString(assetId), assetHistoryDto)
             assetRepository.save(modifiedAsset.copy(id = assetId, status = status, scanProcessed = !isScanned))
             if (modifiedAsset.ledgerId.isNullOrBlank()) {
-                assetRepository.setLedgerId(assetId, UUID.randomUUID().toString(), modifiedAsset.itemInstance!!)
+                assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
             }
         }
     }
@@ -1386,7 +1366,7 @@ open class StubAssetService(
         val asset = assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId does not exist")
         }
-        assetRepository.updateFrozenStatus(assetId, frozenStatus, asset.itemInstance!!)
+        assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 
     override fun listAssetClassServices(
