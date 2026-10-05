@@ -137,6 +137,20 @@ const router = createBrowserRouter(
   )
 );
 
+const EXCLUDED_LAST_LOCATION_PATHS = [
+  '/',
+  '/auth/internal',
+  '/auth/external',
+  '/unauthorized',
+];
+
+router.subscribe((state) => {
+  const { pathname, search } = state.location;
+  if (!EXCLUDED_LAST_LOCATION_PATHS.includes(pathname)) {
+    localStorage.setItem('lastLocation', `${pathname}${search}`);
+  }
+});
+
 const App = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
