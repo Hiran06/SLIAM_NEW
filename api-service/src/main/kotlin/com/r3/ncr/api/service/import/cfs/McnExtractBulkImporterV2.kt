@@ -252,12 +252,10 @@ open class McnExtractBulkImporterV2(
         if(isIncrementalLoad){
             // Required to reset Suggested Contract For Add Suggestions.
             val serviceNumbers = entitlementBuffer.mapNotNull { it.serviceNbr }.toSet()
-            val suggestedAssetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
-            val eligibleAssetIds = assetRepository.findAssetIdsWithActiveServices(suggestedAssetIds)
-            if(eligibleAssetIds.isNotEmpty()) assetRepository.markScanProcessRequire(eligibleAssetIds)
+            val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
+            if(assetIds.isNotEmpty()) assetRepository.markScanProcessRequire(assetIds)
         }
-        val eligibleAssetIds = assetRepository.findAssetIdsWithActiveServices(assetIds.toList())
-        if(eligibleAssetIds.isNotEmpty()) assetRepository.markScanProcessRequire(eligibleAssetIds)
+        assetRepository.markScanProcessRequire(assetIds.toList())
         entitlementBuffer.clear()
         customerBuffer.clear()
     }
