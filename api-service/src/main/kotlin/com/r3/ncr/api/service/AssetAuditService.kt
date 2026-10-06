@@ -13,6 +13,7 @@ import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
@@ -218,14 +219,33 @@ class AssetAuditServiceImpl(
         val success =  try {
 
             if(servicesList.isNotEmpty()){
-                val result = entitlementService.onLedgerEntitlementSuggestionCreateUpdate(servicesList)
+                val flowResult = entitlementService.onLedgerEntitlementSuggestionCreateUpdate(servicesList)
+                val recordResults = flowResult.result ?: emptyList()
+                val failedRecordResults = recordResults.filter { it.code != StatusCode.SUCCESS.code }
+                val result = flowResult.code == StatusCode.SUCCESS.code && failedRecordResults.isEmpty()
+                if (failedRecordResults.isNotEmpty()) {
+                    failedRecordResults.forEach { failedRecord ->
+                        logger.info(
+                            "Asset auditing on-ledger entitlement suggestion record failed for assets: ${assetMap.keys}. " +
+                                "Record response -> code=${failedRecord.code}, msg=${failedRecord.msg}, error=${failedRecord.e?.message}, " +
+                                "serviceNbr=${failedRecord.result?.serviceNbr}, subLineNbr=${failedRecord.result?.subLineNbr}, ledgerId=${failedRecord.result?.ledgerId}"
+                        )
+                    }
+                }
+                if (!result) {
+                    logger.info(
+                        "Asset auditing on-ledger entitlement suggestion update failed for assets: ${assetMap.keys}. " +
+                            "Corda response -> code=${flowResult.code}, msg=${flowResult.msg}, error=${flowResult.e?.message}, " +
+                            "recordCount=${recordResults.size}, failedRecordCount=${failedRecordResults.size}"
+                    )
+                }
                 servicesList.clear()
                 result
             } else {
                 true
             }
         } catch (e: Exception) {
-            logger.error("Asset Auditing failed for Asset[ItemInstanceNbr]: ${assetMap.keys}", e)
+            logger.info("Asset auditing failed for Asset[ItemInstanceNbr]: ${assetMap.keys}. Error: ${e.message}", e)
             false
         }
         assetMap.clear()
@@ -998,7 +1018,7 @@ class AssetAuditServiceImpl(
                 assetService.onLedgerAssetCreateUpdate(assetMap, scanProcessed)
                 assetMap.forEach { flushAssetsMap.remove(it.key) }
             }catch(e: Exception){
-                logger.error("Error processing onLedger asset update: ${e.message}", e)
+                logger.info("Error processing onLedger asset update for batch assets: ${assetMap.keys}. Error: ${e.message}", e)
             }
         }
         assetsFlushFutures.add(future)

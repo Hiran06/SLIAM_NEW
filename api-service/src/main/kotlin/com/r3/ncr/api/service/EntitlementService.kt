@@ -34,7 +34,7 @@ interface EntitlementService {
     fun listServicesForAssetFromLedger(serialNbr: String):List<ServiceState>
     fun onLedgerEntitlementCreateUpdate(entitlements: List<Entitlement>)
 
-    fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>): Boolean
+    fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>): FlowResult<List<FlowResult<ServiceIdentifier>>>
 }
 
 
@@ -95,12 +95,12 @@ open class EntitlementServiceImpl (
         }
     }
 
-    override fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>): Boolean {
+    override fun onLedgerEntitlementSuggestionCreateUpdate(entitlements: List<EntitlementWrapper>): FlowResult<List<FlowResult<ServiceIdentifier>>> {
         try {
             logger.debug("Inside onLedgerEntitlementSuggestionCreateUpdate()")
             val startTimeStamp = LocalDateTime.now()
 
-            val flow: FlowHandle<FlowResult<List<ServiceIdentifier>>> =
+            val flow: FlowHandle<FlowResult<List<FlowResult<ServiceIdentifier>>>> =
                 ncrRpcConnection.proxy.startFlowDynamic(
                     ServicesAutomationUpdateFlow.Initiator::class.java,
                     entitlements
@@ -109,19 +109,27 @@ open class EntitlementServiceImpl (
             val flowResult = flow.returnValue.get()
             logger.info("onLedgerEntitlementSuggestionCreateUpdate Flow Completed")
 
-            val serviceResponseList = flowResult.result
-            return if (!serviceResponseList.isNullOrEmpty()) {
+            val serviceResponseList = flowResult.result ?: emptyList()
+            val failedRecordCount = serviceResponseList.count { it.code != 0 }
+            if (flowResult.code == StatusCode.SUCCESS.code && failedRecordCount == 0) {
                 val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                 logger.debug("onLedgerEntitlementSuggestionCreateUpdate() successful, took $executionTime ms")
-                true
             } else {
-                logger.error("Something went wrong Automation: ${flowResult.msg}")
-                false
+                logger.info(
+                    "onLedgerEntitlementSuggestionCreateUpdate returned failure details. " +
+                        "code=${flowResult.code}, msg=${flowResult.msg}, error=${flowResult.e?.message}, " +
+                        "recordCount=${serviceResponseList.size}, failedRecordCount=$failedRecordCount"
+                )
             }
+            return flowResult
         }catch(e:Exception){
             e.printStackTrace()
-            logger.error("Error while calling onLedgerEntitlementSuggestionCreateUpdate: ${e.message}")
-            return false
+            logger.info("Error while calling onLedgerEntitlementSuggestionCreateUpdate: ${e.message}")
+            return FlowResult.Error(
+                statusCode = StatusCode.SOMETHING_WENT_WRONG,
+                e = e,
+                msg = e.message ?: "Unknown error while calling onLedgerEntitlementSuggestionCreateUpdate"
+            )
         }
     }
 
