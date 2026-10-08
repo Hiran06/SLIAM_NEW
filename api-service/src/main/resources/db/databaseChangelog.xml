@@ -61,4 +61,5 @@
   <include file="db/026-assets-v5.xml"/>
   <include file="db/004-assets-v5.xml"/>
   <include file="db/027-assets-serial-nbr-idx.xml"/>
+  <include file="db/028-manual-update-requests.xml"/>
 </databaseChangeLog>

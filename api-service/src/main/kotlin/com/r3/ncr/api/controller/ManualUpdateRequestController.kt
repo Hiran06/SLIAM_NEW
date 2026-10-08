@@ -1,0 +1,38 @@
+package com.r3.ncr.api.controller
+
+import com.r3.ncr.api.dto.ErrorCodes
+import com.r3.ncr.api.dto.ErrorResponse
+import com.r3.ncr.api.dto.ManualUpdateRequestDto
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.service.ManualUpdateRequestService
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+
+@RestController
+@RequestMapping("/manual-update-requests")
+class ManualUpdateRequestController(
+    private val manualUpdateRequestService: ManualUpdateRequestService
+) {
+
+    private val logger: Logger = LoggerFactory.getLogger(ManualUpdateRequestController::class.java)
+
+    @PostMapping
+    fun createManualUpdateRequest(@RequestBody request: ManualUpdateRequestDto): ResponseEntity<Any?> {
+        logger.info("Creating manual update request")
+        return try {
+            manualUpdateRequestService.createManualUpdateRequest(request)
+            ResponseEntity("Manual Update Request Created Successfully", HttpStatus.CREATED)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+}

@@ -63,3 +63,8 @@ open class UnsupportedExportFileTypeException(
     message: String = "",
     cause: Throwable? = null
 ): Exception(message, cause)
+
+open class ManualUpdateRequestException(
+    message: String = "Manual Update Request failed",
+    cause: Throwable? = null
+): Exception(message, cause)
