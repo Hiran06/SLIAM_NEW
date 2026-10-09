@@ -21,8 +21,8 @@ data class ManualUpdateRequest(
     @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
-    @Column(name = "item_instance")
-    val itemInstance: String? = null,
+    @Column(name = "asset_id")
+    val assetId: String? = null,
 
     @Column(name = "requester_note")
     val requesterNote: String? = null,

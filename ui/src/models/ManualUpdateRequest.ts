@@ -1,5 +1,5 @@
 export interface CancellationRequest {
-  itemInstance: string;
+  assetId: string;
   requesterNote: string;
   actionType: 'CANCEL';
   requester: string;

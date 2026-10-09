@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 data class ManualUpdateRequestDto (
     val id: String? = null,
-    val itemInstance: String? = null,
+    val assetId: String? = null,
     val requesterNote: String? = null,
     val actionType: String? = null,
     val status: ManualUpdateStatus = ManualUpdateStatus.Submitted,

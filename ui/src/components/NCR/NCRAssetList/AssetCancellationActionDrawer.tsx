@@ -20,7 +20,9 @@ const AssetCancellationActionDrawer = ({
     submit,
   } = action;
   const siteNumber =
-    currentAsset && 'ncrSiteId' in currentAsset && typeof currentAsset.ncrSiteId === 'string'
+    currentAsset &&
+    'ncrSiteId' in currentAsset &&
+    typeof currentAsset.ncrSiteId === 'string'
       ? currentAsset.ncrSiteId
       : currentAsset?.site?.ncrSiteId || '';
 
@@ -41,15 +43,21 @@ const AssetCancellationActionDrawer = ({
           <div className="flex flex-col gap-2">
             <div className="flex justify-between gap-4">
               <p className="shrink-0">Service Tag</p>
-              <p className="min-w-0 break-words text-right">{currentAsset.serviceTag || ''}</p>
+              <p className="min-w-0 break-words text-right">
+                {currentAsset.serviceTag || ''}
+              </p>
             </div>
             <div className="flex justify-between gap-4">
               <p className="shrink-0">Serial Number</p>
-              <p className="min-w-0 break-words text-right">{currentAsset.serialNbr || ''}</p>
+              <p className="min-w-0 break-words text-right">
+                {currentAsset.serialNbr || ''}
+              </p>
             </div>
             <div className="flex justify-between gap-4">
               <p className="shrink-0">Product ID</p>
-              <p className="min-w-0 break-words text-right">{currentAsset.productId || ''}</p>
+              <p className="min-w-0 break-words text-right">
+                {currentAsset.productId || ''}
+              </p>
             </div>
             <div className="flex justify-between gap-4">
               <p className="shrink-0">Site Number</p>
@@ -57,7 +65,9 @@ const AssetCancellationActionDrawer = ({
             </div>
             <div className="flex justify-between gap-4">
               <p className="shrink-0">Site Name</p>
-              <p className="min-w-0 break-words text-right">{currentAsset.siteName}</p>
+              <p className="min-w-0 break-words text-right">
+                {currentAsset.siteName}
+              </p>
             </div>
             <div className="flex justify-between gap-4">
               <p className="shrink-0">Address</p>
@@ -80,7 +90,9 @@ const AssetCancellationActionDrawer = ({
             layout="vertical"
             required
             validateStatus={
-              requesterNote.length > 0 && !requesterNote.trim() ? 'error' : undefined
+              requesterNote.length > 0 && !requesterNote.trim()
+                ? 'error'
+                : undefined
             }
             help={
               requesterNote.length > 0 && !requesterNote.trim()

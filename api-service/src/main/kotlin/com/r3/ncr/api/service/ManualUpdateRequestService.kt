@@ -23,10 +23,12 @@ class ManualUpdateRequestServiceImpl(
 
     override fun createManualUpdateRequest(request: ManualUpdateRequestDto): String {
         logger.info("Creating manual update request with requester: ${request.requester}")
-        
+        val assetId = request.assetId?.trim()
+        require(!assetId.isNullOrBlank()) { "An asset ID is required to submit a manual update request." }
+
         val manualUpdateRequest = ManualUpdateRequest(
             id = request.id,
-            itemInstance = request.itemInstance,
+            assetId = assetId,
             requesterNote = request.requesterNote,
             actionType = ManualUpdateAction.valueOf(request.actionType!!),
             status = ManualUpdateStatus.Submitted,
@@ -36,10 +38,10 @@ class ManualUpdateRequestServiceImpl(
             requester = request.requester,
             requestDate = LocalDate.now()
         )
-        
+
         val savedEntity = manualUpdateRequestRepository.saveAndFlush(manualUpdateRequest)
         logger.info("Manual update request created with id: ${savedEntity.id}")
-        
+
         return savedEntity.id!!
     }
 

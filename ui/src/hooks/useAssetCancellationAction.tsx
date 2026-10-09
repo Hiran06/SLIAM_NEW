@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 
 import { useMutation } from '@tanstack/react-query';
 
-import AssetService from '../APIServices/AssetService';
 import { createCancellationRequest } from '../APIServices/ManualUpdateRequestService';
 import { AssetType } from '../models/AssetType';
 import { EntitlementType } from '../utils/types';
@@ -32,32 +31,22 @@ const useAssetCancellationAction = ({
 
   const mutation = useMutation({
     mutationKey: ['asset-cancellation-request'],
-    mutationFn: async ({
-      row,
-      note,
-    }: {
-      row: AssetType;
-      note: string;
-    }) => {
+    mutationFn: async ({ row, note }: { row: AssetType; note: string }) => {
       if (!requester.trim()) {
-        throw new Error('Unable to identify the requester. Please sign in again.');
+        throw new Error(
+          'Unable to identify the requester. Please sign in again.'
+        );
       }
-      let itemInstance = row.itemInstance?.trim();
-      if (!itemInstance) {
-        try {
-          const { data } = await AssetService.getAssetById(row.assetId);
-          itemInstance = data.itemInstance?.trim();
-        } catch {
-          throw new Error('Failed to load asset details. Please try again.');
-        }
-      }
-      if (!itemInstance) {
-        throw new Error('An item instance is required to submit a cancellation request.');
+      const assetId = row.assetId?.trim();
+      if (!assetId) {
+        throw new Error(
+          'An asset ID is required to submit a cancellation request.'
+        );
       }
 
       try {
         const response = await createCancellationRequest({
-          itemInstance,
+          assetId,
           requesterNote: note,
           actionType: 'CANCEL',
           requester: requester.trim(),
@@ -66,7 +55,9 @@ const useAssetCancellationAction = ({
           throw new Error('Cancellation request was not created.');
         }
       } catch {
-        throw new Error('Failed to submit cancellation request. Please try again.');
+        throw new Error(
+          'Failed to submit cancellation request. Please try again.'
+        );
       }
     },
     onSuccess: (_, { row }) => {
@@ -84,7 +75,11 @@ const useAssetCancellationAction = ({
   const canSubmit = Boolean(currentAsset && requesterNote.trim());
 
   const start = (row: AssetType) => {
-    if (submissionInFlight.current || row.entitlement !== EntitlementType.ENTITLED) return;
+    if (
+      submissionInFlight.current ||
+      row.entitlement !== EntitlementType.ENTITLED
+    )
+      return;
     resetSession();
     mutation.reset();
     setCurrentAsset(row);
@@ -114,6 +109,8 @@ const useAssetCancellationAction = ({
   };
 };
 
-export type AssetCancellationAction = ReturnType<typeof useAssetCancellationAction>;
+export type AssetCancellationAction = ReturnType<
+  typeof useAssetCancellationAction
+>;
 
 export default useAssetCancellationAction;
