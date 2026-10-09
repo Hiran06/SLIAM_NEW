@@ -38,7 +38,7 @@ data class ManualUpdateRequest(
     @Column(name = "new_site_nbr")
     val newSiteNbr: String? = null,
 
-    @Column("close_date")
+    @Column(name = "close_date")
     val closeDate: LocalDate? = null,
 
     @Column(name = "close_notes")

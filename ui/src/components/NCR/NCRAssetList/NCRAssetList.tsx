@@ -5,6 +5,7 @@ import {
   CloseCircleFilled,
   ExclamationCircleFilled,
   FormOutlined,
+  HourglassOutlined,
   InfoCircleFilled,
 } from '@ant-design/icons';
 import { Card, Form, Input, Modal, Spin, Alert, Tooltip, Space } from 'antd';
@@ -12,9 +13,11 @@ import { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
 
 import { filterMap, filterValue } from './AssetListFilterNameConstants';
+import AssetCancellationActionDrawer from './AssetCancellationActionDrawer';
 import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
+import useAssetCancellationAction from '../../../hooks/useAssetCancellationAction';
 import useAuth from '../../../hooks/useAuth';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import useServiceTagUpdate from '../../../hooks/useServiceTagUpdate';
@@ -101,6 +104,20 @@ const NCRAssetList = () => {
   const handleSort = (column: string) => {
     tableState.handleSort(column);
   };
+
+  const getAssetKey = (row: AssetType) => row.assetId;
+
+  const cancellationAction = useAssetCancellationAction({
+    getRowKey: getAssetKey,
+    requester: auth?.user?.name ?? auth?.username ?? '',
+    onSuccess: () =>
+      openNotificationWithIcon(
+        'success',
+        'Cancel',
+        'Cancellation request submitted successfully.'
+      ),
+    onError: (message) => openNotificationWithIcon('error', 'Cancel', message),
+  });
 
   const columns: ColumnsType<AssetType> = [
     {
@@ -345,8 +362,28 @@ const NCRAssetList = () => {
           <>
             {record.entitlement === EntitlementType.ENTITLED && (
               <div className="flex justify-center items-center gap-1">
-                <Tooltip title={EntitlementType.ENTITLED}>
-                  <CheckCircleFilled className="text-green-700 text-xl" />
+                <Tooltip
+                  title={
+                    <div className="flex flex-col gap-1">
+                      <span>{EntitlementType.ENTITLED}</span>
+                      <span>Single click the icon to cancel entitlements.</span>
+                    </div>
+                  }
+                >
+                  <CheckCircleFilled
+                    className="text-green-700 text-xl cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Cancel entitlements"
+                    aria-disabled={cancellationAction.isSubmitting}
+                    onClick={() => cancellationAction.start(record)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        cancellationAction.start(record);
+                      }
+                    }}
+                  />
                 </Tooltip>
               </div>
             )}
@@ -367,6 +404,31 @@ const NCRAssetList = () => {
           </>
         );
       },
+    },
+    {
+      title: (
+        <span style={{ display: 'block', whiteSpace: 'normal' }}>
+          Pending
+          <br />
+          Customer
+          <br />
+          Requested
+          <br />
+          Update
+        </span>
+      ),
+      key: 'pendingCustomerRequestedUpdate',
+      width: 110,
+      align: 'center',
+      render: (_, record) =>
+        cancellationAction.submittedKeys.includes(getAssetKey(record)) ? (
+          <Tooltip title="Pending Customer Requested Update">
+            <HourglassOutlined
+              aria-label="Pending Customer Requested Update"
+              className="text-ncr-brand-dark-teal text-xl"
+            />
+          </Tooltip>
+        ) : null,
     },
     /* {
       title: `Actions`,
@@ -688,6 +750,7 @@ const NCRAssetList = () => {
           )}
         </div>
       </Modal>
+      <AssetCancellationActionDrawer action={cancellationAction} />
     </div>
   );
 };
