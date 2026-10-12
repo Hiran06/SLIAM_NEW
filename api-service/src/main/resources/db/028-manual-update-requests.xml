@@ -8,6 +8,10 @@
                 <constraints nullable="false" primaryKey="true"/>
             </column>
 
+            <column name="ASSET_ID" type="VARCHAR2(36)">
+                <constraints nullable="true"/>
+            </column>
+
             <column name="REQUESTER_NOTE" type="VARCHAR2(500)">
                 <constraints nullable="true"/>
             </column>
@@ -42,5 +46,14 @@
         </createTable>
     </changeSet>
 
+    <changeSet author="DEVELOPMENT TEAM" id="manual_update_requests-asset-fk">
+        <addForeignKeyConstraint baseColumnNames="ASSET_ID"
+                                 baseTableName="MANUAL_UPDATE_REQUESTS"
+                                 constraintName="fk_manual_update_requests_asset"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="ASSETS"/>
+    </changeSet>
 </databaseChangeLog>
 

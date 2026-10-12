@@ -8,6 +8,8 @@ import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
@@ -21,8 +23,9 @@ data class ManualUpdateRequest(
     @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
-    @Column(name = "asset_id")
-    val assetId: String? = null,
+    @ManyToOne
+    @JoinColumn(name = "asset_id", referencedColumnName = "id")
+    val asset: Asset? = null,
 
     @Column(name = "requester_note")
     val requesterNote: String? = null,
