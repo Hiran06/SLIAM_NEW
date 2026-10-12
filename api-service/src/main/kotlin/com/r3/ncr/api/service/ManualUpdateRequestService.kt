@@ -17,6 +17,8 @@ interface ManualUpdateRequestService {
     fun createManualUpdateRequest(request: ManualUpdateRequestDto): String
 }
 
+class ManualUpdateRequestValidationException(message: String) : IllegalArgumentException(message)
+
 @Service
 class ManualUpdateRequestServiceImpl(
     private val manualUpdateRequestRepository: ManualUpdateRequestRepository,
@@ -37,7 +39,7 @@ class ManualUpdateRequestServiceImpl(
         
         validateRequest(request)
         val asset = assetRepository.findById(request.assetId!!).orElseThrow {
-            IllegalArgumentException("Asset doesn't exist for Asset Id: ${request.assetId}")
+            ManualUpdateRequestValidationException("Asset doesn't exist for Asset Id: ${request.assetId}")
         }
 
         val manualUpdateRequest = ManualUpdateRequest(
@@ -61,28 +63,40 @@ class ManualUpdateRequestServiceImpl(
 
     private fun validateRequest(request: ManualUpdateRequestDto) {
         val requesterNote = request.requesterNote?.trim()
-        require(!requesterNote.isNullOrEmpty()) { "A requester note is required to submit a manual update request." }
-        require(requesterNote.length in REQUESTER_NOTE_MIN_LENGTH..REQUESTER_NOTE_MAX_LENGTH) {
-            "Requester note must be between $REQUESTER_NOTE_MIN_LENGTH and $REQUESTER_NOTE_MAX_LENGTH characters."
+        if (requesterNote.isNullOrEmpty()) {
+            throw ManualUpdateRequestValidationException("A requester note is required to submit a manual update request.")
+        }
+        if (requesterNote.length !in REQUESTER_NOTE_MIN_LENGTH..REQUESTER_NOTE_MAX_LENGTH) {
+            throw ManualUpdateRequestValidationException(
+                "Requester note must be between $REQUESTER_NOTE_MIN_LENGTH and $REQUESTER_NOTE_MAX_LENGTH characters."
+            )
         }
 
         val assetId = request.assetId?.trim()
-        require(!assetId.isNullOrBlank()) { "An asset ID is required to submit a manual update request." }
+        if (assetId.isNullOrBlank()) {
+            throw ManualUpdateRequestValidationException("An asset ID is required to submit a manual update request.")
+        }
 
-        val actionType = requireNotNull(request.actionType) { "An action type is required to submit a manual update request." }
+        val actionType = request.actionType
+            ?: throw ManualUpdateRequestValidationException("An action type is required to submit a manual update request.")
         when (ManualUpdateAction.valueOf(actionType)) {
             ManualUpdateAction.CANCEL -> {
                 val entitlementExists = entitlementRepository.findServicesByAssetId(assetId).isNotEmpty()
                 val suggestedEntitlementExists = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).isNotEmpty()
-                require(!(entitlementExists || suggestedEntitlementExists)) {
-                    "Cancel action is available only for assets in Entitled or Review Entitlements status."
+                if (!(entitlementExists || suggestedEntitlementExists)) {
+                    throw ManualUpdateRequestValidationException(
+                        "Cancel action is available only for assets in Entitled or Review Entitlements status."
+                    )
                 }
             }
             ManualUpdateAction.ADD -> {
                 val entitlementExists = entitlementRepository.findServicesByAssetId(assetId).isNotEmpty()
                 val suggestedEntitlementExists = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).isNotEmpty()
-                require(!(!entitlementExists && !suggestedEntitlementExists)) {
-                    "ADD action is allowed only for \"Not Entitled\" assets"                }
+                if (entitlementExists || suggestedEntitlementExists) {
+                    throw ManualUpdateRequestValidationException(
+                        "ADD action is allowed only for \"Not Entitled\" assets"
+                    )
+                }
             }
             ManualUpdateAction.MOVE -> {
 

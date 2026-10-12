@@ -6,6 +6,7 @@ import com.r3.ncr.api.dto.ManualUpdateRequestDto
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.ManualUpdateRequestService
+import com.r3.ncr.api.service.ManualUpdateRequestValidationException
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -26,6 +27,12 @@ class ManualUpdateRequestController(
         return try {
             manualUpdateRequestService.createManualUpdateRequest(request)
             ResponseEntity("Manual Update Request Created Successfully", HttpStatus.CREATED)
+        } catch (e: ManualUpdateRequestValidationException) {
+            logger.warn(e.message)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message),
+                HttpStatus.BAD_REQUEST
+            )
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
