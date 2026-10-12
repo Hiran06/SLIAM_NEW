@@ -34,29 +34,17 @@ open class AssetScanProcessingServiceImpl(
      */
     @Transactional
     override fun markAssetsForScanProcessing(assetIds: Collection<String>) {
-        val distinctIds = assetIds.filter { it.isNotBlank() }.distinct()
-        if (distinctIds.isEmpty()) return
-
+        if (assetIds.isEmpty()) return
+        val distinctIds = assetIds.distinct()
         logger.info("input assetId size ${assetIds.size}, Distinct assetId size ${distinctIds.size}")
-
-        val eligibleIds = distinctIds
-            .chunked(sqlSafeBatchSize)
-            .flatMap { chunk -> assetRepository.findAssetIdsWithActiveServices(chunk) }
-            .toSet()
-        if (eligibleIds.isEmpty()) {
-            logger.info("Skipping scan processing for {} assets because they have no active services.", distinctIds.size)
-            return
-        }
-
-        if (eligibleIds.size > sqlSafeBatchSize) {
+        if (distinctIds.size > sqlSafeBatchSize) {
             logger.warn(
                 "Large asset scan update detected: {} IDs. Splitting into batches of {}.",
-                eligibleIds.size,
+                distinctIds.size,
                 sqlSafeBatchSize
             )
         }
-
-        eligibleIds
+        distinctIds
             .chunked(sqlSafeBatchSize)
             .forEach { batch ->
                 assetRepository.markScanProcessRequire(batch)
