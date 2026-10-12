@@ -7,6 +7,8 @@ import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.ManualUpdateRequestService
 import com.r3.ncr.api.service.ManualUpdateRequestValidationException
+import com.r3.ncr.api.service.UserInfoService
+import jakarta.servlet.http.HttpSession
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -16,16 +18,18 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/manual-update-requests")
 class ManualUpdateRequestController(
-    private val manualUpdateRequestService: ManualUpdateRequestService
+    private val manualUpdateRequestService: ManualUpdateRequestService,
+    private val userInfoService: UserInfoService
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(ManualUpdateRequestController::class.java)
 
     @PostMapping
-    fun createManualUpdateRequest(@RequestBody request: ManualUpdateRequestDto): ResponseEntity<Any?> {
+    fun createManualUpdateRequest(@RequestBody request: ManualUpdateRequestDto, httpSession: HttpSession): ResponseEntity<Any?> {
         logger.info("Creating manual update request")
         return try {
-            manualUpdateRequestService.createManualUpdateRequest(request)
+            val userInfo = userInfoService.getLoggedInUserDetails(httpSession)
+            manualUpdateRequestService.createManualUpdateRequest(request, userInfo.emailId)
             ResponseEntity("Manual Update Request Created Successfully", HttpStatus.CREATED)
         } catch (e: ManualUpdateRequestValidationException) {
             logger.warn(e.message)

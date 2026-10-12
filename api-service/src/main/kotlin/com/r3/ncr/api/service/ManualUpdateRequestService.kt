@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service
 import java.time.LocalDate
 
 interface ManualUpdateRequestService {
-    fun createManualUpdateRequest(request: ManualUpdateRequestDto): String
+    fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String
 }
 
 class ManualUpdateRequestValidationException(message: String) : IllegalArgumentException(message)
@@ -34,7 +34,7 @@ class ManualUpdateRequestServiceImpl(
         const val REQUESTER_NOTE_MAX_LENGTH = 500
     }
 
-    override fun createManualUpdateRequest(request: ManualUpdateRequestDto): String {
+    override fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String {
         logger.info("Creating manual update request with requester: ${request.requester}")
         
         validateRequest(request)
@@ -51,7 +51,7 @@ class ManualUpdateRequestServiceImpl(
             newSiteNbr = request.newSiteNbr,
             closeDate = request.closeDate,
             closeNotes = request.closeNotes,
-            requester = request.requester,
+            requester = requesterEmail,
             requestDate = LocalDate.now()
         )
 
