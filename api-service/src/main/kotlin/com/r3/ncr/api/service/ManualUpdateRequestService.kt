@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.dto.ManualUpdateRequestCPDto
 import com.r3.ncr.api.dto.ManualUpdateRequestDto
 import com.r3.ncr.api.model.ManualUpdateRequest
 import com.r3.ncr.api.model.enum.ManualUpdateAction
@@ -8,13 +9,19 @@ import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.repository.ManualUpdateRequestRepository
 import com.r3.ncr.api.repository.SuggestedEntitlementRepository
+import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 
 interface ManualUpdateRequestService {
     fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String
+    fun listManualUpdateRequests(page: Int, size: Int, sortBy: String?, sortOrder: String?, filters: Map<String, String>): Page<ManualUpdateRequestCPDto>
 }
 
 class ManualUpdateRequestValidationException(message: String) : IllegalArgumentException(message)
@@ -24,7 +31,7 @@ class ManualUpdateRequestServiceImpl(
     private val manualUpdateRequestRepository: ManualUpdateRequestRepository,
     private val assetRepository: AssetRepository,
     private val entitlementRepository: EntitlementRepository,
-    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
 ) : ManualUpdateRequestService {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -32,7 +39,54 @@ class ManualUpdateRequestServiceImpl(
     companion object {
         const val REQUESTER_NOTE_MIN_LENGTH = 5
         const val REQUESTER_NOTE_MAX_LENGTH = 500
+        const val MAX_PAGE_SIZE = 100
+        const val DEFAULT_SORT_FIELD = "requestDate"
     }
+
+    @Transactional(readOnly = true)
+    override fun listManualUpdateRequests(page: Int, size: Int, sortBy: String?, sortOrder: String?, filters: Map<String, String>): Page<ManualUpdateRequestCPDto> {
+        if (page < 0) {
+            throw ManualUpdateRequestValidationException("Page must be 0 or greater.")
+        }
+        if (size !in 1..MAX_PAGE_SIZE) {
+            throw ManualUpdateRequestValidationException("Size must be between 1 and $MAX_PAGE_SIZE.")
+        }
+        val direction = when (sortOrder?.uppercase()) {
+            null, "", "ASC" -> Sort.Direction.ASC
+            "DESC" -> Sort.Direction.DESC
+            else -> throw ManualUpdateRequestValidationException("Sort order must be ASC or DESC.")
+        }
+        val sort = if (sortBy.isNullOrBlank()) {
+            Sort.by(Sort.Direction.DESC, DEFAULT_SORT_FIELD)
+        } else {
+            val path = CriteriaSpecBuilderUtil.MANUAL_UPDATE_REQUEST_FIELD_PATHS[sortBy]
+                ?: throw ManualUpdateRequestValidationException("Unsupported sort field: $sortBy.")
+            Sort.by(direction, path)
+        }
+
+        return manualUpdateRequestRepository.findAll(
+            CriteriaSpecBuilderUtil.buildManualUpdateRequestSpecification(filters),
+            PageRequest.of(page, size, sort)
+        ).map { it.toCPDto() }
+    }
+
+    private fun ManualUpdateRequest.toCPDto() = ManualUpdateRequestCPDto(
+        id = id,
+        customerNbr = asset?.customer?.customerNbr,
+        customerName = asset?.customer?.customerName,
+        productId = asset?.productId,
+        serialNbr = asset?.serialNbr,
+        serviceTag = asset?.serviceTag,
+        requester = requester,
+        requestDate = requestDate?.toString(),
+        requesterNote = requesterNote,
+        actionType = actionType?.name,
+        currentSiteNbr = asset?.site?.ncrSiteId,
+        newSiteNbr = newSiteNbr,
+        status = status.name,
+        closeDate = closeDate?.toString(),
+        closeNotes = closeNotes
+    )
 
     override fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String {
         logger.info("Creating manual update request with requester: ${request.requester}")

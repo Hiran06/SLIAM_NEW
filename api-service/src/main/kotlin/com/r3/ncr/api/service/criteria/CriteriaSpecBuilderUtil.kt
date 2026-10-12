@@ -1,4 +1,4 @@
-package com.r3.ncr.api.service.criteria
+﻿package com.r3.ncr.api.service.criteria
 
 import com.r3.ncr.api.dto.filter.CustomerMapFilter
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
@@ -8,6 +8,9 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AccountSiteStatus
+import com.r3.ncr.api.service.ManualUpdateRequestValidationException
+import com.r3.ncr.api.model.enum.ManualUpdateAction
+import com.r3.ncr.api.model.enum.ManualUpdateStatus
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.model.enum.SortOrder
@@ -17,6 +20,7 @@ import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import jakarta.persistence.criteria.*
 import org.springframework.data.jpa.domain.Specification
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 
@@ -502,6 +506,68 @@ object CriteriaSpecBuilderUtil {
 
             criteriaBuilder.and(*predicates.toTypedArray())
         }
+    }
+
+    val MANUAL_UPDATE_REQUEST_FIELD_PATHS = linkedMapOf(
+        "requester" to "requester",
+        "requestDate" to "requestDate",
+        "closeDate" to "closeDate",
+        "actionType" to "actionType",
+        "status" to "status",
+        "newSiteNbr" to "newSiteNbr",
+        "customerNbr" to "asset.customer.customerNbr",
+        "customerName" to "asset.customer.customerName",
+        "productId" to "asset.productId",
+        "serialNbr" to "asset.serialNbr",
+        "serviceTag" to "asset.serviceTag",
+        "currentSiteNbr" to "asset.site.ncrSiteId",
+    )
+
+    fun buildManualUpdateRequestSpecification(filters: Map<String, String> = emptyMap()): Specification<ManualUpdateRequest?> {
+        return Specification { root, _, criteriaBuilder ->
+            root.join<ManualUpdateRequest, Asset>("asset", JoinType.LEFT)
+                .also { asset ->
+                    asset.join<Asset, Customer>("customer", JoinType.LEFT)
+                    asset.join<Asset, Site>("site", JoinType.LEFT)
+                }
+
+            val predicates = mutableListOf<Predicate>()
+            filters.forEach { (fieldName, rawValue) ->
+                val path = MANUAL_UPDATE_REQUEST_FIELD_PATHS[fieldName] ?: return@forEach
+                val value = rawValue.trim()
+                if (value.isEmpty()) return@forEach
+                val field = resolveManualUpdateRequestPath(root, path)
+                when (field.javaType) {
+                    String::class.java -> predicates.add(
+                        criteriaBuilder.like(criteriaBuilder.lower(field as Expression<String>), "%${value.lowercase()}%")
+                    )
+                    ManualUpdateAction::class.java, ManualUpdateStatus::class.java -> {
+                        val matches = field.javaType.enumConstants.filter {
+                            (it as Enum<*>).name.contains(value, ignoreCase = true)
+                        }
+                        predicates.add(if (matches.isEmpty()) criteriaBuilder.disjunction() else field.`in`(matches))
+                    }
+                    LocalDate::class.java -> {
+                        val date = runCatching { LocalDate.parse(value) }.getOrElse {
+                            throw ManualUpdateRequestValidationException("$fieldName must be a date in yyyy-MM-dd format.")
+                        }
+                        predicates.add(criteriaBuilder.equal(field, date))
+                    }
+                }
+            }
+            if (predicates.isEmpty()) criteriaBuilder.conjunction()
+            else criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    private fun resolveManualUpdateRequestPath(root: Root<*>, path: String): Path<*> {
+        val segments = path.split(".")
+        var from: From<*, *> = root
+        segments.dropLast(1).forEach { segment ->
+            from = from.joins.firstOrNull { it.attribute.name == segment }
+                ?: from.join<Any, Any>(segment, JoinType.LEFT)
+        }
+        return from.get<Any>(segments.last())
     }
 
     fun buildFileUploadLogSpecification(paramMap: Map<String, String>): Specification<FileUploadLog?> {

@@ -4,6 +4,8 @@ import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.ManualUpdateRequestDto
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
+import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.ManualUpdateRequestService
 import com.r3.ncr.api.service.ManualUpdateRequestValidationException
@@ -11,6 +13,7 @@ import com.r3.ncr.api.service.UserInfoService
 import jakarta.servlet.http.HttpSession
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -23,6 +26,33 @@ class ManualUpdateRequestController(
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(ManualUpdateRequestController::class.java)
+
+    @GetMapping
+    fun listManualUpdateRequests(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "50") size: Int,
+        @RequestParam(required = false) sortBy: String?,
+        @RequestParam(required = false) sortOrder: String?,
+        @RequestParam allParams: Map<String, String>
+    ): ResponseEntity<Any?> {
+        logger.info("Fetching manual update requests")
+        return try {
+            val requestPage = manualUpdateRequestService.listManualUpdateRequests(page, size, sortBy, sortOrder, allParams)
+            val headers = HttpHeaders()
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, requestPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, requestPage.totalPages.toString())
+            ResponseEntity(requestPage.content, headers, HttpStatus.OK)
+        } catch (e: ManualUpdateRequestValidationException) {
+            logger.warn(e.message)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
 
     @PostMapping
     fun createManualUpdateRequest(@RequestBody request: ManualUpdateRequestDto, httpSession: HttpSession): ResponseEntity<Any?> {
