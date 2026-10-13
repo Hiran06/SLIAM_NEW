@@ -27,7 +27,7 @@ interface ManualUpdateRequestService {
 class ManualUpdateRequestValidationException(message: String) : IllegalArgumentException(message)
 
 @Service
-class ManualUpdateRequestServiceImpl(
+open class ManualUpdateRequestServiceImpl(
     private val manualUpdateRequestRepository: ManualUpdateRequestRepository,
     private val assetRepository: AssetRepository,
     private val entitlementRepository: EntitlementRepository,
