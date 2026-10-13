@@ -10,6 +10,9 @@ import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.repository.ManualUpdateRequestRepository
 import com.r3.ncr.api.repository.SuggestedEntitlementRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
+import com.r3.ncr.api.utils.CsvUtils
+import org.apache.commons.csv.CSVFormat
+import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
@@ -17,11 +20,13 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.io.StringWriter
 import java.time.LocalDate
 
 interface ManualUpdateRequestService {
     fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String
     fun listManualUpdateRequests(page: Int, size: Int, sortBy: String?, sortOrder: String?, filters: Map<String, String>): Page<ManualUpdateRequestCPDto>
+    fun exportManualUpdateRequests(sortBy: String?, sortOrder: String?, filters: Map<String, String>): String
 }
 
 class ManualUpdateRequestValidationException(message: String) : IllegalArgumentException(message)
@@ -41,6 +46,11 @@ open class ManualUpdateRequestServiceImpl(
         const val REQUESTER_NOTE_MAX_LENGTH = 500
         const val MAX_PAGE_SIZE = 100
         const val DEFAULT_SORT_FIELD = "requestDate"
+        val EXPORT_HEADERS = listOf(
+            "Customer Nbr", "Customer Name", "Product Id", "Serial Nbr", "Service Tag", "Requester",
+            "Request Date", "Requester Note", "Action Type", "Current Site Nbr", "New Site Nbr", "Status",
+            "Close Date", "Close Notes"
+        )
     }
 
     @Transactional(readOnly = true)
@@ -51,23 +61,52 @@ open class ManualUpdateRequestServiceImpl(
         if (size !in 1..MAX_PAGE_SIZE) {
             throw ManualUpdateRequestValidationException("Size must be between 1 and $MAX_PAGE_SIZE.")
         }
+        val sort = buildSort(sortBy, sortOrder)
+
+        return manualUpdateRequestRepository.findAll(
+            CriteriaSpecBuilderUtil.buildManualUpdateRequestSpecification(filters),
+            PageRequest.of(page, size, sort)
+        ).map { it.toCPDto() }
+    }
+
+    @Transactional(readOnly = true)
+    override fun exportManualUpdateRequests(sortBy: String?, sortOrder: String?, filters: Map<String, String>): String {
+        val sort = buildSort(sortBy, sortOrder)
+        val rows = manualUpdateRequestRepository.findAll(
+            CriteriaSpecBuilderUtil.buildManualUpdateRequestSpecification(filters),
+            sort
+        ).map { it.toCPDto() }
+
+        val writer = StringWriter()
+        CSVPrinter(writer, CSVFormat.Builder.create().build()).use { csvPrinter ->
+            csvPrinter.printRecord(EXPORT_HEADERS)
+            rows.forEach { row ->
+                csvPrinter.printRecord(
+                    listOf(
+                        row.customerNbr, row.customerName, row.productId, row.serialNbr, row.serviceTag,
+                        row.requester, row.requestDate, row.requesterNote, row.actionType, row.currentSiteNbr,
+                        row.newSiteNbr, row.status, row.closeDate, row.closeNotes
+                    ).map { CsvUtils.escapeAndSanitizeCsvField(it?.toString()) }
+                )
+            }
+            csvPrinter.flush()
+        }
+        return writer.toString()
+    }
+
+    private fun buildSort(sortBy: String?, sortOrder: String?): Sort {
         val direction = when (sortOrder?.uppercase()) {
             null, "", "ASC" -> Sort.Direction.ASC
             "DESC" -> Sort.Direction.DESC
             else -> throw ManualUpdateRequestValidationException("Sort order must be ASC or DESC.")
         }
-        val sort = if (sortBy.isNullOrBlank()) {
+        return if (sortBy.isNullOrBlank()) {
             Sort.by(Sort.Direction.DESC, DEFAULT_SORT_FIELD)
         } else {
             val path = CriteriaSpecBuilderUtil.MANUAL_UPDATE_REQUEST_FIELD_PATHS[sortBy]
                 ?: throw ManualUpdateRequestValidationException("Unsupported sort field: $sortBy.")
             Sort.by(direction, path)
         }
-
-        return manualUpdateRequestRepository.findAll(
-            CriteriaSpecBuilderUtil.buildManualUpdateRequestSpecification(filters),
-            PageRequest.of(page, size, sort)
-        ).map { it.toCPDto() }
     }
 
     private fun ManualUpdateRequest.toCPDto() = ManualUpdateRequestCPDto(

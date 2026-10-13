@@ -13,8 +13,10 @@ import com.r3.ncr.api.service.UserInfoService
 import jakarta.servlet.http.HttpSession
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
@@ -27,7 +29,7 @@ class ManualUpdateRequestController(
 
     private val logger: Logger = LoggerFactory.getLogger(ManualUpdateRequestController::class.java)
 
-    @GetMapping
+    @GetMapping("/control-panel")
     fun listManualUpdateRequests(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int,
@@ -42,6 +44,31 @@ class ManualUpdateRequestController(
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, requestPage.totalElements.toString())
             headers.add(HEADER_PAGINATION_PAGE_COUNT, requestPage.totalPages.toString())
             ResponseEntity(requestPage.content, headers, HttpStatus.OK)
+        } catch (e: ManualUpdateRequestValidationException) {
+            logger.warn(e.message)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @GetMapping("/control-panel/export")
+    fun exportManualUpdateRequests(
+        @RequestParam(required = false) sortBy: String?,
+        @RequestParam(required = false) sortOrder: String?,
+        @RequestParam allParams: Map<String, String>
+    ): ResponseEntity<Any?> {
+        logger.info("Exporting manual update requests to csv")
+        return try {
+            val csv = manualUpdateRequestService.exportManualUpdateRequests(sortBy, sortOrder, allParams)
+            ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=ManualUpdateRequests.csv")
+                .contentType(MediaType.parseMediaType("application/csv"))
+                .body(ByteArrayResource(csv.toByteArray()))
         } catch (e: ManualUpdateRequestValidationException) {
             logger.warn(e.message)
             ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
