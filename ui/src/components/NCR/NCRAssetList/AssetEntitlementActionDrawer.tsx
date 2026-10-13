@@ -33,7 +33,7 @@ const AssetEntitlementActionDrawer = ({
     <Drawer
       destroyOnHidden
       keyboard={false}
-      title={actionType === 'ADD' ? 'Add Entitlements' : 'Cancel Entitlements'}
+      title={actionType === 'ADD' ? 'Add' : 'Cancel'}
       closable={isSubmitting ? false : { 'aria-label': 'Close Button' }}
       mask={{ closable: false }}
       onClose={closeDrawer}
