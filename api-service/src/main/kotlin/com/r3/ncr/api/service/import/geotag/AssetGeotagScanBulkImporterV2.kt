@@ -13,6 +13,7 @@ import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.AssetScanDataRepository
+import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetAuditService
@@ -24,6 +25,7 @@ import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.CsvUtils
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
+import com.r3.ncr.api.model.enum.ServiceStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -50,6 +52,7 @@ class AssetGeotagScanBulkImporterV2(
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val assetRepository: AssetRepository,
     private val assetScanDataRepository: AssetScanDataRepository,
+    private val entitlementRepository: EntitlementRepository,
     private val siteRepository: SiteRepository,
     private val cachingService: CachingService,
     private val assetService: AssetService,
@@ -65,6 +68,12 @@ class AssetGeotagScanBulkImporterV2(
 
     @Value("\${asset-geo-tag-batch-size}")
     private val batchSize: Int = 200
+
+    private val excludedFromAuditStatuses = setOf(
+        GeoTagScanProcessingStatus.GeotagVerifiedSite,
+        GeoTagScanProcessingStatus.SiteGeoTagMissing,
+        GeoTagScanProcessingStatus.TaskGeoTagMissing
+    )
 
     private val SHARD_QUEUE_CAPACITY = 50
 
@@ -127,7 +136,7 @@ class AssetGeotagScanBulkImporterV2(
         val successCount = AtomicInteger()
         val failedCount = AtomicInteger()
         val shards = List(shardCount) {
-            ShardWorker(assetRepository, assetScanDataRepository, siteRepository, cachingService, assetService, validAddressRadius.toDouble())
+            ShardWorker(assetRepository, assetScanDataRepository, entitlementRepository, siteRepository, cachingService, assetService, validAddressRadius.toDouble())
         }
         val executors = List(shardCount) { index -> singleThreadBounded(index) }
         val pendingBatches = Array(shardCount) { mutableListOf<BatchRecord?>() }
@@ -272,6 +281,7 @@ class AssetGeotagScanBulkImporterV2(
     private inner class ShardWorker(
         private val assetRepository: AssetRepository,
         private val assetScanDataRepository: AssetScanDataRepository,
+        private val entitlementRepository: EntitlementRepository,
         private val siteRepository: SiteRepository,
         private val cachingService: CachingService,
         private val assetService: AssetService,
@@ -284,6 +294,7 @@ class AssetGeotagScanBulkImporterV2(
         private val assetBatch = mutableMapOf<String, List<AssetWrapper>>()
         private val allAssetBatch = mutableListOf<Pair<String, LocalDate>>()
         private val scanDataMap = mutableMapOf<String, AssetScanData>()
+        private val activeEntitlementAssetIds = mutableSetOf<String>()
 
         fun processBatch(
             batchRecords: List<BatchRecord?>, executionResultBuffer: MutableList<ExecutionResult?>, modifiedBy: String
@@ -345,6 +356,7 @@ class AssetGeotagScanBulkImporterV2(
                 allAssetBatch.clear()
                 scanDataMap.clear()
                 assetScanDataCache.clear()
+                activeEntitlementAssetIds.clear()
             }
         }
 
@@ -392,6 +404,17 @@ class AssetGeotagScanBulkImporterV2(
             val serialSet = batchRecords.mapNotNull { it?.assetScanRecord?.serialNbr }.toSet()
             val assets = assetRepository.findAllBySerialNbr(serialSet.toList())
             assetCache = assets.associateBy { it.serialNbr!! + "_" + (it.productId?:"") }.toMutableMap()
+
+            val assetIds = assets.mapNotNull { it.id }.toSet()
+            activeEntitlementAssetIds.clear()
+            if (assetIds.isNotEmpty()) {
+                activeEntitlementAssetIds.addAll(
+                    entitlementRepository.findServicesByAssetIds(assetIds)
+                        .filter { it.serviceStatus == ServiceStatus.ACTIVE }
+                        .mapNotNull { it.assetId?.id }
+                        .toSet()
+                )
+            }
         }
 
         private fun processRecord(
@@ -430,8 +453,6 @@ class AssetGeotagScanBulkImporterV2(
             val taskNbr = assetScanRecord.taskNbr!!
             val srNbr = assetScanRecord.srNbr!!
 
-            allAssetBatch.add(asset.id!! to scanTimeStamp)
-
             val processingStatus =
                 if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
                     logger.debug("Site Geotag Missing. Site Id: " + asset.site!!.ncrSiteId)
@@ -448,7 +469,7 @@ class AssetGeotagScanBulkImporterV2(
                         || asset.currentLocationScanCount == 1 || asset.newLocationScan
                     ) {
                         saveAssetScanData(assetScanRecord, modifiedBy)
-                        assetBatch[asset.id] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
+                        assetBatch[asset.id!!] = (assetBatch[asset.id] ?: emptyList()) + AssetWrapper(
                             asset.copy(
                                 updatedBy = modifiedBy,
                                 lastScannedTimeStamp = scanTimeStamp,
@@ -485,6 +506,12 @@ class AssetGeotagScanBulkImporterV2(
                         GeoTagScanProcessingStatus.UnknownLocationScanned
                     }
                 }
+
+            val shouldExcludeFromAudit = processingStatus in excludedFromAuditStatuses && activeEntitlementAssetIds.contains(assetId)
+            if (!shouldExcludeFromAudit) {
+                allAssetBatch.add(assetId!! to scanTimeStamp)
+            }
+
             return processingStatus
         }
 
