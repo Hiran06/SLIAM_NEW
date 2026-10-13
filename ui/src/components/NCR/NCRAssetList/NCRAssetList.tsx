@@ -13,11 +13,11 @@ import { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
 
 import { filterMap, filterValue } from './AssetListFilterNameConstants';
-import AssetCancellationActionDrawer from './AssetCancellationActionDrawer';
+import AssetEntitlementActionDrawer from './AssetEntitlementActionDrawer';
 import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
-import useAssetCancellationAction from '../../../hooks/useAssetCancellationAction';
+import useAssetEntitlementAction from '../../../hooks/useAssetEntitlementAction';
 import useAuth from '../../../hooks/useAuth';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import useServiceTagUpdate from '../../../hooks/useServiceTagUpdate';
@@ -107,9 +107,9 @@ const NCRAssetList = () => {
 
   const getAssetKey = (row: AssetType) => row.assetId;
 
-  const cancellationAction = useAssetCancellationAction({
+  const cancellationAction = useAssetEntitlementAction({
+    actionType: 'CANCEL',
     getRowKey: getAssetKey,
-    requester: auth?.user?.name ?? auth?.username ?? '',
     onSuccess: () =>
       openNotificationWithIcon(
         'success',
@@ -117,6 +117,18 @@ const NCRAssetList = () => {
         'Cancellation request submitted successfully.'
       ),
     onError: (message) => openNotificationWithIcon('error', 'Cancel', message),
+  });
+
+  const addAction = useAssetEntitlementAction({
+    actionType: 'ADD',
+    getRowKey: getAssetKey,
+    onSuccess: () =>
+      openNotificationWithIcon(
+        'success',
+        'Add',
+        'Add request submitted successfully.'
+      ),
+    onError: (message) => openNotificationWithIcon('error', 'Add', message),
   });
 
   const columns: ColumnsType<AssetType> = [
@@ -389,15 +401,55 @@ const NCRAssetList = () => {
             )}
             {record.entitlement === EntitlementType.NOT_ENTITLED && (
               <div className="flex justify-center items-center gap-1">
-                <Tooltip title={EntitlementType.NOT_ENTITLED}>
-                  <CloseCircleFilled className="text-red-500 text-xl" />
+                <Tooltip
+                  title={
+                    <div className="flex flex-col gap-1">
+                      <span>{EntitlementType.NOT_ENTITLED}</span>
+                      <span>Single click the icon to add entitlements.</span>
+                    </div>
+                  }
+                >
+                  <CloseCircleFilled
+                    className="text-red-500 text-xl cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Add entitlements"
+                    aria-disabled={addAction.isSubmitting}
+                    onClick={() => addAction.start(record)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        addAction.start(record);
+                      }
+                    }}
+                  />
                 </Tooltip>
               </div>
             )}
             {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
               <div className="flex justify-center items-center gap-1">
-                <Tooltip title={EntitlementType.REVIEW_ENTITLEMENTS}>
-                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                <Tooltip
+                  title={
+                    <div className="flex flex-col gap-1">
+                      <span>{EntitlementType.REVIEW_ENTITLEMENTS}</span>
+                      <span>Single click the icon to cancel entitlements.</span>
+                    </div>
+                  }
+                >
+                  <ExclamationCircleFilled
+                    className="text-yellow-500 text-xl cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Cancel entitlements"
+                    aria-disabled={cancellationAction.isSubmitting}
+                    onClick={() => cancellationAction.start(record)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        cancellationAction.start(record);
+                      }
+                    }}
+                  />
                 </Tooltip>
               </div>
             )}
@@ -421,7 +473,8 @@ const NCRAssetList = () => {
       width: 110,
       align: 'center',
       render: (_, record) =>
-        cancellationAction.submittedKeys.includes(getAssetKey(record)) ? (
+        cancellationAction.submittedKeys.includes(getAssetKey(record)) ||
+        addAction.submittedKeys.includes(getAssetKey(record)) ? (
           <Tooltip title="Pending Customer Requested Update">
             <HourglassOutlined
               aria-label="Pending Customer Requested Update"
@@ -750,7 +803,8 @@ const NCRAssetList = () => {
           )}
         </div>
       </Modal>
-      <AssetCancellationActionDrawer action={cancellationAction} />
+      <AssetEntitlementActionDrawer action={cancellationAction} />
+      <AssetEntitlementActionDrawer action={addAction} />
     </div>
   );
 };

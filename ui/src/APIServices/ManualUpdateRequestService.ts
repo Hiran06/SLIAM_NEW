@@ -1,7 +1,7 @@
 import { axiosPrivate } from '../api/axios';
-import { CancellationRequest } from '../models/ManualUpdateRequest';
+import { ManualUpdateRequest } from '../models/ManualUpdateRequest';
 
-export const createCancellationRequest = (request: CancellationRequest) =>
+export const createManualUpdateRequest = (request: ManualUpdateRequest) =>
   axiosPrivate<string>({
     url: '/manual-update-requests',
     method: 'POST',

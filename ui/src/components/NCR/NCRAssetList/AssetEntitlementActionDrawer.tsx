@@ -1,24 +1,27 @@
 import { Button, Drawer, Form, Input } from 'antd';
 
-import { AssetCancellationAction } from '../../../hooks/useAssetCancellationAction';
+import { AssetEntitlementAction } from '../../../hooks/useAssetEntitlementAction';
 
-interface AssetCancellationActionDrawerProps {
-  action: AssetCancellationAction;
+interface AssetEntitlementActionDrawerProps {
+  action: AssetEntitlementAction;
 }
 
-const AssetCancellationActionDrawer = ({
+const AssetEntitlementActionDrawer = ({
   action,
-}: AssetCancellationActionDrawerProps) => {
+}: AssetEntitlementActionDrawerProps) => {
   const {
+    actionType,
     isDrawerOpen,
     currentAsset,
     canSubmit,
     requesterNote,
+    noteError,
     setRequesterNote,
     isSubmitting,
     closeDrawer,
     submit,
   } = action;
+  const noteInputId = `${actionType.toLowerCase()}-requester-note`;
   const siteNumber =
     currentAsset &&
     'ncrSiteId' in currentAsset &&
@@ -30,7 +33,7 @@ const AssetCancellationActionDrawer = ({
     <Drawer
       destroyOnHidden
       keyboard={false}
-      title="Cancel Entitlements"
+      title={actionType === 'ADD' ? 'Add Entitlements' : 'Cancel Entitlements'}
       closable={isSubmitting ? false : { 'aria-label': 'Close Button' }}
       mask={{ closable: false }}
       onClose={closeDrawer}
@@ -86,27 +89,20 @@ const AssetCancellationActionDrawer = ({
           </div>
           <Form.Item
             label={<span className="font-semibold">Requester Note</span>}
-            htmlFor="cancellation-requester-note"
+            htmlFor={noteInputId}
             layout="vertical"
             required
-            validateStatus={
-              requesterNote.length > 0 && !requesterNote.trim()
-                ? 'error'
-                : undefined
-            }
-            help={
-              requesterNote.length > 0 && !requesterNote.trim()
-                ? 'Requester Note is required.'
-                : undefined
-            }
+            validateStatus={noteError ? 'error' : undefined}
+            help={noteError}
             style={{ margin: 0 }}
           >
             <Input.TextArea
-              id="cancellation-requester-note"
+              id={noteInputId}
               rows={4}
               value={requesterNote}
               onChange={(event) => setRequesterNote(event.target.value)}
               aria-required="true"
+              aria-invalid={Boolean(noteError)}
               disabled={isSubmitting}
             />
           </Form.Item>
@@ -128,4 +124,4 @@ const AssetCancellationActionDrawer = ({
   );
 };
 
-export default AssetCancellationActionDrawer;
+export default AssetEntitlementActionDrawer;

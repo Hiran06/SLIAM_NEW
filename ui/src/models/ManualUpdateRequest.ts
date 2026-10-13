@@ -1,6 +1,7 @@
-export interface CancellationRequest {
-  assetId: string;
-  requesterNote: string;
-  actionType: 'CANCEL';
-  requester: string;
-}
+import z from 'zod/v4';
+
+import { ManualUpdateRequestZodValidation } from '../components/NCR/NCRAssetList/validations/ManualUpdateRequestZodValidation';
+
+export type ManualUpdateRequest = z.infer<
+  typeof ManualUpdateRequestZodValidation
+>;
