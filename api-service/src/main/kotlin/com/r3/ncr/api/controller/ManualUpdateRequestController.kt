@@ -3,6 +3,7 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.ManualUpdateRequestDto
+import com.r3.ncr.api.dto.ManualUpdateStatusUpdateDto
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
@@ -71,6 +72,26 @@ class ManualUpdateRequestController(
                 .body(ByteArrayResource(csv.toByteArray()))
         } catch (e: ManualUpdateRequestValidationException) {
             logger.warn(e.message)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @PatchMapping("/control-panel/status-update")
+    fun updateManualUpdateRequestStatus(
+        @RequestBody request: ManualUpdateStatusUpdateDto
+    ): ResponseEntity<Any?> {
+        logger.info("Updating status of manual update request ${request.id}")
+        return try {
+            request.status ?: throw ManualUpdateRequestValidationException("A status is required.")
+            ResponseEntity.ok(manualUpdateRequestService.updateManualUpdateRequestStatus(request))
+        } catch (e: ManualUpdateRequestValidationException) {
+            logger.error(e.message)
             ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
         } catch (e: Exception) {
             logger.error(e.formatMessage())

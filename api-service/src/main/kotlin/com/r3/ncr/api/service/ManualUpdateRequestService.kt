@@ -2,6 +2,7 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.ManualUpdateRequestCPDto
 import com.r3.ncr.api.dto.ManualUpdateRequestDto
+import com.r3.ncr.api.dto.ManualUpdateStatusUpdateDto
 import com.r3.ncr.api.model.ManualUpdateRequest
 import com.r3.ncr.api.model.enum.ManualUpdateAction
 import com.r3.ncr.api.model.enum.ManualUpdateStatus
@@ -27,6 +28,7 @@ interface ManualUpdateRequestService {
     fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String
     fun listManualUpdateRequests(page: Int, size: Int, sortBy: String?, sortOrder: String?, filters: Map<String, String>): Page<ManualUpdateRequestCPDto>
     fun exportManualUpdateRequests(sortBy: String?, sortOrder: String?, filters: Map<String, String>): String
+    fun updateManualUpdateRequestStatus(update: ManualUpdateStatusUpdateDto): String
 }
 
 class ManualUpdateRequestValidationException(message: String) : IllegalArgumentException(message)
@@ -92,6 +94,35 @@ open class ManualUpdateRequestServiceImpl(
             csvPrinter.flush()
         }
         return writer.toString()
+    }
+
+    @Transactional
+    override fun updateManualUpdateRequestStatus(update: ManualUpdateStatusUpdateDto): String {
+        val newStatus = ManualUpdateStatus.entries.firstOrNull { it.name == update.status?.name }
+            ?: throw ManualUpdateRequestValidationException("Unsupported status: ${update.status}.")
+        val isClosing = newStatus == ManualUpdateStatus.Completed || newStatus == ManualUpdateStatus.Canceled
+        val closeNotes = update.closeNotes?.trim()
+        if (isClosing) {
+            if (closeNotes.isNullOrEmpty()) {
+                throw ManualUpdateRequestValidationException("Close notes are required to complete or cancel a manual update request.")
+            }
+            if (closeNotes.length !in REQUESTER_NOTE_MIN_LENGTH..REQUESTER_NOTE_MAX_LENGTH) {
+                throw ManualUpdateRequestValidationException(
+                    "Close notes must be between $REQUESTER_NOTE_MIN_LENGTH and $REQUESTER_NOTE_MAX_LENGTH characters."
+                )
+            }
+        }
+        val existing = manualUpdateRequestRepository.findById(update.id!!).orElseThrow {
+            ManualUpdateRequestValidationException("Manual update request doesn't exist for Id: ${update.id}")
+        }
+        val updated = manualUpdateRequestRepository.saveAndFlush(
+            if (isClosing) {
+                existing.copy(status = newStatus, closeDate = LocalDate.now(), closeNotes = closeNotes)
+            } else {
+                existing.copy(status = newStatus)
+            }
+        )
+        return updated.toCPDto().id ?: ""
     }
 
     private fun buildSort(sortBy: String?, sortOrder: String?): Sort {
