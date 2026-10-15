@@ -132,11 +132,12 @@ open class ManualUpdateRequestServiceImpl(
         val counts = manualUpdateRequestRepository.countGroupedByStatus()
             .associate { row -> (row[0] as ManualUpdateStatus).name to (row[1] as Long) }
         return ManualUpdateStatusCountsDto(
-            Submitted = counts[ManualUpdateStatus.Submitted.name] ?: 0,
-            Reviewing = counts[ManualUpdateStatus.Reviewing.name] ?: 0,
-            Processing = counts[ManualUpdateStatus.Processing.name] ?: 0,
-            Completed = counts[ManualUpdateStatus.Completed.name] ?: 0,
-            Canceled = counts[ManualUpdateStatus.Canceled.name] ?: 0,
+            submitted = counts[ManualUpdateStatus.Submitted.name] ?: 0,
+            reviewing = counts[ManualUpdateStatus.Reviewing.name] ?: 0,
+            processing = counts[ManualUpdateStatus.Processing.name] ?: 0,
+            completed = counts[ManualUpdateStatus.Completed.name] ?: 0,
+            canceled = counts[ManualUpdateStatus.Canceled.name] ?: 0,
+            all = counts.values.sum(),
         )
     }
 
