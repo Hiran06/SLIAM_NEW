@@ -82,6 +82,20 @@ class ManualUpdateRequestController(
         }
     }
 
+    @GetMapping("/control-panel/status-counts")
+    fun getManualUpdateRequestStatusCounts(): ResponseEntity<Any?> {
+        logger.info("Fetching manual update request status counts")
+        return try {
+            ResponseEntity.ok(manualUpdateRequestService.getManualUpdateRequestStatusCounts())
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
     @PatchMapping("/control-panel/status-update")
     fun updateManualUpdateRequestStatus(
         @RequestBody request: ManualUpdateStatusUpdateDto

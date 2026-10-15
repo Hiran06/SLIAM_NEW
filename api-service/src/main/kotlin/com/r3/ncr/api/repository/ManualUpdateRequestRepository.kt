@@ -9,5 +9,8 @@ import org.springframework.stereotype.Repository
 import java.time.LocalDate
 
 @Repository
-interface ManualUpdateRequestRepository : JpaRepository<ManualUpdateRequest, String?>, JpaSpecificationExecutor<ManualUpdateRequest>
+interface ManualUpdateRequestRepository : JpaRepository<ManualUpdateRequest, String?>, JpaSpecificationExecutor<ManualUpdateRequest> {
+    @Query("select r.status, count(r) from ManualUpdateRequest r group by r.status")
+    fun countGroupedByStatus(): List<Array<Any>>
+}
 

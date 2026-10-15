@@ -2,6 +2,7 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.ManualUpdateRequestCPDto
 import com.r3.ncr.api.dto.ManualUpdateRequestDto
+import com.r3.ncr.api.dto.ManualUpdateStatusCountsDto
 import com.r3.ncr.api.dto.ManualUpdateStatusUpdateDto
 import com.r3.ncr.api.model.ManualUpdateRequest
 import com.r3.ncr.api.model.enum.ManualUpdateAction
@@ -29,6 +30,7 @@ interface ManualUpdateRequestService {
     fun listManualUpdateRequests(page: Int, size: Int, sortBy: String?, sortOrder: String?, filters: Map<String, String>): Page<ManualUpdateRequestCPDto>
     fun exportManualUpdateRequests(sortBy: String?, sortOrder: String?, filters: Map<String, String>): String
     fun updateManualUpdateRequestStatus(update: ManualUpdateStatusUpdateDto): String
+    fun getManualUpdateRequestStatusCounts(): ManualUpdateStatusCountsDto
 }
 
 class ManualUpdateRequestValidationException(message: String) : IllegalArgumentException(message)
@@ -123,6 +125,19 @@ open class ManualUpdateRequestServiceImpl(
             }
         )
         return updated.toCPDto().id ?: ""
+    }
+
+    @Transactional(readOnly = true)
+    override fun getManualUpdateRequestStatusCounts(): ManualUpdateStatusCountsDto {
+        val counts = manualUpdateRequestRepository.countGroupedByStatus()
+            .associate { row -> (row[0] as ManualUpdateStatus).name to (row[1] as Long) }
+        return ManualUpdateStatusCountsDto(
+            Submitted = counts[ManualUpdateStatus.Submitted.name] ?: 0,
+            Reviewing = counts[ManualUpdateStatus.Reviewing.name] ?: 0,
+            Processing = counts[ManualUpdateStatus.Processing.name] ?: 0,
+            Completed = counts[ManualUpdateStatus.Completed.name] ?: 0,
+            Canceled = counts[ManualUpdateStatus.Canceled.name] ?: 0,
+        )
     }
 
     private fun buildSort(sortBy: String?, sortOrder: String?): Sort {
