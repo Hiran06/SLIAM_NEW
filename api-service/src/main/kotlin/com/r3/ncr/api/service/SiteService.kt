@@ -25,12 +25,17 @@ interface SiteService {
     fun isValidCustomerSite(siteId: String, customerId: String): Boolean
     fun verifySiteAddress(site: Site)
     fun verifyAllUnverifiedSite()
+    fun searchSites(q: String, mcns: List<String>?): List<Site>
 }
 
 
 @Service
 class SiteServiceImpl(private val siteRepository: SiteRepository,
                       private val outboundApiService: OutboundApiService) : SiteService {
+
+    companion object {
+        private const val SEARCH_RESULT_LIMIT = 20
+    }
 
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -44,6 +49,11 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
     }
 
     override fun getSiteById(siteId: String): Site = siteRepository.findById(siteId).get()
+
+    override fun searchSites(q: String, mcns: List<String>?): List<Site> {
+        if (mcns?.isEmpty() == true) return emptyList()
+        return siteRepository.searchActiveSites(q, mcns != null, mcns ?: listOf(""), SEARCH_RESULT_LIMIT)
+    }
 
     override fun listActiveSite(paramMap: Map<String, String>, pageable: Pageable): Page<Site> {
         return siteRepository.findAll(CriteriaSpecBuilderUtil.buildSiteSpecification(paramMap), pageable)

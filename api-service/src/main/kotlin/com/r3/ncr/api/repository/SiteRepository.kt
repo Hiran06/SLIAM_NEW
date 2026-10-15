@@ -32,6 +32,35 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
     @Query("from Site u where u.customer.id=:customerId and u.isactive = true and isdeleted = false")
     fun findByCustomer(customerId: String): List<Site>
 
+    @Query(
+        value = """
+            SELECT m.* FROM (
+                SELECT s.*, GREATEST(
+                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.ncr_site_id)), 0),
+                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.address_line1)), 0),
+                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.address_line2)), 0),
+                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.city)), 0),
+                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.state)), 0),
+                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.postal_code)), 0)
+                ) AS match_score
+                FROM sites s
+                WHERE s.is_active = true AND s.is_deleted = false
+                  AND (CAST(:restrictToMcns AS boolean) = false
+                    OR s.customer_id IN (SELECT c.id FROM customers c WHERE c.customer_nbr IN (:mcns)))
+                  AND (lower(CAST(:q AS text)) <% lower(s.ncr_site_id)
+                    OR lower(CAST(:q AS text)) <% lower(s.address_line1)
+                    OR lower(CAST(:q AS text)) <% lower(s.address_line2)
+                    OR lower(CAST(:q AS text)) <% lower(s.city)
+                    OR lower(CAST(:q AS text)) <% lower(s.state)
+                    OR lower(CAST(:q AS text)) <% lower(s.postal_code))
+            ) m
+            ORDER BY m.match_score DESC
+            LIMIT :limit
+        """,
+        nativeQuery = true
+    )
+    fun searchActiveSites(q: String, restrictToMcns: Boolean, mcns: List<String>, limit: Int): List<Site>
+
     @Query("from Site u where u.isactive = true and u.isdeleted = false")
     fun listActiveSiteWithPagination(pageable: Pageable): Page<Site>
 
