@@ -37,5 +37,6 @@ export const CUSTOMER_MAP = 'customer-map';
 // export const CONTROL_PANEL = 'control-panel';
 export const CONTROL_PANEL_SERVICETAG = 'control-panel/service-tag';
 export const CONTROL_PANEL_SITENAME = 'control-panel/site-name';
+export const CONTROL_PANEL_MAC_REQUEST = 'control-panel/mac-request';
 export const DASHBOARD_NCR_USER = '/ncr-user';
 export const NCR_USER_CUSTOMERS_ASSETS = 'customers/:id/assets';

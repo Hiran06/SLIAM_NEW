@@ -1,9 +1,6 @@
-import React from 'react';
-
-import { Card, Tabs } from 'antd';
-import type { TabsProps } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import TabMacRequest from './TabMacRequest';
 import TabServiceTag from './TabServiceTag';
 import TabSiteName from './TabSiteName';
 import { GenericTabs } from '../../comman/GenericTabs';
@@ -21,6 +18,11 @@ const items = [
     key: 'site-name',
     label: 'Site Name',
     children: <TabSiteName />,
+  },
+  {
+    key: 'mac-request',
+    label: 'MAC Request',
+    children: <TabMacRequest />,
   },
 ];
 
@@ -41,7 +43,7 @@ const NCRControlPanel = () => {
           </div>
           <GenericTabs
             tabs={items}
-            defaultActiveKey={currentTab}
+            activeKey={currentTab}
             onTabChange={handleTabChange}
           />
         </RequireAuth>

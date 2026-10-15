@@ -166,6 +166,9 @@ const MainHeader = () => {
               ) ||
               location.pathname.includes(
                 `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTROL_PANEL_SITENAME}`
+              ) ||
+              location.pathname.includes(
+                `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTROL_PANEL_MAC_REQUEST}`
               )
                 ? 'active'
                 : ''

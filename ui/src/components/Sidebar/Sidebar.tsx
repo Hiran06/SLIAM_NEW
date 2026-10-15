@@ -74,7 +74,8 @@ const Sidebar: React.FC = () => {
     if (item.key === 'control-panel')
       return (
         path.includes(`/${ROUTES.CONTROL_PANEL_SERVICETAG}`) ||
-        path.includes(`/${ROUTES.CONTROL_PANEL_SITENAME}`)
+        path.includes(`/${ROUTES.CONTROL_PANEL_SITENAME}`) ||
+        path.includes(`/${ROUTES.CONTROL_PANEL_MAC_REQUEST}`)
       );
     if (item.key === 'asset-list') return true;
     return path.split('/')[2] === item.path;
