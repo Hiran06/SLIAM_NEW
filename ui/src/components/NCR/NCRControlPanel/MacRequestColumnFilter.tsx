@@ -53,9 +53,7 @@ const MacRequestColumnFilter = ({
         <Input
           aria-label={`Filter ${label}`}
           placeholder={`Search ${label}`}
-          type={
-            field === 'requestDate' || field === 'closeDate' ? 'date' : 'text'
-          }
+          type="text"
           prefix={<SearchOutlined />}
           allowClear
           value={input}
@@ -63,7 +61,7 @@ const MacRequestColumnFilter = ({
         />
       )}
       <Button type="primary" htmlType="submit" size="small">
-        Apply
+        Search
       </Button>
     </form>
   );

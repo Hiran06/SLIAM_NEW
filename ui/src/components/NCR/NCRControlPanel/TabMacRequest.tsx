@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { SnippetsFilled } from '@ant-design/icons';
-import { Button, Empty, Modal, Radio, Tag, Tooltip } from 'antd';
+import { Button, Modal, Radio, Tag, Tooltip } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 
 import './TabMacRequest.scss';
@@ -266,15 +266,6 @@ const TabMacRequest = () => {
         sortOrder={sortOrder}
         onSort={handleSort}
         scroll={{ x: fields.reduce((sum, field) => sum + field.width, 0) }}
-        locale={{
-          emptyText: (
-            <Empty
-              description={
-                rows.isError ? 'Requests unavailable' : 'No MAC requests'
-              }
-            />
-          ),
-        }}
         filterChips={{
           multipleFilters,
           onClearFilter: (field) => applyFilter(field, ''),
@@ -305,6 +296,9 @@ const TabMacRequest = () => {
         onCancel={() => setNote(null)}
         onOk={() => setNote(null)}
         cancelButtonProps={{ style: { display: 'none' } }}
+        keyboard={false}
+        closeIcon={null}
+        mask={{ closable: true }}
         destroyOnHidden
       >
         <div className="py-4 whitespace-pre-wrap break-words">{note?.text}</div>
