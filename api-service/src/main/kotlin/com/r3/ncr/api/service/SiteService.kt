@@ -3,6 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
+import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import org.slf4j.Logger
@@ -12,6 +13,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
+import org.springframework.transaction.support.TransactionTemplate
 import java.time.LocalDateTime
 
 interface SiteService {
@@ -25,16 +27,19 @@ interface SiteService {
     fun isValidCustomerSite(siteId: String, customerId: String): Boolean
     fun verifySiteAddress(site: Site)
     fun verifyAllUnverifiedSite()
-    fun searchSites(q: String, mcns: List<String>?): List<Site>
+    fun searchSites(q: String, assetId: String): List<Site>
 }
 
 
 @Service
 class SiteServiceImpl(private val siteRepository: SiteRepository,
-                      private val outboundApiService: OutboundApiService) : SiteService {
+                      private val assetRepository: AssetRepository,
+                      private val outboundApiService: OutboundApiService,
+                      private val transactionTemplate: TransactionTemplate) : SiteService {
 
     companion object {
         private const val SEARCH_RESULT_LIMIT = 20
+        private const val SEARCH_THRESHOLD = 0.3
     }
 
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -50,9 +55,14 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
 
     override fun getSiteById(siteId: String): Site = siteRepository.findById(siteId).get()
 
-    override fun searchSites(q: String, mcns: List<String>?): List<Site> {
-        if (mcns?.isEmpty() == true) return emptyList()
-        return siteRepository.searchActiveSites(q, mcns != null, mcns ?: listOf(""), SEARCH_RESULT_LIMIT)
+    override fun searchSites(q: String, assetId: String): List<Site> {
+        val asset = assetRepository.findById(assetId).orElseThrow { NoSuchElementException("Asset $assetId not found") }
+        val customerNbr = asset.customer?.customerNbr ?: return emptyList()
+
+        return transactionTemplate.execute {    
+            siteRepository.setWordSimilarityThreshold(SEARCH_THRESHOLD)    
+            siteRepository.searchActiveSites(q, customerNbr, asset.site?.id, SEARCH_THRESHOLD, SEARCH_RESULT_LIMIT)
+        } ?: emptyList()
     }
 
     override fun listActiveSite(paramMap: Map<String, String>, pageable: Pageable): Page<Site> {

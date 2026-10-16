@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 
@@ -32,34 +33,51 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
     @Query("from Site u where u.customer.id=:customerId and u.isactive = true and isdeleted = false")
     fun findByCustomer(customerId: String): List<Site>
 
+    @Query(value = "SELECT set_config('pg_trgm.word_similarity_threshold', CAST(:threshold AS text), true)", nativeQuery = true)
+    fun setWordSimilarityThreshold(@Param("threshold") threshold: Double): String
+
     @Query(
         value = """
+            WITH search_term AS (
+                SELECT site_search_norm(CAST(:q AS text)) AS term
+            )
             SELECT m.* FROM (
                 SELECT s.*, GREATEST(
-                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.ncr_site_id)), 0),
-                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.address_line1)), 0),
-                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.address_line2)), 0),
-                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.city)), 0),
-                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.state)), 0),
-                    COALESCE(word_similarity(lower(CAST(:q AS text)), lower(s.postal_code)), 0)
+                    COALESCE(word_similarity(t.term, site_search_norm(s.ncr_site_id)), 0),
+                    COALESCE(word_similarity(t.term, site_search_norm(s.address_line1)), 0),
+                    COALESCE(word_similarity(t.term, site_search_norm(s.address_line2)), 0),
+                    COALESCE(word_similarity(t.term, site_search_norm(s.city)), 0),
+                    COALESCE(word_similarity(t.term, site_search_norm(s.state)), 0),
+                    COALESCE(word_similarity(t.term, site_search_norm(s.postal_code)), 0)
                 ) AS match_score
                 FROM sites s
+                CROSS JOIN search_term t
                 WHERE s.is_active = true AND s.is_deleted = false
-                  AND (CAST(:restrictToMcns AS boolean) = false
-                    OR s.customer_id IN (SELECT c.id FROM customers c WHERE c.customer_nbr IN (:mcns)))
-                  AND (lower(CAST(:q AS text)) <% lower(s.ncr_site_id)
-                    OR lower(CAST(:q AS text)) <% lower(s.address_line1)
-                    OR lower(CAST(:q AS text)) <% lower(s.address_line2)
-                    OR lower(CAST(:q AS text)) <% lower(s.city)
-                    OR lower(CAST(:q AS text)) <% lower(s.state)
-                    OR lower(CAST(:q AS text)) <% lower(s.postal_code))
+                  AND s.account_site_status_cd IS DISTINCT FROM 'I'
+                  AND s.customer_id IN (SELECT c.id FROM customers c WHERE c.customer_nbr = :customerNbr)
+                  AND (CAST(:excludeSiteId AS text) IS NULL OR s.id <> CAST(:excludeSiteId AS text))
+                  AND (
+                      t.term <% site_search_norm(s.ncr_site_id)
+                      OR t.term <% site_search_norm(s.address_line1)
+                      OR t.term <% site_search_norm(s.address_line2)
+                      OR t.term <% site_search_norm(s.city)
+                      OR t.term <% site_search_norm(s.state)
+                      OR t.term <% site_search_norm(s.postal_code)
+                  )
             ) m
+            WHERE m.match_score >= :threshold
             ORDER BY m.match_score DESC
             LIMIT :limit
         """,
         nativeQuery = true
     )
-    fun searchActiveSites(q: String, restrictToMcns: Boolean, mcns: List<String>, limit: Int): List<Site>
+    fun searchActiveSites(
+        @Param("q") q: String,
+        @Param("customerNbr") customerNbr: String,
+        @Param("excludeSiteId") excludeSiteId: String?,
+        @Param("threshold") threshold: Double,
+        @Param("limit") limit: Int
+    ): List<Site>
 
     @Query("from Site u where u.isactive = true and u.isdeleted = false")
     fun listActiveSiteWithPagination(pageable: Pageable): Page<Site>
