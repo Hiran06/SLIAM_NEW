@@ -8,6 +8,21 @@ export const MANUAL_UPDATE_STATUSES = [
 
 export type ManualUpdateStatus = (typeof MANUAL_UPDATE_STATUSES)[number];
 
+export interface ManualUpdateStatusCounts {
+  submitted: number;
+  reviewing: number;
+  processing: number;
+  completed: number;
+  canceled: number;
+  all: number;
+}
+
+export interface ManualUpdateStatusUpdate {
+  id: string;
+  status: ManualUpdateStatus;
+  closeNotes?: string;
+}
+
 export interface ManualUpdateControlPanelRow {
   id: string | null;
   customerNbr: string | null;

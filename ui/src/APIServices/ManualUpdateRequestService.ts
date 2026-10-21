@@ -3,6 +3,8 @@ import {
   ManualUpdateControlPanelField,
   ManualUpdateControlPanelRow,
   ManualUpdateStatus,
+  ManualUpdateStatusCounts,
+  ManualUpdateStatusUpdate,
 } from '../models/ManualUpdateControlPanel';
 import { ManualUpdateRequest } from '../models/ManualUpdateRequest';
 import { MultiFilters } from '../utils/types';
@@ -44,6 +46,13 @@ export const getManualUpdateControlPanelRows = (
     signal,
   });
 
+export const getManualUpdateStatusCounts = (signal?: AbortSignal) =>
+  axiosPrivate<ManualUpdateStatusCounts>({
+    url: '/manual-update-requests/control-panel/status-counts',
+    method: 'GET',
+    signal,
+  });
+
 export const exportManualUpdateControlPanel = (
   query: ManualUpdateControlPanelQuery
 ) =>
@@ -58,5 +67,14 @@ export const createManualUpdateRequest = (request: ManualUpdateRequest) =>
   axiosPrivate<string>({
     url: '/manual-update-requests',
     method: 'POST',
+    data: request,
+  });
+
+export const updateManualUpdateRequestStatus = (
+  request: ManualUpdateStatusUpdate
+) =>
+  axiosPrivate<string>({
+    url: '/manual-update-requests/control-panel/status-update',
+    method: 'PATCH',
     data: request,
   });

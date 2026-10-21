@@ -1,14 +1,14 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import {
   getManualUpdateControlPanelRows,
+  getManualUpdateStatusCounts,
   ManualUpdateControlPanelQuery,
 } from '../../../APIServices/ManualUpdateRequestService';
 import {
   MANUAL_UPDATE_STATUSES,
   ManualUpdateStatus,
 } from '../../../models/ManualUpdateControlPanel';
-import { MultiFilters } from '../../../utils/types';
 
 export const MANUAL_UPDATE_STATUS_FILTERS: (ManualUpdateStatus | '')[] = [
   '',
@@ -31,30 +31,16 @@ export const useManualUpdateControlPanelRows = (
     refetchOnReconnect: 'always',
   });
 
-export const useManualUpdateStatusCounts = (
-  multipleFilters: MultiFilters[] | null
-) =>
-  useQueries({
-    queries: MANUAL_UPDATE_STATUS_FILTERS.map((status) => ({
-      queryKey: [
-        'manual-update-control-panel',
-        'count',
-        multipleFilters,
-        status,
-      ],
-      queryFn: async ({ signal }: { signal: AbortSignal }) => {
-        const response = await getManualUpdateControlPanelRows(
-          0,
-          1,
-          { multipleFilters, status },
-          signal
-        );
-        return Number(response.headers['x-total-count']) || 0;
-      },
-      staleTime: 0,
-      gcTime: 0,
-      refetchOnMount: 'always' as const,
-      refetchOnWindowFocus: 'always' as const,
-      refetchOnReconnect: 'always' as const,
-    })),
+export const useManualUpdateStatusCounts = () =>
+  useQuery({
+    queryKey: ['manual-update-control-panel', 'status-counts'],
+    queryFn: async ({ signal }) => {
+      const response = await getManualUpdateStatusCounts(signal);
+      return response.data;
+    },
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
   });

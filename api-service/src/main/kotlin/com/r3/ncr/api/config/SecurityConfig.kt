@@ -82,7 +82,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
                 .requestMatchers(HttpMethod.GET, "/users/profile/**", "/users/reset-credential/**")
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
                 .requestMatchers("/assets/servicetag/control-panel/**","/assets/siteName/control-panel/**","/assets/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
-                
+
                 // Admin-only audit endpoints
                 .requestMatchers(HttpMethod.POST, "/assets/trigger-audit").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
 
@@ -114,7 +114,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
     private fun corsConfigurationSource(): UrlBasedCorsConfigurationSource {
         val configuration = CorsConfiguration()
         configuration.allowedOrigins = corsConfig.allowedOrigins
-        configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE","OPTIONS")
+        configuration.allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         configuration.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization","x-xsrf-token")
         configuration.allowCredentials = true
         configuration.exposedHeaders = listOf<String> ("Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count","Authorization")

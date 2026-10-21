@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { SnippetsFilled } from '@ant-design/icons';
+import { FormOutlined, SnippetsFilled } from '@ant-design/icons';
 import { Button, Modal, Radio, Tag, Tooltip } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 
 import './TabMacRequest.scss';
+import MacRequestStatusUpdateModal from './MacRequestStatusUpdateModal';
 import {
   manualUpdateActionLabels,
   renderMacRequestColumnFilter,
@@ -22,9 +23,22 @@ import {
   ManualUpdateControlPanelField,
   ManualUpdateControlPanelRow,
   ManualUpdateStatus,
+  ManualUpdateStatusCounts,
 } from '../../../models/ManualUpdateControlPanel';
 import { formatDateToDdMmYyyyHhMmSs } from '../../../utils/ConvertDate';
 import GenericTable, { sortableTitle } from '../../comman/GenericTable';
+
+const statusCountFields: Record<
+  ManualUpdateStatus | '',
+  keyof ManualUpdateStatusCounts
+> = {
+  '': 'all',
+  Submitted: 'submitted',
+  Reviewing: 'reviewing',
+  Processing: 'processing',
+  Completed: 'completed',
+  Canceled: 'canceled',
+};
 
 const statusColors: Record<
   ManualUpdateStatus,
@@ -53,7 +67,7 @@ const fields: {
   { field: 'actionType', label: 'Action Type', width: 105 },
   { field: 'currentSiteNbr', label: 'Current Site No.', width: 105 },
   { field: 'newSiteNbr', label: 'New Site No.', width: 100 },
-  { field: 'status', label: 'Status', width: 110 },
+  { field: 'status', label: 'Status', width: 150 },
   { field: 'closeDate', label: 'Close Date', width: 110 },
   { field: 'closeNotes', label: 'Close Notes', width: 80 },
 ];
@@ -69,6 +83,8 @@ const TabMacRequest = () => {
   const [note, setNote] = useState<{ title: string; text: string } | null>(
     null
   );
+  const [editingRequest, setEditingRequest] =
+    useState<ManualUpdateControlPanelRow | null>(null);
   const [exporting, setExporting] = useState(false);
   const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
   const query = {
@@ -78,8 +94,31 @@ const TabMacRequest = () => {
     sortOrder,
   };
   const rows = useManualUpdateControlPanelRows(page, pageSize, query);
-  const statusCounts = useManualUpdateStatusCounts(multipleFilters);
+  const statusCounts = useManualUpdateStatusCounts();
   const totalCount = Number(rows.data?.headers['x-total-count']) || 0;
+
+  useEffect(() => {
+    if (!rows.isSuccess || rows.isFetching) return;
+
+    const lastPage = Math.max(0, Math.ceil(totalCount / pageSize) - 1);
+    if (page > lastPage) tableState.setPage(lastPage);
+  }, [
+    page,
+    pageSize,
+    totalCount,
+    rows.isSuccess,
+    rows.isFetching,
+    tableState.setPage,
+  ]);
+
+  const handleStatusUpdated = () => {
+    setEditingRequest(null);
+    openNotificationWithIcon(
+      'success',
+      'MAC Request Update',
+      'MAC request status updated successfully.'
+    );
+  };
 
   const applyFilter = (field: string, value: string) => {
     tableState.setPage(0);
@@ -180,17 +219,35 @@ const TabMacRequest = () => {
             }),
         }),
         render: (value: string | null, record) => {
-          if (field === 'status' && record.status) {
+          if (field === 'status') {
             return (
-              <Tag
-                style={{
-                  color: statusColors[record.status].text,
-                  backgroundColor: statusColors[record.status].background,
-                  border: 'none',
-                }}
-              >
-                {record.status}
-              </Tag>
+              <div className="flex items-center justify-between gap-1">
+                {record.status ? (
+                  <Tag
+                    style={{
+                      color: statusColors[record.status].text,
+                      backgroundColor: statusColors[record.status].background,
+                      border: 'none',
+                      marginInlineEnd: 0,
+                    }}
+                  >
+                    {record.status}
+                  </Tag>
+                ) : (
+                  <span>-</span>
+                )}
+                <Tooltip title="Update status">
+                  <Button
+                    type="link"
+                    className="inline-flex h-auto p-0"
+                    aria-label="Update MAC request status"
+                    disabled={!record.id || editingRequest !== null}
+                    onClick={() => setEditingRequest(record)}
+                  >
+                    <FormOutlined className="self-center text-ncr-brand-dark-teal text-base font-extrabold" />
+                  </Button>
+                </Tooltip>
+              </div>
             );
           }
           if (field === 'actionType' && record.actionType) {
@@ -219,7 +276,7 @@ const TabMacRequest = () => {
           className="flex flex-wrap justify-end gap-y-1"
           size="small"
         >
-          {MANUAL_UPDATE_STATUS_FILTERS.map((filter, index) => (
+          {MANUAL_UPDATE_STATUS_FILTERS.map((filter) => (
             <Radio.Button
               key={filter || 'all'}
               value={filter}
@@ -242,9 +299,9 @@ const TabMacRequest = () => {
                 }}
               >
                 (
-                {statusCounts[index].isFetching || statusCounts[index].isError
+                {statusCounts.isFetching || statusCounts.isError
                   ? 0
-                  : statusCounts[index].data ?? 0}
+                  : statusCounts.data?.[statusCountFields[filter]] ?? 0}
                 )
               </span>
             </Radio.Button>
@@ -290,6 +347,14 @@ const TabMacRequest = () => {
           ) : undefined
         }
       />
+      {editingRequest && (
+        <MacRequestStatusUpdateModal
+          key={editingRequest.id}
+          request={editingRequest}
+          onCancel={() => setEditingRequest(null)}
+          onSaved={handleStatusUpdated}
+        />
+      )}
       <Modal
         title={note?.title}
         open={note !== null}
