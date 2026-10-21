@@ -40,16 +40,9 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
         value = """
             WITH search_term AS (
                 SELECT site_search_norm(CAST(:q AS text)) AS term
-            )
-            SELECT m.* FROM (
-                SELECT s.*, GREATEST(
-                    COALESCE(word_similarity(t.term, site_search_norm(s.ncr_site_id)), 0),
-                    COALESCE(word_similarity(t.term, site_search_norm(s.address_line1)), 0),
-                    COALESCE(word_similarity(t.term, site_search_norm(s.address_line2)), 0),
-                    COALESCE(word_similarity(t.term, site_search_norm(s.city)), 0),
-                    COALESCE(word_similarity(t.term, site_search_norm(s.state)), 0),
-                    COALESCE(word_similarity(t.term, site_search_norm(s.postal_code)), 0)
-                ) AS match_score
+            ),
+            candidates AS MATERIALIZED (
+                SELECT s.*, t.term AS search_norm
                 FROM sites s
                 CROSS JOIN search_term t
                 WHERE s.is_active = true AND s.is_deleted = false
@@ -64,7 +57,19 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
                       OR t.term <% site_search_norm(s.state)
                       OR t.term <% site_search_norm(s.postal_code)
                   )
-            ) m
+            ),
+            scored AS MATERIALIZED (
+                SELECT c.*, GREATEST(
+                    COALESCE(word_similarity(c.search_norm, site_search_norm(c.ncr_site_id)), 0),
+                    COALESCE(word_similarity(c.search_norm, site_search_norm(c.address_line1)), 0),
+                    COALESCE(word_similarity(c.search_norm, site_search_norm(c.address_line2)), 0),
+                    COALESCE(word_similarity(c.search_norm, site_search_norm(c.city)), 0),
+                    COALESCE(word_similarity(c.search_norm, site_search_norm(c.state)), 0),
+                    COALESCE(word_similarity(c.search_norm, site_search_norm(c.postal_code)), 0)
+                ) AS match_score
+                FROM candidates c
+            )
+            SELECT m.* FROM scored m
             WHERE m.match_score >= :threshold
             ORDER BY m.match_score DESC
             LIMIT :limit

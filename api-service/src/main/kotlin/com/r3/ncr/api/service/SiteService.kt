@@ -38,7 +38,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
                       private val transactionTemplate: TransactionTemplate) : SiteService {
 
     companion object {
-        private const val SEARCH_RESULT_LIMIT = 20
+        private const val SEARCH_RESULT_LIMIT = 50
         private const val SEARCH_THRESHOLD = 0.3
     }
 
