@@ -1,5 +1,5 @@
 --liquibase formatted sql
---changeset site-search:028-site-search-norm-fn context:postgres splitStatements:false
+--changeset site-search:029-site-search-norm-fn context:postgres splitStatements:false
 CREATE OR REPLACE FUNCTION site_search_norm(input text)
 RETURNS text
 LANGUAGE sql
@@ -10,7 +10,7 @@ AS $$
         regexp_replace(lower(coalesce(input, '')), '[.''’]', '', 'g'),
         '[^[:alnum:]]+', ' ', 'g'))
 $$;
---changeset site-search:028-site-search-gin-idx context:postgres
+--changeset site-search:029-site-search-gin-idx context:postgres
 CREATE INDEX IF NOT EXISTS sites_ncr_site_id_gin_index ON sites
     USING gin (site_search_norm(ncr_site_id) public.gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS sites_address_line1_gin_index ON sites
