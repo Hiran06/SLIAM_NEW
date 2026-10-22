@@ -4,12 +4,15 @@ import com.r3.ncr.api.dto.ManualUpdateRequestCPDto
 import com.r3.ncr.api.dto.ManualUpdateRequestDto
 import com.r3.ncr.api.dto.ManualUpdateStatusCountsDto
 import com.r3.ncr.api.dto.ManualUpdateStatusUpdateDto
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ManualUpdateRequest
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.ManualUpdateAction
 import com.r3.ncr.api.model.enum.ManualUpdateStatus
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.repository.ManualUpdateRequestRepository
+import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.repository.SuggestedEntitlementRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.api.utils.CsvUtils
@@ -41,6 +44,7 @@ open class ManualUpdateRequestServiceImpl(
     private val assetRepository: AssetRepository,
     private val entitlementRepository: EntitlementRepository,
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
+    private val siteRepository: SiteRepository,
 ) : ManualUpdateRequestService {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -177,10 +181,10 @@ open class ManualUpdateRequestServiceImpl(
     override fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String {
         logger.info("Creating manual update request with requester: ${request.requester}")
         
-        validateRequest(request)
-        val asset = assetRepository.findById(request.assetId!!).orElseThrow {
+        val asset = assetRepository.findById(request.assetId?.trim().orEmpty()).orElseThrow {
             ManualUpdateRequestValidationException("Asset doesn't exist for Asset Id: ${request.assetId}")
         }
+        validateRequest(request, asset)
 
         val manualUpdateRequest = ManualUpdateRequest(
             id = request.id,
@@ -188,7 +192,7 @@ open class ManualUpdateRequestServiceImpl(
             requesterNote = request.requesterNote?.trim(),
             actionType = ManualUpdateAction.valueOf(request.actionType!!),
             status = ManualUpdateStatus.Submitted,
-            newSiteNbr = request.newSiteNbr,
+            newSiteNbr = request.newSiteNbr?.trim(),
             closeDate = request.closeDate,
             closeNotes = request.closeNotes,
             requester = requesterEmail,
@@ -201,7 +205,7 @@ open class ManualUpdateRequestServiceImpl(
         return savedEntity.id!!
     }
 
-    private fun validateRequest(request: ManualUpdateRequestDto) {
+    private fun validateRequest(request: ManualUpdateRequestDto, asset: Asset) {
         val requesterNote = request.requesterNote?.trim()
         if (requesterNote.isNullOrEmpty()) {
             throw ManualUpdateRequestValidationException("A requester note is required to submit a manual update request.")
@@ -239,7 +243,26 @@ open class ManualUpdateRequestServiceImpl(
                 }
             }
             ManualUpdateAction.MOVE -> {
+                val entitlementExists = entitlementRepository.findServicesByAssetId(assetId).isNotEmpty()
+                val suggestedEntitlementExists = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).isNotEmpty()
+                if (!(entitlementExists || suggestedEntitlementExists)) {
+                    throw ManualUpdateRequestValidationException(
+                        "Move action is available only for assets in Entitled or Review Entitlements status."
+                    )
+                }
+                val newSiteNbr = request.newSiteNbr?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: throw ManualUpdateRequestValidationException("A new site number is required for this request.")
 
+                val site = asset.customer?.customerNbr
+                    ?.let { siteRepository.findByNcrSiteIdAndCustomerNbr(newSiteNbr, it) }
+                    ?.takeIf { it.isactive && !it.isdeleted && it.accountSiteStatusCode != AccountSiteStatus.I }
+                    ?: throw ManualUpdateRequestValidationException(
+                        "New site $newSiteNbr is not an active site of the asset's customer.")
+
+                if (site.id == asset.site?.id) {
+                    throw ManualUpdateRequestValidationException(
+                        "New site $newSiteNbr is the asset's current site. Please select a different site.")
+                }
             }
             ManualUpdateAction.ADD_AND_MOVE -> {
 
