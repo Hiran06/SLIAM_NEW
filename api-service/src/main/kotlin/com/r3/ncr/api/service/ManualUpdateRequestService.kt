@@ -4,6 +4,7 @@ import com.r3.ncr.api.dto.ManualUpdateRequestCPDto
 import com.r3.ncr.api.dto.ManualUpdateRequestDto
 import com.r3.ncr.api.dto.ManualUpdateStatusCountsDto
 import com.r3.ncr.api.dto.ManualUpdateStatusUpdateDto
+import com.r3.ncr.api.dto.UserInfo
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ManualUpdateRequest
 import com.r3.ncr.api.model.enum.AccountSiteStatus
@@ -29,7 +30,7 @@ import java.io.StringWriter
 import java.time.LocalDate
 
 interface ManualUpdateRequestService {
-    fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String
+    fun createManualUpdateRequest(request: ManualUpdateRequestDto, requester: UserInfo): String
     fun listManualUpdateRequests(page: Int, size: Int, sortBy: String?, sortOrder: String?, filters: Map<String, String>): Page<ManualUpdateRequestCPDto>
     fun exportManualUpdateRequests(sortBy: String?, sortOrder: String?, filters: Map<String, String>): String
     fun updateManualUpdateRequestStatus(update: ManualUpdateStatusUpdateDto): String
@@ -178,22 +179,24 @@ open class ManualUpdateRequestServiceImpl(
         closeNotes = closeNotes
     )
 
-    override fun createManualUpdateRequest(request: ManualUpdateRequestDto, requesterEmail: String?): String {
+    override fun createManualUpdateRequest(request: ManualUpdateRequestDto, requester: UserInfo): String {
         logger.info("Creating manual update request with requester: ${request.requester}")
         
-        val asset = assetRepository.findById(request.assetId?.trim().orEmpty()).orElseThrow {
-            ManualUpdateRequestValidationException("Asset doesn't exist for Asset Id: ${request.assetId}")
-        }
+        // Out-of-scope assets get the same message as missing ones so asset IDs cannot be probed.
+        val asset = assetRepository.findById(request.assetId?.trim().orEmpty())
+            .filter { requester.isAdmin() || it.customer?.customerNbr in requester.mcns.orEmpty() }
+            .orElseThrow {
+                ManualUpdateRequestValidationException("Asset doesn't exist for Asset Id: ${request.assetId}")
+            }
         validateRequest(request, asset)
 
         val manualUpdateRequest = ManualUpdateRequest(
-            id = request.id,
             asset = asset,
             requesterNote = request.requesterNote?.trim(),
             actionType = ManualUpdateAction.valueOf(request.actionType!!),
             status = ManualUpdateStatus.Submitted,
             newSiteNbr = request.newSiteNbr?.trim(),
-            requester = requesterEmail,
+            requester = requester.emailId,
             requestDate = LocalDate.now()
         )
 

@@ -121,7 +121,7 @@ class ManualUpdateRequestController(
         logger.info("Creating manual update request")
         return try {
             val userInfo = userInfoService.getLoggedInUserDetails(httpSession)
-            manualUpdateRequestService.createManualUpdateRequest(request, userInfo.emailId)
+            manualUpdateRequestService.createManualUpdateRequest(request, userInfo)
             ResponseEntity("Manual Update Request Created Successfully", HttpStatus.CREATED)
         } catch (e: ManualUpdateRequestValidationException) {
             logger.warn(e.message)

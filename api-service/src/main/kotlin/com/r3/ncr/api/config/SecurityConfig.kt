@@ -83,12 +83,18 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
                 .requestMatchers("/assets/servicetag/control-panel/**","/assets/siteName/control-panel/**","/assets/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
 
+                // MAC Request control panel is admin-only
+                .requestMatchers("/manual-update-requests/control-panel/**").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
+                .requestMatchers(HttpMethod.POST, "/manual-update-requests").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName, SecurityRole.NCR_USER.roleName)
+
                 // Admin-only audit endpoints
                 .requestMatchers(HttpMethod.POST, "/assets/trigger-audit").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 .requestMatchers(
                     "/assets/**"
                 ).hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName, SecurityRole.NCR_USER.roleName)
+
+                .requestMatchers(HttpMethod.GET, "/sites/search").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName, SecurityRole.NCR_USER.roleName)
 
                 .requestMatchers(
                     "/contracts/**",
