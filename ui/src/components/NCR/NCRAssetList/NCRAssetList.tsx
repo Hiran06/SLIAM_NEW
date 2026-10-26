@@ -15,6 +15,7 @@ import { AxiosError } from 'axios';
 import { filterMap, filterValue } from './AssetListFilterNameConstants';
 import AssetEntitlementActionDrawer from './AssetEntitlementActionDrawer';
 import AssetMapExport from './AssetMapExport';
+import AssetMoveActionDrawer from './AssetMoveActionDrawer';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
 import useAssetEntitlementAction from '../../../hooks/useAssetEntitlementAction';
@@ -131,6 +132,18 @@ const NCRAssetList = () => {
     onError: (message) => openNotificationWithIcon('error', 'Add', message),
   });
 
+  const moveAction = useAssetEntitlementAction({
+    actionType: 'MOVE',
+    getRowKey: getAssetKey,
+    onSuccess: () =>
+      openNotificationWithIcon(
+        'success',
+        'Move',
+        'Move request submitted successfully.'
+      ),
+    onError: (message) => openNotificationWithIcon('error', 'Move', message),
+  });
+
   const columns: ColumnsType<AssetType> = [
     {
       title: sortableTitle(
@@ -150,9 +163,37 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
-      render: (text, record) => (
-        <div style={{ whiteSpace: 'nowrap' }}>{text}</div>
-      ),
+      render: (text, record) =>
+        auth?.roles.includes('ncr-admin') && moveAction.isEligible(record) ? (
+          <div
+            className="flex items-center justify-between gap-2"
+            style={{ whiteSpace: 'nowrap' }}
+          >
+            <span className="self-center">{text}</span>
+            <Tooltip
+              title="Click here to move asset"
+              trigger="hover"
+              destroyOnHidden
+            >
+              <FormOutlined
+                role="button"
+                tabIndex={0}
+                aria-label="Move asset"
+                aria-disabled={moveAction.isSubmitting}
+                onClick={() => moveAction.start(record)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    moveAction.start(record);
+                  }
+                }}
+                className="self-center text-ncr-brand-dark-teal text-base font-extrabold cursor-pointer"
+              />
+            </Tooltip>
+          </div>
+        ) : (
+          <div style={{ whiteSpace: 'nowrap' }}>{text}</div>
+        ),
     },
     {
       title: sortableTitle('City', 'city', sortBy, sortOrder, handleSort),
@@ -474,7 +515,8 @@ const NCRAssetList = () => {
       align: 'center',
       render: (_, record) =>
         cancellationAction.submittedKeys.includes(getAssetKey(record)) ||
-        addAction.submittedKeys.includes(getAssetKey(record)) ? (
+        addAction.submittedKeys.includes(getAssetKey(record)) ||
+        moveAction.submittedKeys.includes(getAssetKey(record)) ? (
           <Tooltip title="Pending Customer Requested Update">
             <HourglassOutlined
               aria-label="Pending Customer Requested Update"
@@ -805,6 +847,7 @@ const NCRAssetList = () => {
       </Modal>
       <AssetEntitlementActionDrawer action={cancellationAction} />
       <AssetEntitlementActionDrawer action={addAction} />
+      <AssetMoveActionDrawer action={moveAction} />
     </div>
   );
 };

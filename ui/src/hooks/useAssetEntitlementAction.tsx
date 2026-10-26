@@ -7,6 +7,7 @@ import { createManualUpdateRequest } from '../APIServices/ManualUpdateRequestSer
 import { ManualUpdateRequestZodValidation } from '../components/NCR/NCRAssetList/validations/ManualUpdateRequestZodValidation';
 import { AssetType } from '../models/AssetType';
 import { ManualUpdateRequest } from '../models/ManualUpdateRequest';
+import { SiteSearchResultType } from '../models/SiteSearchResultType';
 import { EntitlementType } from '../utils/types';
 
 interface UseAssetEntitlementActionOptions {
@@ -15,6 +16,12 @@ interface UseAssetEntitlementActionOptions {
   onSuccess: () => void;
   onError: (message: string) => void;
 }
+
+const actionLabels: Record<ManualUpdateRequest['actionType'], string> = {
+  ADD: 'add',
+  CANCEL: 'cancellation',
+  MOVE: 'move',
+};
 
 const useAssetEntitlementAction = ({
   actionType,
@@ -25,6 +32,9 @@ const useAssetEntitlementAction = ({
   const [currentAsset, setCurrentAsset] = useState<AssetType | null>(null);
   const [requesterNote, setRequesterNote] = useState('');
   const [noteTouched, setNoteTouched] = useState(false);
+  const [selectedSite, setSelectedSite] = useState<SiteSearchResultType | null>(
+    null
+  );
   const [submittedKeys, setSubmittedKeys] = useState<string[]>([]);
   const submissionInFlight = useRef(false);
 
@@ -32,6 +42,7 @@ const useAssetEntitlementAction = ({
     setCurrentAsset(null);
     setRequesterNote('');
     setNoteTouched(false);
+    setSelectedSite(null);
   };
 
   const mutation = useMutation({
@@ -60,9 +71,7 @@ const useAssetEntitlementAction = ({
       onError(
         typeof message === 'string' && message.trim()
           ? message
-          : `Failed to submit ${
-              actionType === 'ADD' ? 'add' : 'cancellation'
-            } request. Please try again.`
+          : `Failed to submit ${actionLabels[actionType]} request. Please try again.`
       );
     },
     onSettled: () => {
@@ -74,6 +83,7 @@ const useAssetEntitlementAction = ({
     assetId: currentAsset?.assetId ?? '',
     requesterNote,
     actionType,
+    newSiteNbr: selectedSite?.ncrSiteId ?? undefined,
   });
   const noteError =
     noteTouched && !validation.success
@@ -85,17 +95,22 @@ const useAssetEntitlementAction = ({
     currentAsset && validation.success && !mutation.isPending
   );
 
+  const isEligible = (row: AssetType) =>
+    actionType === 'ADD'
+      ? row.entitlement === EntitlementType.NOT_ENTITLED
+      : row.entitlement === EntitlementType.ENTITLED ||
+        row.entitlement === EntitlementType.REVIEW_ENTITLEMENTS;
+
   const start = (row: AssetType) => {
-    const isEligible =
-      actionType === 'ADD'
-        ? row.entitlement === EntitlementType.NOT_ENTITLED
-        : row.entitlement === EntitlementType.ENTITLED ||
-          row.entitlement === EntitlementType.REVIEW_ENTITLEMENTS;
-    if (submissionInFlight.current || !isEligible) return;
+    if (submissionInFlight.current || !isEligible(row)) return;
     resetSession();
     mutation.reset();
     setCurrentAsset(row);
   };
+
+  const selectSite = (site: SiteSearchResultType) => setSelectedSite(site);
+
+  const clearSelectedSite = () => setSelectedSite(null);
 
   const handleRequesterNoteChange = (note: string) => {
     if (submissionInFlight.current) return;
@@ -129,8 +144,12 @@ const useAssetEntitlementAction = ({
     requesterNote,
     noteError,
     setRequesterNote: handleRequesterNoteChange,
+    selectedSite,
+    selectSite,
+    clearSelectedSite,
     submittedKeys,
     isSubmitting: mutation.isPending,
+    isEligible,
     start,
     closeDrawer,
     submit,
