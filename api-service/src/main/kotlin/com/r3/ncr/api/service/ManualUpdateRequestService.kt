@@ -193,8 +193,6 @@ open class ManualUpdateRequestServiceImpl(
             actionType = ManualUpdateAction.valueOf(request.actionType!!),
             status = ManualUpdateStatus.Submitted,
             newSiteNbr = request.newSiteNbr?.trim(),
-            closeDate = request.closeDate,
-            closeNotes = request.closeNotes,
             requester = requesterEmail,
             requestDate = LocalDate.now()
         )
@@ -223,49 +221,38 @@ open class ManualUpdateRequestServiceImpl(
 
         val actionType = request.actionType
             ?: throw ManualUpdateRequestValidationException("An action type is required to submit a manual update request.")
-        when (ManualUpdateAction.valueOf(actionType)) {
-            ManualUpdateAction.CANCEL -> {
-                val entitlementExists = entitlementRepository.findServicesByAssetId(assetId).isNotEmpty()
-                val suggestedEntitlementExists = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).isNotEmpty()
-                if (!(entitlementExists || suggestedEntitlementExists)) {
-                    throw ManualUpdateRequestValidationException(
-                        "Cancel action is available only for assets in Entitled or Review Entitlements status."
-                    )
-                }
-            }
-            ManualUpdateAction.ADD -> {
-                val entitlementExists = entitlementRepository.findServicesByAssetId(assetId).isNotEmpty()
-                val suggestedEntitlementExists = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).isNotEmpty()
-                if (entitlementExists || suggestedEntitlementExists) {
-                    throw ManualUpdateRequestValidationException(
-                        "ADD action is allowed only for \"Not Entitled\" assets"
-                    )
-                }
-            }
-            ManualUpdateAction.MOVE -> {
-                val entitlementExists = entitlementRepository.findServicesByAssetId(assetId).isNotEmpty()
-                val suggestedEntitlementExists = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).isNotEmpty()
-                if (!(entitlementExists || suggestedEntitlementExists)) {
-                    throw ManualUpdateRequestValidationException(
-                        "Move action is available only for assets in Entitled or Review Entitlements status."
-                    )
-                }
-                val newSiteNbr = request.newSiteNbr?.trim()?.takeIf { it.isNotEmpty() }
-                    ?: throw ManualUpdateRequestValidationException("A new site number is required for this request.")
+        val action = ManualUpdateAction.valueOf(actionType)
+        val entitled = entitlementRepository.findServicesByAssetId(assetId).isNotEmpty() ||
+            suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).isNotEmpty()
 
-                val site = asset.customer?.customerNbr
-                    ?.let { siteRepository.findByNcrSiteIdAndCustomerNbr(newSiteNbr, it) }
-                    ?.takeIf { it.isactive && !it.isdeleted && it.accountSiteStatusCode != AccountSiteStatus.I }
-                    ?: throw ManualUpdateRequestValidationException(
-                        "New site $newSiteNbr is not an active site of the asset's customer.")
+        when (action) {
+            ManualUpdateAction.CANCEL -> if (!entitled) throw ManualUpdateRequestValidationException(
+                "Cancel action is available only for assets in Entitled or Review Entitlements status."
+            )
+            ManualUpdateAction.ADD -> if (entitled) throw ManualUpdateRequestValidationException(
+                "ADD action is allowed only for \"Not Entitled\" assets"
+            )
+            ManualUpdateAction.MOVE -> if (!entitled) throw ManualUpdateRequestValidationException(
+                "Move action is available only for assets in Entitled or Review Entitlements status."
+            )
+            ManualUpdateAction.ADD_AND_MOVE -> if (entitled) throw ManualUpdateRequestValidationException(
+                "Add & Move action is allowed only for \"Not Entitled\" assets"
+            )
+        }
 
-                if (site.id == asset.site?.id) {
-                    throw ManualUpdateRequestValidationException(
-                        "New site $newSiteNbr is the asset's current site. Please select a different site.")
-                }
-            }
-            ManualUpdateAction.ADD_AND_MOVE -> {
+        if (action == ManualUpdateAction.MOVE || action == ManualUpdateAction.ADD_AND_MOVE) {
+            val newSiteNbr = request.newSiteNbr?.trim()?.takeIf { it.isNotEmpty() }
+                ?: throw ManualUpdateRequestValidationException("A new site number is required for this request.")
 
+            val site = asset.customer?.customerNbr
+                ?.let { siteRepository.findByNcrSiteIdAndCustomerNbr(newSiteNbr, it) }
+                ?.takeIf { it.isactive && !it.isdeleted && it.accountSiteStatusCode != AccountSiteStatus.I }
+                ?: throw ManualUpdateRequestValidationException(
+                    "New site $newSiteNbr is not an active site of the asset's customer.")
+
+            if (site.id == asset.site?.id) {
+                throw ManualUpdateRequestValidationException(
+                    "New site $newSiteNbr is the asset's current site. Please select a different site.")
             }
         }
     }
