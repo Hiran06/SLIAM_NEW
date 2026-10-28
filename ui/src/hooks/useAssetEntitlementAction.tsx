@@ -17,8 +17,11 @@ interface UseAssetEntitlementActionOptions {
   onError: (message: string) => void;
 }
 
+type PhysicalLocationAnswer = 'yes' | 'no';
+
 const actionLabels: Record<ManualUpdateRequest['actionType'], string> = {
   ADD: 'add',
+  ADD_AND_MOVE: 'add & move',
   CANCEL: 'cancellation',
   MOVE: 'move',
 };
@@ -35,6 +38,8 @@ const useAssetEntitlementAction = ({
   const [selectedSite, setSelectedSite] = useState<SiteSearchResultType | null>(
     null
   );
+  const [physicalLocationAnswer, setPhysicalLocationAnswer] =
+    useState<PhysicalLocationAnswer | null>(null);
   const [submittedKeys, setSubmittedKeys] = useState<string[]>([]);
   const submissionInFlight = useRef(false);
 
@@ -43,6 +48,7 @@ const useAssetEntitlementAction = ({
     setRequesterNote('');
     setNoteTouched(false);
     setSelectedSite(null);
+    setPhysicalLocationAnswer(null);
   };
 
   const mutation = useMutation({
@@ -64,14 +70,15 @@ const useAssetEntitlementAction = ({
       resetSession();
       onSuccess();
     },
-    onError: (error: Error) => {
+    onError: (error: Error, { request }) => {
       const message = isAxiosError<{ message?: string }>(error)
         ? error.response?.data?.message
         : undefined;
+      const label = actionLabels[request.actionType];
       onError(
         typeof message === 'string' && message.trim()
           ? message
-          : `Failed to submit ${actionLabels[actionType]} request. Please try again.`
+          : `Failed to submit ${label} request. Please try again.`
       );
     },
     onSettled: () => {
@@ -79,11 +86,21 @@ const useAssetEntitlementAction = ({
     },
   });
 
+  const requestActionType =
+    actionType === 'ADD' && physicalLocationAnswer === 'no'
+      ? 'ADD_AND_MOVE'
+      : actionType;
+  const requiresDestinationSite =
+    requestActionType === 'MOVE' || requestActionType === 'ADD_AND_MOVE';
+  const destinationSiteNbr =
+    requiresDestinationSite && selectedSite?.ncrSiteId
+      ? selectedSite.ncrSiteId
+      : undefined;
   const validation = ManualUpdateRequestZodValidation.safeParse({
     assetId: currentAsset?.assetId ?? '',
     requesterNote,
-    actionType,
-    newSiteNbr: selectedSite?.ncrSiteId ?? undefined,
+    actionType: requestActionType,
+    newSiteNbr: destinationSiteNbr,
   });
   const noteError =
     noteTouched && !validation.success
@@ -91,8 +108,13 @@ const useAssetEntitlementAction = ({
           (issue) => issue.path[0] === 'requesterNote'
         )?.message
       : undefined;
+  const isLocationAnswered =
+    actionType !== 'ADD' || physicalLocationAnswer !== null;
   const canSubmit = Boolean(
-    currentAsset && validation.success && !mutation.isPending
+    currentAsset &&
+      isLocationAnswered &&
+      validation.success &&
+      !mutation.isPending
   );
 
   const isEligible = (row: AssetType) =>
@@ -111,6 +133,12 @@ const useAssetEntitlementAction = ({
   const selectSite = (site: SiteSearchResultType) => setSelectedSite(site);
 
   const clearSelectedSite = () => setSelectedSite(null);
+
+  const handlePhysicalLocationChange = (answer: PhysicalLocationAnswer) => {
+    if (submissionInFlight.current) return;
+    setPhysicalLocationAnswer(answer);
+    setSelectedSite(null);
+  };
 
   const handleRequesterNoteChange = (note: string) => {
     if (submissionInFlight.current) return;
@@ -144,6 +172,8 @@ const useAssetEntitlementAction = ({
     requesterNote,
     noteError,
     setRequesterNote: handleRequesterNoteChange,
+    physicalLocationAnswer,
+    setPhysicalLocationAnswer: handlePhysicalLocationChange,
     selectedSite,
     selectSite,
     clearSelectedSite,
