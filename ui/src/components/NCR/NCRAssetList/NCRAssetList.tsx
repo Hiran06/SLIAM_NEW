@@ -108,27 +108,34 @@ const NCRAssetList = () => {
 
   const getAssetKey = (row: AssetType) => row.assetId;
 
+  // CHANGED: refetch the list after a successful submit so the
+  // Pending Customer Requested Update column is driven by backend data.
   const cancellationAction = useAssetEntitlementAction({
     actionType: 'CANCEL',
     getRowKey: getAssetKey,
-    onSuccess: () =>
+    onSuccess: () => {
+      refetch();
       openNotificationWithIcon(
         'success',
         'Cancel',
         'Cancellation request submitted successfully.'
-      ),
+      );
+    },
     onError: (message) => openNotificationWithIcon('error', 'Cancel', message),
   });
 
+  // CHANGED: refetch the list after a successful submit (same reason as above).
   const addAction = useAssetEntitlementAction({
     actionType: 'ADD',
     getRowKey: getAssetKey,
-    onSuccess: () =>
+    onSuccess: () => {
+      refetch();
       openNotificationWithIcon(
         'success',
         'Add',
         'Add request submitted successfully.'
-      ),
+      );
+    },
     onError: (message) => openNotificationWithIcon('error', 'Add', message),
   });
 
@@ -511,12 +518,22 @@ const NCRAssetList = () => {
         </span>
       ),
       key: 'pendingCustomerRequestedUpdate',
+      // CHANGED: bind to the API field returned by /assets/customer-asset-list
+      dataIndex: 'pendingCustomerRequestedUpdate',
       width: 110,
       align: 'center',
+      // NEW: True / False radio filter (same pattern as Service Contracts)
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'pendingCustomerRequestedUpdate',
+          'Pending Customer Requested Update',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      // CHANGED: show the hourglass from backend data instead of session-only submittedKeys
       render: (_, record) =>
-        cancellationAction.submittedKeys.includes(getAssetKey(record)) ||
-        addAction.submittedKeys.includes(getAssetKey(record)) ||
-        moveAction.submittedKeys.includes(getAssetKey(record)) ? (
+        record.pendingCustomerRequestedUpdate === true ? (
           <Tooltip title="Pending Customer Requested Update">
             <HourglassOutlined
               aria-label="Pending Customer Requested Update"

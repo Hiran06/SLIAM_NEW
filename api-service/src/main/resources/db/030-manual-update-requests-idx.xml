@@ -1,0 +1,17 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <!-- Supports the open-request count joined into the Customer Asset List query -->
+    <changeSet author="VK185043" id="manual_update_requests-idx-1">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists indexName="mur_asset_status_idx"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="mur_asset_status_idx" tableName="MANUAL_UPDATE_REQUESTS">
+            <column name="ASSET_ID"/>
+            <column name="STATUS"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

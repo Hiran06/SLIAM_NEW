@@ -63,4 +63,5 @@
   <include file="db/027-assets-serial-nbr-idx.xml"/>
   <include file="db/028-manual-update-requests.xml"/>
   <include file="db/029-site-search-gin-idx.sql"/>
+  <include file="db/030-manual-update-requests-idx.xml"/>
 </databaseChangeLog>
