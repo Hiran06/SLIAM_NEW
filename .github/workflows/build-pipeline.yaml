@@ -282,7 +282,7 @@ jobs:
       - name: "SLiAM UI : Setup Node.js"
         uses: actions/setup-node@v4
         with:
-          node-version: "22.x"
+          node-version: "22.23.4"
           cache: "npm"
 
       # Cache node_modules
