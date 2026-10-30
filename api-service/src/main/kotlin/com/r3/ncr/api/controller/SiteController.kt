@@ -5,6 +5,8 @@ import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.RECORD_NOT_FOUND
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.service.SiteService
+import com.r3.ncr.api.service.UserInfoService
+import jakarta.servlet.http.HttpSession
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -19,7 +21,8 @@ import java.security.Principal
 
 @RestController
 @RequestMapping("/sites")
-class SiteController(private var siteService: SiteService) {
+class SiteController(private var siteService: SiteService,
+                     private val userInfoService: UserInfoService) {
 
     private val logger: Logger = LoggerFactory.getLogger(SiteController::class.java)
 
@@ -95,7 +98,8 @@ class SiteController(private var siteService: SiteService) {
     @GetMapping("/search")
     fun searchSites(
         @RequestParam(required = false) q: String?,
-        @RequestParam(required = false) assetId: String?
+        @RequestParam(required = false) assetId: String?,
+        httpSession: HttpSession
     ): ResponseEntity<Any?> {
         logger.info("Searching sites")
         val term = q.normalised()
@@ -106,7 +110,14 @@ class SiteController(private var siteService: SiteService) {
         }
 
         return try {
-            val sites = siteService.searchSites(term, assetRef)
+            val userInfo = userInfoService.getLoggedInUserDetails(httpSession)
+            val mcns = userInfo.mcns ?: emptyList()
+            val allowedMcns = when {
+                userInfo.isAdmin() -> null
+                userInfo.isNCRUser() && mcns.isEmpty() -> null
+                else -> mcns
+            }
+            val sites = siteService.searchSites(term, assetRef, allowedMcns)
             ResponseEntity(sites.map { it.toSiteSearchDto() }, HttpStatus.OK)
         } catch (e: NoSuchElementException) {
             ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message), HttpStatus.NOT_FOUND)

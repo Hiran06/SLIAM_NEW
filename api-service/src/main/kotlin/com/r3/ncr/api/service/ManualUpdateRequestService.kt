@@ -186,7 +186,7 @@ open class ManualUpdateRequestServiceImpl(
         val asset = assetRepository.findById(request.assetId?.trim().orEmpty())
             .filter { requester.isAdmin() || it.customer?.customerNbr in requester.mcns.orEmpty() }
             .orElseThrow {
-                ManualUpdateRequestValidationException("Asset doesn't exist for Asset Id: ${request.assetId}")
+                ManualUpdateRequestValidationException("Asset not found.")
             }
         validateRequest(request, asset)
 
@@ -233,13 +233,13 @@ open class ManualUpdateRequestServiceImpl(
                 "Cancel action is available only for assets in Entitled or Review Entitlements status."
             )
             ManualUpdateAction.ADD -> if (entitled) throw ManualUpdateRequestValidationException(
-                "ADD action is allowed only for \"Not Entitled\" assets"
+                "ADD action is allowed only for assets with Not Entitled status."
             )
             ManualUpdateAction.MOVE -> if (!entitled) throw ManualUpdateRequestValidationException(
                 "Move action is available only for assets in Entitled or Review Entitlements status."
             )
             ManualUpdateAction.ADD_AND_MOVE -> if (entitled) throw ManualUpdateRequestValidationException(
-                "Add & Move action is allowed only for \"Not Entitled\" assets"
+                "Add & Move action is allowed only for assets with Not Entitled status."
             )
         }
 

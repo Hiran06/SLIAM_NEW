@@ -27,7 +27,7 @@ interface SiteService {
     fun isValidCustomerSite(siteId: String, customerId: String): Boolean
     fun verifySiteAddress(site: Site)
     fun verifyAllUnverifiedSite()
-    fun searchSites(q: String, assetId: String): List<Site>
+    fun searchSites(q: String, assetId: String, allowedMcns: List<String>?): List<Site>
 }
 
 
@@ -55,9 +55,10 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
 
     override fun getSiteById(siteId: String): Site = siteRepository.findById(siteId).get()
 
-    override fun searchSites(q: String, assetId: String): List<Site> {
+    override fun searchSites(q: String, assetId: String, allowedMcns: List<String>?): List<Site> {
         val asset = assetRepository.findById(assetId).orElseThrow { NoSuchElementException("Asset $assetId not found") }
         val customerNbr = asset.customer?.customerNbr ?: return emptyList()
+        if (allowedMcns != null && customerNbr !in allowedMcns) return emptyList()
 
         return transactionTemplate.execute {    
             siteRepository.setWordSimilarityThreshold(SEARCH_THRESHOLD)    
