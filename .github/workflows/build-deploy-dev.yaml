@@ -25,6 +25,10 @@ on:
         description: "Deploy Notary?"
         type: boolean
         default: false
+      deploy_nodes:
+        description: "Deploy Corda Nodes (client & ncr)?"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -59,6 +63,8 @@ jobs:
       CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
       CORDA_ENV: ${{ vars.CORDA_ENV }}
       WORKSPACE: ${{ vars.WORKSPACE }}
+      STORAGE_CLASS_PREFIX: ${{ vars.STORAGE_CLASS_PREFIX || (vars.CORDA_ENV == 'dev' && 'dev' || vars.WORKSPACE) }}
+      PROJECT: ${{ vars.PROJECT }}
       DIGEST_API: ${{ needs.build.outputs.digest_api_service }}
       DIGEST_CORDAPP: ${{ needs.build.outputs.digest_cordapp }}
       DIGEST_UI: ${{ needs.build.outputs.digest_ui }}
@@ -68,6 +74,12 @@ jobs:
       NOTARY_DB_USER: ${{ vars.NOTARY_DB_USER }}
       NOTARY_RPC_PASSWORD: ${{ secrets.NOTARY_RPC_PASSWORD }}
       NOTARY_RPC_USER: ${{ vars.NOTARY_RPC_USER }}
+      NODE_DB_PASSWORD: ${{ secrets.NODE_DB_PASSWORD }}
+      NODE_DB_USER: ${{ vars.NODE_DB_USER }}
+      NODE_RPC_PASSWORD: ${{ secrets.NODE_RPC_PASSWORD }}
+      NODE_RPC_USER: ${{ vars.NODE_RPC_USER }}
+      NODE_EMAIL_ADDRESS: ${{ vars.NODE_EMAIL_ADDRESS }}
+      PGHOST: ${{ vars.PGHOST }}
       RG_NAME: ${{ vars.AZ_RG_NAME }}
       SUBSCRIPTION_ID: ${{ vars.AZ_SUBSCRIPTION_ID }}
       TENANT_ID: ${{ vars.AZ_TENANT_ID}}
@@ -233,8 +245,8 @@ jobs:
         if: ${{ inputs.deploy_notary }}
         run: |
           echo "🔍 Please review the diff above."
-          echo "⏳ Pausing for 20 seconds for review before applying the Notary Helm upgrade..."
-          sleep 20
+          echo "⏳ Pausing for 30 seconds for review before applying the Notary Helm upgrade..."
+          sleep 30
 
       - name: Deploy Notary
         if: ${{ inputs.deploy_notary }}
@@ -243,6 +255,77 @@ jobs:
           DEPLOYMENT="${{ vars.CORDA_ENV }}-notary"
           helm upgrade $DEPLOYMENT helm/notary/chart/notary \
             -f helm/notary/chart/notary/values.yaml --set nameOverride=$DEPLOYMENT -n $DEPLOYMENT
+
+      # -------------------------------------
+      # Corda Nodes : Deploy Helm Chart
+      # -------------------------------------
+      - name: Generate Node value files
+        if: ${{ inputs.deploy_nodes }}
+        run: |
+          export AZ_STORAGE_ACCOUNT_NAME=$(printf '%s' "$AZ_STORAGE_ACCOUNT_NAME" | base64 | tr -d '\n')
+          export AZ_STORAGE_ACCOUNT_KEY_SECRET=$(printf '%s' "$AZ_STORAGE_ACCOUNT_KEY_SECRET" | base64 | tr -d '\n')
+          export NODE_DB_USER="${NODE_DB_USER:-$NOTARY_DB_USER}"
+          export NODE_DB_PASSWORD="${NODE_DB_PASSWORD:-$NOTARY_DB_PASSWORD}"
+          export NODE_RPC_USER="${NODE_RPC_USER:-corda}"
+          export NODE_RPC_PASSWORD="${NODE_RPC_PASSWORD:-$NOTARY_RPC_PASSWORD}"
+          export NODE_EMAIL_ADDRESS="${NODE_EMAIL_ADDRESS:-rafal.wieczorek@r3.com}"
+          export PROJECT="${PROJECT:-NCR}"
+
+          NODES=("client" "ncr")
+          for NODE in "${NODES[@]}"; do
+            export NODE_NAME="$NODE"
+
+            if [ "$NODE" = "client" ]; then
+              export NODE_LEGAL_NAME="O=Client, L=London, C=GB"
+              export NODE_RPC_THREAD_POOL_SIZE="4"
+            else
+              export NODE_LEGAL_NAME="O=NCR, L=London, C=GB"
+              export NODE_RPC_THREAD_POOL_SIZE="16"
+            fi
+
+            if [ -n "$PGHOST" ]; then
+              export NODE_DB_URL="jdbc:postgresql://${PGHOST}/${CORDA_ENV}_node_db_${NODE}"
+            elif [ -n "$NOTARY_DB_URL" ]; then
+              DB_HOST=$(echo "$NOTARY_DB_URL" | sed -e 's|jdbc:postgresql://||' -e 's|/.*||')
+              export NODE_DB_URL="jdbc:postgresql://${DB_HOST}/${CORDA_ENV}_node_db_${NODE}"
+            fi
+
+            envsubst < helm/node/chart/node/values.tpl.yaml > "helm/node/chart/node/values-${NODE}.yaml"
+          done
+
+      - name: Diff Nodes
+        if: ${{ inputs.deploy_nodes }}
+        run: |
+          echo "🧭 Environment Name: ${ENVIRONMENT}"
+          echo "🧭 Corda environment: ${{ vars.CORDA_ENV }}"
+          echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
+
+          helm plugin install https://github.com/databus23/helm-diff || true
+          NODES=("client" "ncr")
+          for NODE in "${NODES[@]}"; do
+            DEPLOYMENT="${{ vars.CORDA_ENV }}-${NODE}"
+            echo "🔍 Displaying diff against current deployment for ${DEPLOYMENT}..."
+            helm diff upgrade $DEPLOYMENT helm/node/chart/node \
+              -f "helm/node/chart/node/values-${NODE}.yaml" --set nameOverride=$DEPLOYMENT -n $DEPLOYMENT --allow-unreleased
+          done
+
+      - name: Review Pause before Node Upgrade
+        if: ${{ inputs.deploy_nodes }}
+        run: |
+          echo "🔍 Please review the diff above."
+          echo "⏳ Pausing for 30 seconds for review before applying the Node Helm upgrade..."
+          sleep 30
+
+      - name: Deploy Nodes
+        if: ${{ inputs.deploy_nodes }}
+        run: |
+          NODES=("client" "ncr")
+          for NODE in "${NODES[@]}"; do
+            DEPLOYMENT="${{ vars.CORDA_ENV }}-${NODE}"
+            echo "🧭 Deploying Node to ${DEPLOYMENT}..."
+            helm upgrade $DEPLOYMENT helm/node/chart/node \
+              -f "helm/node/chart/node/values-${NODE}.yaml" --set nameOverride=$DEPLOYMENT -n $DEPLOYMENT
+          done
 
       - name: Cleanup
         if: always()

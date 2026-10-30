@@ -1,0 +1,184 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "node.fullname" . }}
+  labels:
+    {{- include "node.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicacount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "node.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "node.selectorLabels" . | nindent 8 }}
+    spec:
+    {{- with .Values.hostAliases }}
+      hostAliases:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+      serviceAccountName: {{ include "node.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      initContainers:
+        - name: init-registration
+          env:
+            - name: ACCEPT_LICENSE
+              value: "{{required "You must accept the license agreement to use this software." .Values.acceptLicense }}"
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.dockerImage.name }}:{{ .Values.dockerImage.tag }}"
+          imagePullPolicy: {{ .Values.dockerImage.pullPolicy }}
+          command: ["/bin/bash", "-c"]
+          args:
+          - |-
+            sleep 5
+            cp /opt/corda/CM/network-root-truststore.jks /opt/corda/certificates/network-root-truststore.jks
+            cp /opt/corda/CM/*.sh /opt/corda/bin/
+            if [ -f /opt/corda/dependencies/akvLibraries.jar ]; then
+              cp /opt/corda/dependencies/akvLibraries.jar /opt/corda/drivers/akvLibraries.jar
+            fi
+            chmod +x /opt/corda/bin/*.sh
+            /opt/corda/bin/node-initial-registration.sh
+          volumeMounts:
+          - name: node-conf
+            mountPath: /opt/corda/etc/node.conf
+            subPath: node.conf
+          - name: node-conf
+            mountPath: /opt/corda/CM/node-initial-registration.sh
+            subPath: node-initial-registration.sh
+          - name: node-conf
+            mountPath: /opt/corda/CM/network-root-truststore.jks
+            subPath: network-root-truststore.jks
+          - name: node-conf
+            mountPath: /opt/corda/CM/run.sh
+            subPath: run.sh
+          - name: node-etc
+            mountPath: /opt/corda/etc
+          - name: node-certificates
+            mountPath: /opt/corda/certificates
+          - name: node-logs
+            mountPath: /opt/corda/logs
+          - name: node-dependencies
+            mountPath: /opt/corda/dependencies
+          resources:
+            {{- toYaml .Values.resources.init | nindent 12 }}
+      containers:
+        - name: main
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.dockerImage.name }}:{{ .Values.dockerImage.tag }}"
+          imagePullPolicy: {{ .Values.dockerImage.pullPolicy }}
+          command: ["/bin/bash", "-c"]
+          args:
+          - |- 
+            sleep 5
+            cp /opt/corda/CM/*.sh /opt/corda/bin/
+            if [ -f /opt/corda/dependencies/akvLibraries.jar ]; then
+              cp /opt/corda/dependencies/akvLibraries.jar /opt/corda/drivers/akvLibraries.jar
+            fi
+            chmod +x /opt/corda/bin/*.sh
+            /opt/corda/bin/run.sh
+          volumeMounts:
+          - name: node-conf
+            mountPath: /opt/corda/etc/node.conf
+            subPath: node.conf
+          - name: node-conf
+            mountPath: /opt/corda/certificates/network-root-truststore.jks
+            subPath: network-root-truststore.jks
+          - name: node-conf
+            mountPath: /opt/corda/CM/run.sh
+            subPath: run.sh
+          - name: node-certificates
+            mountPath: /opt/corda/certificates
+          - name: node-logs
+            mountPath: /opt/corda/logs
+          {{- if .Values.mountCordapps.enabled }}    
+          - name: node-cordapps
+            mountPath: /opt/corda/cordapps
+          {{- end }}    
+          - name: node-dependencies
+            mountPath: /opt/corda/dependencies
+          {{- if .Values.livenessProbe.enabled }}
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.p2pPort }}
+            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
+            successThreshold: {{ .Values.livenessProbe.successThreshold }}
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+          {{- end }}
+          {{- if .Values.readinessProbe.enabled }}
+          readinessProbe:
+            tcpSocket:
+              port: {{ .Values.p2pPort }}
+            initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
+            successThreshold: {{ .Values.readinessProbe.successThreshold }}
+            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources.main | nindent 12 }}
+        {{- if .Values.logsContainersEnabled }}
+        - name: logs-node
+          image: "{{ .Values.dockerImage.name }}:{{ .Values.dockerImage.tag }}"
+          imagePullPolicy: {{ .Values.dockerImage.pullPolicy }}
+          command: ["/bin/bash", "-c"]
+          args:
+          - |-
+            while true; do tail -f /opt/corda/logs/node-${POD_NAME}.log ; sleep 5; done
+            # in case sth went wrong just wait indefinitely ...
+            tail -f /dev/null
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+          - name: node-logs
+            mountPath: /opt/corda/logs
+        {{- end }}
+      volumes:
+      - name: node-conf
+        configMap:
+          name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-conf
+      - name: node-etc
+        persistentVolumeClaim:
+          claimName: {{ .Values.prefix }}-{{ .Values.nameOverride }}-etc
+      - name: node-certificates
+        persistentVolumeClaim:
+          claimName: {{ .Values.prefix }}-{{ .Values.nameOverride }}-certificates
+      - name: node-logs
+        persistentVolumeClaim:
+          claimName: {{ .Values.prefix }}-{{ .Values.nameOverride }}-logs
+      {{- if .Values.mountCordapps.enabled }}    
+      - name: node-cordapps
+        persistentVolumeClaim:
+          claimName: {{ .Values.prefix }}-cordapps
+      {{- end }}      
+      - name: node-dependencies
+        persistentVolumeClaim:
+          claimName: {{ .Values.prefix }}-dependencies
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
