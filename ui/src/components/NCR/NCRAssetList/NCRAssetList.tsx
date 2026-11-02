@@ -108,8 +108,6 @@ const NCRAssetList = () => {
 
   const getAssetKey = (row: AssetType) => row.assetId;
 
-  // CHANGED: refetch the list after a successful submit so the
-  // Pending Customer Requested Update column is driven by backend data.
   const cancellationAction = useAssetEntitlementAction({
     actionType: 'CANCEL',
     getRowKey: getAssetKey,
@@ -124,7 +122,6 @@ const NCRAssetList = () => {
     onError: (message) => openNotificationWithIcon('error', 'Cancel', message),
   });
 
-  // CHANGED: refetch the list after a successful submit (same reason as above).
   const addAction = useAssetEntitlementAction({
     actionType: 'ADD',
     getRowKey: getAssetKey,
@@ -142,12 +139,14 @@ const NCRAssetList = () => {
   const moveAction = useAssetEntitlementAction({
     actionType: 'MOVE',
     getRowKey: getAssetKey,
-    onSuccess: () =>
+    onSuccess: () => {
+      refetch();
       openNotificationWithIcon(
         'success',
         'Move',
         'Move request submitted successfully.'
-      ),
+      );
+    },
     onError: (message) => openNotificationWithIcon('error', 'Move', message),
   });
 
@@ -518,11 +517,9 @@ const NCRAssetList = () => {
         </span>
       ),
       key: 'pendingCustomerRequestedUpdate',
-      // CHANGED: bind to the API field returned by /assets/customer-asset-list
       dataIndex: 'pendingCustomerRequestedUpdate',
       width: 110,
       align: 'center',
-      // NEW: True / False radio filter (same pattern as Service Contracts)
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -531,7 +528,6 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
-      // CHANGED: show the hourglass from backend data instead of session-only submittedKeys
       render: (_, record) =>
         record.pendingCustomerRequestedUpdate === true ? (
           <Tooltip title="Pending Customer Requested Update">

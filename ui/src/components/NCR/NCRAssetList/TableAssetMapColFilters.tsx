@@ -9,8 +9,7 @@ import { FilterDropdownProps } from 'antd/es/table/interface';
 import { checkSearchKeyExists } from '../../../utils/helpers';
 import { EntitlementType, type MultiFilters } from '../../../utils/types';
 
-// NEW: column key for "Pending Customer Requested Update".
-// Must match the backend query param: pendingCustomerRequestedUpdate=true|false
+// Must match the backend query parameter name.
 const PENDING_REQUEST_KEY = 'pendingCustomerRequestedUpdate';
 
 const TableAssetMapColFilters = (
@@ -25,11 +24,10 @@ const TableAssetMapColFilters = (
   const [searchInput, setSearchInput] = useState('');
   const [entitlementFilter, setEntitlementFilter] = useState<string | null>(
     null
-    );
-  // NEW: selected radio for the Pending Customer Requested Update column
-  const [pendingRequestFilter, setPendingRequestFilter] = useState<string | null>(
-      null
-    );
+  );
+  const [pendingRequestFilter, setPendingRequestFilter] = useState<
+    string | null
+  >(null);
   const [blankServiceTag, setBlankServiceTag] = useState(false);
   const { close } = props;
 
@@ -64,9 +62,8 @@ const TableAssetMapColFilters = (
       if (exist === -1 && dataIndex === 'entitlement') {
         setEntitlementFilter(null);
       }
-      // NEW: reset the Pending radio when its chip is removed
       if (exist === -1 && dataIndex === PENDING_REQUEST_KEY) {
-          setPendingRequestFilter(null);
+        setPendingRequestFilter(null);
       }
       if (exist > -1 && dataIndex === 'serviceTag') {
         setBlankServiceTag(
@@ -77,7 +74,6 @@ const TableAssetMapColFilters = (
     } else {
       setSearchInput('');
       setEntitlementFilter(null);
-      // NEW: reset the Pending radio on Clear All
       setPendingRequestFilter(null);
       setBlankServiceTag(false);
     }
@@ -165,37 +161,43 @@ const TableAssetMapColFilters = (
             },
           ]}
         />
+      )}
+      {dataIndex === PENDING_REQUEST_KEY && (
+        <Radio.Group
+          value={pendingRequestFilter}
+          disabled={checkSearchKeyExists(
+            dataIndex,
+            multipleFilters as MultiFilters[]
           )}
-          {/* NEW: True / False radio filter, same pattern as Service Contracts */}
-          {dataIndex === PENDING_REQUEST_KEY && (
-              <Radio.Group
-                  value={pendingRequestFilter}
-                  disabled={checkSearchKeyExists(
-                      dataIndex,
-                      multipleFilters as MultiFilters[]
-                  )}
-                  onChange={(e) => {
-                      setMultipleFilters((prevState) => {
-                          return prevState
-                              ? [
-                                  ...prevState,
-                                  { searchKey: PENDING_REQUEST_KEY, searchValue: e.target.value },
-                              ]
-                              : [{ searchKey: PENDING_REQUEST_KEY, searchValue: e.target.value }];
-                      });
-                      setPendingRequestFilter(e.target.value);
-                      setTimeout(() => {
-                          close();
-                      }, 1000);
-                  }}
-                  options={[
-                      { value: 'true', label: 'True' },
-                      { value: 'false', label: 'False' },
-                  ]}
-              />
-          )}
-          {/* CHANGED: search box is not shown for the Pending column */}
-      {dataIndex !== 'entitlement' && (
+          onChange={(e) => {
+            setMultipleFilters((prevState) => {
+              return prevState
+                ? [
+                    ...prevState,
+                    {
+                      searchKey: PENDING_REQUEST_KEY,
+                      searchValue: e.target.value,
+                    },
+                  ]
+                : [
+                    {
+                      searchKey: PENDING_REQUEST_KEY,
+                      searchValue: e.target.value,
+                    },
+                  ];
+            });
+            setPendingRequestFilter(e.target.value);
+            setTimeout(() => {
+              close();
+            }, 1000);
+          }}
+          options={[
+            { value: 'true', label: 'True' },
+            { value: 'false', label: 'False' },
+          ]}
+        />
+      )}
+      {dataIndex !== 'entitlement' && dataIndex !== PENDING_REQUEST_KEY && (
         <>
           {dataIndex === 'serviceTag' && (
             <Checkbox

@@ -51,4 +51,5 @@ export type AssetType = {
   siteName?: string;
   addressLine2?: string;
   locationVerificationStatus?: string;
+  pendingCustomerRequestedUpdate?: boolean;
 };

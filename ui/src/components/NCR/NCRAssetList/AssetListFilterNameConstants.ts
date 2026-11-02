@@ -19,10 +19,9 @@ export const filterMap = new Map([
 export const filterValue = (searchKey: string, searchValue: string) => {
   if (searchKey === 'hasServiceTag') {
     return searchValue === 'true' ? 'Service Tag' : 'Blank, NULL';
-    }
-  // NEW: chip value shows True / False, same wording as the radio buttons
+  }
   if (searchKey === 'pendingCustomerRequestedUpdate') {
-        return searchValue === 'true' ? 'True' : 'False';
-    }
+    return searchValue === 'true' ? 'True' : 'False';
+  }
   return searchValue;
 };
