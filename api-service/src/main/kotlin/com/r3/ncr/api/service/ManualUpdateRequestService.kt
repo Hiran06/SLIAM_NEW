@@ -183,8 +183,9 @@ open class ManualUpdateRequestServiceImpl(
         logger.info("Creating manual update request with requester: ${request.requester}")
         
         // Out-of-scope assets get the same message as missing ones so asset IDs cannot be probed.
+        val unrestricted = requester.isAdmin() || (requester.isNCRUser() && requester.mcns.isNullOrEmpty())
         val asset = assetRepository.findById(request.assetId?.trim().orEmpty())
-            .filter { requester.isAdmin() || it.customer?.customerNbr in requester.mcns.orEmpty() }
+            .filter { unrestricted || it.customer?.customerNbr in requester.mcns.orEmpty() }
             .orElseThrow {
                 ManualUpdateRequestValidationException("Asset not found.")
             }
