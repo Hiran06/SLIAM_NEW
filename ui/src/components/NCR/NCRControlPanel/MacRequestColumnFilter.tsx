@@ -28,13 +28,15 @@ const MacRequestColumnFilter = ({
   onApply,
   onClose,
 }: MacRequestColumnFilterProps) => {
-  const [input, setInput] = useState(value);
+  const [input, setInput] = useState('');
+  const isFilterActive = value !== '';
   return (
     <form
       className="flex flex-col gap-2 p-2 w-60"
       onSubmit={(event) => {
         event.preventDefault();
         onApply(input.trim());
+        setInput('');
         onClose();
       }}
     >
@@ -43,6 +45,7 @@ const MacRequestColumnFilter = ({
           aria-label={`Filter ${label}`}
           placeholder={label}
           allowClear
+          disabled={isFilterActive}
           value={input || undefined}
           onChange={(nextValue) => setInput(nextValue ?? '')}
           options={Object.entries(manualUpdateActionLabels).map(
@@ -56,11 +59,17 @@ const MacRequestColumnFilter = ({
           type="text"
           prefix={<SearchOutlined />}
           allowClear
+          disabled={isFilterActive}
           value={input}
           onChange={(event) => setInput(event.target.value)}
         />
       )}
-      <Button type="primary" htmlType="submit" size="small">
+      <Button
+        type="primary"
+        htmlType="submit"
+        size="small"
+        disabled={isFilterActive}
+      >
         Search
       </Button>
     </form>

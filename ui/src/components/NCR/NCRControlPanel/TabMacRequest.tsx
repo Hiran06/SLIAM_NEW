@@ -203,10 +203,6 @@ const TabMacRequest = () => {
         dataIndex: field,
         key: field,
         width,
-        filteredValue:
-          multipleFilters
-            ?.filter((filter) => filter.searchKey === field)
-            .map((filter) => filter.searchValue) ?? null,
         ...(field !== 'status' && {
           filterDropdown: (props) =>
             renderMacRequestColumnFilter(props, {

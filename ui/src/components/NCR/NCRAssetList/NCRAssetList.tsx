@@ -170,7 +170,7 @@ const NCRAssetList = () => {
           multipleFilters
         ),
       render: (text, record) =>
-        auth?.roles.includes('ncr-admin') && moveAction.isEligible(record) ? (
+        moveAction.isEligible(record) ? (
           <div
             className="flex items-center justify-between gap-2"
             style={{ whiteSpace: 'nowrap' }}
