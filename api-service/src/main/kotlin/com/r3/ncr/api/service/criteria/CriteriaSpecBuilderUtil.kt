@@ -8,7 +8,6 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AccountSiteStatus
-import com.r3.ncr.api.service.ManualUpdateRequestValidationException
 import com.r3.ncr.api.model.enum.ManualUpdateAction
 import com.r3.ncr.api.model.enum.ManualUpdateStatus
 import com.r3.ncr.api.model.enum.ServiceStatus
@@ -547,12 +546,17 @@ object CriteriaSpecBuilderUtil {
                         }
                         predicates.add(if (matches.isEmpty()) criteriaBuilder.disjunction() else field.`in`(matches))
                     }
-                    LocalDate::class.java -> {
-                        val date = runCatching { LocalDate.parse(value) }.getOrElse {
-                            throw ManualUpdateRequestValidationException("$fieldName must be a date in yyyy-MM-dd format.")
-                        }
-                        predicates.add(criteriaBuilder.equal(field, date))
-                    }
+                    LocalDate::class.java -> predicates.add(
+                        criteriaBuilder.like(
+                            criteriaBuilder.function(
+                                "TO_CHAR",
+                                String::class.java,
+                                field,
+                                criteriaBuilder.literal("YYYY-MM-DD")
+                            ),
+                            "%$value%"
+                        )
+                    )
                 }
             }
             if (predicates.isEmpty()) criteriaBuilder.conjunction()
