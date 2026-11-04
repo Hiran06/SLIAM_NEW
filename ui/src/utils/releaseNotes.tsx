@@ -23,34 +23,38 @@ const commonUpdates: ReactNode = (
 
 const adminUpdates: ReactNode = (
   <span>
-    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
-    fixes minor UI issues.
+    Release <b>2.2.0</b> Users can now request to Add, Move, Move & Add or
+    Cancel entitlement on an asset. These manual requests can be managed by
+    Internal Users through Control Panel. Asset Information now shows each
+    asset(s) scan history and geotag verification status. .
   </span>
 );
 
 const ncrUserUpdates: ReactNode = (
   <span>
-    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
-    fixes minor UI issues.
+    Release <b>2.2.0</b> Users can now request to Add, Move, Move & Add or
+    Cancel entitlement on an asset. These manual requests can be managed by
+    Internal Users through Control Panel. Asset Information now shows each
+    asset(s) scan history and geotag verification status. .
   </span>
 );
 
 const clientUpdates: ReactNode = (
   <span>
-    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
-    fixes minor UI issues.
+    Release <b>2.2.0</b> Users can now request to Add, Move, Move & Add or
+    Cancel entitlement on an asset. .
   </span>
 );
 
 export const releaseNotes: ReleaseNote[] = [
   {
-    releaseDate: '07/28/2026',
+    releaseDate: '11/3/2026',
     updates: {
       [UserRole.admin]: adminUpdates,
       [UserRole.ncrUser]: ncrUserUpdates,
       [UserRole.client]: clientUpdates,
     },
-    version: '2.1.0',
+    version: '2.2.0',
   },
 ];
 
