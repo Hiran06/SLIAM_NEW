@@ -15,5 +15,6 @@ data class ManualUpdateRequestCPDto(
     val newSiteNbr: String? = null,
     val status: String? = null,
     val closeDate: String? = null,
-    val closeNotes: String? = null
+    val closeNotes: String? = null,
+    val updatedAt: String? = null
 )

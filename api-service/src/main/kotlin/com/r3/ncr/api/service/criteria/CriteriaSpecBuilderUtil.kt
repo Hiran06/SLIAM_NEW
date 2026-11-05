@@ -510,6 +510,7 @@ object CriteriaSpecBuilderUtil {
     val MANUAL_UPDATE_REQUEST_FIELD_PATHS = linkedMapOf(
         "requester" to "requester",
         "requestDate" to "requestDate",
+        "updatedAt" to "updatedAt",
         "closeDate" to "closeDate",
         "actionType" to "actionType",
         "status" to "status",

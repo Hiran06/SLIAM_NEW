@@ -13,6 +13,7 @@ import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Entity
 @Table(name = "manual_update_requests")
@@ -52,4 +53,7 @@ data class ManualUpdateRequest(
 
     @Column(name = "request_date")
     val requestDate: LocalDate? = null,
+
+    @Column(name = "updated_at")
+    val updatedAt: LocalDateTime? = LocalDateTime.now(),
 )

@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.io.StringWriter
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 interface ManualUpdateRequestService {
     fun createManualUpdateRequest(request: ManualUpdateRequestDto, requester: UserInfo): String
@@ -54,7 +55,7 @@ open class ManualUpdateRequestServiceImpl(
         const val REQUESTER_NOTE_MIN_LENGTH = 5
         const val REQUESTER_NOTE_MAX_LENGTH = 500
         const val MAX_PAGE_SIZE = 100
-        const val DEFAULT_SORT_FIELD = "requestDate"
+        const val DEFAULT_SORT_FIELD = "updatedAt"
         val EXPORT_HEADERS = listOf(
             "Customer Nbr", "Customer Name", "Product Id", "Serial Nbr", "Service Tag", "Requester",
             "Request Date", "Requester Note", "Action Type", "Current Site Nbr", "New Site Nbr", "Status",
@@ -122,11 +123,12 @@ open class ManualUpdateRequestServiceImpl(
         val existing = manualUpdateRequestRepository.findById(update.id!!).orElseThrow {
             ManualUpdateRequestValidationException("Manual update request doesn't exist for Id: ${update.id}")
         }
+        val now = LocalDateTime.now()
         val updated = manualUpdateRequestRepository.saveAndFlush(
             if (isClosing) {
-                existing.copy(status = newStatus, closeDate = LocalDate.now(), closeNotes = closeNotes)
+                existing.copy(status = newStatus, closeDate = LocalDate.now(), closeNotes = closeNotes, updatedAt = now)
             } else {
-                existing.copy(status = newStatus)
+                existing.copy(status = newStatus, closeDate = null, closeNotes = null, updatedAt = now)
             }
         )
         return updated.toCPDto().id ?: ""
@@ -157,7 +159,8 @@ open class ManualUpdateRequestServiceImpl(
         } else {
             val path = CriteriaSpecBuilderUtil.MANUAL_UPDATE_REQUEST_FIELD_PATHS[sortBy]
                 ?: throw ManualUpdateRequestValidationException("Unsupported sort field: $sortBy.")
-            Sort.by(direction, path)
+            val primary = Sort.by(direction, path)
+            if (path == DEFAULT_SORT_FIELD) primary else primary.and(Sort.by(Sort.Direction.DESC, DEFAULT_SORT_FIELD))
         }
     }
 
@@ -176,7 +179,8 @@ open class ManualUpdateRequestServiceImpl(
         newSiteNbr = newSiteNbr,
         status = status.name,
         closeDate = closeDate?.toString(),
-        closeNotes = closeNotes
+        closeNotes = closeNotes,
+        updatedAt = updatedAt?.toString()
     )
 
     override fun createManualUpdateRequest(request: ManualUpdateRequestDto, requester: UserInfo): String {
