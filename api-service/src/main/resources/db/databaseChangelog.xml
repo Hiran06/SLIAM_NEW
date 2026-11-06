@@ -65,4 +65,6 @@
   <include file="db/029-site-search-gin-idx.sql"/>
   <include file="db/030-manual-update-requests-idx.xml"/>
   <include file="db/031-manual-update-requests-updated-at.xml"/>
+  <include file="db/032-file-storage-location.xml"/>
+  <include file="db/033-file-storage-location-seed.xml"/>
 </databaseChangeLog>

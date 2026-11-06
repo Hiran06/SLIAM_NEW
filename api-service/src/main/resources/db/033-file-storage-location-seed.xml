@@ -1,0 +1,28 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="033-file-storage-location-seed" author="HH">
+        <insert tableName="file_storage_location">
+            <column name="file_id" value="100"/>
+            <column name="filename" value="Intelligent Asset Manager Internal User Guide.pdf"/>
+            <column name="file_category" value="INTERNAL"/>
+            <column name="sub_category" value="user-manual"/>
+            <column name="file_location" value="/home/spring/files/csv-files/uat/user_manuals/internal"/>
+            <column name="inserted_by" value="admin"/>
+            <column name="inserted_at" valueDate="CURRENT_TIMESTAMP"/>
+            <column name="status" value="ACTIVE"/>
+        </insert>
+        <insert tableName="file_storage_location">
+            <column name="file_id" value="101"/>
+            <column name="filename" value="Intelligent Asset Manager Customer User Guide.pdf"/>
+            <column name="file_category" value="EXTERNAL"/>
+            <column name="sub_category" value="user-manual"/>
+            <column name="file_location" value="/home/spring/files/csv-files/uat/user_manuals/external"/>
+            <column name="inserted_by" value="admin"/>
+            <column name="inserted_at" valueDate="CURRENT_TIMESTAMP"/>
+            <column name="status" value="ACTIVE"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>
