@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Button, Drawer, Form, Input, Radio } from 'antd';
 
+import { RightOutlined } from '@ant-design/icons/es/icons/index';
 import { useSiteSearch } from '../../../hooks/queries/asset-list/useSiteSearch';
 import { AssetEntitlementAction } from '../../../hooks/useAssetEntitlementAction';
 import useDebouncedValue from '../../../hooks/useDebouncedValue';
@@ -217,39 +218,48 @@ const AssetEntitlementActionDrawer = ({
             </Form.Item>
           )}
           {actionType === 'ADD' && physicalLocationAnswer === 'no' && (
-            <Form.Item
-              label={
-                <span className="font-semibold">Search Destination Site</span>
-              }
-              htmlFor={DESTINATION_SEARCH_INPUT_ID}
-              layout="vertical"
-              required
-              style={{ margin: 0 }}
-            >
-              {selectedSite ? (
-                <div className="flex justify-between gap-4 items-start">
-                  <div className="min-w-0 break-words">
-                    <p className="font-semibold">
-                      {formatSiteLabel(selectedSite)}
-                    </p>
-                    <p className="text-xs">{formatSiteAddress(selectedSite)}</p>
+            <>
+              <Form.Item
+                label={
+                  <span className="font-semibold">Search Destination Site</span>
+                }
+                htmlFor={DESTINATION_SEARCH_INPUT_ID}
+                layout="vertical"
+                required
+                style={{ margin: 0 }}
+              >
+                {selectedSite ? (
+                  <div className="flex justify-between gap-4 items-start">
+                    <div className="min-w-0 break-words">
+                      <p className="font-semibold">
+                        {formatSiteLabel(selectedSite)}
+                      </p>
+                      <p className="text-xs">
+                        {formatSiteAddress(selectedSite)}
+                      </p>
+                    </div>
+                    <Button
+                      type="link"
+                      disabled={isSubmitting}
+                      onClick={clearSelectedSite}
+                    >
+                      Change
+                    </Button>
                   </div>
-                  <Button
-                    type="link"
+                ) : (
+                  <DestinationSiteSearch
+                    assetId={currentAsset.assetId}
                     disabled={isSubmitting}
-                    onClick={clearSelectedSite}
-                  >
-                    Change
-                  </Button>
-                </div>
-              ) : (
-                <DestinationSiteSearch
-                  assetId={currentAsset.assetId}
-                  disabled={isSubmitting}
-                  onSelect={selectSite}
-                />
-              )}
-            </Form.Item>
+                    onSelect={selectSite}
+                  />
+                )}
+              </Form.Item>
+              <span>
+                Note: <b>If the move requires a Service Tag change</b>, submit a
+                separate Service Tag change request. See Help <RightOutlined />{' '}
+                User Manual for instructions.
+              </span>
+            </>
           )}
           <Form.Item
             label={<span className="font-semibold">Requester Note</span>}

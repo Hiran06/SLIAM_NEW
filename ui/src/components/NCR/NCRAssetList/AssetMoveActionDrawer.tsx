@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Button, Drawer, Form, Input } from 'antd';
 
+import { RightOutlined } from '@ant-design/icons/es/icons/index';
 import { useSiteSearch } from '../../../hooks/queries/asset-list/useSiteSearch';
 import { AssetEntitlementAction } from '../../../hooks/useAssetEntitlementAction';
 import useDebouncedValue from '../../../hooks/useDebouncedValue';
@@ -212,6 +213,11 @@ const AssetMoveActionDrawer = ({ action }: AssetMoveActionDrawerProps) => {
               />
             )}
           </Form.Item>
+          <span>
+            Note: <b>If the move requires a Service Tag change</b>, submit a
+            separate Service Tag change request. See Help <RightOutlined /> User
+            Manual for instructions.
+          </span>
           <Form.Item
             label={<span className="font-semibold">Requester Note</span>}
             htmlFor={noteInputId}

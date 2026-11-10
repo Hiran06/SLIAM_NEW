@@ -77,6 +77,16 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
     return currentTableData?.locationVerificationStatus || '';
   };
 
+  // Asset payload lacks scanInfo; borrow it from the latest history row at the same site.
+  const getCurrentSiteScanInfo = (): AssetScanInfoType[] | undefined => {
+    const currentNCRSiteId = currentTableData?.site?.ncrSiteId;
+    const latestRow = pastTableData?.[0];
+    if (!latestRow || latestRow.site?.ncrSiteId !== currentNCRSiteId) {
+      return undefined;
+    }
+    return latestRow.scanInfo;
+  };
+
   const renderStatusTag = (status?: string) => {
     let color = 'gray';
     let displayText = 'NO STATUS';
@@ -185,7 +195,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
           record?.lastScannedTimeStamp === undefined
             ? record?.updatedAt?.split('T')[0] || ''
             : text?.split('T')[0] || '';
-        return renderDate(dateLabel, record?.scanInfo);
+        return renderDate(dateLabel, getCurrentSiteScanInfo());
       },
     },
     {
