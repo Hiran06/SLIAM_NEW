@@ -490,14 +490,6 @@ class AssetInstallBaseExtractBulkImporter(
             isUpdate= true
             changes.append("[Service Tag]: ${asset.serviceTag} -> ${assetRecord.serviceTag} ")
         }
-        if(assetRecord.previousCustomerNbr!= asset.previousCustomerNbr){
-            isUpdate= true
-            changes.append("[Prev Cust Nbr]: ${asset.previousCustomerNbr} -> ${assetRecord.previousCustomerNbr} ")
-        }
-        if(assetRecord.previousSiteNbr != asset.previousSiteNbr){
-            isUpdate= true
-            changes.append("[IB Prev Site Nbr]: ${asset.previousSiteNbr} -> ${assetRecord.previousSiteNbr} ")
-        }
         if(assetRecord.ibStatus != asset.ibStatus){
             isUpdate= true
             changes.append("[IB Status]: ${asset.ibStatus} -> ${assetRecord.ibStatus} ")

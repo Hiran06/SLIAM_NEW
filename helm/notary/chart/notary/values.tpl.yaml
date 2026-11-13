@@ -1,0 +1,219 @@
+########################################
+###    Notary configuration options    ###
+########################################
+
+# Corda environment
+corda_env: ${CORDA_ENV}
+nameSpace: ${CORDA_ENV}-notary
+
+# Display more messages while executing Kubernetes deployment
+bashDebug: false
+
+pkiPassword: "${CENM_PKI_PASSWORD}"
+gatewayPassword: "${CENM_GATEWAY_PASSWORD}"
+
+# Docker images to use by the Notary Helm chart
+dockerImage:
+# name: ncrmultienvnonprodacr.azurecr.io/ncr-non-prod/corda/enterprise-node-4.12.5
+# tag: RELEASE
+  name: corda/corda-enterprise
+  tag: 4.12.6-zulu-openjdk-alpine
+  pullPolicy: Always
+
+# Volume size for Notary bin/ directory
+volumeSizeNotaryBin: 2Gi
+
+# Volume size for Notary etc/ directory
+volumeSizeNotaryEtc: 10Mi
+
+volumeSizeNotaryNodeInfo: 10Mi
+
+# Volume size for Notary certificate/ directory
+volumeSizeNotaryCertificate: 5Mi
+
+# Volume size for Notary logs/ directory
+volumeSizeNotaryLogs: 10Gi
+
+# Volume size for Notary dependencies/ directory
+volumeSizeNotaryDependencies: 10Gi
+
+# Volume size for Notary persistence
+volumeSizeNotaryH2: 5Gi
+
+# p2p port used to communicate with Corda nodes
+p2pPort: "10002"
+p2pAddress: ${CORDA_ENV}-notary.${CORDA_ENV}-notary.svc.cluster.local
+
+# Memory size allocated to the main Notary container (in GB)
+cordaJarMx: 3
+
+# devMode
+devMode: false
+
+# Infra environment
+infra_env: ${WORKSPACE}
+
+# Owner
+owner: "ncr"
+
+# ssh port for Notary
+sshdPort: 2222
+
+# Directory for the CENM service .jar file
+jarPath: bin
+
+# Directory for the CENM service configuration file(s)
+configPath: etc
+
+# Sleep time (in seconds) after an error occured
+sleepTimeAfterError: 15
+
+# URL where the network-root-truststore.jks is or would be available from
+jksSource: ""
+
+# Base64-encoded network-root-truststore.jks (optional if provided via secret instead of static file/URL)
+networkRootTruststoreBase64: "${CENM_NETWORK_ROOT_TRUSTSTORE_BASE64}"
+
+azureStorageAccount:
+  fileShareName: ${AZ_STORAGE_ACCOUNT_DEPENDENCIES_SHARE}
+  name: ${AZ_STORAGE_ACCOUNT_NAME}
+  key: ${AZ_STORAGE_ACCOUNT_KEY_SECRET}
+
+# Url for Identity Manager and Network Map services
+networkServices:
+  doormanURL: ${CORDA_ENV}-cenm-idman.${CORDA_ENV}-cenm.svc.cluster.local:80
+  networkMapURL: ${CORDA_ENV}-cenm-nmap.${CORDA_ENV}-cenm.svc.cluster.local:80
+
+# Minimum platform version
+mpv: 9
+
+# Database configuration
+dataSourceProperties:
+  dataSource:
+    url: "${NOTARY_DB_URL}"
+    user: "${NOTARY_DB_USER}"
+    password: "${NOTARY_DB_PASSWORD}"
+  dataSourceClassName: "org.postgresql.ds.PGSimpleDataSource"
+  maximumPoolSize: 50
+
+# Type of Notary
+notary:
+  validating: false
+  legalName: "O=Notary A, L=London, C=GB"
+  serviceLegalName: "O=Notary, L=London, C=GB"
+  isPrimary: true
+
+# Public IP for Notary (required parameter)
+notaryPublicIP: 
+
+# RPC setting for Notary
+rpcSettingsAddress: "0.0.0.0"
+rpcSettingsAddressPort: "10003"
+rpcSettingsAdminAddress: "localhost"
+rpcSettingsAdminAddressPort: 10770
+rpcSettingsStandAloneBroker: false
+rpcSettingsUseSsl: false
+
+# Username/password for the built-in ssh service
+rpcUsers:
+  username: "${NOTARY_RPC_USER}"
+  password: "${NOTARY_RPC_PASSWORD}"
+
+# Enable logs container
+logsContainersEnabled: true
+
+acceptLicense: Y
+
+########################################
+###   Kubernetes related settings    ###
+########################################
+
+# Name of Kubernetes secret storing credentials to Docker registry
+imagePullSecrets:
+  - name: docker-registry
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name:
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+# readOnlyRootFilesystem: true  # @fixme
+  runAsNonRoot: true
+  runAsUser: 1000
+
+service:
+  name: ${CORDA_ENV}-notary
+  dnsLabelSuffix: svc.cluster.local
+  type: LoadBalancer
+  port: "10002"
+
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  init:
+    limits:
+      memory: 2Gi
+    requests:
+      memory: 2Gi
+  main:
+    limits:
+      memory: 8Gi
+    requests:
+      memory: 8Gi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+hostAliases:
+  - ip: "100.126.76.180"
+    hostnames:
+      - "sliampgsql-fin-eus-dev-213a4e.postgres.database.azure.com"
+  - ip: "100.64.1.6"
+    hostnames:
+      - "sliampgsql-fin-eus-uat-5969a4.postgres.database.azure.com"
+
+## Liveness and readiness probe values
+## Ref: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
+##
+livenessProbe:
+  enabled: false
+  failureThreshold: 5
+  initialDelaySeconds: 120
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 1
+readinessProbe:
+  enabled: false
+  failureThreshold: 5
+  initialDelaySeconds: 60
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 1
+
+
+storageClassShared: ${WORKSPACE}-notary-shared
+storageClass: ${WORKSPACE}-notary
+
+healthCheckNodePort: 0

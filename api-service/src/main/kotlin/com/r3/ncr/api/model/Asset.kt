@@ -182,7 +182,7 @@ data class Asset(
     @Transient
     val suggestedServicesToRemove: List<String>? =null,
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "ASSET_ID")
     @Where(clause = "is_active = 'true'")
     val suggestedEntitlements: MutableSet<SuggestedEntitlement> = mutableSetOf(),
@@ -213,7 +213,7 @@ data class Asset(
     }
 
     override fun toString(): String {
-        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', country='$country', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, noAvailableContract=$noAvailableContract, customer=$customer, suggestedServicesToAdd=$suggestedServicesToAdd,suggestedServicesToRemove=$suggestedServicesToRemove,suggestedEntitlements=$suggestedEntitlements)"
+        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', country='$country', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, noAvailableContract=$noAvailableContract, customer=$customer, suggestedServicesToAdd=$suggestedServicesToAdd,suggestedServicesToRemove=$suggestedServicesToRemove)"
     }
 
 }

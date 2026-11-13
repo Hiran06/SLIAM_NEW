@@ -134,7 +134,8 @@ open class AssetServiceImpl(
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
-    private val serviceTypeRepository: ServiceTypeRepository
+    private val serviceTypeRepository: ServiceTypeRepository,
+    private val assetMoveChunkSize: Int
 ) : AssetService {
     @PersistenceContext
     private lateinit var entityManager: EntityManager
@@ -267,11 +268,13 @@ open class AssetServiceImpl(
 
     override fun onLedgerAssetUpdateForMove(assetsList: List<List<AssetData>>, assetMap: Map<String, Asset>){
         logger.info("Inside onLedgerAssetUpdateForMove()")
+        require(assetMoveChunkSize > 0) { "asset-move-chunk-size must be greater than 0" }
         val startTimeStamp = LocalDateTime.now()
         val flow: FlowHandle<FlowResult<List<SingleAssetMoveFlowResponse>>> =
             ncrRpcConnection.proxy.startFlowDynamic(
                 AssetMoveFlow.Initiator::class.java,
-                assetsList
+                assetsList,
+                assetMoveChunkSize
             )
 
         val flowResult = flow.returnValue.get()
@@ -1094,23 +1097,6 @@ open class AssetServiceImpl(
         return assetRepository.findAssetIdsForBlankServiceTagButNoUpdate()
     }
 
-    private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
-        val flow: FlowHandle<FlowResult<ContractState?>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractQueryFlows.GetContractByContractNbrAndModifier::class.java, contractNbr, contractModifier
-        )
-
-        val flowResult = flow.returnValue.getOrThrow()
-        return when (flowResult.code) {
-            StatusCode.SUCCESS.code -> {
-                flowResult.result!!.toContractDto()
-            }
-
-            else -> {
-                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg)
-            }
-        }
-    }
-
 }
 
 open class StubAssetService(
@@ -1377,6 +1363,9 @@ open class StubAssetService(
     }
 
     override fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean) {
+        val asset = assetRepository.findById(assetId).orElseThrow {
+            error("Asset Id:$assetId does not exist")
+        }
         assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 

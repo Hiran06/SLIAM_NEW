@@ -4,11 +4,11 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.ValidationRule
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.service.import.BaseBulkImporter
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.AssetScanRecord
 import org.apache.commons.csv.CSVRecord
-import java.lang.NumberFormatException
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.pow
@@ -106,8 +106,7 @@ abstract class AssetGeotagScanBulkImporterBase: BaseBulkImporter() {
     }
 
     protected fun isScanGeotagWithinPrescribedGeotag(
-        siteLatitude: String, siteLongitude: String, scannedLatitude: String, scannedLongitude: String,
-        validAddressRadius: Double
+        siteLatitude: String, siteLongitude: String, scannedLatitude: String, scannedLongitude: String, validAddressRadius: Double
     ): Boolean {
         try {
             val diffDistance = haversineDistance(
@@ -117,7 +116,7 @@ abstract class AssetGeotagScanBulkImporterBase: BaseBulkImporter() {
                 scannedLongitude.toDouble()
             )
             return diffDistance <= validAddressRadius
-        }catch (ne: NumberFormatException){
+        } catch (ne: NumberFormatException) {
             throw NumberFormatException("Invalid latitude or longitude")
         }
     }
@@ -145,4 +144,13 @@ data class ExecutionResult(
     val executionStatus: AssetGeotagScanBulkImporterBase.ExecutionStatus,
     val executionSummary: StringBuilder,
     val csvRecord: CSVRecord
+)
+
+class AssetWrapper(
+    val asset: Asset,
+    val taskNbr: String,
+    val srNbr: String,
+    val appendSrRef: Boolean = false,
+    val nullifySrRef: Boolean = false,
+    val locationHistoryUpdate: Boolean = false
 )

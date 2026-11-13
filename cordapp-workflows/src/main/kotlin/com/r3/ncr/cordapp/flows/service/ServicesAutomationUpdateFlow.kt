@@ -18,7 +18,7 @@ object ServicesAutomationUpdateFlow {
 	@InitiatingFlow
 	@StartableByRPC
 	class Initiator(private val entitlementWrappers: List<EntitlementWrapper>) :
-		FlowLogic<FlowResult<List<ServiceIdentifier>>>() {
+		FlowLogic<FlowResult<List<FlowResult<ServiceIdentifier>>>>() {
 
 		override val progressTracker = ProgressTracker()
 
@@ -27,10 +27,10 @@ object ServicesAutomationUpdateFlow {
 		}
 
 		@Suspendable
-		override fun call(): FlowResult<List<ServiceIdentifier>> {
+		override fun call(): FlowResult<List<FlowResult<ServiceIdentifier>>> {
 			logger.info("Start ServicesAutomationUpdateFlow with ${entitlementWrappers.size} entitlement wrappers")
 			val ledgerRepository: LedgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
-			val serviceFlowResponse = mutableListOf<ServiceIdentifier>()
+			val serviceFlowResponse = mutableListOf<FlowResult<ServiceIdentifier>>()
 
 			// Batch accumulators
 			var updateInputsBatch = mutableListOf<Pair<ServiceData?, StateAndRef<ServiceState>>>()
@@ -85,12 +85,12 @@ object ServicesAutomationUpdateFlow {
 					
 					if (updateInputsBatch.isNotEmpty()) {
 						val uResponse = subFlow(UpdateServiceFlow.Initiator(updateInputsBatch))
-						serviceFlowResponse.addAll(uResponse.mapNotNull { it.result })
+						serviceFlowResponse.addAll(uResponse)
 					}
 
 					if (issueInputsBatch.isNotEmpty()) {
 						val iResponse = subFlow(IssueServiceFlow.Initiator(issueInputsBatch))
-						serviceFlowResponse.addAll(iResponse.mapNotNull { it.result })
+						serviceFlowResponse.addAll(iResponse)
 					}
 
 					// Reset batch accumulators
@@ -106,12 +106,12 @@ object ServicesAutomationUpdateFlow {
 				
 				if (updateInputsBatch.isNotEmpty()) {
 					val uResponse = subFlow(UpdateServiceFlow.Initiator(updateInputsBatch))
-					serviceFlowResponse.addAll(uResponse.mapNotNull { it.result })
+					serviceFlowResponse.addAll(uResponse)
 				}
 
 				if (issueInputsBatch.isNotEmpty()) {
 					val iResponse = subFlow(IssueServiceFlow.Initiator(issueInputsBatch))
-					serviceFlowResponse.addAll(iResponse.mapNotNull { it.result })
+					serviceFlowResponse.addAll(iResponse)
 				}
 			}
 

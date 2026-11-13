@@ -92,6 +92,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     fun updateLastScannedTimeStamp(assetId: String, lastScannedTimeStamp: LocalDate)
 
+
     @Modifying
     @Transactional
     @Query("update Asset set scanProcessed = false where id in (:assetIds)")
@@ -111,7 +112,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set lastScannedTimeStamp = :lastScannedTimeStamp, scanProcessed = false  where id in (:assetIds)")
+    @Query("update Asset set lastScannedTimeStamp = :lastScannedTimeStamp, scanProcessed = false where id in (:assetIds)")
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     fun updateScannedTimeStampAndScanProcessRequired(assetIds: List<String>, lastScannedTimeStamp: LocalDate)
 

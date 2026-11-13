@@ -1,0 +1,24 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-conf
+  labels:
+    {{ include "notary.labels" . | nindent 4 }}
+data:
+  run.sh: |+
+    {{ tpl (.Files.Get "files/run.sh") . | nindent 4 }}
+
+  notary-initial-registration.sh: |+
+    {{ tpl (.Files.Get "files/notary-initial-registration.sh") . | nindent 4 }}
+
+  notary.conf: |+
+    {{ tpl (.Files.Get "files/notary.conf") . | nindent 4 }}
+
+binaryData:
+  network-root-truststore.jks: |-
+{{- if .Values.networkRootTruststoreBase64 }}
+{{ .Values.networkRootTruststoreBase64 | nindent 4 }}
+{{- else if (.Files.Get "files/network-root-truststore.jks") }}
+{{ .Files.Get "files/network-root-truststore.jks" | b64enc | nindent 4 }}
+{{- end }}

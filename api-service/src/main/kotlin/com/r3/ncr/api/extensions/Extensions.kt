@@ -3,6 +3,7 @@ package com.r3.ncr.api.extensions
 
 import com.r3.ncr.api.config.SecurityRole
 import org.apache.commons.lang3.time.DateUtils
+import org.slf4j.Logger
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
@@ -115,4 +116,9 @@ fun String.toDate(): LocalDate?{
     }else{
         null
     }
+}
+
+/** Log a DEBUG level message produced by evaluating the given lambda, but only if DEBUG logging is enabled. */
+inline fun Logger.debug(msg: () -> String) {
+    if (isDebugEnabled) debug(msg())
 }
