@@ -13,6 +13,7 @@ import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
@@ -47,6 +48,8 @@ interface AssetAuditService {
     fun waitForFlushAssets()
 
     fun terminateAutomation();
+
+    fun isAuditRunning(): Boolean
 
 }
 
@@ -147,67 +150,68 @@ class AssetAuditServiceImpl(
         try {
             var markedCount = 0
             var failedCount = 0
-            assetIds.forEachIndexed { i, assetId ->
-                try {
-                    auditAsset(assetId, auditLogId)
-                    if(isResetRequested){
-                        return
+            assetIds.chunked(assetFlowBatchCount).forEachIndexed { chunkIndex, chunkAssetIds ->
+                val (activeEntitlementsByAssetId, suggestionsByAssetId) = prefetchEntitlementsByChunk(chunkAssetIds)
+
+                chunkAssetIds.forEach { assetId ->
+                    try {
+                        auditAsset(
+                            assetId = assetId,
+                            auditLogId = auditLogId,
+                            preloadedActiveEntitlements = activeEntitlementsByAssetId[assetId],
+                            preloadedSuggestedEntitlements = suggestionsByAssetId[assetId]
+                        )
+                        if(isResetRequested){
+                            return
+                        }
+                    } catch (e: Exception) {
+                        logger.error("Failed to audit asset " + e.formatMessage())
                     }
-                } catch (e: Exception) {
-                    logger.error("Failed to audit asset " + e.formatMessage())
                 }
 
-                if ((i + 1) % assetFlowBatchCount == 0) {
-                    val success = processOnLedgerAssetAndContractUpdate()
-                    val batchIds = assetIds.subList(i + 1 - assetFlowBatchCount, i + 1)
-                    if (success) {
-                        assetRepository.markScanProcessed(batchIds)
-                        markedCount += batchIds.size
-                        auditLogExecutionStats(
-                            logId = auditLogId,
-                            progressStatus = FileUploadStatus.InProgress,
-                            startTimeStamp = startTimeStamp,
-                            successCount = markedCount,
-                            failedCount = failedCount
-                        )
-                        logger.info("No's of asset processed till now by Automation Rule: $markedCount")
-                    } else {
-                        failedCount += batchIds.size
-                        auditLogExecutionStats(
-                            logId = auditLogId,
-                            progressStatus = FileUploadStatus.InProgress,
-                            startTimeStamp = startTimeStamp,
-                            successCount = markedCount,
-                            failedCount = failedCount
-                        )
-                        logger.info("Batch ending at index ${i + 1} failed to sync on-ledger, assets left as scan_processed=false for retry. Total failed: $failedCount")
-                    }
+                val success = processOnLedgerAssetAndContractUpdate()
+                if (success) {
+                    assetRepository.markScanProcessed(chunkAssetIds)
+                    markedCount += chunkAssetIds.size
+                } else {
+                    failedCount += chunkAssetIds.size
+                    logger.info("Batch ending at chunk index ${chunkIndex + 1} failed to sync on-ledger, assets left as scan_processed=false for retry. Total failed: $failedCount")
                 }
+                auditLogExecutionStats(
+                    logId = auditLogId,
+                    startTimeStamp = startTimeStamp,
+                    successCount = markedCount,
+                    failedCount = failedCount
+                )
+                logger.info("No's of asset processed till now by Automation Rule: ${markedCount + failedCount}")
             }
             if(isResetRequested){
                 return
             }
-            val success = processOnLedgerAssetAndContractUpdate()
-            val processedCount = (assetIds.size / assetFlowBatchCount) * assetFlowBatchCount
-            if (processedCount < assetIds.size) {
-                val remainderIds = assetIds.subList(processedCount, assetIds.size)
-                if (success) {
-                    assetRepository.markScanProcessed(remainderIds)
-                    markedCount += remainderIds.size
-                } else {
-                    failedCount += remainderIds.size
-                }
-            }
-            auditLogExecutionStats(
-                logId = auditLogId,
+
+            fileUploadLogRepository.updateProgressStatus(
+                fileId = auditLogId,
                 progressStatus = FileUploadStatus.Completed,
-                startTimeStamp = startTimeStamp,
                 successCount = markedCount,
-                failedCount = failedCount
+                failedCount = failedCount,
+                executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
             )
         } catch (e: Exception) {
             logger.error("Error while auditing assets", e)
         }
+    }
+
+    private fun prefetchEntitlementsByChunk(
+        assetIds: List<String>
+    ): Pair<Map<String, List<Entitlement>>, Map<String, List<SuggestedEntitlement>>> {
+        val assetIdSet = assetIds.toSet()
+        val activeEntitlementsByAssetId = entitlementRepository.findServicesByAssetIds(assetIdSet)
+            .filter { it.assetId?.id != null }
+            .groupBy { it.assetId!!.id!! }
+        val suggestionsByAssetId = suggestedEntitlementRepository.findSuggestedServicesByAssetIds(assetIdSet)
+            .filter { !it.assetId.isNullOrBlank() }
+            .groupBy { it.assetId!! }
+        return Pair(activeEntitlementsByAssetId, suggestionsByAssetId)
     }
 
 
@@ -215,22 +219,46 @@ class AssetAuditServiceImpl(
         val success =  try {
 
             if(servicesList.isNotEmpty()){
-                val result = entitlementService.onLedgerEntitlementSuggestionCreateUpdate(servicesList)
+                val flowResult = entitlementService.onLedgerEntitlementSuggestionCreateUpdate(servicesList)
+                val recordResults = flowResult.result ?: emptyList()
+                val failedRecordResults = recordResults.filter { it.code != StatusCode.SUCCESS.code }
+                val result = flowResult.code == StatusCode.SUCCESS.code && failedRecordResults.isEmpty()
+                if (failedRecordResults.isNotEmpty()) {
+                    failedRecordResults.forEach { failedRecord ->
+                        logger.info(
+                            "Asset auditing on-ledger entitlement suggestion record failed for assets: ${assetMap.keys}. " +
+                                "Record response -> code=${failedRecord.code}, msg=${failedRecord.msg}, error=${failedRecord.e?.message}, " +
+                                "serviceNbr=${failedRecord.result?.serviceNbr}, subLineNbr=${failedRecord.result?.subLineNbr}, ledgerId=${failedRecord.result?.ledgerId}"
+                        )
+                    }
+                }
+                if (!result) {
+                    logger.info(
+                        "Asset auditing on-ledger entitlement suggestion update failed for assets: ${assetMap.keys}. " +
+                            "Corda response -> code=${flowResult.code}, msg=${flowResult.msg}, error=${flowResult.e?.message}, " +
+                            "recordCount=${recordResults.size}, failedRecordCount=${failedRecordResults.size}"
+                    )
+                }
                 servicesList.clear()
                 result
             } else {
                 true
             }
         } catch (e: Exception) {
-            logger.error("Asset Auditing failed for Asset[ItemInstanceNbr]: ${assetMap.keys}", e)
+            logger.info("Asset auditing failed for Asset[ItemInstanceNbr]: ${assetMap.keys}. Error: ${e.message}", e)
             false
         }
         assetMap.clear()
-        System.gc()
+        //System.gc()
         return success
     }
 
-    private fun auditAsset(assetId: String, auditLogId: String): String {
+    private fun auditAsset(
+        assetId: String,
+        auditLogId: String,
+        preloadedActiveEntitlements: List<Entitlement>? = null,
+        preloadedSuggestedEntitlements: List<SuggestedEntitlement>? = null
+    ): String {
         try {
             logger.debug("Asset Auditing started. Asset Id: $assetId")
             val startTimeStamp = LocalDateTime.now()
@@ -253,7 +281,14 @@ class AssetAuditServiceImpl(
             }
 
             if (servicesExist!!) {
-                executeRule(asset, activeContracts, AssetServiceStatus.ACTIVE, auditLogId)
+                executeRule(
+                    asset = asset,
+                    contracts = activeContracts,
+                    assetServiceStatus = AssetServiceStatus.ACTIVE,
+                    auditLogId = auditLogId,
+                    preloadedActiveEntitlements = preloadedActiveEntitlements,
+                    preloadedSuggestedEntitlements = preloadedSuggestedEntitlements
+                )
             }
 
             val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
@@ -293,10 +328,18 @@ class AssetAuditServiceImpl(
         asset: AssetDto,
         contracts: List<ContractDto>,
         assetServiceStatus: AssetServiceStatus,
-        auditLogId: String
+        auditLogId: String,
+        preloadedActiveEntitlements: List<Entitlement>? = null,
+        preloadedSuggestedEntitlements: List<SuggestedEntitlement>? = null
     ) {
         when (assetServiceStatus) {
-            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(asset, contracts, auditLogId)
+            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(
+                asset,
+                contracts,
+                auditLogId,
+                preloadedActiveEntitlements,
+                preloadedSuggestedEntitlements
+            )
             AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(asset, contracts)
             AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(asset, contracts)
             else -> {
@@ -305,9 +348,20 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun executeActiveStatusRule(asset: AssetDto, contracts: List<ContractDto>, auditLogId: String) {
+    private fun executeActiveStatusRule(
+        asset: AssetDto,
+        contracts: List<ContractDto>,
+        auditLogId: String,
+        preloadedActiveEntitlements: List<Entitlement>? = null,
+        preloadedSuggestedEntitlements: List<SuggestedEntitlement>? = null
+    ) {
        automationRuleHelperService.prepareAssetByAssetClassServicesAndContract(
-            asset.id!!, contracts, servicesList, auditLogId
+            asset.id!!,
+            contracts,
+            servicesList,
+            auditLogId,
+            preloadedActiveEntitlements,
+            preloadedSuggestedEntitlements
         )
         logger.debug("Automation executed")
     }
@@ -545,9 +599,10 @@ class AssetAuditServiceImpl(
                     }
                 }
             }
-            logger.debug("Current SuggestedEntitlements .. {}", asset.suggestedEntitlements)
+            val existingSuggestions = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
+            logger.debug("Current SuggestedEntitlements .. {}", existingSuggestions)
             if (updatedEntitlements.isNotEmpty()) {
-               if(asset.suggestedEntitlements.isNotEmpty()) suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
+               if(existingSuggestions.isNotEmpty()) suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
                // suggestedEntitlements = constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements)
             }
 
@@ -847,6 +902,8 @@ class AssetAuditServiceImpl(
         }
     }
 
+    override fun isAuditRunning(): Boolean = auditingLock.isLocked
+
     private fun createAuditLogEntry(totalAsset: Int, contractRequiredAssetCount: Int): String {
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
@@ -862,18 +919,12 @@ class AssetAuditServiceImpl(
 
     private fun auditLogExecutionStats(
         logId: String,
-        progressStatus: FileUploadStatus,
         successCount: Int,
         startTimeStamp: LocalDateTime,
         failedCount: Int = 0
     ) {
-        fileUploadLogRepository.updateProgressStatus(
-            fileId = logId,
-            progressStatus = progressStatus,
-            successCount = successCount,
-            failedCount = failedCount,
-            executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-        )
+        val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+        fileUploadLogRepository.updateStats(logId, successCount, failedCount, executionTime)
     }
 
     private fun determinePotentialContract(contracts: List<PotentialContract>): PotentialContract? {
@@ -967,7 +1018,7 @@ class AssetAuditServiceImpl(
                 assetService.onLedgerAssetCreateUpdate(assetMap, scanProcessed)
                 assetMap.forEach { flushAssetsMap.remove(it.key) }
             }catch(e: Exception){
-                logger.error("Error processing onLedger asset update: ${e.message}", e)
+                logger.info("Error processing onLedger asset update for batch assets: ${assetMap.keys}. Error: ${e.message}", e)
             }
         }
         assetsFlushFutures.add(future)

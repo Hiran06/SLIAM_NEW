@@ -85,4 +85,7 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
         nativeQuery = true
     )
     fun findDistinctServicesByContractId(contractId: String): List<Entitlement>
+
+    @Query("select * from services where asset_id in (:assetIds) and is_active = true", nativeQuery = true)
+    fun findServicesByAssetIds(assetIds: Set<String>): List<Entitlement>
 }

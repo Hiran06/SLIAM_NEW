@@ -21,6 +21,10 @@ on:
         description: "Deploy Frontend UI?"
         type: boolean
         default: false
+      deploy_notary:
+        description: "Deploy Notary?"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -44,12 +48,26 @@ jobs:
 
     env:
       APP_ID: ${{ vars.AZ_APP_ID }}
+      AZ_CLIENT_SECRET: ${{ secrets.AZ_CLIENT_SECRET }}
+      AZ_STORAGE_ACCOUNT_DEPENDENCIES_SHARE: ${{ vars.AZ_STORAGE_ACCOUNT_DEPENDENCIES_SHARE }}
+      AZ_STORAGE_ACCOUNT_KEY_SECRET: ${{ secrets.AZ_STORAGE_ACCOUNT_KEY_SECRET }}
+      AZ_STORAGE_ACCOUNT_NAME: ${{ vars.AZ_STORAGE_ACCOUNT_NAME }}
+      CENM_GATEWAY_PASSWORD: ${{ secrets.CENM_GATEWAY_PASSWORD }}
+      CENM_NETWORK_ROOT_TRUSTSTORE_BASE64: ${{ secrets.CENM_NETWORK_ROOT_TRUSTSTORE_BASE64 }}
+      CENM_PKI_PASSWORD: ${{ secrets.CENM_PKI_PASSWORD }}
       CLIENT_SECRET: ${{ secrets.AZ_CLIENT_SECRET }}
       CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+      CORDA_ENV: ${{ vars.CORDA_ENV }}
+      WORKSPACE: ${{ vars.WORKSPACE }}
       DIGEST_API: ${{ needs.build.outputs.digest_api_service }}
       DIGEST_CORDAPP: ${{ needs.build.outputs.digest_cordapp }}
       DIGEST_UI: ${{ needs.build.outputs.digest_ui }}
       ENVIRONMENT: dev
+      NOTARY_DB_PASSWORD: ${{ secrets.NOTARY_DB_PASSWORD }}
+      NOTARY_DB_URL: ${{ vars.NOTARY_DB_URL }}
+      NOTARY_DB_USER: ${{ vars.NOTARY_DB_USER }}
+      NOTARY_RPC_PASSWORD: ${{ secrets.NOTARY_RPC_PASSWORD }}
+      NOTARY_RPC_USER: ${{ vars.NOTARY_RPC_USER }}
       RG_NAME: ${{ vars.AZ_RG_NAME }}
       SUBSCRIPTION_ID: ${{ vars.AZ_SUBSCRIPTION_ID }}
       TENANT_ID: ${{ vars.AZ_TENANT_ID}}
@@ -186,6 +204,45 @@ jobs:
           kubectl rollout restart deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
           kubectl rollout status deployment/${DEPLOYMENT} -n ${DEPLOYMENT}
           echo "✅ Frontend UI deployment completed"
+
+      # -------------------------------------
+      # Notary : Deploy Helm Chart
+      # -------------------------------------
+      - name: Generate Notary value file
+        if: ${{ inputs.deploy_notary }}
+        run: |
+          export AZ_STORAGE_ACCOUNT_NAME=$(printf '%s' "$AZ_STORAGE_ACCOUNT_NAME" | base64 | tr -d '\n')
+          export AZ_STORAGE_ACCOUNT_KEY_SECRET=$(printf '%s' "$AZ_STORAGE_ACCOUNT_KEY_SECRET" | base64 | tr -d '\n')
+          envsubst < helm/notary/chart/notary/values.tpl.yaml > helm/notary/chart/notary/values.yaml
+
+      - name: Diff Notary
+        if: ${{ inputs.deploy_notary }}
+        run: |
+          echo "🧭 Environment Name: ${ENVIRONMENT}"
+          echo "🧭 Corda environment: ${{ vars.CORDA_ENV }}"
+          echo "🧭 Github Workspace Path: $GITHUB_WORKSPACE"
+
+          DEPLOYMENT="${{ vars.CORDA_ENV }}-notary"
+
+          echo "🔍 Displaying diff against current deployment..."
+          helm plugin install https://github.com/databus23/helm-diff || true
+          helm diff upgrade $DEPLOYMENT helm/notary/chart/notary \
+            -f helm/notary/chart/notary/values.yaml --set nameOverride=$DEPLOYMENT -n $DEPLOYMENT --allow-unreleased
+
+      - name: Review Pause before Notary Upgrade
+        if: ${{ inputs.deploy_notary }}
+        run: |
+          echo "🔍 Please review the diff above."
+          echo "⏳ Pausing for 20 seconds for review before applying the Notary Helm upgrade..."
+          sleep 20
+
+      - name: Deploy Notary
+        if: ${{ inputs.deploy_notary }}
+        run: |
+          echo "🧭 Deploying Notary to ${{ vars.CORDA_ENV }}..."
+          DEPLOYMENT="${{ vars.CORDA_ENV }}-notary"
+          helm upgrade $DEPLOYMENT helm/notary/chart/notary \
+            -f helm/notary/chart/notary/values.yaml --set nameOverride=$DEPLOYMENT -n $DEPLOYMENT
 
       - name: Cleanup
         if: always()

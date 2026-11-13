@@ -2,7 +2,6 @@ package com.r3.ncr.api.repository
 
 
 import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import org.springframework.cache.annotation.CacheEvict
 import org.springframework.cache.annotation.Cacheable
@@ -14,7 +13,6 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
-import java.util.*
 
 @Repository
 interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecutor<Site> {

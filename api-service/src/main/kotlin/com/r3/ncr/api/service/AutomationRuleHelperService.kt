@@ -22,7 +22,9 @@ interface AutomationRuleHelperService {
         assetId: String,
         contracts: List<ContractDto>,
         servicesList: MutableList<EntitlementWrapper>,
-        auditLogId: String
+        auditLogId: String,
+        preloadedActiveEntitlements: List<Entitlement>? = null,
+        preloadedSuggestedEntitlements: List<SuggestedEntitlement>? = null
     )
 }
 
@@ -55,10 +57,12 @@ class AutomationRuleHelperServiceImpl(
         assetId: String,
         contracts: List<ContractDto>,
         servicesList: MutableList<EntitlementWrapper>,
-        auditLogId: String
+        auditLogId: String,
+        preloadedActiveEntitlements: List<Entitlement>?,
+        preloadedSuggestedEntitlements: List<SuggestedEntitlement>?
     ) {
         val asset = fetchAsset(assetId)
-        val currentActiveEntitlements = entitlementRepository.findServicesByAssetId(assetId)
+        val currentActiveEntitlements = preloadedActiveEntitlements ?: entitlementRepository.findServicesByAssetId(assetId)
 
         // Skip Asset if there are not active entitlements and asset not scanned
         if(currentActiveEntitlements.none { it.serviceStatus == ServiceStatus.ACTIVE }
@@ -97,12 +101,12 @@ class AutomationRuleHelperServiceImpl(
             warrantyEntitlements
         )
 
-        val existingSuggestions = asset.suggestedEntitlements.toList()
+        val existingSuggestions = preloadedSuggestedEntitlements ?: suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
         if(hasSuggestionsUpdated(existingSuggestions, suggestedEntitlements)) {
             assetRepository.save(asset)
 
             // delete previous active rows, then insert refreshed rows.
-            if (asset.suggestedEntitlements.isNotEmpty()) {
+            if (existingSuggestions.isNotEmpty()) {
                 suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
             }
             suggestedEntitlementRepository.saveAll(

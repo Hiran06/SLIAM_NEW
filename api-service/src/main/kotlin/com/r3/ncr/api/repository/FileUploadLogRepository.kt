@@ -23,6 +23,11 @@ interface FileUploadLogRepository : JpaRepository<FileUploadLog, String?>, JpaSp
 
     @Modifying
     @Transactional
+    @Query("update FileUploadLog set successCount = :successCount, failedCount = :failedCount, executionTime = :executionTime where id = :fileId")
+    fun updateStats(fileId: String, successCount: Int, failedCount: Int, executionTime: Long)
+
+    @Modifying
+    @Transactional
     @Query("update FileUploadLog set progressStatus = :progressStatus, successCount=successCount+:successCount, failedCount=failedCount+:failedCount, executionTime=:executionTime, summaryCheckSum=:summaryCheckSum where id = :fileId")
     fun updateProgressStatusIncremental(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long = 0L, summaryCheckSum: String? = null)
 

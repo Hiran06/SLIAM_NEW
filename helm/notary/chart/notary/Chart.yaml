@@ -1,0 +1,9 @@
+apiVersion: v2
+name: notary
+description: A Helm chart for Corda Notary Node
+type: application
+version: 2.0.1
+appVersion: 4.7.0
+maintainers:
+  - name: Neal Shah
+    email: neal.shah@r3.com

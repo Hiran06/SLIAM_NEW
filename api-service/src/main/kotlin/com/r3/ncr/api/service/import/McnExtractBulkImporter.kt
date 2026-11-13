@@ -114,7 +114,7 @@ open class McnExtractBulkImporter(
                                     }
 
                                     if((!contractRecord.coverageCode.isNullOrBlank()) && (!coverageSet.contains(contractRecord.coverageCode))){
-                                       executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist. ")
+                                        executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist. ")
                                     }
 
                                     if (isExistingCFSLine(contractRecord)) {
@@ -172,7 +172,7 @@ open class McnExtractBulkImporter(
                                             // Populate Asset Entitlements Map
                                             val entitlements = if (assetsProcessed.contains(asset.id)) {
                                                 assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                                                    //?: asset.entitlements
+                                                //?: asset.entitlements
                                             } else {
                                                 assetsProcessed.add(asset.id)
                                                 mutableSetOf()

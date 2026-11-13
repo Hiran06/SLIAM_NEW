@@ -1,0 +1,18 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="HH" id="027-assets-serial-nbr-idx">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists indexName="assets_serial_nbr_idx" tableName="ASSETS"/>
+            </not>
+        </preConditions>
+
+        <createIndex indexName="assets_serial_nbr_idx" tableName="ASSETS">
+            <column name="SERIAL_NBR"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
+

@@ -45,7 +45,8 @@ open class CordaConfig {
         @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
         @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository,
         @Autowired userInfoService: UserInfoService,
-        @Autowired serviceTypeRepository: ServiceTypeRepository
+        @Autowired serviceTypeRepository: ServiceTypeRepository,
+        @Value("\${asset-move-chunk-size:50}") assetMoveChunkSize: Int
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
@@ -58,7 +59,8 @@ open class CordaConfig {
             suggestedEntitlementRepository = suggestedEntitlementRepository,
             serviceTagUpdatesRepository = serviceTagUpdatesRepository,
             siteNameUpdatesRepository = siteNameUpdatesRepository,
-            serviceTypeRepository = serviceTypeRepository
+            serviceTypeRepository = serviceTypeRepository,
+            assetMoveChunkSize = assetMoveChunkSize
         )
     }
 

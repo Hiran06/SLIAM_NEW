@@ -359,7 +359,13 @@ open class McnExtractBulkImporterV2(
             contractRecord.subLineStartDate,
             contractRecord.subLineEndDate!!
         )
-        if (entitlementStatus == ServiceStatus.ACTIVE || !isNewLine) {
+        
+        val isInactiveButEligible = !isNewLine && (
+            isServiceExpiredOrTerminated(contractRecord.subLineStatus!!) ||
+            hasSubLineEndDatePassed(contractRecord.subLineEndDate)
+        )
+
+        if (entitlementStatus == ServiceStatus.ACTIVE || isInactiveButEligible) {
             saveRawData(contractRecord, contract!!.status, entitlementStatus)
             val entitlement  = createEntitlement(contractRecord, entitlementStatus, modifiedBy, asset)
             entitlementBuffer.add(entitlement)
