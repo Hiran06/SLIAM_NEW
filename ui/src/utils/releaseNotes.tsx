@@ -23,25 +23,22 @@ const commonUpdates: ReactNode = (
 
 const adminUpdates: ReactNode = (
   <span>
-    Release 2.0.0 enhances the Intelligent Asset Manager platform with improved
-    contract processing, asset tracking, performance, user experience, ledger
-    integrity, operations, and security.
+    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
+    fixes minor UI issues.
   </span>
 );
 
 const ncrUserUpdates: ReactNode = (
   <span>
-    Release <b>2.0.0</b> makes Intelligent Asset Manager easier to use, faster,
-    and more reliable, with improvements that help customers manage assets more
-    smoothly.
+    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
+    fixes minor UI issues.
   </span>
 );
 
 const clientUpdates: ReactNode = (
   <span>
-    Release <b>2.0.0</b> makes Intelligent Asset Manager easier to use, faster,
-    and more reliable, with improvements that help customers manage assets more
-    smoothly.
+    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
+    fixes minor UI issues.
   </span>
 );
 
@@ -53,7 +50,7 @@ export const releaseNotes: ReleaseNote[] = [
       [UserRole.ncrUser]: ncrUserUpdates,
       [UserRole.client]: clientUpdates,
     },
-    version: '2.0.0',
+    version: '2.1.0',
   },
 ];
 

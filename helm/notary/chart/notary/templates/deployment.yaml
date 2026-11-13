@@ -1,0 +1,196 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "notary.fullname" . }}
+  labels:
+    {{- include "notary.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "notary.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "notary.selectorLabels" . | nindent 8 }}
+    spec:
+    {{- with .Values.hostAliases }}
+      hostAliases:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+      serviceAccountName: {{ include "notary.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      initContainers:
+        - name: init-registration
+          env:
+            - name: ACCEPT_LICENSE
+              value: "{{required "You must accept the license agreement to use this software." .Values.acceptLicense }}"
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{  .Values.dockerImage.name }}:{{  .Values.dockerImage.tag }}"
+          imagePullPolicy: {{ .Values.dockerImage.pullPolicy }}
+          command: ["/bin/bash", "-c"]
+          args:
+          - |-
+            cp files/*.sh bin/
+            cp files/notary.conf etc/notary.conf
+            sleep 5
+            cp dependencies/corda-tools-ha-utilities-4.12.jar bin/corda-tools-ha-utilities-4.12.jar
+            # cp dependencies/akvLibraries.jar drivers/akvLibraries.jar
+            chmod +x bin/*
+            bin/notary-initial-registration.sh
+          volumeMounts:
+          - name: notary-conf
+            mountPath: /opt/corda/files/notary.conf
+            subPath: notary.conf
+          - name: notary-conf
+            mountPath: /opt/corda/files/notary-initial-registration.sh
+            subPath: notary-initial-registration.sh
+          - name: notary-conf
+            mountPath: /opt/corda/files/run.sh
+            subPath: run.sh
+          - name: notary-conf
+            mountPath: /opt/corda/certificates/network-root-truststore.jks
+            subPath: network-root-truststore.jks
+          - name: notary-etc
+            mountPath: /opt/corda/etc
+          - name: notary-certificates
+            mountPath: /opt/corda/certificates
+          - name: notary-logs
+            mountPath: /opt/corda/logs
+          {{- if eq .Values.dataSourceProperties.dataSourceClassName "org.h2.jdbcx.JdbcDataSource" }}
+          - name: notary-h2
+            mountPath: /opt/corda/persistence
+          {{- end  }}
+          - name: notary-shared-key
+            mountPath: /opt/corda/notary-shared-key
+          - name: notary-dependencies
+            mountPath: /opt/corda/dependencies
+          resources:
+            {{- toYaml .Values.resources.init | nindent 12 }}
+      containers:
+        - name: main
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.dockerImage.name }}:{{ .Values.dockerImage.tag }}"
+          imagePullPolicy: {{ .Values.dockerImage.pullPolicy }}
+          command: ["/bin/bash", "-c"]
+          args:
+          - |-
+            cp files/notary.conf etc/notary.conf
+            cp files/*.sh bin/
+            # cp dependencies/akvLibraries.jar drivers/akvLibraries.jar
+            chmod +x bin/*
+            bin/run.sh
+          volumeMounts:
+          - name: notary-conf
+            mountPath: /opt/corda/files/notary.conf
+            subPath: notary.conf
+          - name: notary-conf
+            mountPath: /opt/corda/files/notary-initial-registration.sh
+            subPath: notary-initial-registration.sh
+          - name: notary-conf
+            mountPath: /opt/corda/files/run.sh
+            subPath: run.sh
+          - name: notary-conf
+            mountPath: /opt/corda/certificates/network-root-truststore.jks
+            subPath: network-root-truststore.jks
+          - name: notary-etc
+            mountPath: /opt/corda/etc
+          - name: notary-certificates
+            mountPath: /opt/corda/certificates
+          - name: notary-logs
+            mountPath: /opt/corda/logs
+          {{- if eq .Values.dataSourceProperties.dataSourceClassName "org.h2.jdbcx.JdbcDataSource" }}
+          - name: notary-h2
+            mountPath: /opt/corda/persistence
+          {{- end  }}
+          - name: notary-shared-key
+            mountPath: /opt/corda/notary-shared-key
+          - name: notary-dependencies
+            mountPath: /opt/corda/dependencies
+          {{- if .Values.livenessProbe.enabled }}
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.p2pPort }}
+            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
+            successThreshold: {{ .Values.livenessProbe.successThreshold }}
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+          {{- end  }}
+          {{- if .Values.readinessProbe.enabled }}
+          readinessProbe:
+            tcpSocket:
+              port: {{ .Values.p2pPort }}
+            initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
+            successThreshold: {{ .Values.readinessProbe.successThreshold }}
+            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+          {{- end  }}
+          resources:
+            {{- toYaml .Values.resources.main | nindent 12 }}
+        {{- if .Values.logsContainersEnabled }}
+        - name: logs-notary
+          image: "{{ .Values.dockerImage.name }}:{{ .Values.dockerImage.tag }}"
+          imagePullPolicy: {{ .Values.dockerImage.pullPolicy }}
+          command: ["/bin/bash", "-c"]
+          args:
+            - |-
+              while true; do tail -f /opt/corda/logs/node-${POD_NAME}.log ; sleep 5; done
+              tail -f /dev/null
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+          - name: notary-logs
+            mountPath: /opt/corda/logs
+        {{- end  }}
+      volumes:
+      - name: notary-conf
+        configMap:
+          name: {{ .Release.Name }}-conf
+      - name: notary-etc
+        persistentVolumeClaim:
+          claimName: {{ .Release.Name }}-etc
+      - name: notary-certificates
+        persistentVolumeClaim:
+          claimName: {{ .Release.Name }}-certificates
+      - name: notary-logs
+        persistentVolumeClaim:
+          claimName: {{ .Release.Name }}-logs
+      {{- if eq .Values.dataSourceProperties.dataSourceClassName "org.h2.jdbcx.JdbcDataSource" }}
+      - name: notary-h2
+        persistentVolumeClaim:
+          claimName: {{ .Release.Name }}-h2
+      {{- end  }}
+      - name: notary-shared-key
+        persistentVolumeClaim:
+          claimName: {{ .Values.nameSpace }}-shared-key
+      - name: notary-dependencies
+        persistentVolumeClaim:
+          claimName: {{ .Values.nameSpace }}-dependencies
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}

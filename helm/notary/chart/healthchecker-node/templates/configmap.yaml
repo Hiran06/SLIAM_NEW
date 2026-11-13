@@ -1,0 +1,23 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-conf
+  labels:
+    {{ include "node.labels" . | nindent 4 }}
+data:
+  run.sh: |+
+    {{ tpl (.Files.Get "files/run.sh") . | nindent 4 }}
+
+  node-initial-registration.sh: |+
+    {{ tpl (.Files.Get "files/node-initial-registration.sh") . | nindent 4 }}
+
+  node.conf: |+
+    {{ tpl (.Files.Get "files/node.conf") . | nindent 4 }}
+
+  corda-notary-healthcheck-cordapp-4.7.1.conf: |+
+    {{ tpl (.Files.Get "files/corda-notary-healthcheck-cordapp-4.7.1.conf") . | nindent 4 }}
+
+binaryData:
+  network-root-truststore.jks: |-
+{{ .Files.Get "files/network-root-truststore.jks" | b64enc | nindent 4 }}

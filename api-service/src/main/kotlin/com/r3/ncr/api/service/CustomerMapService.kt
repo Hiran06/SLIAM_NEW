@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
+import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -28,6 +29,7 @@ interface CustomerMapService {
     fun updateCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto>
     fun deleteCustomerMaps(customerMaps: List<CustomerMapDto>)
     fun triggerAutomationRulesSync()
+    fun isSyncRunning(): Boolean
     fun getLookupData(): CustomerMapLookupDto
     fun getServiceLookupData(serviceNbr: String): ServiceTypeDto
 }
@@ -361,9 +363,12 @@ class CustomerMapServiceImpl(
         return userLoginInfo["name"] as String
     }
 
+    @Async
     override fun triggerAutomationRulesSync() {
         assetAuditService.auditAssets()
     }
+
+    override fun isSyncRunning(): Boolean = assetAuditService.isAuditRunning()
 
     override fun getLookupData(): CustomerMapLookupDto {
         // Get unique coverage codes

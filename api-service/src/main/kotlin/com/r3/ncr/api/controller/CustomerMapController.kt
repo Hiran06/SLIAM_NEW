@@ -8,6 +8,7 @@ import com.r3.ncr.api.exception.ExceptionMessages.Companion.CUSTOMER_MAP_NOT_FOU
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.DUPLICATE_CUSTOMER_MAP
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.SERVICE_TYPE_MISSING
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.UPLOAD_IN_PROGRESS
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
@@ -211,8 +212,18 @@ class CustomerMapController(
     fun syncAutomationRules(): ResponseEntity<Any?> {
         logger.info("Triggering automation rules sync")
         return try {
+            if (customerMapService.isSyncRunning()) {
+                throw SystemBusyException(UPLOAD_IN_PROGRESS)
+            }
             customerMapService.triggerAutomationRulesSync()
             ResponseEntity(null, HttpStatus.OK)
+        } catch (se: SystemBusyException) {
+            logger.error(se.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.SYSTEM_BUSY, se.message
+                ), HttpStatus.TOO_MANY_REQUESTS
+            )
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
