@@ -39,7 +39,6 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
 
     companion object {
         private const val SEARCH_RESULT_LIMIT = 50
-        private const val SEARCH_THRESHOLD = 0.3
     }
 
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -60,9 +59,8 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
         val customerNbr = asset.customer?.customerNbr ?: return emptyList()
         if (allowedMcns != null && customerNbr !in allowedMcns) return emptyList()
 
-        return transactionTemplate.execute {    
-            siteRepository.setWordSimilarityThreshold(SEARCH_THRESHOLD)    
-            siteRepository.searchActiveSites(q, customerNbr, asset.site?.id, SEARCH_THRESHOLD, SEARCH_RESULT_LIMIT)
+        return transactionTemplate.execute {
+            siteRepository.searchExactSites(q, customerNbr, asset.site?.id, SEARCH_RESULT_LIMIT)
         } ?: emptyList()
     }
 

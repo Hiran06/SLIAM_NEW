@@ -183,8 +183,7 @@ const clientUpdates: ReactNode = (
     </ul>
     <span>
       <b>Need help?</b> See the {customerUserGuideLink} for step-by-step
-      instructions on submitting and tracking requests. can now request to Add,
-      Move, Add & Move or Cancel entitlement on an asset.
+      instructions on submitting and tracking requests.
     </span>
   </div>
 );

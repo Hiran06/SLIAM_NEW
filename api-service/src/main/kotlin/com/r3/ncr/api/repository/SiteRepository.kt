@@ -33,55 +33,64 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
     @Query("from Site u where u.customer.id=:customerId and u.isactive = true and isdeleted = false")
     fun findByCustomer(customerId: String): List<Site>
 
-    @Query(value = "SELECT set_config('pg_trgm.word_similarity_threshold', CAST(:threshold AS text), true)", nativeQuery = true)
-    fun setWordSimilarityThreshold(@Param("threshold") threshold: Double): String
-
-    // pg_trgm lives in schema public, which search_path may not include; keep the qualifiers.
     @Query(
         value = """
-            WITH search_term AS (
+            WITH segments AS (
+                SELECT site_search_norm(seg) AS seg
+                FROM regexp_split_to_table(CAST(:q AS text), ',') AS seg
+            ),
+            search_terms AS (
+                SELECT seg,
+                    CASE WHEN seg LIKE '% %'
+                        THEN ' ' || regexp_replace(seg, ' [^ ]+$', ' ') || '[^ ]*' || regexp_replace(seg, '^.* ', '')
+                        ELSE ' [^ ]*' || seg
+                    END AS pattern
+                FROM segments WHERE seg <> ''
+            ),
+            search_term AS (
                 SELECT site_search_norm(CAST(:q AS text)) AS term
             ),
-            candidates AS MATERIALIZED (
-                SELECT s.*, t.term AS search_norm
+            matches AS (
+                SELECT s.*, t.term AS search_norm, split_part(t.term, ' ', 1) AS first_word
                 FROM sites s
                 CROSS JOIN search_term t
-                WHERE s.is_active = true AND s.is_deleted = false
+                WHERE t.term <> ''
+                  AND s.is_active = true AND s.is_deleted = false
                   AND s.account_site_status_cd IS DISTINCT FROM 'I'
                   AND s.customer_id IN (SELECT c.id FROM customers c WHERE c.customer_nbr = :customerNbr)
                   AND (CAST(:excludeSiteId AS text) IS NULL OR s.id <> CAST(:excludeSiteId AS text))
-                  AND (
-                      t.term OPERATOR(public.<%) site_search_norm(s.ncr_site_id)
-                      OR t.term OPERATOR(public.<%) site_search_norm(s.address_line1)
-                      OR t.term OPERATOR(public.<%) site_search_norm(s.address_line2)
-                      OR t.term OPERATOR(public.<%) site_search_norm(s.city)
-                      OR t.term OPERATOR(public.<%) site_search_norm(s.state)
-                      OR t.term OPERATOR(public.<%) site_search_norm(s.postal_code)
+                  AND EXISTS (SELECT 1 FROM search_terms)
+                  AND NOT EXISTS (
+                      SELECT 1 FROM search_terms k
+                      WHERE NOT (
+                          site_search_norm(s.ncr_site_id) LIKE '%' || k.seg || '%'
+                          OR (' ' || coalesce(site_search_norm(s.address_line1), '') || ' ') ~ k.pattern
+                          OR (' ' || coalesce(site_search_norm(s.address_line2), '') || ' ') ~ k.pattern
+                          OR (' ' || coalesce(site_search_norm(s.city), '') || ' ') ~ k.pattern
+                          OR (' ' || coalesce(site_search_norm(s.state), '') || ' ') ~ k.pattern
+                          OR (' ' || coalesce(site_search_norm(s.postal_code), '') || ' ') ~ k.pattern
+                      )
                   )
-            ),
-            scored AS MATERIALIZED (
-                SELECT c.*, GREATEST(
-                    COALESCE(public.word_similarity(c.search_norm, site_search_norm(c.ncr_site_id)), 0),
-                    COALESCE(public.word_similarity(c.search_norm, site_search_norm(c.address_line1)), 0),
-                    COALESCE(public.word_similarity(c.search_norm, site_search_norm(c.address_line2)), 0),
-                    COALESCE(public.word_similarity(c.search_norm, site_search_norm(c.city)), 0),
-                    COALESCE(public.word_similarity(c.search_norm, site_search_norm(c.state)), 0),
-                    COALESCE(public.word_similarity(c.search_norm, site_search_norm(c.postal_code)), 0)
-                ) AS match_score
-                FROM candidates c
             )
-            SELECT m.* FROM scored m
-            WHERE m.match_score >= :threshold
-            ORDER BY m.match_score DESC
+            SELECT m.* FROM matches m
+            ORDER BY CASE
+                WHEN site_search_norm(m.ncr_site_id) = m.search_norm THEN 1
+                WHEN site_search_norm(m.ncr_site_id) LIKE m.first_word || '%' THEN 2
+                WHEN site_search_norm(m.address_line1) LIKE m.first_word || '%' THEN 3
+                WHEN site_search_norm(m.address_line2) LIKE m.first_word || '%'
+                  OR site_search_norm(m.city) LIKE m.first_word || '%'
+                  OR site_search_norm(m.state) LIKE m.first_word || '%'
+                  OR site_search_norm(m.postal_code) LIKE m.first_word || '%' THEN 4
+                ELSE 5
+            END, m.ncr_site_id
             LIMIT :limit
         """,
         nativeQuery = true
     )
-    fun searchActiveSites(
+    fun searchExactSites(
         @Param("q") q: String,
         @Param("customerNbr") customerNbr: String,
         @Param("excludeSiteId") excludeSiteId: String?,
-        @Param("threshold") threshold: Double,
         @Param("limit") limit: Int
     ): List<Site>
 
