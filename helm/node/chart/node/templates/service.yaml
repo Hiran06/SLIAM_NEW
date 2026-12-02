@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "node.fullname" . }}-internal
+  labels:
+    {{- include "node.labels" . | nindent 4 }}
+spec:
+{{- if (.Values.healthCheckNodePort) }}
+  healthCheckNodePort: {{ .Values.healthCheckNodePort }}
+{{- end }}
+  ports:
+    - port: {{ .Values.sshd.port }} 
+      targetPort: {{ .Values.sshd.port }}
+      protocol: TCP
+      name: ssh
+    - port: {{ .Values.rpc.port }} 
+      targetPort: {{ .Values.rpc.port }}
+      protocol: TCP
+      name: rpc
+  selector:
+    {{- include "node.selectorLabels" . | nindent 4 }}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "node.fullname" . }}
+  labels:
+{{ include "node.labels" . | indent 4 }}
+  annotations:
+    service.beta.kubernetes.io/azure-dns-label-name: {{ include "node.name" . }}-{{ .Values.owner }}-{{ .Values.infra_env }}
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+    external-dns.alpha.kubernetes.io/hostname: {{ include "node.name" . }}-{{ .Values.owner }}-{{ .Values.infra_env }}.{{ .Values.service.dnsLabelSuffix }}
+spec:
+{{- if (.Values.healthCheckNodePort) }}
+  healthCheckNodePort: {{ .Values.healthCheckNodePort }}
+{{- end }}
+  externalTrafficPolicy: Local
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.p2pPort }}
+      targetPort: {{ .Values.p2pPort }}
+      protocol: TCP
+      name: p2p
+  {{- if (.Values.rpc.enabled) }}
+    - port: {{ .Values.rpc.port }} 
+      targetPort: {{ .Values.rpc.port }}
+      protocol: TCP
+      name: rpc
+  {{- end }}
+  {{- if (.Values.sshd.enabled) }}
+    - port: {{ .Values.sshd.port }} 
+      targetPort: {{ .Values.sshd.port }}
+      protocol: TCP
+      name: ssh
+  {{- end }}
+  selector:
+    {{- include "node.selectorLabels" . | nindent 4 }}

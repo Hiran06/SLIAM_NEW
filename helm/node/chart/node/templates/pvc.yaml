@@ -1,0 +1,70 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-etc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Values.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.volumeSizeNodeEtc }}
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-certificates
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Values.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.volumeSizeNodeCertificate }}
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-logs
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Values.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.volumeSizeNodeLogs }}
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.prefix }}-dependencies
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: {{ .Values.storageClass }}
+  {{- if eq .Values.platform "azure" }}
+  volumeName: {{ .Values.prefix }}-{{ .Values.nameOverride }}-dependencies
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.volumeSizeNodeDependencies }}
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.prefix }}-cordapps
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: {{ default (printf "%s-cordapps" .Values.corda_env) .Values.storageClassCordapps }}
+  {{- if eq .Values.platform "azure" }}
+  volumeName: {{ .Values.prefix }}-{{ .Values.nameOverride }}-cordapps
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.volumeSizeNodeCordapps }}

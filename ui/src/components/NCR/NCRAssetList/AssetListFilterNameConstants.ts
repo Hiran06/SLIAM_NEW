@@ -13,11 +13,15 @@ export const filterMap = new Map([
   ['customerNbr', 'Customer Nbr'],
   ['ncrSiteId', 'Site Number'],
   ['addressLine2', 'Address Line 2'],
+  ['pendingCustomerRequestedUpdate', 'Pending Customer Requested Update'],
 ]);
 
 export const filterValue = (searchKey: string, searchValue: string) => {
   if (searchKey === 'hasServiceTag') {
     return searchValue === 'true' ? 'Service Tag' : 'Blank, NULL';
+  }
+  if (searchKey === 'pendingCustomerRequestedUpdate') {
+    return searchValue === 'true' ? 'True' : 'False';
   }
   return searchValue;
 };

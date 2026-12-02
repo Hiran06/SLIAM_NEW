@@ -1,0 +1,59 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="DEVELOPMENT TEAM" id="manual_update_requests-1">
+        <createTable tableName="MANUAL_UPDATE_REQUESTS">
+            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+
+            <column name="ASSET_ID" type="VARCHAR2(36)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="REQUESTER_NOTE" type="VARCHAR2(500)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="ACTION_TYPE" type="VARCHAR2(50)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="STATUS" type="VARCHAR2(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="NEW_SITE_NBR" type="VARCHAR2(100)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="CLOSE_DATE" type="DATE">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="CLOSE_NOTES" type="VARCHAR2(500)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="REQUESTER" type="VARCHAR2(255)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="REQUEST_DATE" type="DATE">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet author="DEVELOPMENT TEAM" id="manual_update_requests-asset-fk">
+        <addForeignKeyConstraint baseColumnNames="ASSET_ID"
+                                 baseTableName="MANUAL_UPDATE_REQUESTS"
+                                 constraintName="fk_manual_update_requests_asset"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="ASSETS"/>
+    </changeSet>
+</databaseChangeLog>
+

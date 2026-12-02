@@ -44,6 +44,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import com.r3.ncr.api.model.FileStorageLocation
+import com.r3.ncr.api.repository.FileStorageLocationRepository
 
 
 data class RequestExtractRequest(val fileType: ExportFileType, val customerNbr: String)
@@ -53,7 +55,8 @@ data class RequestExtractRequest(val fileType: ExportFileType, val customerNbr: 
 open class ImportExportController(
     private val fileUploadLogService: FileUploadLogService,
     private val fileUploadLogRepository: FileUploadLogRepository,
-    private val publisher: EventPublisher
+    private val publisher: EventPublisher,
+    private val fileStorageLocationRepository: FileStorageLocationRepository
 ) {
 
     val logger: Logger = LoggerFactory.getLogger(ImportExportController::class.java)
@@ -482,6 +485,73 @@ open class ImportExportController(
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.FILE_DOES_NOT_EXIST, FILE__NOT_FOUND
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    @GetMapping("/manual/download")
+    fun downloadUserManual(@RequestParam fileId: String): ResponseEntity<Any?> {
+        logger.info("Downloading user manual for FileId: $fileId")
+        return try {
+            val fileStorageLocation = fileStorageLocationRepository.findByFileIdAndStatus(fileId, "ACTIVE")
+                .orElseThrow { DataIntegrityException() }
+
+            logger.info("Manual download request for fileId: {}, filename: {}, fileLocation: {}",
+                fileId, fileStorageLocation.filename, fileStorageLocation.fileLocation)
+
+            val safeFileName = StringUtils.cleanPath(fileStorageLocation.filename)
+            if (safeFileName.isBlank() || safeFileName.contains("..")) {
+                throw SecurityException("Invalid file name")
+            }
+
+            val baseLocation = Paths.get(fileStorageLocation.fileLocation).toAbsolutePath().normalize()
+            val targetLocation = baseLocation.resolve(safeFileName).normalize()
+
+            if (!targetLocation.startsWith(baseLocation)) {
+                throw SecurityException("Invalid file access attempt")
+            }
+            if (!Files.exists(targetLocation)) {
+                throw FileNotFoundException("File doesn't exist")
+            }
+
+            val extension = FilenameUtils.getExtension(safeFileName).lowercase()
+            val contentType = when (extension) {
+                "doc" -> MediaType.parseMediaType("application/msword")
+                "docx" -> MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+                "pdf" -> MediaType.APPLICATION_PDF
+                else -> MediaType.APPLICATION_OCTET_STREAM
+            }
+
+            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+
+            ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=$safeFileName")
+                .contentType(contentType)
+                .body(resource)
+        } catch (e: DataIntegrityException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_LOCATION_NOT_FOUND, FILE_LOCATION_NOT_FOUND
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: FileNotFoundException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_DOES_NOT_EXIST, FILE__NOT_FOUND
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: SecurityException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, "Invalid file access"
                 ), HttpStatus.BAD_REQUEST
             )
         } catch (e: Exception) {

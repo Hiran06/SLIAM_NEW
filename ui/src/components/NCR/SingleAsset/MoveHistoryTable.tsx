@@ -4,14 +4,26 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useState } from 'react';
 
-import { Row, Col, Table, TablePaginationConfig, Tag, Empty } from 'antd';
+import {
+  Row,
+  Col,
+  Table,
+  TablePaginationConfig,
+  Tag,
+  Empty,
+  Popover,
+} from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
 
-import { AssetMoveHistoryType } from '../../../models/AssetMoveHistoryType';
+import {
+  AssetMoveHistoryType,
+  AssetScanInfoType,
+} from '../../../models/AssetMoveHistoryType';
 import { AssetType } from '../../../models/AssetType';
 import { SiteType } from '../../../models/SiteType';
 import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
+import './MoveHistoryTable.scss';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -65,6 +77,113 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
     return currentTableData?.locationVerificationStatus || '';
   };
 
+  // Asset payload lacks scanInfo; borrow it from the latest history row at the same site.
+  const getCurrentSiteScanInfo = (): AssetScanInfoType[] | undefined => {
+    const currentNCRSiteId = currentTableData?.site?.ncrSiteId;
+    const latestRow = pastTableData?.[0];
+    if (!latestRow || latestRow.site?.ncrSiteId !== currentNCRSiteId) {
+      return undefined;
+    }
+    return latestRow.scanInfo;
+  };
+
+  const renderStatusTag = (status?: string) => {
+    let color = 'gray';
+    let displayText = 'NO STATUS';
+    switch (status) {
+      case 'Verified':
+      case 'AutoMoveComplete':
+        color = 'green';
+        displayText = status;
+        break;
+      default:
+        color = 'volcano';
+        displayText = 'UnVerified';
+    }
+    return <Tag color={color}>{displayText}</Tag>;
+  };
+
+  const getHistoryStatusText = (record: any): string => {
+    if (record?.hasOwnProperty('isPreviousSite')) {
+      return record?.locationVerificationStatus === 'Verified'
+        ? 'Verified'
+        : 'UnVerified';
+    }
+    if (
+      record?.locationVerificationStatus === 'Verified' ||
+      record?.locationVerificationStatus === 'AutoMoveComplete'
+    ) {
+      return record.locationVerificationStatus;
+    }
+    return 'UnVerified';
+  };
+
+  type PopoverRow = {
+    key: string;
+    sr: string;
+    task: string;
+    closureDate: string;
+    coordinates: string;
+  };
+
+  const popoverColumns: ColumnsType<PopoverRow> = [
+    { title: 'SR#', dataIndex: 'sr', key: 'sr' },
+    { title: 'Task#', dataIndex: 'task', key: 'task' },
+    { title: 'Date', dataIndex: 'closureDate', key: 'closureDate' },
+    { title: 'Coordinates', dataIndex: 'coordinates', key: 'coordinates' },
+  ];
+
+  const getPopoverRows = (
+    dateLabel: string,
+    scanInfo?: AssetScanInfoType[]
+  ): PopoverRow[] =>
+    (scanInfo || []).map((scan, index) => ({
+      key: `${scan.srNumber}-${scan.taskNumber}-${scan.lastScannedTimeStamp}-${index}`,
+      sr: scan.srNumber || '',
+      task: scan.taskNumber || '',
+      closureDate: scan.lastScannedTimeStamp || dateLabel,
+      coordinates: [scan.scanLatitude, scan.scanLongitude]
+        .filter((coordinate) => coordinate !== null && coordinate !== undefined)
+        .join(', '),
+    }));
+
+  const renderDate = (dateLabel: string, scanInfo?: AssetScanInfoType[]) => {
+    return (
+      <Popover
+        title="Geotag History"
+        content={
+          <Table
+            className="date-popover-table"
+            size="small"
+            bordered
+            pagination={false}
+            columns={popoverColumns}
+            dataSource={getPopoverRows(dateLabel, scanInfo)}
+            rowKey="key"
+            locale={{
+              emptyText: (
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  imageStyle={{ height: 24 }}
+                  description="No information available"
+                />
+              ),
+            }}
+          />
+        }
+        trigger="hover"
+        placement="right"
+        color="#D1E0D7"
+        styles={{
+          container: { padding: '14px 18px' },
+          title: { padding: '0 0 8px', marginBottom: 8, fontSize: 13 },
+        }}
+      >
+        <span className="date-popover-trigger">{dateLabel}</span>
+      </Popover>
+    );
+  };
+
   const columns: ColumnsType<any> = [
     {
       title: 'Date',
@@ -72,10 +191,11 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'lastScannedTimeStamp',
       width: '10%',
       render: (text, record) => {
-        if (record?.lastScannedTimeStamp === undefined) {
-          return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
-        }
-        return <span>{text?.split('T')[0]}</span>;
+        const dateLabel =
+          record?.lastScannedTimeStamp === undefined
+            ? record?.updatedAt?.split('T')[0] || ''
+            : text?.split('T')[0] || '';
+        return renderDate(dateLabel, getCurrentSiteScanInfo());
       },
     },
     {
@@ -114,29 +234,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'siteStatus',
       key: 'siteStatus',
       width: '15%',
-      render: (_text, record) => {
-        let color = 'gray';
-        let displayText = 'NO STATUS';
-        const status = currentSiteTableStatusRowCheck();
-        switch (status) {
-          case 'Verified':
-            color = 'green';
-            displayText = 'Verified';
-            break;
-          case 'AutoMoveComplete':
-            color = 'green';
-            displayText = 'AutoMoveComplete';
-            break;
-          case 'UnVerified':
-            color = 'volcano';
-            displayText = 'UnVerified';
-            break;
-          default:
-            color = 'volcano';
-            displayText = 'UnVerified';
-        }
-        return <Tag color={color}>{displayText}</Tag>;
-      },
+      render: () => renderStatusTag(currentSiteTableStatusRowCheck()),
     },
   ];
 
@@ -147,25 +245,19 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'lastScannedTimeStamp',
       width: '10%',
       render: (_text, record) => {
+        let dateLabel = '';
         if (record?.hasOwnProperty('isPreviousSite')) {
-          if (record?.isPreviousSite?.lastScannedTimeStamp === undefined) {
-            return (
-              <span>
-                {record?.isPreviousSite?.updatedAt?.split('T')[0] || ''}
-              </span>
-            );
-          }
-          return (
-            <span>
-              {record?.isPreviousSite?.lastScannedTimeStamp?.split('T')[0] ||
-                ''}
-            </span>
-          );
+          dateLabel =
+            record?.isPreviousSite?.lastScannedTimeStamp === undefined
+              ? record?.isPreviousSite?.updatedAt?.split('T')[0] || ''
+              : record?.isPreviousSite?.lastScannedTimeStamp?.split('T')[0] ||
+                '';
+        } else if (record?.lastScannedTimeStamp === undefined) {
+          dateLabel = record?.updatedAt?.split('T')[0] || '';
+        } else {
+          dateLabel = record?.lastScannedTimeStamp?.split('T')[0] || '';
         }
-        if (record?.lastScannedTimeStamp === undefined) {
-          return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
-        }
-        return <span>{record?.lastScannedTimeStamp?.split('T')[0] || ''}</span>;
+        return renderDate(dateLabel, record?.scanInfo);
       },
     },
     {
@@ -222,60 +314,13 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'siteStatus',
       key: 'siteStatus',
       width: '15%',
-      render: (_text, record) => {
-        let color = 'gray';
-        let displayText = 'NO STATUS';
-        if (record.hasOwnProperty('isPreviousSite')) {
-          if (
-            record.locationVerificationStatus &&
-            record.locationVerificationStatus === 'Verified'
-          ) {
-            color = 'green';
-            displayText = 'Verified';
-          } else if (
-            record.locationVerificationStatus &&
-            record.locationVerificationStatus === 'UnVerified'
-          ) {
-            color = 'volcano';
-            displayText = 'UnVerified';
-          } else {
-            color = 'volcano';
-            displayText = 'UnVerified';
-          }
-          return <Tag color={color}>{displayText}</Tag>;
-        }
-
-        if (
-          record.locationVerificationStatus &&
-          record.locationVerificationStatus === 'Verified'
-        ) {
-          color = 'green';
-          displayText = 'Verified';
-        } else if (
-          record.locationVerificationStatus &&
-          record.locationVerificationStatus === 'AutoMoveComplete'
-        ) {
-          color = 'green';
-          displayText = 'AutoMoveComplete';
-        } else if (
-          record.locationVerificationStatus &&
-          record.locationVerificationStatus === 'UnVerified'
-        ) {
-          color = 'volcano';
-          displayText = 'UnVerified';
-        } else {
-          color = 'volcano';
-          displayText = 'UnVerified';
-        }
-
-        return <Tag color={color}>{displayText}</Tag>;
-      },
+      render: (_text, record) => renderStatusTag(getHistoryStatusText(record)),
     },
   ];
 
   return (
     <div className="py-4 flex flex-col gap-12">
-      <div title="Current Site">
+      <div>
         <h4 className="text-lg font-normal">Current Site</h4>
         <Table
           size="middle"
@@ -292,8 +337,8 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
           className="mt-4"
         />
       </div>
-      <div title="Geotag History">
-        <h4 className="text-lg font-normal">Geotag History</h4>
+      <div>
+        <h4 className="text-lg font-normal">Location History</h4>
         <Table
           size="middle"
           bordered

@@ -190,9 +190,18 @@ hostAliases:
   - ip: "100.126.76.180"
     hostnames:
       - "sliampgsql-fin-eus-dev-213a4e.postgres.database.azure.com"
-  - ip: "100.64.1.6"
+  - ip: "100.126.98.117"
     hostnames:
       - "sliampgsql-fin-eus-uat-5969a4.postgres.database.azure.com"
+  - ip: "153.84.162.85"
+    hostnames:
+      - "sliampgsql-fin-eus-stg-a62711.postgres.database.azure.com"
+  - ip: "100.126.106.168"
+    hostnames:
+      - "pgsql-sliampsp-fin-eus-psp-04b615.postgres.database.azure.com"
+  - ip: "153.84.165.100"
+    hostnames:
+      - "sliampgsql-fin-eus-prd-ecbcce.postgres.database.azure.com"
 
 ## Liveness and readiness probe values
 ## Ref: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
@@ -213,7 +222,7 @@ readinessProbe:
   timeoutSeconds: 1
 
 
-storageClassShared: ${WORKSPACE}-notary-shared
-storageClass: ${WORKSPACE}-notary
+storageClassShared: ${STORAGE_CLASS_PREFIX}-notary-shared
+storageClass: ${STORAGE_CLASS_PREFIX}-notary
 
 healthCheckNodePort: 0

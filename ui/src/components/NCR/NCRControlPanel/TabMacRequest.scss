@@ -1,0 +1,19 @@
+.mac-request-table {
+  .ant-table table {
+    table-layout: fixed;
+  }
+
+  .ant-table-thead > tr > th {
+    white-space: normal;
+    overflow-wrap: break-word;
+
+    .ant-table-column-title,
+    .select-none {
+      min-width: 0;
+    }
+
+    .select-none + div {
+      flex-shrink: 0;
+    }
+  }
+}

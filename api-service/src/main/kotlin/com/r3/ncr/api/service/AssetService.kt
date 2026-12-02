@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.AssetDataWrapper
+import com.r3.ncr.api.client.dto.ScanInfo
 import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.client.dto.toAssetHistoryDto
 import com.r3.ncr.api.client.dto.toContractDto
@@ -12,6 +13,7 @@ import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
+import com.r3.ncr.api.model.enum.ManualUpdateStatus
 import com.r3.ncr.api.utils.CSVBuilder
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
@@ -135,6 +137,7 @@ open class AssetServiceImpl(
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
     private val serviceTypeRepository: ServiceTypeRepository,
+    private val assetScanDataRepository: AssetScanDataRepository,
     private val assetMoveChunkSize: Int
 ) : AssetService {
     @PersistenceContext
@@ -144,6 +147,10 @@ open class AssetServiceImpl(
         val logger: Logger = LoggerFactory.getLogger(AssetServiceImpl::class.java)
     }
 
+    // Requests in these statuses are closed; every other status counts as an open request.
+    private val CLOSED_MANUAL_UPDATE_STATUSES_SQL =
+        listOf(ManualUpdateStatus.Completed, ManualUpdateStatus.Canceled)
+            .joinToString(",") { "'${it.name}'" }
     private fun getNodeRpcConnection(isCustomerInitiated: Boolean = false): CordaRPCConnection {
         return if (isCustomerInitiated) {
             customerRpcConnection
@@ -429,8 +436,21 @@ open class AssetServiceImpl(
                 val prevSiteDto = if (!assetState.state.data.previousSiteNbr.isNullOrBlank()) {
                     siteRepository.findByNcrSiteId(assetState.state.data.previousSiteNbr!!)?.toSiteDto()
                 } else null
+
+                val srRefs = assetState.state.data.srRef?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                val scanInfos = if(!srRefs.isNullOrEmpty()){
+                    assetScanDataRepository.findBySrRef(srRefs!!).map { scanData ->
+                        ScanInfo(
+                            srNumber = scanData.srNbr,
+                            taskNumber = scanData.taskNbr,
+                            scanLatitude = scanData.latitude.toString(),
+                            scanLongitude = scanData.longitude.toString(),
+                            lastScannedTimeStamp = scanData.endDate
+                        )
+                    }
+                }else{null}
                 assetState.state.data.toAssetHistoryDto(
-                    assetState.ref.let { it.txhash.toString() + "-" + it.index }, siteDto, prevSiteDto
+                    assetState.ref.let { it.txhash.toString() + "-" + it.index }, siteDto, prevSiteDto, scanInfos
                 )
             } ?: emptyList()
             PageImpl<AssetHistoryDto>(results, pageable, flowResult.result?.totalStatesAvailable ?: 0L)
@@ -517,7 +537,7 @@ open class AssetServiceImpl(
 
         val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, filterColumns, paramBindings)
         val baseSql = getBaseSqlForCustomerAssetList(whereClause)
-        val outerWhereClause = addFilterForEntitlementStatus(paramMap, paramBindings)
+        val outerWhereClause = buildOuterWhereClauseForCustomerAssetList(paramMap, paramBindings)
 
         val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
         val result = createNativeQueryForListAndCount(paramBindings, baseSql, outerWhereClause, orderByClause, pageable.pageNumber, pageable.pageSize)
@@ -525,14 +545,56 @@ open class AssetServiceImpl(
         return convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Long, pageable.pageNumber, pageable.pageSize)
     }
 
-    private fun addFilterForEntitlementStatus(paramMap: MutableMap<String, String>, paramBindings: MutableMap<String, Any?>): String {
-        var whereClause = ""
+    /**
+     * Builds the WHERE clause applied on the derived table `sub`.
+     * Only filters on columns computed in the inner SELECT (CASE expressions) belong here,
+     * because a SELECT alias cannot be referenced in the WHERE of the same query level.
+     * Condition order is fixed: entitlement first, then pending customer requested update.
+     */
+    private fun buildOuterWhereClauseForCustomerAssetList(
+        paramMap: MutableMap<String, String>,
+        paramBindings: MutableMap<String, Any?>
+    ): String {
+        val outerConditions = mutableListOf<String>()
+
+        addFilterForEntitlementStatus(paramMap, outerConditions, paramBindings)
+        addFilterForPendingCustomerRequestedUpdate(paramMap, outerConditions, paramBindings)
+
+        return if (outerConditions.isNotEmpty()) "where ${outerConditions.joinToString(" AND ")}" else ""
+    }
+
+    /** Service Contracts column filter on computed sub.entitlement_status - logic unchanged. */
+    private fun addFilterForEntitlementStatus(
+        paramMap: MutableMap<String, String>,
+        outerConditions: MutableList<String>,
+        paramBindings: MutableMap<String, Any?>
+    ) {
         paramMap["entitlement"]?.let {
-            whereClause = "where sub.entitlement_status=:entitlement_status"
+            outerConditions += "sub.entitlement_status=:entitlement_status"
             paramBindings["entitlement_status"] = paramMap["entitlement"]
         }
-        return whereClause
     }
+
+    /** Pending Customer Requested Update column filter on computed sub.pending_customer_requested_update. */
+    private fun addFilterForPendingCustomerRequestedUpdate(
+        paramMap: MutableMap<String, String>,
+        outerConditions: MutableList<String>,
+        paramBindings: MutableMap<String, Any?>
+    ) {
+        parsePendingCustomerRequestedUpdateFilter(paramMap["pendingCustomerRequestedUpdate"])?.let { pending ->
+            outerConditions += "sub.pending_customer_requested_update = :pendingCustomerRequestedUpdate"
+            paramBindings["pendingCustomerRequestedUpdate"] = pending
+        }
+    }
+
+
+    /** true = has open request(s), false = blank, anything else = no filter applied. */
+    private fun parsePendingCustomerRequestedUpdateFilter(raw: String?): Boolean? =
+        when (raw?.trim()?.lowercase()) {
+            "true", "yes", "pending" -> true
+            "false", "no", "blank" -> false
+            else -> null
+        }
 
     private fun buildOrderByForCustomerAssetList(sortBy: String?, sortOrder: String?): String {
         val sortByColumns = mapOf(
@@ -576,7 +638,11 @@ open class AssetServiceImpl(
                 ELSE 'Not Entitled'
             END AS entitlement_status, a.updated_at,
             LOWER(COALESCE(snu.new_site_name, s.name)) AS effective_name,
-            LOWER(COALESCE(stu.new_service_tag, a.service_tag)) AS effective_tag
+            LOWER(COALESCE(stu.new_service_tag, a.service_tag)) AS effective_tag,
+            CASE
+                WHEN COALESCE(open_requests_summary.open_request_count, 0) > 0 THEN true
+                ELSE false
+            END AS pending_customer_requested_update
             FROM assets a
             JOIN sites s ON a.site_id = s.id
             JOIN customers c ON a.customer_id = c.id
@@ -605,6 +671,14 @@ open class AssetServiceImpl(
                 GROUP BY asset_id
             ) entitlements_summary
             ON entitlements_summary.asset_id = a.id
+            LEFT JOIN (
+                SELECT asset_id, COUNT(*) AS open_request_count
+                FROM manual_update_requests
+                WHERE status NOT IN ($CLOSED_MANUAL_UPDATE_STATUSES_SQL)
+                  AND asset_id IS NOT NULL
+                GROUP BY asset_id
+            ) open_requests_summary
+            ON open_requests_summary.asset_id = a.id
             $whereClause
             ) AS sub
         """.trimIndent()
@@ -753,7 +827,7 @@ open class AssetServiceImpl(
 
                 val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, filterColumns, paramBindings)
                 val baseSql = getBaseSqlForCustomerAssetList(whereClause)
-                val outerWhereClause = addFilterForEntitlementStatus(paramMap, paramBindings)
+                val outerWhereClause = buildOuterWhereClauseForCustomerAssetList(paramMap, paramBindings)
                 val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
                 val result = createNativeQueryForListAndCount(paramBindings, baseSql, outerWhereClause, orderByClause, offset, batchSize)
                 @Suppress("UNCHECKED_CAST")

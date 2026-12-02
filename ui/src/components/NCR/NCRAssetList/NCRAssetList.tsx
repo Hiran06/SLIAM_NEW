@@ -5,6 +5,7 @@ import {
   CloseCircleFilled,
   ExclamationCircleFilled,
   FormOutlined,
+  HourglassOutlined,
   InfoCircleFilled,
 } from '@ant-design/icons';
 import { Card, Form, Input, Modal, Spin, Alert, Tooltip, Space } from 'antd';
@@ -12,9 +13,12 @@ import { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
 
 import { filterMap, filterValue } from './AssetListFilterNameConstants';
+import AssetEntitlementActionDrawer from './AssetEntitlementActionDrawer';
 import AssetMapExport from './AssetMapExport';
+import AssetMoveActionDrawer from './AssetMoveActionDrawer';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
+import useAssetEntitlementAction from '../../../hooks/useAssetEntitlementAction';
 import useAuth from '../../../hooks/useAuth';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import useServiceTagUpdate from '../../../hooks/useServiceTagUpdate';
@@ -102,6 +106,50 @@ const NCRAssetList = () => {
     tableState.handleSort(column);
   };
 
+  const getAssetKey = (row: AssetType) => row.assetId;
+
+  const cancellationAction = useAssetEntitlementAction({
+    actionType: 'CANCEL',
+    getRowKey: getAssetKey,
+    onSuccess: () => {
+      refetch();
+      openNotificationWithIcon(
+        'success',
+        'Cancel',
+        'Cancellation request submitted successfully.'
+      );
+    },
+    onError: (message) => openNotificationWithIcon('error', 'Cancel', message),
+  });
+
+  const addAction = useAssetEntitlementAction({
+    actionType: 'ADD',
+    getRowKey: getAssetKey,
+    onSuccess: () => {
+      refetch();
+      openNotificationWithIcon(
+        'success',
+        'Add',
+        'Add request submitted successfully.'
+      );
+    },
+    onError: (message) => openNotificationWithIcon('error', 'Add', message),
+  });
+
+  const moveAction = useAssetEntitlementAction({
+    actionType: 'MOVE',
+    getRowKey: getAssetKey,
+    onSuccess: () => {
+      refetch();
+      openNotificationWithIcon(
+        'success',
+        'Move',
+        'Move request submitted successfully.'
+      );
+    },
+    onError: (message) => openNotificationWithIcon('error', 'Move', message),
+  });
+
   const columns: ColumnsType<AssetType> = [
     {
       title: sortableTitle(
@@ -121,9 +169,37 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
-      render: (text, record) => (
-        <div style={{ whiteSpace: 'nowrap' }}>{text}</div>
-      ),
+      render: (text, record) =>
+        moveAction.isEligible(record) ? (
+          <div
+            className="flex items-center justify-between gap-2"
+            style={{ whiteSpace: 'nowrap' }}
+          >
+            <span className="self-center">{text}</span>
+            <Tooltip
+              title="Click here to move asset"
+              trigger="hover"
+              destroyOnHidden
+            >
+              <FormOutlined
+                role="button"
+                tabIndex={0}
+                aria-label="Move asset"
+                aria-disabled={moveAction.isSubmitting}
+                onClick={() => moveAction.start(record)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    moveAction.start(record);
+                  }
+                }}
+                className="self-center text-ncr-brand-dark-teal text-base font-extrabold cursor-pointer"
+              />
+            </Tooltip>
+          </div>
+        ) : (
+          <div style={{ whiteSpace: 'nowrap' }}>{text}</div>
+        ),
     },
     {
       title: sortableTitle('City', 'city', sortBy, sortOrder, handleSort),
@@ -345,28 +421,122 @@ const NCRAssetList = () => {
           <>
             {record.entitlement === EntitlementType.ENTITLED && (
               <div className="flex justify-center items-center gap-1">
-                <Tooltip title={EntitlementType.ENTITLED}>
-                  <CheckCircleFilled className="text-green-700 text-xl" />
+                <Tooltip
+                  title={
+                    <div className="flex flex-col gap-1">
+                      <span>{EntitlementType.ENTITLED}</span>
+                      <span>Single click the icon to cancel entitlements.</span>
+                    </div>
+                  }
+                >
+                  <CheckCircleFilled
+                    className="text-green-700 text-xl cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Cancel entitlements"
+                    aria-disabled={cancellationAction.isSubmitting}
+                    onClick={() => cancellationAction.start(record)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        cancellationAction.start(record);
+                      }
+                    }}
+                  />
                 </Tooltip>
               </div>
             )}
             {record.entitlement === EntitlementType.NOT_ENTITLED && (
               <div className="flex justify-center items-center gap-1">
-                <Tooltip title={EntitlementType.NOT_ENTITLED}>
-                  <CloseCircleFilled className="text-red-500 text-xl" />
+                <Tooltip
+                  title={
+                    <div className="flex flex-col gap-1">
+                      <span>{EntitlementType.NOT_ENTITLED}</span>
+                      <span>Single click the icon to add entitlements.</span>
+                    </div>
+                  }
+                >
+                  <CloseCircleFilled
+                    className="text-red-500 text-xl cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Add entitlements"
+                    aria-disabled={addAction.isSubmitting}
+                    onClick={() => addAction.start(record)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        addAction.start(record);
+                      }
+                    }}
+                  />
                 </Tooltip>
               </div>
             )}
             {record.entitlement === EntitlementType.REVIEW_ENTITLEMENTS && (
               <div className="flex justify-center items-center gap-1">
-                <Tooltip title={EntitlementType.REVIEW_ENTITLEMENTS}>
-                  <ExclamationCircleFilled className="text-yellow-500 text-xl" />
+                <Tooltip
+                  title={
+                    <div className="flex flex-col gap-1">
+                      <span>{EntitlementType.REVIEW_ENTITLEMENTS}</span>
+                      <span>Single click the icon to cancel entitlements.</span>
+                    </div>
+                  }
+                >
+                  <ExclamationCircleFilled
+                    className="text-yellow-500 text-xl cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Cancel entitlements"
+                    aria-disabled={cancellationAction.isSubmitting}
+                    onClick={() => cancellationAction.start(record)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        cancellationAction.start(record);
+                      }
+                    }}
+                  />
                 </Tooltip>
               </div>
             )}
           </>
         );
       },
+    },
+    {
+      title: (
+        <span style={{ display: 'block', whiteSpace: 'normal' }}>
+          Pending
+          <br />
+          Customer
+          <br />
+          Requested
+          <br />
+          Update
+        </span>
+      ),
+      key: 'pendingCustomerRequestedUpdate',
+      dataIndex: 'pendingCustomerRequestedUpdate',
+      width: 110,
+      align: 'center',
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'pendingCustomerRequestedUpdate',
+          'Pending Customer Requested Update',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      render: (_, record) =>
+        record.pendingCustomerRequestedUpdate === true ? (
+          <Tooltip title="Pending Customer Requested Update">
+            <HourglassOutlined
+              aria-label="Pending Customer Requested Update"
+              className="text-ncr-brand-dark-teal text-xl"
+            />
+          </Tooltip>
+        ) : null,
     },
     /* {
       title: `Actions`,
@@ -688,6 +858,9 @@ const NCRAssetList = () => {
           )}
         </div>
       </Modal>
+      <AssetEntitlementActionDrawer action={cancellationAction} />
+      <AssetEntitlementActionDrawer action={addAction} />
+      <AssetMoveActionDrawer action={moveAction} />
     </div>
   );
 };

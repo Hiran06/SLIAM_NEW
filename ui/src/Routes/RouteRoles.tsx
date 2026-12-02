@@ -128,6 +128,11 @@ export const NCRRoutes: Routes[] = [
     element: <NCRControlPanel />,
     routeType: [routeType.ncr, routeType.ncrUser],
   },
+  {
+    path: ROUTES.CONTROL_PANEL_MAC_REQUEST,
+    element: <NCRControlPanel />,
+    routeType: [routeType.ncr, routeType.ncrUser],
+  },
 ];
 
 export const NCRClientRoutes: Routes[] = [

@@ -1,0 +1,262 @@
+########################################
+###     Node configuration options   ###
+########################################
+
+# Corda environment
+corda_env: ${CORDA_ENV}
+nameSpace: ${CORDA_ENV}-${NODE_NAME}
+
+prefix: node
+acceptLicense: Y
+
+pkiPassword: "${CENM_PKI_PASSWORD}"
+
+mountCordapps:
+  enabled: true
+
+# Display more messages while executing Kubernetes deployment 
+bashDebug: false
+
+# Docker images to use by the Node Helm chart
+dockerImage:
+  name: corda/corda-enterprise
+  tag: 4.12.6-zulu-openjdk-alpine
+  pullPolicy: Always
+
+rpcImage:
+  name: dltl/rpc
+  tag: "1.13"
+  pullPolicy: Always
+
+uiImage:
+  name: dltl/app
+  tag: "1.7.2"
+  pullPolicy: Always
+
+replicacount: 1
+
+# Volume size for Node bin/ directory
+volumeSizeNodeBin: 2Gi
+
+# Volume size for Node etc/ directory
+volumeSizeNodeEtc: 10Mi
+
+# Volume size for Node certificate/ directory
+volumeSizeNodeCertificate: 5Mi
+
+# Volume size for Node logs/ directory
+volumeSizeNodeLogs: 10Gi
+
+# Volume size for Node cordapps/ directory
+volumeSizeNodeCordapps: 2Gi
+volumeSizePVCordapps: 5Gi
+
+# Volume size for Node dependencies/ directory
+volumeSizeNodeDependencies: 1Gi
+
+# p2p port used to communicate with Corda nodes
+p2pPort: "10002"
+p2pAddress: ${CORDA_ENV}-${NODE_NAME}.${CORDA_ENV}-${NODE_NAME}.svc.cluster.local
+
+# Memory size allocated to the main Node container (in GB)
+cordaJarMx: 3
+
+# devMode 
+devMode: false
+
+# emailAddress 
+emailAddress: "${NODE_EMAIL_ADDRESS}"
+
+# Infra environment
+infra_env: ${WORKSPACE}
+
+# Owner
+owner: "ncr"
+
+# Platform
+platform: "azure"
+
+# Project
+project: "${PROJECT}"
+
+# SSH port (External)
+sshd:
+  enabled: true
+  port: 2222
+
+# RPC port (External)
+rpc:
+  enabled: true
+  port: "10003"
+
+# Directory for the Corda service .jar file
+jarPath: /opt/corda/bin
+
+# Directory for the Corda service configuration file(s)
+configPath: etc
+
+# Sleep time (in seconds) after an error occured
+sleepTimeAfterError: 15
+
+# URL where the network-root-truststore.jks is or would be available from
+jksSource: ""
+
+# Base64-encoded network-root-truststore.jks (optional if provided via secret instead of static file/URL)
+networkRootTruststoreBase64: "${CENM_NETWORK_ROOT_TRUSTSTORE_BASE64}"
+
+# Url for Identity Manager and Network Map services
+networkServices:
+  doormanURL: ${CORDA_ENV}-cenm-idman.${CORDA_ENV}-cenm.svc.cluster.local:80
+  networkMapURL: ${CORDA_ENV}-cenm-nmap.${CORDA_ENV}-cenm.svc.cluster.local:80
+
+# Minimum platform version
+mpv: 9
+
+# Performance tuning
+tuning:
+  flowThreadPoolSize: 32
+  journalBufferTimeout: 0
+  rpcThreadPoolSize: ${NODE_RPC_THREAD_POOL_SIZE}
+
+# Database configuration
+dataSourceProperties:
+  dataSource:
+    url: "${NODE_DB_URL}"
+    user: "${NODE_DB_USER}"
+    password: "${NODE_DB_PASSWORD}"
+  dataSourceClassName: "org.postgresql.ds.PGSimpleDataSource"
+  maximumPoolSize: 50
+
+# Type of Node
+node:
+  legalName: "${NODE_LEGAL_NAME}"
+
+# Public IP for Node (required parameter)
+nodePublicIP:
+
+# RPC setting for Node
+rpcSettingsAddress: "0.0.0.0"
+rpcSettingsAddressPort: "10003"
+rpcSettingsAdminAddress: "localhost"
+rpcSettingsAdminAddressPort: 10770
+rpcSettingsStandAloneBroker: false
+rpcSettingsUseSsl: false
+
+# Username/password for the built-in ssh service
+rpcUsers:
+  username: "${NODE_RPC_USER}"
+  password: "${NODE_RPC_PASSWORD}"
+
+# Enable logs container
+logsContainersEnabled: true
+
+# CorDapp Storage Account
+azureStorageAccount:
+  cordappFileShareName: ${AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE}
+  dependenciesFileShareName: ${AZ_STORAGE_ACCOUNT_DEPENDENCIES_SHARE}
+  name: ${AZ_STORAGE_ACCOUNT_NAME}
+  key: ${AZ_STORAGE_ACCOUNT_KEY_SECRET}
+
+########################################
+###   Kubernetes related settings    ###
+########################################
+
+# Name of Kubernetes secret storing credentials to Docker registry
+imagePullSecrets:
+  - name: docker-registry
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name:
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+# readOnlyRootFilesystem: true  # @fixme
+  runAsNonRoot: true
+  runAsUser: 1000
+
+dnsHost:
+
+service:
+  name: ${CORDA_ENV}-${NODE_NAME}
+  dnsLabelSuffix: svc.cluster.local
+  type: LoadBalancer
+  port: 80
+
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  init:
+    limits:
+      memory: 2Gi
+    requests:
+      memory: 2Gi
+  main:
+    limits:
+      memory: 8Gi
+    requests:
+      memory: 8Gi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+hostAliases:
+  - ip: "100.126.76.180"
+    hostnames:
+      - "sliampgsql-fin-eus-dev-213a4e.postgres.database.azure.com"
+  - ip: "100.126.98.117"
+    hostnames:
+      - "sliampgsql-fin-eus-uat-5969a4.postgres.database.azure.com"
+  - ip: "153.84.162.85"
+    hostnames:
+      - "sliampgsql-fin-eus-stg-a62711.postgres.database.azure.com"
+  - ip: "100.126.106.168"
+    hostnames:
+      - "pgsql-sliampsp-fin-eus-psp-04b615.postgres.database.azure.com"
+  - ip: "153.84.165.100"
+    hostnames:
+      - "sliampgsql-fin-eus-prd-ecbcce.postgres.database.azure.com"
+
+## Liveness and readiness probe values
+## Ref: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
+##
+livenessProbe:
+  enabled: false
+  failureThreshold: 5
+  initialDelaySeconds: 120
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 1
+readinessProbe:
+  enabled: false
+  failureThreshold: 5
+  initialDelaySeconds: 60
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 1
+
+storageClass: ${STORAGE_CLASS_PREFIX}-corda-node
+storageClassCordapps: ${CORDA_ENV}-cordapps
+
+healthCheckNodePort: 0

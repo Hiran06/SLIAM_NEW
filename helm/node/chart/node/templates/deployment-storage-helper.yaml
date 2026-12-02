@@ -1,0 +1,40 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.corda_env }}-storage-helper
+  labels:
+    app: storage-helper
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-helper
+  template:
+    metadata:
+      labels:
+        app: storage-helper
+    spec:
+      containers:
+      - name: storage-helper
+        image: alpine:latest
+        command: ["/bin/sleep", "360000000"]
+        resources:
+          limits:
+            cpu: 200m
+            memory: 100Mi
+          requests:
+            cpu: 50m
+            memory: 50Mi
+        volumeMounts:
+        - name: node-cordapps
+          mountPath: /opt/corda/cordapps
+        - name: node-dependencies
+          mountPath: /opt/corda/dependencies
+      volumes:
+      - name: node-cordapps
+        persistentVolumeClaim:
+          claimName: {{ .Values.prefix }}-cordapps
+      - name: node-dependencies
+        persistentVolumeClaim:
+          claimName: {{ .Values.prefix }}-dependencies

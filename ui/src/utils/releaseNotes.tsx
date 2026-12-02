@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
+import { axiosPrivate } from '../api/axios';
 import { UserRole } from '../auth/AuthProvider';
+import { useNotificationWithIcon } from '../hooks/useNotificationWithIcon';
 
 export interface ReleaseNote {
   releaseDate: string; // MM/DD/YYYY
@@ -14,6 +16,75 @@ export interface ResolvedReleaseNote {
   version?: string;
 }
 
+interface UserGuideLinkProps {
+  fileId: string;
+  fileName: string;
+  children: ReactNode;
+}
+
+const UserGuideLink = ({ fileId, fileName, children }: UserGuideLinkProps) => {
+  const { openNotificationWithIcon, contextHolder } = useNotificationWithIcon();
+  const encodedFileId = encodeURIComponent(fileId);
+  const downloadPath = `/impex/manual/download?fileId=${encodedFileId}`;
+
+  const downloadGuide = async () => {
+    try {
+      const response = await axiosPrivate.get(downloadPath, {
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', fileName);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      openNotificationWithIcon('success', 'Success', 'Download successful.');
+    } catch {
+      openNotificationWithIcon(
+        'error',
+        'Download failed',
+        'Unable to download the user guide. Please try again.'
+      );
+    }
+  };
+
+  return (
+    <>
+      {contextHolder}
+      <a
+        className="text-ncr-brand-dark-teal underline"
+        href={axiosPrivate.getUri({ url: downloadPath })}
+        onClick={(event) => {
+          event.preventDefault();
+          downloadGuide();
+        }}
+      >
+        {children}
+      </a>
+    </>
+  );
+};
+
+const ncrUserGuideLink = (
+  <UserGuideLink
+    fileId="100"
+    fileName="Intelligent Asset Manager Internal User Guide.pdf"
+  >
+    NCR User Guide
+  </UserGuideLink>
+);
+
+const customerUserGuideLink = (
+  <UserGuideLink
+    fileId="101"
+    fileName="Intelligent Asset Manager Customer User Guide.pdf"
+  >
+    Customer User Guide
+  </UserGuideLink>
+);
+
 const commonUpdates: ReactNode = (
   <ul className=" list-disc py-2 px-4 space-y-2 [&>li>span]:font-semibold [&>li>span]:pr-1 ">
     <li>Enhanced application performance</li>
@@ -22,35 +93,110 @@ const commonUpdates: ReactNode = (
 );
 
 const adminUpdates: ReactNode = (
-  <span>
-    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
-    fixes minor UI issues.
-  </span>
+  <div>
+    <span>
+      This release introduces a new way to manage customer-requested asset
+      entitlement changes and improves visibility into asset updates and
+      location validation.
+    </span>
+    <ul className="list-disc py-2 px-4 space-y-2 [&>li>span]:font-semibold [&>li>span]:pr-1">
+      <li>
+        <b>Submit entitlement change requests:</b> You can now submit Add, Move,
+        Add & Move, or Cancel requests for an asset directly through IAM.
+        Submitted requests will be reviewed and managed by the IAM Help team.
+      </li>{' '}
+      <li>
+        {' '}
+        <b>Track pending customer requests:</b> The Customer Asset List now
+        displays a Pending Customer Requested Update indicator for assets with
+        an open request. You can filter the list using this indicator, and the
+        status is also included in CSV exports.
+      </li>
+      <li>
+        {' '}
+        <b>Improved location validation transparency:</b> Asset Information now
+        displays the SRs/Tasks that triggered location validation or a potential
+        Auto-Move, providing better visibility into why an asset location is
+        being evaluated.
+      </li>
+    </ul>
+    <span>
+      <b>Need help?</b> See the {ncrUserGuideLink} for step-by-step instructions
+      on submitting and tracking requests.
+    </span>
+  </div>
 );
 
 const ncrUserUpdates: ReactNode = (
-  <span>
-    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
-    fixes minor UI issues.
-  </span>
+  <div>
+    <span>
+      This release introduces a new way to manage customer-requested asset
+      entitlement changes and improves visibility into asset updates and
+      location validation.
+    </span>
+    <ul className="list-disc py-2 px-4 space-y-2 [&>li>span]:font-semibold [&>li>span]:pr-1">
+      <li>
+        <b>Submit entitlement change requests:</b> You can now submit Add, Move,
+        Add & Move, or Cancel requests for an asset directly through IAM.
+        Submitted requests will be reviewed and managed by the IAM Help team.
+      </li>{' '}
+      <li>
+        {' '}
+        <b>Track pending customer requests:</b> The Customer Asset List now
+        displays a Pending Customer Requested Update indicator for assets with
+        an open request. You can filter the list using this indicator, and the
+        status is also included in CSV exports.
+      </li>
+      <li>
+        {' '}
+        <b>Improved location validation transparency:</b> Asset Information now
+        displays the SRs/Tasks that triggered location validation or a potential
+        Auto-Move, providing better visibility into why an asset location is
+        being evaluated.
+      </li>
+    </ul>
+    <span>
+      <b>Need help?</b> See the {ncrUserGuideLink} for step-by-step instructions
+      on submitting and tracking requests.
+    </span>
+  </div>
 );
 
 const clientUpdates: ReactNode = (
-  <span>
-    Release <b>2.1.0</b> improves Automation Rule and SR file processing and,
-    fixes minor UI issues.
-  </span>
+  <div>
+    <span>
+      This release makes it easier to request changes to your assets and track
+      requests that are still being processed.
+    </span>
+    <ul className="list-disc py-2 px-4 space-y-2 [&>li>span]:font-semibold [&>li>span]:pr-1">
+      <li>
+        <b>Submit asset change requests:</b> You can now submit Add, Move, Add &
+        Move, or Cancel requests for an asset directly through IAM.
+      </li>{' '}
+      <li>
+        {' '}
+        <b>Track pending requests:</b> The Customer Asset List now displays a
+        Pending Customer Requested Update indicator for assets with an open
+        request. You can filter the list using this indicator, and the status is
+        also included in CSV exports.
+      </li>
+    </ul>
+    <span>
+      <b>Need help?</b> See the {customerUserGuideLink} for step-by-step
+      instructions on submitting and tracking requests.
+    </span>
+  </div>
 );
 
 export const releaseNotes: ReleaseNote[] = [
   {
-    releaseDate: '07/28/2026',
+    releaseDate: '11/3/2026',
     updates: {
       [UserRole.admin]: adminUpdates,
       [UserRole.ncrUser]: ncrUserUpdates,
       [UserRole.client]: clientUpdates,
     },
-    version: '2.1.0',
+    version: '2.2.0',
   },
 ];
 

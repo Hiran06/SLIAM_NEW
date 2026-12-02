@@ -1,0 +1,67 @@
+{{- if eq .Values.platform "azure" }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-cordapps
+spec:
+  capacity:
+    storage: {{ .Values.volumeSizePVCordapps }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: {{ default (printf "%s-cordapps" .Values.corda_env) .Values.storageClassCordapps }}
+  csi:
+    driver: file.csi.azure.com
+    readOnly: false
+    volumeHandle: {{ .Values.project }}-{{ .Values.infra_env }}-cordapps-{{ .Values.prefix }}-{{ .Values.nameOverride }}  # make sure this volumeid is unique for every identical share in the cluster
+    volumeAttributes:
+      #resourceGroup: resourceGroupName  # optional, only set this when storage account is not in the same resource group as node
+      shareName: {{ .Values.azureStorageAccount.cordappFileShareName }}
+      folderName: {{ .Values.corda_env }}-environment
+    nodeStageSecretRef:
+      name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-sc-secret
+      namespace: {{ include "node.fullname" . }}
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid={{ .Values.podSecurityContext.runAsUser }}
+    - gid={{ .Values.podSecurityContext.runAsGroup }}
+    - mfsymlinks
+    - cache=none
+    - nosharesock
+    - nobrl
+
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-dependencies
+spec:
+  capacity:
+    storage: {{ .Values.volumeSizeNodeDependencies }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: {{ .Values.storageClass }}
+  csi:
+    driver: file.csi.azure.com
+    readOnly: false
+    volumeHandle: {{ .Values.project }}-{{ .Values.infra_env }}-dependencies-{{ .Values.prefix }}-{{ .Values.nameOverride }}  # make sure this volumeid is unique for every identical share in the cluster
+    volumeAttributes:
+      #resourceGroup: resourceGroupName  # optional, only set this when storage account is not in the same resource group as node
+      shareName: {{ .Values.azureStorageAccount.dependenciesFileShareName }}
+      folderName: {{ .Values.corda_env }}-environment
+    nodeStageSecretRef:
+      name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-sc-secret
+      namespace: {{ include "node.fullname" . }}
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid={{ .Values.podSecurityContext.runAsUser }}
+    - gid={{ .Values.podSecurityContext.runAsGroup }}
+    - mfsymlinks
+    - cache=none
+    - nosharesock
+    - nobrl
+{{- end }}

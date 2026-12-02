@@ -26,7 +26,9 @@ data class CustomerAssetDto(
     val serviceTag: String? = null,
     val customerNbr: String? = null,
     val serviceTagUpdateStatus: ServiceTagUpdates.ServiceTagUpdateStatus? = null,
-    val entitlement: String? = null
+    val entitlement: String? = null,
+    // true when the asset has >= 1 open manual update request; null (omitted) otherwise
+    val pendingCustomerRequestedUpdate: Boolean? = null
 ) {
     companion object {
         fun mapCustomerAssetRowToDto(tuple: Tuple, serviceTagUpdates: List<ServiceTagUpdates>, siteNameUpdates: List<SiteNameUpdates>): CustomerAssetDto {
@@ -48,8 +50,22 @@ data class CustomerAssetDto(
                 installedTs = if(installedTs != null) installedTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) else "",
                 serviceTag = serviceTagUpdates.firstOrNull{it.asset?.id == assetId}?.newServiceTag ?: existingServiceTag,
                 customerNbr = tuple.get("customer_nbr", String::class.java) ?: "",
-                entitlement = tuple.get("entitlement_status", String::class.java) ?: ""
+                entitlement = tuple.get("entitlement_status", String::class.java) ?: "",
+                pendingCustomerRequestedUpdate = readPendingCustomerRequestedUpdate(tuple)
             )
+        }
+
+        /**
+         * Reads the derived pending flag. Returns true only when an open request exists,
+         * otherwise null so the field is omitted (blank). Tolerates the alias being absent
+         * (e.g. StubAssetService SQL does not select it) instead of failing the whole row.
+         */
+        private fun readPendingCustomerRequestedUpdate(tuple: Tuple): Boolean? {
+            return try {
+                if (tuple.get("pending_customer_requested_update") as? Boolean == true) true else null
+            } catch (e: IllegalArgumentException) {
+                null
+            }
         }
     }
 }
@@ -67,4 +83,5 @@ val customerAssetCSVColumns = listOf(
     CSVColumn("PID/Model") { "${it?.productId}" },
     CSVColumn("Install Date") { "${it?.installedTs}" },
     CSVColumn("Service Contracts") { "${it?.entitlement}" },
+    CSVColumn("Pending Customer Requested Update") { if (it?.pendingCustomerRequestedUpdate == true) "True" else "" },
 )

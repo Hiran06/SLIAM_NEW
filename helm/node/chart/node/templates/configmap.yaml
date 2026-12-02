@@ -1,0 +1,24 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.prefix }}-{{ .Values.nameOverride }}-conf
+  labels:
+    {{ include "node.labels" . | nindent 4 }}
+data:
+  run.sh: |+
+    {{ tpl (.Files.Get "files/run.sh") . | nindent 4 }}
+
+  node-initial-registration.sh: |+
+    {{ tpl (.Files.Get "files/node-initial-registration.sh") . | nindent 4 }}
+
+  node.conf: |+
+    {{ tpl (.Files.Get "files/node.conf") . | nindent 4 }}
+
+binaryData:
+  network-root-truststore.jks: |-
+{{- if .Values.networkRootTruststoreBase64 }}
+{{ .Values.networkRootTruststoreBase64 | nindent 4 }}
+{{- else if (.Files.Get "files/network-root-truststore.jks") }}
+{{ .Files.Get "files/network-root-truststore.jks" | b64enc | nindent 4 }}
+{{- end }}
